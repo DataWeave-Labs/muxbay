@@ -161,7 +161,7 @@
   "contextCopyOutput": "Copy terminal output…",
   "contextClear": "Clear terminal",
   "contextCloseOtherTabs": "Close other tabs",
-  "copyOsc52Blocked": "Remote browser blocked automatic clipboard copy.",
+  "copyOsc52Blocked": "Browser blocked automatic clipboard copy.",
   "copyAction": "Copy now",
   "copyCode": "Copy code block",
   "copyMessage": "Copy message",

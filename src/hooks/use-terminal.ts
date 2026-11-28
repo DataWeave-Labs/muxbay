@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { ITerminalThemeColors } from "@/lib/terminal-themes";
 import { createMultilineUrlLinkProvider } from "@/lib/multiline-url-link-provider";
-import { copyToClipboard, legacyCopyToClipboard } from "@/lib/clipboard";
+import { copyToClipboard, createDeferredClipboardWrite, type IDeferredClipboardWrite } from "@/lib/clipboard";
 import { isMac } from "@/lib/keyboard-shortcuts";
 import { DEFAULT_LINE_HEIGHT } from "@/lib/terminal-line-height";
 import isElectron from "@/hooks/use-is-electron";
@@ -187,6 +187,8 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
     let reFitTimer = 0;
     let resizeObserver: ResizeObserver | null = null;
     let cleanupTouch: (() => void) | null = null;
+    let cleanupDragClipboard: (() => void) | null = null;
+    let pendingDeferredWrite: IDeferredClipboardWrite | null = null;
 
     loadFonts().then(() => {
       if (disposed) return;
@@ -226,24 +228,35 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
         writeText: async (_selection, text) => {
           if (!text) return;
           lastOsc52TextRef.current = text;
+          const deferred = pendingDeferredWrite;
+          pendingDeferredWrite = null;
+          if (deferred) {
+            const deferredOk = await deferred.resolve(text);
+            if (deferredOk) {
+              toast.success(callbacksRef.current.t('copyPaneSuccess'), { id: COPY_TOAST_ID, duration: 1500 });
+              return;
+            }
+          }
           const ok = await copyToClipboard(text);
           if (ok) {
             toast.success(callbacksRef.current.t('copyPaneSuccess'), { id: COPY_TOAST_ID, duration: 1500 });
             return;
           }
-          // On non-secure HTTP origins (remote browser), async OSC 52 writes lack user activation;
-          // offer a single-click toast action whose click triggers a synchronous legacy copy.
+          // Async OSC 52 writes lack user activation on HTTP origins (and in Safari outside
+          // deferred drag-copy); offer a toast button whose click provides user activation.
           toast.info(callbacksRef.current.t('copyOsc52Blocked'), {
             id: COPY_TOAST_ID,
             duration: 6000,
             action: {
               label: callbacksRef.current.t('copyAction'),
               onClick: () => {
-                if (legacyCopyToClipboard(text)) {
-                  toast.success(callbacksRef.current.t('copyPaneSuccess'), { id: COPY_TOAST_ID, duration: 1500 });
-                } else {
-                  toast.error(callbacksRef.current.t('copyPaneCopyFailed'), { id: COPY_TOAST_ID });
-                }
+                void copyToClipboard(text).then((copied) => {
+                  if (copied) {
+                    toast.success(callbacksRef.current.t('copyPaneSuccess'), { id: COPY_TOAST_ID, duration: 1500 });
+                  } else {
+                    toast.error(callbacksRef.current.t('copyPaneCopyFailed'), { id: COPY_TOAST_ID });
+                  }
+                });
               },
             },
           });
@@ -252,6 +265,47 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
       terminal.loadAddon(new ClipboardAddon(undefined, clipboardProvider));
 
       terminal.open(containerNode);
+
+      let dragState: { startX: number; startY: number; dragged: boolean } | null = null;
+      const clearPendingDeferred = () => {
+        pendingDeferredWrite?.cancel();
+        pendingDeferredWrite = null;
+      };
+      const onDragMouseDown = (e: MouseEvent) => {
+        if (e.button !== 0 || e.shiftKey) return;
+        clearPendingDeferred();
+        dragState = { startX: e.clientX, startY: e.clientY, dragged: false };
+      };
+      const onDragMouseMove = (e: MouseEvent) => {
+        if (!dragState || dragState.dragged) return;
+        if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) >= 3) {
+          dragState.dragged = true;
+        }
+      };
+      const onDragMouseUp = (e: MouseEvent) => {
+        if (!dragState) return;
+        const wasDragged = dragState.dragged;
+        dragState = null;
+        if (wasDragged && !e.shiftKey) {
+          clearPendingDeferred();
+          pendingDeferredWrite = createDeferredClipboardWrite();
+        }
+      };
+      const onDragWindowBlur = () => {
+        dragState = null;
+        clearPendingDeferred();
+      };
+      containerNode.addEventListener('mousedown', onDragMouseDown);
+      window.addEventListener('mousemove', onDragMouseMove);
+      window.addEventListener('mouseup', onDragMouseUp);
+      window.addEventListener('blur', onDragWindowBlur);
+      cleanupDragClipboard = () => {
+        containerNode.removeEventListener('mousedown', onDragMouseDown);
+        window.removeEventListener('mousemove', onDragMouseMove);
+        window.removeEventListener('mouseup', onDragMouseUp);
+        window.removeEventListener('blur', onDragWindowBlur);
+        clearPendingDeferred();
+      };
 
       terminalInstance.current = terminal;
       fitAddonRef.current = fitAddon;
@@ -391,6 +445,7 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
       clearTimeout(reFitTimer);
       resizeObserver?.disconnect();
       cleanupTouch?.();
+      cleanupDragClipboard?.();
       terminalInstance.current?.dispose();
       terminalInstance.current = null;
       fitAddonRef.current = null;

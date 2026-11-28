@@ -161,7 +161,7 @@
   "contextCopyOutput": "Copier la sortie du terminal…",
   "contextClear": "Effacer le terminal",
   "contextCloseOtherTabs": "Fermer les autres onglets",
-  "copyOsc52Blocked": "Le navigateur distant a bloqué la copie automatique.",
+  "copyOsc52Blocked": "Le navigateur a bloqué la copie automatique.",
   "copyAction": "Copier",
   "copyCode": "Copier le bloc de code",
   "copyMessage": "Copier le message",
