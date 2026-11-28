@@ -4,7 +4,7 @@
 
 一屏纵览所有会话，在手机上也毫无中断。
 
-简体中文 | <a href="README.md">English</a> | <a href="CHANGELOG.md">Changelog</a>
+简体中文 | <a href="README.md">English</a> | <a href="README.fr.md">Français</a> | <a href="CHANGELOG.md">Changelog</a>
 
 > **提示**：Fork 之后的最新功能文档（Gemini `agy` 支持、Git Worktree 隔离、初始提示词、自定义 CLI 配置、跨工作区拖拽、孤立 tmux 清理以及远程剪贴板优化）请优先参阅英文版 [README.md](README.md) 与 [CHANGELOG.md](CHANGELOG.md)。本仓库主页：[`byackee/agentmux`](https://github.com/byackee/agentmux)。
 
@@ -248,6 +248,15 @@ tailscale serve --bg off 8022
 **tmux 隔离** — 使用专用的 `purple` socket,与现有 tmux 完全隔离。无前缀键,无状态栏。
 
 **自动恢复** — 服务器启动时通过 `claude --resume {sessionId}` 恢复之前的 Claude 会话。Codex 会话可从会话列表恢复,也可使用 `codex resume {sessionId}`。
+
+## 支持本项目 ❤️
+
+`agentmux` 是一款免费开源项目，由作者利用业余时间持续维护——无数个夜晚用来打磨 `tmux` 会话、智能体 Hook、Git Worktree 与配额监控，只为让多智能体协作在桌面端与移动端都能顺畅运行。如果它为你节省了时间、提升了多智能体开发体验，欢迎支持这个项目：
+
+- ☕ Buy me a coffee：https://buymeacoffee.com/byackee
+- 🔗 我的全部链接：https://linktr.ee/byackee
+
+分享你的使用体验、提交 Issue 或反馈建议同样极具帮助——每一条反馈都能让 `agentmux` 为下一位用户变得更好。感谢使用，也感谢每一份支持 🙏
 
 ## License
 

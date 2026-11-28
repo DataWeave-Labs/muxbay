@@ -25,11 +25,12 @@
   <a href="#-architecture">Architecture</a> ·
   <a href="#-documentation">Docs</a> ·
   <a href="#-security">Security</a> ·
+  <a href="#-support-the-project">Support</a> ·
   <a href="#-license">License</a>
 </p>
 
 <p>
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://byackee.github.io/agentmux/">🌐 Live Showcase &amp; Docs</a>
+  <strong>English</strong> · <a href="README.fr.md">Français</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://byackee.github.io/agentmux/">🌐 Live Showcase &amp; Docs</a>
 </p>
 
 </div>
@@ -308,6 +309,15 @@ LOG_LEVELS=hooks=debug,status=warn,tmux=trace pnpm dev
 
 > [!CAUTION]
 > Never expose port `8022` over unencrypted HTTP to the public internet, and never commit `~/.purplemux/config.json`, `cli-token`, or `vapid-keys.json`.
+
+## ❤️ Support the Project
+
+`agentmux` is free, open-source, and maintained in my spare time — evenings spent wrangling `tmux` sockets, agent hooks, Git worktrees, and terminal quotas so multiple AI sessions stay smooth across desktop and mobile. If it saves you time and makes your multi-agent workflow more enjoyable, you can support the work:
+
+- ☕ Buy me a coffee: https://buymeacoffee.com/byackee
+- 🔗 All my links: https://linktr.ee/byackee
+
+Sharing how you use it, opening issues, or leaving feedback helps just as much — every report makes `agentmux` better for the next person. Thank you for using it, and for every gesture of support 🙏
 
 ## 📜 License
 
