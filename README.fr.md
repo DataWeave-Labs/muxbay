@@ -335,7 +335,8 @@ LOG_LEVELS=hooks=debug,status=warn,tmux=trace pnpm dev
 `muxbay` est gratuit, open source et maintenu sur mon temps libre — des soirées à dompter des sockets `tmux`, des hooks d'agents, des worktrees Git et des quotas de terminaux pour que plusieurs sessions IA restent fluides sur ordinateur comme sur mobile. S'il vous fait gagner du temps et rend votre workflow multi-agents plus agréable, vous pouvez soutenir le travail :
 
 - ☕ Buy me a coffee : https://buymeacoffee.com/byackee
-- 🔗 Tous mes liens : https://linktr.ee/byackee
+- 🌐 Tous mes projets &amp; liens : https://byackee.github.io/
+- 💎 Crypto (EVM — ETH, Base, Polygon, Arbitrum, BNB) : `0x7f57f6ad25c501deb2fcaca863264f593efe31d8`
 
 Partager votre retour d'expérience, signaler un bug ou proposer une idée aide tout autant — chaque retour améliore `muxbay` pour la personne suivante. Merci de l'utiliser, et pour chaque geste de soutien 🙏
 

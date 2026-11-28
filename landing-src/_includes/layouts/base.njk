@@ -130,8 +130,15 @@
       </div>
       <div class="support-actions">
         <a href="{{ support.links.coffee }}" class="btn-coffee" target="_blank" rel="noopener" data-ph-capture-attribute-cta="donate_coffee">{{ sup.coffeeBtn }}</a>
-        <a href="{{ support.links.linktree }}" class="btn-support-secondary" target="_blank" rel="noopener">{{ sup.linksBtn }}</a>
+        <a href="{{ support.links.hub }}" class="btn-support-secondary" target="_blank" rel="noopener">{{ sup.linksBtn }}</a>
         <a href="{{ support.links.github }}" class="btn-support-secondary" target="_blank" rel="noopener">{{ sup.starBtn }}</a>
+      </div>
+      <div class="wallet-row">
+        <button type="button" class="wallet-copy" aria-label="{{ sup.walletLabel }}" onclick="(function(b){if(navigator.clipboard)navigator.clipboard.writeText('{{ support.links.wallet }}');var s=b.querySelector('.wallet-copy-state');if(s){s.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){s.textContent='⧉';},1800);}})(this)">
+          <span class="wallet-net">{{ sup.walletLabel }}</span>
+          <code>{{ support.links.wallet }}</code>
+          <span class="wallet-copy-state" aria-hidden="true">⧉</span>
+        </button>
       </div>
     </div>
   </section>
@@ -148,8 +155,7 @@
       <a href="https://www.npmjs.com/package/muxbay" target="_blank" rel="noopener">npm</a>
       <a href="https://github.com/byackee/muxbay" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/byackee/muxbay/releases" target="_blank" rel="noopener">Releases</a>
-      <a href="https://github.com/byackee/muxbay/blob/main/README.md" target="_blank" rel="noopener">README</a>
-      <a href="https://github.com/byackee/muxbay/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="{{ support.links.hub }}" target="_blank" rel="noopener">{{ sup.moreProjects }}</a>
       <a href="{{ support.links.coffee }}" target="_blank" rel="noopener">☕ Support</a>
     </div>
   </footer>

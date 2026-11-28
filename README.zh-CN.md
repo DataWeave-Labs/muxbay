@@ -254,7 +254,8 @@ tailscale serve --bg off 8022
 `muxbay` 是一款免费开源项目，由作者利用业余时间持续维护——无数个夜晚用来打磨 `tmux` 会话、智能体 Hook、Git Worktree 与配额监控，只为让多智能体协作在桌面端与移动端都能顺畅运行。如果它为你节省了时间、提升了多智能体开发体验，欢迎支持这个项目：
 
 - ☕ Buy me a coffee：https://buymeacoffee.com/byackee
-- 🔗 我的全部链接：https://linktr.ee/byackee
+- 🌐 我的全部项目与链接：https://byackee.github.io/
+- 💎 加密货币（EVM — ETH / Base / Polygon / Arbitrum / BNB）：`0x7f57f6ad25c501deb2fcaca863264f593efe31d8`
 
 分享你的使用体验、提交 Issue 或反馈建议同样极具帮助——每一条反馈都能让 `muxbay` 为下一位用户变得更好。感谢使用，也感谢每一份支持 🙏
 

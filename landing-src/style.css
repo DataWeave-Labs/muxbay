@@ -2500,6 +2500,42 @@ pre.ascii {
   border-color: var(--brand);
   background: var(--brand-soft);
 }
+.wallet-row {
+  position: relative;
+  z-index: 1;
+}
+.wallet-copy {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  max-width: 100%;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  background: var(--background);
+  border: 0.5px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.wallet-copy:hover {
+  border-color: color-mix(in oklch, var(--ui-amber) 55%, var(--border));
+}
+.wallet-copy:focus-visible {
+  outline: 2px solid var(--ui-amber);
+  outline-offset: 2px;
+}
+.wallet-copy code {
+  font-family: 'SF Mono', Monaco, Menlo, monospace;
+  color: var(--foreground);
+  word-break: break-all;
+}
+.wallet-copy-state {
+  color: var(--ui-amber);
+  font-weight: 700;
+}
 
 /* ── Footer ── */
 footer {

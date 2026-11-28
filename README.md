@@ -335,7 +335,8 @@ LOG_LEVELS=hooks=debug,status=warn,tmux=trace pnpm dev
 `muxbay` is free, open-source, and maintained in my spare time — evenings spent wrangling `tmux` sockets, agent hooks, Git worktrees, and terminal quotas so multiple AI sessions stay smooth across desktop and mobile. If it saves you time and makes your multi-agent workflow more enjoyable, you can support the work:
 
 - ☕ Buy me a coffee: https://buymeacoffee.com/byackee
-- 🔗 All my links: https://linktr.ee/byackee
+- 🌐 All my projects &amp; links: https://byackee.github.io/
+- 💎 Crypto (EVM — ETH, Base, Polygon, Arbitrum, BNB): `0x7f57f6ad25c501deb2fcaca863264f593efe31d8`
 
 Sharing how you use it, opening issues, or leaving feedback helps just as much — every report makes `muxbay` better for the next person. Thank you for using it, and for every gesture of support 🙏
 
