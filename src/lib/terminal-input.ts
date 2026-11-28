@@ -6,9 +6,14 @@ export const encodeTerminalPaste = (text: string): string =>
     ? `${BRACKETED_PASTE_START}${text}${BRACKETED_PASTE_END}`
     : text;
 
-export const sendTerminalText = (sendStdin: (data: string) => void, text: string): boolean => {
+export const pasteTerminalText = (sendStdin: (data: string) => void, text: string): boolean => {
   if (!text) return false;
   sendStdin(encodeTerminalPaste(text));
+  return true;
+};
+
+export const sendTerminalText = (sendStdin: (data: string) => void, text: string): boolean => {
+  if (!pasteTerminalText(sendStdin, text)) return false;
   sendStdin('\r');
   return true;
 };

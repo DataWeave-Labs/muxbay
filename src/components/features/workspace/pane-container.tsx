@@ -26,6 +26,11 @@ import { fetchOmpLaunchCommand } from '@/lib/providers/omp/client';
 import { fetchAgyLaunchCommand } from '@/lib/providers/agy/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import TerminalContainer from '@/components/features/workspace/terminal-container';
+import TerminalContextMenu from '@/components/features/workspace/terminal-context-menu';
+import { TerminalPasteDialog } from '@/components/features/workspace/terminal-paste-button';
+import CopyPaneDrawer from '@/components/features/workspace/copy-pane-drawer';
+import { readFromClipboard } from '@/lib/clipboard';
+import { pasteTerminalText } from '@/lib/terminal-input';
 import ClaudeCodePanel from '@/components/features/workspace/claude-code-panel';
 import CodexPanel from '@/components/features/workspace/codex-panel';
 import PiPanel from '@/components/features/workspace/pi-panel';
@@ -66,6 +71,9 @@ interface ITermActions {
   fit: () => { cols: number; rows: number };
   focus: () => void;
   getBufferText: () => string;
+  getSelection: () => string;
+  selectAll: () => void;
+  getLastOsc52Text: () => string;
 }
 
 interface IWsActions {
@@ -88,6 +96,9 @@ const NOOP_TERM_ACTIONS: ITermActions = {
   fit: () => ({ cols: 80, rows: 24 }),
   focus: () => {},
   getBufferText: () => '',
+  getSelection: () => '',
+  selectAll: () => {},
+  getLastOsc52Text: () => '',
 };
 
 const NOOP_WS_ACTIONS: IWsActions = {
@@ -440,7 +451,33 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     wsActionsRef.current.sendResize(size.cols, size.rows);
   }, [normalizeTerminalSize]);
 
-  const { terminalRef, write, clear, reset, fit, focus, isReady, getBufferText } = useTerminal({
+  const [pasteDialogOpen, setPasteDialogOpen] = useState(false);
+  const [copyDrawerSession, setCopyDrawerSession] = useState<string | null>(null);
+  const terminalConnectedRef = useRef(false);
+
+  const handleRequestTerminalPaste = useCallback(async () => {
+    if (!terminalConnectedRef.current) return;
+    const text = await readFromClipboard();
+    if (text && pasteTerminalText(wsActionsRef.current.sendStdin, text)) {
+      termActionsRef.current.focus();
+      return;
+    }
+    setPasteDialogOpen(true);
+  }, []);
+
+  const {
+    terminalRef,
+    write,
+    clear,
+    reset,
+    fit,
+    focus,
+    isReady,
+    getBufferText,
+    getSelection,
+    selectAll,
+    getLastOsc52Text,
+  } = useTerminal({
     theme: terminalTheme.colors,
     fontSize: (TERMINAL_FONT_SIZES[configFontSize] ?? TERMINAL_FONT_SIZES.normal)[isAgentPanel ? 'claudeCode' : 'normal'],
     lineHeight: resolveLineHeight(configLineHeight, configLineHeightCustom),
@@ -448,6 +485,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       wsActionsRef.current.sendStdin(applyArmedModifier(data));
     },
     onResize: sendEffectiveResize,
+    onRequestPaste: handleRequestTerminalPaste,
     onTitleChange: (title) => {
       const tabId = activeTabIdRef.current;
       if (!tabId) return;
@@ -578,8 +616,18 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   });
 
   useEffect(() => {
-    termActionsRef.current = { write, reset, fit, focus, getBufferText };
+    termActionsRef.current = {
+      write,
+      reset,
+      fit,
+      focus,
+      getBufferText,
+      getSelection,
+      selectAll,
+      getLastOsc52Text,
+    };
     wsActionsRef.current = { sendStdin, sendResize };
+    terminalConnectedRef.current = status === 'connected';
   });
 
   useEffect(() => {
@@ -720,6 +768,20 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       }
     },
     [paneId, tabs, paneCount, deleteTabInPane, closePane],
+  );
+
+  const handleCloseOtherTabs = useCallback(
+    async (keepTabId: string) => {
+      if (closingTabIdRef.current) return;
+      if (activeTabId !== keepTabId) {
+        switchTabInPane(paneId, keepTabId);
+      }
+      const others = tabs.filter((tab) => tab.id !== keepTabId);
+      for (const other of others) {
+        await deleteTabInPane(paneId, other.id);
+      }
+    },
+    [activeTabId, deleteTabInPane, paneId, switchTabInPane, tabs],
   );
 
   const handleRestartTab = useCallback(
@@ -1355,6 +1417,8 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
         onSwitchTab={handleSwitchTab}
         onCreateTab={handleCreateTab}
         onDeleteTab={handleDeleteTab}
+        onCloseOtherTabs={handleCloseOtherTabs}
+        onCopyOutput={(sessionName) => setCopyDrawerSession(sessionName)}
         onRenameTab={handleRenameTab}
         onSwitchPanelType={handleSwitchPanelType}
         onReorderTabs={handleReorderTabs}
@@ -1594,15 +1658,29 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
           <Panel id="terminal-area" minSize={0} collapsible collapsedSize={0}>
             <div className="flex h-full flex-col" onMouseDown={() => { clickedTerminalRef.current = true; }}>
-              <TerminalContainer
-                ref={terminalRef}
-                minHeight={isAgentPanel ? 256 : undefined}
-                className={cn(
-                  'min-h-0 flex-1',
-                  ready ? 'opacity-100' : 'opacity-0',
-                  isAgentPanel && 'py-0 pl-2 pr-0.5',
-                )}
-              />
+              <TerminalContextMenu
+                sessionName={activeTab?.sessionName}
+                disabled={status !== 'connected'}
+                getSelection={getSelection}
+                getLastOsc52Text={getLastOsc52Text}
+                onPaste={handleRequestTerminalPaste}
+                onSelectAll={selectAll}
+                onClear={clear}
+                onOpenCopyDrawer={() => {
+                  if (activeTab?.sessionName) setCopyDrawerSession(activeTab.sessionName);
+                }}
+                onFocusTerminal={focus}
+              >
+                <TerminalContainer
+                  ref={terminalRef}
+                  minHeight={isAgentPanel ? 256 : undefined}
+                  className={cn(
+                    'min-h-0 flex-1',
+                    ready ? 'opacity-100' : 'opacity-0',
+                    isAgentPanel && 'py-0 pl-2 pr-0.5',
+                  )}
+                />
+              </TerminalContextMenu>
               {showKeyBar && (
                 <TerminalKeyBar
                   sendStdin={sendStdin}
@@ -1665,6 +1743,20 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
           />
         )}
         {installDialogs}
+        <TerminalPasteDialog
+          open={pasteDialogOpen}
+          onOpenChange={setPasteDialogOpen}
+          sendStdin={sendStdin}
+          disabled={status !== 'connected'}
+          onAfterClose={focus}
+        />
+        <CopyPaneDrawer
+          open={copyDrawerSession !== null}
+          onOpenChange={(open) => {
+            if (!open) setCopyDrawerSession(null);
+          }}
+          sessionName={copyDrawerSession}
+        />
       </div>
     </div>
   );

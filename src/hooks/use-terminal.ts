@@ -9,7 +9,8 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { ITerminalThemeColors } from "@/lib/terminal-themes";
 import { createMultilineUrlLinkProvider } from "@/lib/multiline-url-link-provider";
-import { copyToClipboard } from "@/lib/clipboard";
+import { copyToClipboard, legacyCopyToClipboard } from "@/lib/clipboard";
+import { isMac } from "@/lib/keyboard-shortcuts";
 import { DEFAULT_LINE_HEIGHT } from "@/lib/terminal-line-height";
 import isElectron from "@/hooks/use-is-electron";
 
@@ -20,6 +21,7 @@ interface IUseTerminalOptions {
   onInput?: (data: string) => void;
   onResize?: (cols: number, rows: number) => void;
   onTitleChange?: (title: string) => void;
+  onRequestPaste?: () => void;
   customKeyEventHandler?: (event: KeyboardEvent) => boolean;
 }
 
@@ -69,7 +71,7 @@ const loadFonts = () => {
   return fontLoadPromise;
 };
 
-const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT_LINE_HEIGHT, onInput, onResize, onTitleChange, customKeyEventHandler }: IUseTerminalOptions = {}) => {
+const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT_LINE_HEIGHT, onInput, onResize, onTitleChange, onRequestPaste, customKeyEventHandler }: IUseTerminalOptions = {}) => {
   const [containerNode, setContainerNode] = useState<HTMLDivElement | null>(null);
   const terminalRef = useCallback((node: HTMLDivElement | null) => {
     setContainerNode(node);
@@ -78,14 +80,15 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
   const fitAddonRef = useRef<FitAddon | null>(null);
   const writeQueueRef = useRef<Uint8Array[]>([]);
   const isWritingRef = useRef(false);
+  const lastOsc52TextRef = useRef('');
   const [isReady, setIsReady] = useState(false);
   const t = useTranslations('terminal');
 
-  const callbacksRef = useRef({ theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, t });
+  const callbacksRef = useRef({ theme, fontSize, lineHeight, onInput, onResize, onTitleChange, onRequestPaste, customKeyEventHandler, t });
 
   useEffect(() => {
-    callbacksRef.current = { theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, t };
-  }, [theme, fontSize, lineHeight, onInput, onResize, onTitleChange, customKeyEventHandler, t]);
+    callbacksRef.current = { theme, fontSize, lineHeight, onInput, onResize, onTitleChange, onRequestPaste, customKeyEventHandler, t };
+  }, [theme, fontSize, lineHeight, onInput, onResize, onTitleChange, onRequestPaste, customKeyEventHandler, t]);
 
   const write = useCallback((data: Uint8Array) => {
     writeQueueRef.current.push(data);
@@ -156,6 +159,26 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
     terminalInstance.current?.focus();
   }, []);
 
+  const getSelection = useCallback(
+    (): string => terminalInstance.current?.getSelection() ?? '',
+    [],
+  );
+
+  const hasSelection = useCallback(
+    (): boolean => terminalInstance.current?.hasSelection() ?? false,
+    [],
+  );
+
+  const selectAll = useCallback(() => {
+    terminalInstance.current?.selectAll();
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    terminalInstance.current?.clearSelection();
+  }, []);
+
+  const getLastOsc52Text = useCallback((): string => lastOsc52TextRef.current, []);
+
   useEffect(() => {
     if (!containerNode) return;
 
@@ -202,11 +225,28 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
         readText: () => '',
         writeText: async (_selection, text) => {
           if (!text) return;
+          lastOsc52TextRef.current = text;
           const ok = await copyToClipboard(text);
           if (ok) {
             toast.success(callbacksRef.current.t('copyPaneSuccess'), { id: COPY_TOAST_ID, duration: 1500 });
+            return;
           }
-          // 실패 시 브라우저 권한/포커스 이슈는 조용히 무시
+          // On non-secure HTTP origins (remote browser), async OSC 52 writes lack user activation;
+          // offer a single-click toast action whose click triggers a synchronous legacy copy.
+          toast.info(callbacksRef.current.t('copyOsc52Blocked'), {
+            id: COPY_TOAST_ID,
+            duration: 6000,
+            action: {
+              label: callbacksRef.current.t('copyAction'),
+              onClick: () => {
+                if (legacyCopyToClipboard(text)) {
+                  toast.success(callbacksRef.current.t('copyPaneSuccess'), { id: COPY_TOAST_ID, duration: 1500 });
+                } else {
+                  toast.error(callbacksRef.current.t('copyPaneCopyFailed'), { id: COPY_TOAST_ID });
+                }
+              },
+            },
+          });
         },
       };
       terminal.loadAddon(new ClipboardAddon(undefined, clipboardProvider));
@@ -229,6 +269,39 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
         // IME 조합 단계의 keydown(keyCode 229)은 가로채지 않는다. 같은 키가 조합용으로 한 번,
         // 실제 키로 한 번 들어오므로 실제 키만 처리해 중복 전송(단어 2칸 이동 등)을 막는다.
         if (event.isComposing || event.keyCode === 229) return true;
+
+        if (event.type === 'keydown') {
+          const isMacCopy =
+            isMac && event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && event.code === 'KeyC';
+          const isCtrlShiftCopy =
+            event.ctrlKey && event.shiftKey && !event.metaKey && !event.altKey && event.code === 'KeyC';
+
+          if (isMacCopy || isCtrlShiftCopy) {
+            const selected = terminal.hasSelection() ? terminal.getSelection() : lastOsc52TextRef.current;
+            if (selected) {
+              event.preventDefault();
+              event.stopPropagation();
+              void copyToClipboard(selected).then((ok) => {
+                if (ok) {
+                  toast.success(callbacksRef.current.t('copyPaneSuccess'), { id: COPY_TOAST_ID, duration: 1500 });
+                } else {
+                  toast.error(callbacksRef.current.t('copyPaneCopyFailed'), { id: COPY_TOAST_ID });
+                }
+              });
+              return false;
+            }
+          }
+
+          const isCtrlShiftPaste =
+            event.ctrlKey && event.shiftKey && !event.metaKey && !event.altKey && event.code === 'KeyV';
+          if (isCtrlShiftPaste) {
+            event.preventDefault();
+            event.stopPropagation();
+            callbacksRef.current.onRequestPaste?.();
+            return false;
+          }
+        }
+
         // macOptionIsMeta가 이중 ESC를 보내는 키만 직접 매핑
         if (event.altKey && event.type === 'keydown') {
           const seq: Record<string, string> = {
@@ -339,7 +412,21 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
     callbacksRef.current.onResize?.(terminal.cols, terminal.rows);
   }, [fontSize, lineHeight]);
 
-  return { terminalRef, write, clear, reset, fit, focus, isReady, getBufferText };
+  return {
+    terminalRef,
+    write,
+    clear,
+    reset,
+    fit,
+    focus,
+    isReady,
+    getBufferText,
+    getSelection,
+    hasSelection,
+    selectAll,
+    clearSelection,
+    getLastOsc52Text,
+  };
 };
 
 export default useTerminal;

@@ -11,6 +11,9 @@ import useTerminal from '@/hooks/use-terminal';
 import useTerminalWebSocket from '@/hooks/use-terminal-websocket';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import TerminalContainer from '@/components/features/workspace/terminal-container';
+import { TerminalPasteDialog } from '@/components/features/workspace/terminal-paste-button';
+import { readFromClipboard } from '@/lib/clipboard';
+import { pasteTerminalText } from '@/lib/terminal-input';
 import ConnectionStatus from '@/components/features/workspace/connection-status';
 import MobileClaudeCodePanel from '@/components/features/mobile/mobile-claude-code-panel';
 import MobileCodexPanel from '@/components/features/mobile/mobile-codex-panel';
@@ -254,10 +257,24 @@ const MobileSurfaceView = ({
     return true;
   }, []);
 
+  const [pasteDialogOpen, setPasteDialogOpen] = useState(false);
+  const terminalConnectedRef = useRef(false);
+
+  const handleRequestTerminalPaste = useCallback(async () => {
+    if (!terminalConnectedRef.current) return;
+    const text = await readFromClipboard();
+    if (text && pasteTerminalText(wsActionsRef.current.sendStdin, text)) {
+      termActionsRef.current.focus();
+      return;
+    }
+    setPasteDialogOpen(true);
+  }, []);
+
   const { terminalRef, write, clear, reset, fit, focus, isReady, getBufferText } = useTerminal({
     theme: terminalTheme.colors,
     fontSize: isAgentPanel ? undefined : MOBILE_FONT_SIZE,
     lineHeight: resolveLineHeight(configLineHeight, configLineHeightCustom),
+    onRequestPaste: handleRequestTerminalPaste,
     onInput: (data) => wsActionsRef.current.sendStdin(data),
     onResize: (cols, rows) => {
       wsActionsRef.current.sendResize(cols, rows);
@@ -375,6 +392,7 @@ const MobileSurfaceView = ({
   useEffect(() => {
     termActionsRef.current = { write, reset, fit, focus, getBufferText };
     wsActionsRef.current = { sendStdin, sendResize };
+    terminalConnectedRef.current = status === 'connected';
   });
 
   useEffect(() => {
@@ -1132,6 +1150,13 @@ const MobileSurfaceView = ({
         />
       )}
       {installDialogs}
+      <TerminalPasteDialog
+        open={pasteDialogOpen}
+        onOpenChange={setPasteDialogOpen}
+        sendStdin={sendWebStdin}
+        disabled={status !== 'connected'}
+        onAfterClose={focus}
+      />
     </div>
   );
 };

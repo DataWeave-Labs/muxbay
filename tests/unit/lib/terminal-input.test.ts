@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encodeTerminalPaste, sendTerminalText } from '@/lib/terminal-input';
+import { encodeTerminalPaste, pasteTerminalText, sendTerminalText } from '@/lib/terminal-input';
 
 describe('encodeTerminalPaste', () => {
   it('leaves a single line unchanged', () => {
@@ -16,6 +16,24 @@ describe('encodeTerminalPaste', () => {
     expect(encodeTerminalPaste('echo one\recho two')).toBe(
       '\x1b[200~echo one\recho two\x1b[201~',
     );
+  });
+});
+
+describe('pasteTerminalText', () => {
+  it('pastes single-line and multiline text without appending enter', () => {
+    const singleWrites: string[] = [];
+    expect(pasteTerminalText((data) => singleWrites.push(data), 'ls -la')).toBe(true);
+    expect(singleWrites).toEqual(['ls -la']);
+
+    const multiWrites: string[] = [];
+    expect(pasteTerminalText((data) => multiWrites.push(data), 'first\nsecond')).toBe(true);
+    expect(multiWrites).toEqual(['\x1b[200~first\nsecond\x1b[201~']);
+  });
+
+  it('does not paste empty text', () => {
+    const writes: string[] = [];
+    expect(pasteTerminalText((data) => writes.push(data), '')).toBe(false);
+    expect(writes).toEqual([]);
   });
 });
 

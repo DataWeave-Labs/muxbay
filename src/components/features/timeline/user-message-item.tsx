@@ -1,4 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import CopyButton from '@/components/ui/copy-button';
 import { cn } from '@/lib/utils';
 import type { ITimelineUserMessage } from '@/types/timeline';
 
@@ -24,6 +26,7 @@ interface IUserMessageItemProps {
 }
 
 const UserMessageItem = ({ entry }: IUserMessageItemProps) => {
+  const t = useTranslations('terminal');
   const [delayed, setDelayed] = useState(false);
   const [lastPending, setLastPending] = useState(entry.pending);
   const [expanded, setExpanded] = useState(false);
@@ -59,7 +62,18 @@ const UserMessageItem = ({ entry }: IUserMessageItemProps) => {
   const showToggle = overflowing || expanded;
 
   return (
-    <div className="animate-in fade-in duration-150 flex justify-end">
+    <div className="group/msg animate-in fade-in duration-150 flex items-start justify-end gap-1.5">
+      {hasText && !entry.pending && (
+        <CopyButton
+          text={entry.text}
+          label={t('copyMessage')}
+          copiedLabel={t('copyPaneSuccess')}
+          failedLabel={t('copyPaneCopyFailed')}
+          revealOnHoverClass="[@media(hover:hover)]:opacity-0 group-hover/msg:[@media(hover:hover)]:opacity-100 group-focus-within/msg:[@media(hover:hover)]:opacity-100"
+          className="mt-1 shrink-0"
+          iconSize={12}
+        />
+      )}
       <div
         className={cn(
           'bg-ui-blue/10 rounded-lg px-4 py-2.5 max-w-[85%] transition-opacity',

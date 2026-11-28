@@ -24,6 +24,8 @@ interface IPaneTabBarProps {
   onSwitchTab: (tabId: string) => void;
   onCreateTab: (panelType?: TPanelType, options?: { command?: string; resumeSessionId?: string }) => void;
   onDeleteTab: (tabId: string) => void;
+  onCloseOtherTabs?: (tabId: string) => void;
+  onCopyOutput?: (sessionName: string) => void;
   onRenameTab: (tabId: string, name: string) => void;
   onSwitchPanelType: (panelType: TPanelType) => void;
   onReorderTabs: (tabIds: string[]) => void;
@@ -47,6 +49,8 @@ const PaneTabBar = ({
   onSwitchTab,
   onCreateTab,
   onDeleteTab,
+  onCloseOtherTabs,
+  onCopyOutput,
   onRenameTab,
   onSwitchPanelType,
   onReorderTabs,
@@ -192,6 +196,7 @@ const PaneTabBar = ({
             dropSide={dropTarget?.id === tab.id ? dropTarget.side : null}
             displayTitle={tabTitles?.[tab.id]}
             currentProcess={tabProcesses?.[tab.id]}
+            tabCount={sortedTabs.length}
             modeSwitcher={tab.id === activeTabId && canSwitchMode(tab.panelType) ? (
               <AgentModeSwitcher
                 tabId={tab.id}
@@ -203,6 +208,8 @@ const PaneTabBar = ({
             ) : undefined}
             onSwitch={() => onSwitchTab(tab.id)}
             onDelete={() => onDeleteTab(tab.id)}
+            onCloseOtherTabs={onCloseOtherTabs ? () => onCloseOtherTabs(tab.id) : undefined}
+            onCopyOutput={onCopyOutput ? () => onCopyOutput(tab.sessionName) : undefined}
             onRename={(name) => handleRenameTab(tab.id, name)}
             onFocusPane={onFocusPane}
             onDragStart={(e) => startDrag(e, tab.id)}

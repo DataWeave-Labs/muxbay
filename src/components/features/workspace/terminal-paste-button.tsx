@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { ClipboardPaste, SendHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,8 +10,123 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import useIsMobileDevice from '@/hooks/use-is-mobile-device';
+import { isClipboardReadSupported, readFromClipboard } from '@/lib/clipboard';
+import { isMac } from '@/lib/keyboard-shortcuts';
 import { cn } from '@/lib/utils';
-import { sendTerminalText } from '@/lib/terminal-input';
+import { pasteTerminalText, sendTerminalText } from '@/lib/terminal-input';
+
+interface ITerminalPasteDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  sendStdin: (data: string) => void;
+  disabled?: boolean;
+  onAfterClose?: () => void;
+}
+
+export const TerminalPasteDialog = ({
+  open,
+  onOpenChange,
+  sendStdin,
+  disabled = false,
+  onAfterClose,
+}: ITerminalPasteDialogProps) => {
+  const t = useTranslations('terminal');
+  const isTouchDevice = useIsMobileDevice();
+  const [value, setValue] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const showHttpHint =
+    typeof window !== 'undefined' && !isClipboardReadSupported();
+
+  const handleClose = useCallback(
+    (nextOpen: boolean) => {
+      if (!nextOpen) {
+        setValue('');
+        onOpenChange(false);
+        requestAnimationFrame(() => onAfterClose?.());
+      } else {
+        onOpenChange(true);
+      }
+    },
+    [onAfterClose, onOpenChange],
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    const raf = requestAnimationFrame(() => textareaRef.current?.focus());
+    return () => cancelAnimationFrame(raf);
+  }, [open]);
+
+  const handlePasteOnly = useCallback(() => {
+    if (disabled || !pasteTerminalText(sendStdin, value)) return;
+    handleClose(false);
+  }, [disabled, handleClose, sendStdin, value]);
+
+  const handlePasteAndSend = useCallback(() => {
+    if (disabled || !sendTerminalText(sendStdin, value)) return;
+    handleClose(false);
+  }, [disabled, handleClose, sendStdin, value]);
+
+  const shortcutLabel = isMac ? '⌘V' : 'Ctrl+V';
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('pasteDialogTitle')}</DialogTitle>
+          <DialogDescription>
+            {isTouchDevice
+              ? t('pasteDialogDescriptionTouch')
+              : t('pasteDialogDescriptionDesktop', { shortcut: shortcutLabel })}
+            {showHttpHint ? ` ${t('pasteDialogHttpHint')}` : ''}
+          </DialogDescription>
+        </DialogHeader>
+        <textarea
+          ref={textareaRef}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+              event.preventDefault();
+              handlePasteOnly();
+            }
+          }}
+          placeholder={
+            isTouchDevice
+              ? t('pasteDialogPlaceholderTouch')
+              : t('pasteDialogPlaceholderDesktop', { shortcut: shortcutLabel })
+          }
+          aria-label="Text to paste"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          rows={6}
+          className="min-h-28 w-full resize-y rounded-md border border-border bg-background px-3 py-2 font-mono text-xs text-foreground outline-none focus:border-ring"
+        />
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handlePasteOnly}
+            disabled={!value || disabled}
+          >
+            <ClipboardPaste />
+            {t('pasteDialogPaste')}
+          </Button>
+          <Button
+            type="button"
+            onClick={handlePasteAndSend}
+            disabled={!value || disabled}
+          >
+            <SendHorizontal />
+            {t('pasteDialogPasteAndSend')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 interface ITerminalPasteButtonProps {
   sendStdin: (data: string) => void;
@@ -26,29 +142,15 @@ const TerminalPasteButton = ({
   className,
 }: ITerminalPasteButtonProps) => {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState('');
-
-  const submit = useCallback((text: string) => {
-    if (disabled || !sendTerminalText(sendStdin, text)) return;
-    setValue('');
-    setOpen(false);
-  }, [disabled, sendStdin]);
 
   const handlePaste = useCallback(async () => {
     if (disabled) return;
-    if (window.isSecureContext && navigator.clipboard?.readText) {
-      try {
-        const clipboardText = await navigator.clipboard.readText();
-        if (clipboardText) {
-          submit(clipboardText);
-          return;
-        }
-      } catch {
-        // Clipboard reads are commonly blocked on phone browsers over HTTP.
-      }
+    const clipboardText = await readFromClipboard();
+    if (clipboardText && pasteTerminalText(sendStdin, clipboardText)) {
+      return;
     }
     setOpen(true);
-  }, [disabled, submit]);
+  }, [disabled, sendStdin]);
 
   return (
     <>
@@ -71,34 +173,12 @@ const TerminalPasteButton = ({
         {compact && <span>Paste</span>}
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Paste into terminal</DialogTitle>
-            <DialogDescription>
-              Long-press the field and choose Paste, then send it to the terminal.
-            </DialogDescription>
-          </DialogHeader>
-          <textarea
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            placeholder="Long-press here to paste"
-            aria-label="Text to paste"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            rows={6}
-            className="min-h-28 w-full resize-y rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
-          />
-          <DialogFooter>
-            <Button type="button" onClick={() => submit(value)} disabled={!value || disabled}>
-              <SendHorizontal />
-              Send
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <TerminalPasteDialog
+        open={open}
+        onOpenChange={setOpen}
+        sendStdin={sendStdin}
+        disabled={disabled}
+      />
     </>
   );
 };
