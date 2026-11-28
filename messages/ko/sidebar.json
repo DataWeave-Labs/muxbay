@@ -16,5 +16,7 @@
   "removeFromGroup": "그룹에서 제거",
   "ungrouped": "그룹 없음",
   "defaultGroupName": "새 그룹",
-  "emptyGroup": "(비어 있음)"
+  "emptyGroup": "(비어 있음)",
+  "dropTabHere": "Drop tab here",
+  "orphanBadgeTooltip": "{count} orphan tmux session(s)"
 }

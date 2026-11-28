@@ -49,9 +49,9 @@
   "hourSuffix": "時",
   "messageCount": "{count} 則訊息",
   "totalSessions": "總工作階段數",
-  "totalCost": "總費用",
-  "todayCost": "今日費用",
-  "thisMonthCost": "本月費用",
+  "totalCost": "Est. API Value",
+  "todayCost": "Est. API (Today)",
+  "thisMonthCost": "Est. API (Month)",
   "dailyActivityTrend": "每日活動趨勢",
   "vsPreviousPeriod": "對比前期",
   "projectAnalysis": "專案分析",
@@ -100,5 +100,6 @@
   "aggregatedChartTitle": "依供應商每日 Token",
   "aggregatedChartA11y": "Claude 與 Codex 每日 Token 使用量堆疊圖 (+ Gemini)",
   "aggregatedEmpty": "此期間沒有工作階段",
-  "aggregatedAgyLabel": "Gemini"
+  "aggregatedAgyLabel": "Gemini",
+  "apiCostDisclaimer": "Estimated at public API rates (Claude/Codex only) — does not reflect flat-rate subscription billing (Claude Max/Pro, Gemini)."
 }

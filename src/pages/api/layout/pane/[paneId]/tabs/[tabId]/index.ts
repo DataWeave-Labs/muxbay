@@ -17,12 +17,27 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const tabId = req.query.tabId as string;
 
   if (req.method === 'DELETE') {
-    const found = await removeTabFromPane(wsId, paneId, tabId);
-    if (!found) {
-      return res.status(404).json({ error: 'Tab not found' });
+    const removeWorktree = req.query.removeWorktree === 'true';
+    const forceRemoveWorktree = req.query.force === 'true';
+    const deleteWorktreeBranch = req.query.deleteBranch === 'true';
+    try {
+      const found = await removeTabFromPane(wsId, paneId, tabId, {
+        removeWorktree,
+        forceRemoveWorktree,
+        deleteWorktreeBranch,
+      });
+      if (!found) {
+        return res.status(404).json({ error: 'Tab not found' });
+      }
+      getStatusManager().removeTab(tabId);
+      return res.status(204).end();
+    } catch (err) {
+      if ((err as { code?: string })?.code === 'worktree-dirty') {
+        return res.status(409).json({ error: 'worktree-dirty', message: 'Worktree has uncommitted changes' });
+      }
+      log.error(`tab deletion failed: ${err instanceof Error ? err.message : err}`);
+      return res.status(500).json({ error: 'Failed to delete tab' });
     }
-    getStatusManager().removeTab(tabId);
-    return res.status(204).end();
   }
 
   if (req.method === 'POST') {

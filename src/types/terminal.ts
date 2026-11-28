@@ -27,6 +27,13 @@ export interface IAgentState {
   summary: string | null;
 }
 
+export interface ITabWorktree {
+  repoRoot: string;
+  path: string;
+  branch: string;
+  baseBranch: string;
+}
+
 export interface ITab {
   id: string;
   sessionName: string;
@@ -35,6 +42,8 @@ export interface ITab {
   title?: string;
   cwd?: string;
   panelType?: TPanelType;
+  worktree?: ITabWorktree;
+  profileId?: string;
   agentState?: IAgentState;
   /** @deprecated use agentState; kept for disk back-compat */
   claudeSessionId?: string | null;

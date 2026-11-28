@@ -61,9 +61,9 @@
   "hourSuffix": "h",
   "messageCount": "{count} messages",
   "totalSessions": "Total Sessions",
-  "totalCost": "Total Cost",
-  "todayCost": "Today's Cost",
-  "thisMonthCost": "This Month's Cost",
+  "totalCost": "Est. API Value",
+  "todayCost": "Est. API (Today)",
+  "thisMonthCost": "Est. API (Month)",
   "dailyActivityTrend": "Daily Activity Trend",
   "vsPreviousPeriod": "vs previous period",
   "projectAnalysis": "Project Analysis",
@@ -100,5 +100,6 @@
   "period7d": "7 Days",
   "period30d": "30 Days",
   "periodAll": "All",
-  "aggregatedAgyLabel": "Gemini"
+  "aggregatedAgyLabel": "Gemini",
+  "apiCostDisclaimer": "Estimated at public API rates (Claude/Codex only) — does not reflect flat-rate subscription billing (Claude Max/Pro, Gemini)."
 }

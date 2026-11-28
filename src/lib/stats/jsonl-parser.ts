@@ -5,6 +5,7 @@ import os from 'os';
 import readline from 'readline';
 import type { IProjectStats, ISessionStats, TPeriod } from '@/types/stats';
 import { isWithinPeriod } from './period-filter';
+import { isToolResultOnlyUserEntry } from './entry-utils';
 import { shortenCwd } from './daily-report-builder';
 
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
@@ -50,9 +51,9 @@ const parseJsonlStream = async (
   filePath: string,
   project: string,
   period: TPeriod,
+  countedUsageIds = new Set<string>(),
 ): Promise<IRawSessionAgg[]> => {
   const sessions = new Map<string, IRawSessionAgg>();
-  const countedUsageIds = new Set<string>();
   let cwd = '';
 
   try {
@@ -97,7 +98,7 @@ const parseJsonlStream = async (
         if (timestamp < agg.startedAt) agg.startedAt = timestamp;
         if (timestamp > agg.lastActivityAt) agg.lastActivityAt = timestamp;
 
-        if (type === 'user') {
+        if (type === 'user' && !isToolResultOnlyUserEntry(entry)) {
           agg.messageCount++;
         }
 
@@ -245,7 +246,8 @@ export const parseAllProjects = async (period: TPeriod): Promise<IProjectStats[]
   const files = await collectJsonlFiles();
   if (files.length === 0) return [];
 
-  const tasks = files.map((f) => () => parseJsonlStream(f.filePath, f.project, period));
+  const countedUsageIds = new Set<string>();
+  const tasks = files.map((f) => () => parseJsonlStream(f.filePath, f.project, period, countedUsageIds));
   const allResults = await runWithConcurrency(tasks, CONCURRENCY_LIMIT);
 
   const projectMap = new Map<string, IProjectStats>();
@@ -275,7 +277,8 @@ export const parseAllSessions = async (period: TPeriod): Promise<ISessionStats[]
   const files = await collectJsonlFiles();
   if (files.length === 0) return [];
 
-  const tasks = files.map((f) => () => parseJsonlStream(f.filePath, f.project, period));
+  const countedUsageIds = new Set<string>();
+  const tasks = files.map((f) => () => parseJsonlStream(f.filePath, f.project, period, countedUsageIds));
   const allResults = await runWithConcurrency(tasks, CONCURRENCY_LIMIT);
 
   const sessions: ISessionStats[] = [];

@@ -49,9 +49,9 @@
   "hourSuffix": "sa",
   "messageCount": "{count} mesaj",
   "totalSessions": "Toplam Oturum",
-  "totalCost": "Toplam Maliyet",
-  "todayCost": "Bugünün Maliyeti",
-  "thisMonthCost": "Bu Ayın Maliyeti",
+  "totalCost": "Est. API Value",
+  "todayCost": "Est. API (Today)",
+  "thisMonthCost": "Est. API (Month)",
   "dailyActivityTrend": "Günlük Etkinlik Eğilimi",
   "vsPreviousPeriod": "önceki döneme göre",
   "projectAnalysis": "Proje Analizi",
@@ -100,5 +100,6 @@
   "aggregatedChartTitle": "Sağlayıcıya göre günlük token",
   "aggregatedChartA11y": "Claude ve Codex yığınlanmış günlük token kullanım grafiği (+ Gemini)",
   "aggregatedEmpty": "Bu dönemde oturum yok",
-  "aggregatedAgyLabel": "Gemini"
+  "aggregatedAgyLabel": "Gemini",
+  "apiCostDisclaimer": "Estimated at public API rates (Claude/Codex only) — does not reflect flat-rate subscription billing (Claude Max/Pro, Gemini)."
 }

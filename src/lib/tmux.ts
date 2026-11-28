@@ -261,6 +261,54 @@ export interface IPaneInfo {
   windowActivity: number;
 }
 
+export interface ITmuxSessionSummary {
+  name: string;
+  command: string;
+  cwd: string;
+  pid: number;
+  createdAt: number | null;
+  lastActivityAt: number | null;
+  attachedClients: number;
+}
+
+export const listDetailedSessions = async (): Promise<ITmuxSessionSummary[]> => {
+  try {
+    const { stdout } = await execFile(
+      'tmux',
+      [
+        '-L', TMUX_SOCKET,
+        'list-panes', '-a',
+        '-F', '#{session_name}\t#{pane_current_command}\t#{pane_current_path}\t#{pane_pid}\t#{session_created}\t#{window_activity}\t#{session_attached}',
+      ],
+      { timeout: CMD_TIMEOUT },
+    );
+    const seen = new Set<string>();
+    const sessions: ITmuxSessionSummary[] = [];
+    for (const line of stdout.trim().split('\n')) {
+      if (!line) continue;
+      const [name, command, cwd, pidStr, createdStr, activityStr, attachedStr] = line.split('\t');
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      const pid = parseInt(pidStr, 10);
+      const createdSec = parseInt(createdStr, 10);
+      const activitySec = parseInt(activityStr, 10);
+      const attachedClients = parseInt(attachedStr, 10);
+      sessions.push({
+        name,
+        command: command || '',
+        cwd: cwd || '',
+        pid: Number.isNaN(pid) ? 0 : pid,
+        createdAt: !Number.isNaN(createdSec) && createdSec > 0 ? createdSec * 1000 : null,
+        lastActivityAt: !Number.isNaN(activitySec) && activitySec > 0 ? activitySec * 1000 : null,
+        attachedClients: Number.isNaN(attachedClients) ? 0 : attachedClients,
+      });
+    }
+    return sessions;
+  } catch {
+    return [];
+  }
+};
+
 export const getAllPanesInfo = async (): Promise<Map<string, IPaneInfo>> => {
   try {
     const { stdout } = await execFile(
@@ -323,6 +371,36 @@ export const exitCopyMode = async (sessionName: string): Promise<void> => {
     ['-L', TMUX_SOCKET, 'copy-mode', '-q', '-t', sessionName],
     { timeout: CMD_TIMEOUT },
   ).catch(() => {});
+};
+
+export const renameSession = async (oldName: string, newName: string): Promise<void> => {
+  if (oldName === newName) return;
+  await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'rename-session', '-t', oldName, newName],
+    { timeout: CMD_TIMEOUT },
+  );
+  log.debug(`tmux session renamed: ${oldName} -> ${newName}`);
+};
+
+export const sendPromptText = async (
+  sessionName: string,
+  text: string,
+): Promise<void> => {
+  await exitCopyMode(sessionName);
+  const useBracketed = /[\r\n]/.test(text) || text.length > 200;
+  const payload = useBracketed ? `\x1b[200~${text}\x1b[201~` : text;
+  await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '-l', payload],
+    { timeout: CMD_TIMEOUT },
+  );
+  await sleep(useBracketed ? 150 : 80);
+  await execFile(
+    'tmux',
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, 'Enter'],
+    { timeout: CMD_TIMEOUT },
+  );
 };
 
 export const sendKeys = async (

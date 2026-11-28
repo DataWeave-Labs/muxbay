@@ -19,5 +19,16 @@
   "showMore": "更早記錄 {count}筆",
   "showLess": "收起",
   "toastCompleteTitle": "任務完成",
-  "openTab": "開啟"
+  "openTab": "開啟",
+  "orphanSection": "Orphan tmux ({count})",
+  "refreshOrphans": "Refresh tmux sessions",
+  "cleanAllOrphans": "Clean all",
+  "cleanOrphansTitle": "Kill all orphan tmux sessions?",
+  "cleanOrphansDescription": "This will permanently terminate {count} tmux session(s) with no attached terminal tab.",
+  "attachOrphan": "Attach",
+  "killOrphan": "Kill",
+  "orphanKilled": "Orphan tmux session terminated",
+  "orphansCleaned": "Cleaned {count} orphan tmux session(s)",
+  "orphanAttached": "Orphan tmux session attached to workspace",
+  "orphanActionFailed": "Tmux session action failed"
 }

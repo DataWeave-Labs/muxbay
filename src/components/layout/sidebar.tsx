@@ -45,6 +45,8 @@ import { useSelectWorkspace } from '@/hooks/use-sidebar-actions';
 import useSidebarItems from '@/hooks/use-sidebar-items';
 import useWorkspaceLayouts from '@/hooks/use-workspace-layouts';
 import useWebviewStore from '@/hooks/use-webview-store';
+import { useLayoutStore } from '@/hooks/use-layout';
+import useOrphanTmuxSessions from '@/hooks/use-orphan-tmux-sessions';
 import IconRenderer from '@/components/features/settings/icon-renderer';
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
 import isElectron from '@/hooks/use-is-electron';
@@ -75,6 +77,8 @@ const Sidebar = () => {
   });
   const { attentionCount, busyCount } = useNotificationCount();
   const sessionsBadge = attentionCount + busyCount;
+  const { orphans: orphanTmuxSessions } = useOrphanTmuxSessions();
+  const orphanCount = orphanTmuxSessions.length;
   const selectWorkspace = useSelectWorkspace();
   const { items: sidebarItems } = useSidebarItems();
   const activeWebviewId = useWebviewStore((s) => s.activeId);
@@ -116,6 +120,7 @@ const Sidebar = () => {
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
   const [fadingOutIds, setFadingOutIds] = useState<Set<string>>(new Set());
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [tabDropWorkspaceId, setTabDropWorkspaceId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<{
     position: number;
     groupId: string | null;
@@ -260,6 +265,12 @@ const Sidebar = () => {
     [],
   );
 
+  const isTabDragEvent = useCallback(
+    (e: React.DragEvent) =>
+      dragIndex === null && Array.from(e.dataTransfer.types).includes('text/tab-id'),
+    [dragIndex],
+  );
+
   const handleDragStart = useCallback((e: React.DragEvent, index: number) => {
     setDragIndex(index);
     e.dataTransfer.effectAllowed = 'move';
@@ -395,8 +406,37 @@ const Sidebar = () => {
         draggable
         onDragStart={(e) => handleDragStart(e, flatIdx)}
         onDragEnd={handleDragEnd}
-        onDragOver={(e) => handleWsDragOver(e, flatIdx, ws.groupId ?? null)}
-        onDrop={handleWsDrop}
+        onDragOver={(e) => {
+          if (dragIndex !== null) {
+            handleWsDragOver(e, flatIdx, ws.groupId ?? null);
+            return;
+          }
+          if (isTabDragEvent(e) && ws.id !== activeWorkspaceId) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            if (tabDropWorkspaceId !== ws.id) setTabDropWorkspaceId(ws.id);
+          }
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node) && tabDropWorkspaceId === ws.id) {
+            setTabDropWorkspaceId(null);
+          }
+        }}
+        onDrop={(e) => {
+          if (isTabDragEvent(e)) {
+            e.preventDefault();
+            e.stopPropagation();
+            setTabDropWorkspaceId(null);
+            const tabId = e.dataTransfer.getData('text/tab-id');
+            const fromPaneId = e.dataTransfer.getData('text/pane-id');
+            const fromWsId = e.dataTransfer.getData('text/workspace-id') || activeWorkspaceId;
+            if (tabId && fromPaneId && ws.id !== fromWsId) {
+              void useLayoutStore.getState().moveTabToWorkspace(tabId, fromPaneId, ws.id);
+            }
+            return;
+          }
+          handleWsDrop(e);
+        }}
         style={{
           opacity: fadingOutIds.has(ws.id) ? 0 : undefined,
           transition: 'opacity 150ms ease-out',
@@ -408,6 +448,7 @@ const Sidebar = () => {
           workspace={ws}
           isActive={ws.id === activeWorkspaceId && router.pathname === '/' && !activeWebviewId}
           isDeleting={deletingIds.has(ws.id)}
+          isTabDropTarget={tabDropWorkspaceId === ws.id}
           shortcutLabel={flatIdx < 8 ? `⌘${flatIdx + 1}` : flatIdx === workspaces.length - 1 ? '⌘9' : undefined}
           showShortcut={showShortcuts}
           tabs={workspaceTabs[ws.id]}
@@ -495,6 +536,14 @@ const Sidebar = () => {
                 {sessionsBadge > 0 && (
                   <span className="ml-1 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded bg-[var(--ui-coral)] px-0.5 text-[9px] font-medium leading-none text-white">
                     {sessionsBadge}
+                  </span>
+                )}
+                {orphanCount > 0 && (
+                  <span
+                    className="ml-1 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded bg-ui-amber px-0.5 text-[9px] font-medium leading-none text-black"
+                    title={t('orphanBadgeTooltip', { count: orphanCount })}
+                  >
+                    {orphanCount}
                   </span>
                 )}
                 {sidebarTab !== 'sessions' && (

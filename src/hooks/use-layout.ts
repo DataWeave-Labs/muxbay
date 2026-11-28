@@ -8,6 +8,7 @@ import type { IDiffSettings, ILayoutData, ITab, IPaneNode, TPanelType } from '@/
 import { clearInputDraft } from '@/hooks/use-web-input';
 import useTabStore from '@/hooks/use-tab-store';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
+import useWorkspaceLayoutStore from '@/hooks/use-workspace-layout-store';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import { resolveTabNameForPanelTypeChange } from '@/lib/tab-name';
 import {
@@ -79,6 +80,27 @@ const saveSessionActiveState = (wsId: string, layout: ILayoutData) => {
   } catch { /* */ }
 };
 
+export interface ICreateTabWorktreeInput {
+  branchName: string;
+  baseBranch: string;
+  useExistingBranch?: boolean;
+}
+
+export interface ICreateTabOptions {
+  name?: string;
+  command?: string;
+  resumeSessionId?: string;
+  worktree?: ICreateTabWorktreeInput;
+  initialPrompt?: string;
+  profileId?: string;
+}
+
+export interface IDeleteTabOptions {
+  removeWorktree?: boolean;
+  forceRemoveWorktree?: boolean;
+  deleteWorktreeBranch?: boolean;
+}
+
 interface ILayoutState {
   layout: ILayoutData | null;
   isLoading: boolean;
@@ -98,8 +120,9 @@ interface ILayoutState {
   focusPane: (paneId: string) => void;
   updateRatio: (path: number[], ratio: number) => void;
   moveTab: (tabId: string, fromPaneId: string, toPaneId: string, toIndex: number) => void;
-  createTabInPane: (paneId: string, panelType?: TPanelType, command?: string, resumeSessionId?: string) => Promise<ITab | null>;
-  deleteTabInPane: (paneId: string, tabId: string) => Promise<void>;
+  moveTabToWorkspace: (tabId: string, fromPaneId: string, targetWorkspaceId: string) => Promise<boolean>;
+  createTabInPane: (paneId: string, panelType?: TPanelType, command?: string, resumeSessionId?: string, extra?: Omit<ICreateTabOptions, 'command' | 'resumeSessionId'>) => Promise<ITab | null>;
+  deleteTabInPane: (paneId: string, tabId: string, options?: IDeleteTabOptions) => Promise<void>;
   restartTabInPane: (paneId: string, tabId: string, command?: string) => Promise<boolean>;
   switchTabInPane: (paneId: string, tabId: string) => void;
   renameTabInPane: (paneId: string, tabId: string, name: string) => Promise<void>;
@@ -443,7 +466,45 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
     }).catch(() => get().fetchLayout(undefined, false));
   },
 
-  createTabInPane: async (paneId, explicitPanelType?, command?, resumeSessionId?) => {
+  moveTabToWorkspace: async (tabId, fromPaneId, targetWorkspaceId) => {
+    const { layout, workspaceId } = get();
+    if (!layout || !workspaceId || targetWorkspaceId === workspaceId) return false;
+
+    try {
+      const res = await fetch(
+        wsQuery(`/api/layout/pane/${fromPaneId}/tabs/${tabId}/move-workspace`, workspaceId),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetWorkspaceId }),
+        },
+      );
+      if (!res.ok) {
+        toast.error(t('terminal', 'tabMoveFailed'));
+        return false;
+      }
+      const data = await res.json() as { fromLayout: ILayoutData; toLayout: ILayoutData; tab: ITab };
+      applyLayoutPreserveFocus(set, get, data.fromLayout);
+      useWorkspaceLayoutStore.getState().setLayout(workspaceId, data.fromLayout);
+      useWorkspaceLayoutStore.getState().setLayout(targetWorkspaceId, data.toLayout);
+      useTabStore.getState().setWorkspaceId(tabId, targetWorkspaceId);
+
+      const targetWs = useWorkspaceStore.getState().workspaces.find((w) => w.id === targetWorkspaceId);
+      const workspaceName = targetWs?.name || targetWorkspaceId;
+      toast.success(t('terminal', 'tabMovedToWorkspace').replace('{workspace}', workspaceName), {
+        action: {
+          label: t('terminal', 'switchAction'),
+          onClick: () => useWorkspaceStore.getState().switchWorkspace(targetWorkspaceId),
+        },
+      });
+      return true;
+    } catch {
+      toast.error(t('terminal', 'tabMoveFailed'));
+      return false;
+    }
+  },
+
+  createTabInPane: async (paneId, explicitPanelType?, command?, resumeSessionId?, extra?) => {
     const { layout, workspaceId } = get();
     try {
       let panelType: TPanelType | undefined = explicitPanelType;
@@ -454,16 +515,28 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
       }
 
       let cwd: string | undefined;
-      if (panelType !== 'web-browser' && activeTab) {
+      if (panelType !== 'web-browser' && activeTab && !extra?.worktree) {
         cwd = useTabMetadataStore.getState().metadata[activeTab.id]?.cwd;
       }
 
       const res = await fetch(wsQuery(`/api/layout/pane/${paneId}/tabs`, workspaceId), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cwd, panelType, command, resumeSessionId }),
+        body: JSON.stringify({
+          name: extra?.name,
+          cwd,
+          panelType,
+          command,
+          resumeSessionId,
+          worktree: extra?.worktree,
+          initialPrompt: extra?.initialPrompt,
+          profileId: extra?.profileId,
+        }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null) as { message?: string } | null;
+        throw new Error(errBody?.message || '');
+      }
       const newTab: ITab = await res.json();
 
       if (command || resumeSessionId) {
@@ -478,13 +551,14 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
 
       get().fetchLayout();
       return newTab;
-    } catch {
-      toast.error(t('terminal', 'tabCreateFailed'));
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : t('terminal', 'tabCreateFailed');
+      toast.error(msg);
       return null;
     }
   },
 
-  deleteTabInPane: async (paneId, tabId) => {
+  deleteTabInPane: async (paneId, tabId, options) => {
     clearInputDraft(tabId);
     useTabStore.getState().cancelTab(tabId);
 
@@ -502,10 +576,22 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
     });
 
     const { workspaceId } = get();
+    const params = new URLSearchParams();
+    if (options?.removeWorktree) params.set('removeWorktree', 'true');
+    if (options?.forceRemoveWorktree) params.set('force', 'true');
+    if (options?.deleteWorktreeBranch) params.set('deleteBranch', 'true');
+    const queryStr = params.toString();
+    const baseUrl = `/api/layout/pane/${paneId}/tabs/${tabId}${queryStr ? `?${queryStr}` : ''}`;
+
     try {
-      const res = await fetch(wsQuery(`/api/layout/pane/${paneId}/tabs/${tabId}`, workspaceId), { method: 'DELETE' });
+      const res = await fetch(wsQuery(baseUrl, workspaceId), { method: 'DELETE' });
       if (!res.ok && res.status !== 404) {
-        toast.error(t('terminal', 'tabDeleteError'));
+        const errBody = await res.json().catch(() => null) as { error?: string; message?: string } | null;
+        if (res.status === 409 && errBody?.error === 'worktree-dirty') {
+          toast.error(t('terminal', 'worktree.dirtyRemoveFailed'));
+        } else {
+          toast.error(errBody?.message || t('terminal', 'tabDeleteError'));
+        }
         await get().fetchLayout();
       }
     } catch {
@@ -888,6 +974,7 @@ const useLayout = ({ workspaceId, onFetchError }: { workspaceId: string | null; 
     focusPane: s.focusPane,
     updateRatio: s.updateRatio,
     moveTab: s.moveTab,
+    moveTabToWorkspace: s.moveTabToWorkspace,
     createTabInPane: s.createTabInPane,
     deleteTabInPane: s.deleteTabInPane,
     restartTabInPane: s.restartTabInPane,

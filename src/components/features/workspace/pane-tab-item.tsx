@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { X, Globe, GitCompareArrows, History, Pencil, FileText } from 'lucide-react';
+import { X, Globe, GitCompareArrows, History, Pencil, FileText, GitBranch, FolderInput, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
@@ -12,9 +13,13 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
+import { copyToClipboard } from '@/lib/clipboard';
 import type { ITab } from '@/types/terminal';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 
@@ -27,10 +32,12 @@ interface IPaneTabItemProps {
   currentProcess?: string;
   tabCount: number;
   modeSwitcher?: ReactNode;
+  otherWorkspaces?: Array<{ id: string; name: string }>;
   onSwitch: () => void;
   onDelete: () => void;
   onCloseOtherTabs?: () => void;
   onCopyOutput?: () => void;
+  onMoveToWorkspace?: (targetWorkspaceId: string) => void;
   onRename: (name: string) => void;
   onFocusPane: () => void;
   onDragStart: (e: React.DragEvent) => void;
@@ -48,10 +55,12 @@ const PaneTabItem = ({
   currentProcess,
   tabCount,
   modeSwitcher,
+  otherWorkspaces,
   onSwitch,
   onDelete,
   onCloseOtherTabs,
   onCopyOutput,
+  onMoveToWorkspace,
   onRename,
   onFocusPane,
   onDragStart,
@@ -166,6 +175,14 @@ const PaneTabItem = ({
             >
               {displayName}
             </span>
+            {tab.worktree && (
+              <span
+                className="shrink-0"
+                title={`${tab.worktree.branch} (${tab.worktree.baseBranch}) — ${tab.worktree.path}`}
+              >
+                <GitBranch className="h-3 w-3 text-ui-purple" aria-label={tab.worktree.branch} />
+              </span>
+            )}
             {isActive && modeSwitcher}
           </>
         )}
@@ -199,6 +216,33 @@ const PaneTabItem = ({
             <FileText />
             <span>{t('contextCopyOutput')}</span>
           </ContextMenuItem>
+        )}
+        {tab.worktree && (
+          <ContextMenuItem
+            onClick={() => {
+              void copyToClipboard(tab.worktree!.path).then((ok) => {
+                if (ok) toast.success(t('worktree.pathCopied'));
+              });
+            }}
+          >
+            <Copy />
+            <span>{t('worktree.copyPath')}</span>
+          </ContextMenuItem>
+        )}
+        {otherWorkspaces && otherWorkspaces.length > 0 && onMoveToWorkspace && (
+          <ContextMenuSub>
+            <ContextMenuSubTrigger>
+              <FolderInput />
+              <span>{t('moveToWorkspace')}</span>
+            </ContextMenuSubTrigger>
+            <ContextMenuSubContent>
+              {otherWorkspaces.map((ws) => (
+                <ContextMenuItem key={ws.id} onClick={() => onMoveToWorkspace(ws.id)}>
+                  <span className="truncate">{ws.name}</span>
+                </ContextMenuItem>
+              ))}
+            </ContextMenuSubContent>
+          </ContextMenuSub>
         )}
         <ContextMenuSeparator />
         <ContextMenuItem onClick={onDelete}>

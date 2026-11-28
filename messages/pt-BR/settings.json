@@ -12,7 +12,8 @@
     "sidebarItems": "Barra Lateral",
     "agent": "Agente",
     "notification": "Notificacao",
-    "system": "Sistema"
+    "system": "Sistema",
+    "cliProfiles": "CLI Profiles"
   },
   "general": {
     "theme": "Tema",
@@ -273,5 +274,43 @@
     "deleteCancel": "Cancelar",
     "deleteConfirm": "Excluir"
   },
-  "saveFailed": "Falha ao salvar configurações"
+  "saveFailed": "Falha ao salvar configurações",
+  "cliProfiles": {
+    "title": "CLI Profiles",
+    "description": "Define named profiles (agent + extra flags or custom CLI command) with optional default prompt and worktree mode.",
+    "addButton": "Add profile",
+    "addProfile": "New CLI Profile",
+    "editProfile": "Edit Profile",
+    "deleteTitle": "Delete profile",
+    "deleteDescription": "Delete this CLI profile? Existing tabs will not be affected.",
+    "empty": "No CLI profiles configured yet.",
+    "worktreeBadge": "Worktree",
+    "worktreeBadgeTitle": "Defaults to isolated Git worktree",
+    "nameLabel": "Profile name",
+    "namePlaceholder": "e.g. Gemini High, Codex YOLO, Aider…",
+    "providerLabel": "Base agent / mode",
+    "providers": {
+      "claude": "Claude",
+      "codex": "Codex",
+      "agy": "Gemini (agy)",
+      "pi": "Pi",
+      "omp": "Omp",
+      "custom": "Custom CLI command"
+    },
+    "commandLabel": "Full command",
+    "extraFlagsLabel": "Extra flags (optional)",
+    "commandHint": "Enter the exact single-line shell command to run inside a terminal tab.",
+    "extraFlagsHint": "Extra arguments appended to the selected agent launch command.",
+    "commandPlaceholder": "e.g. opencode --model anthropic/claude-sonnet-4",
+    "extraFlagsPlaceholder": "e.g. --model opus --verbose",
+    "defaultPromptLabel": "Default initial prompt (optional)",
+    "defaultPromptPlaceholder": "Prompt sent automatically once the session is ready…",
+    "defaultWorktreeLabel": "Open in an isolated Git worktree by default",
+    "errors": {
+      "nameRequired": "Enter a profile name (1 to 60 characters).",
+      "nameTooLong": "Profile name must be 60 characters or fewer.",
+      "commandRequired": "Enter a command for a custom CLI profile.",
+      "commandNewline": "Command must fit on a single line."
+    }
+  }
 }

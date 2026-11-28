@@ -19,5 +19,16 @@
   "showMore": "{count} de plus",
   "showLess": "Réduire",
   "toastCompleteTitle": "Tâche terminée",
-  "openTab": "Ouvrir"
+  "openTab": "Ouvrir",
+  "orphanSection": "Tmux orphelins ({count})",
+  "refreshOrphans": "Actualiser les sessions tmux",
+  "cleanAllOrphans": "Tout nettoyer",
+  "cleanOrphansTitle": "Supprimer tous les tmux orphelins ?",
+  "cleanOrphansDescription": "Cela va terminer définitivement {count} session(s) tmux qui ne sont rattachées à aucun onglet.",
+  "attachOrphan": "Rattacher",
+  "killOrphan": "Tuer",
+  "orphanKilled": "Session tmux orpheline terminée",
+  "orphansCleaned": "{count} session(s) orpheline(s) supprimée(s)",
+  "orphanAttached": "Session tmux rattachée à l’espace courant",
+  "orphanActionFailed": "L’action sur la session tmux a échoué"
 }

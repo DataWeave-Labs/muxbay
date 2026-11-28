@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import Spinner from '@/components/ui/spinner';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import useLayout, { collectPanes } from '@/hooks/use-layout';
+import useLayout, { collectPanes, type ICreateTabOptions } from '@/hooks/use-layout';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import type { ITabMetadata } from '@/hooks/use-tab-metadata-store';
@@ -191,9 +191,9 @@ const MobileTerminalPage = () => {
     setNewTabDialogOpen(true);
   }, []);
 
-  const handleCreateTab = useCallback(async (panelType?: TPanelType, options?: { command?: string; resumeSessionId?: string }) => {
+  const handleCreateTab = useCallback(async (panelType?: TPanelType, options?: ICreateTabOptions) => {
     if (!currentPane) return;
-    let cmd: string | undefined;
+    let cmd: string | undefined = options?.command;
     if (options?.command === 'claude-new') {
       if (!await ensureAgentInstalled('claude')) return;
       cmd = buildClaudeLaunchCommand({
@@ -225,7 +225,18 @@ const MobileTerminalPage = () => {
         return;
       }
     }
-    const newTab = await layout.createTabInPane(currentPane.id, panelType, cmd, options?.resumeSessionId);
+    const newTab = await layout.createTabInPane(
+      currentPane.id,
+      panelType,
+      cmd,
+      options?.resumeSessionId,
+      {
+        name: options?.name,
+        worktree: options?.worktree,
+        initialPrompt: options?.initialPrompt,
+        profileId: options?.profileId,
+      },
+    );
     if (newTab) {
       useTabStore.getState().initTab(newTab.id, { panelType, workspaceId: activeWorkspaceId ?? '' });
       if (cmd || options?.resumeSessionId) {
@@ -351,6 +362,8 @@ const MobileTerminalPage = () => {
       <MobileNewTabDialog
         open={newTabDialogOpen}
         onOpenChange={setNewTabDialogOpen}
+        workspaceId={activeWorkspaceId}
+        ensureAgentInstalled={ensureAgentInstalled}
         onCreateTab={handleCreateTab}
       />
 

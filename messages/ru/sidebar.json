@@ -16,5 +16,7 @@
   "removeFromGroup": "Убрать из группы",
   "ungrouped": "Без группы",
   "defaultGroupName": "Новая группа",
-  "emptyGroup": "(пусто)"
+  "emptyGroup": "(пусто)",
+  "dropTabHere": "Drop tab here",
+  "orphanBadgeTooltip": "{count} orphan tmux session(s)"
 }

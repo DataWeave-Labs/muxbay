@@ -16,5 +16,7 @@
   "removeFromGroup": "从分组中移除",
   "ungrouped": "未分组",
   "defaultGroupName": "新建分组",
-  "emptyGroup": "（空）"
+  "emptyGroup": "（空）",
+  "dropTabHere": "Drop tab here",
+  "orphanBadgeTooltip": "{count} orphan tmux session(s)"
 }

@@ -13,7 +13,9 @@ import type {
   ITokenBreakdown,
 } from '@/types/stats';
 
-const CACHE_VERSION = 3;
+import { isToolResultOnlyUserEntry, toLocalDateKey } from './entry-utils';
+
+const CACHE_VERSION = 4;
 const CACHE_DIR = path.join(os.homedir(), '.purplemux', 'stats');
 const CACHE_PATH = path.join(CACHE_DIR, 'cache.json');
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
@@ -76,10 +78,10 @@ export const collectJsonlFiles = async (): Promise<string[]> => {
 const parseDaysFromFile = async (
   filePath: string,
   targetDates: Set<string>,
+  countedUsageIds: Set<string>,
 ): Promise<Map<string, IStatsDailyData>> => {
   const days = new Map<string, IStatsDailyData>();
   const sessionsByDay = new Map<string, Map<string, { start: string; end: string; messages: number }>>();
-  const countedUsageIds = new Set<string>();
 
   try {
     const stream = createReadStream(filePath, { encoding: 'utf-8' });
@@ -92,8 +94,8 @@ const parseDaysFromFile = async (
         const timestamp = String(entry.timestamp ?? '');
         if (!timestamp) continue;
 
-        const date = timestamp.slice(0, 10);
-        if (!targetDates.has(date)) continue;
+        const date = toLocalDateKey(timestamp);
+        if (!date || !targetDates.has(date)) continue;
 
         const type = String(entry.type ?? '');
         if (type !== 'user' && type !== 'assistant') continue;
@@ -111,17 +113,20 @@ const parseDaysFromFile = async (
         const daySessions = sessionsByDay.get(date)!;
 
         if (type === 'user') {
-          day.messageCount++;
-          day.hourCounts[hour] = (day.hourCounts[hour] ?? 0) + 1;
+          const isRealUserMessage = !isToolResultOnlyUserEntry(entry);
+          if (isRealUserMessage) {
+            day.messageCount++;
+            day.hourCounts[hour] = (day.hourCounts[hour] ?? 0) + 1;
+          }
 
           if (sessionId) {
             const sess = daySessions.get(sessionId);
             if (sess) {
-              sess.messages++;
+              if (isRealUserMessage) sess.messages++;
               if (timestamp > sess.end) sess.end = timestamp;
               if (timestamp < sess.start) sess.start = timestamp;
             } else {
-              daySessions.set(sessionId, { start: timestamp, end: timestamp, messages: 1 });
+              daySessions.set(sessionId, { start: timestamp, end: timestamp, messages: isRealUserMessage ? 1 : 0 });
             }
           }
         }
@@ -283,7 +288,7 @@ const findFirstDateFromFile = async (filePath: string): Promise<string | null> =
       try {
         const entry = JSON.parse(line) as Record<string, unknown>;
         const ts = String(entry.timestamp ?? '');
-        if (ts) return ts.slice(0, 10);
+        if (ts) return toLocalDateKey(ts);
       } catch {
         // skip
       }
@@ -310,7 +315,8 @@ const computeMissingDays = async (targetDates: Set<string>): Promise<Map<string,
   if (targetDates.size === 0) return new Map();
 
   const files = await collectJsonlFiles();
-  const tasks = files.map((f) => () => parseDaysFromFile(f, targetDates));
+  const countedUsageIds = new Set<string>();
+  const tasks = files.map((f) => () => parseDaysFromFile(f, targetDates, countedUsageIds));
   const allResults = await runWithConcurrency(tasks, CONCURRENCY_LIMIT);
 
   const merged = new Map<string, IStatsDailyData>();

@@ -19,5 +19,16 @@
   "showMore": "{count} weitere",
   "showLess": "Weniger",
   "toastCompleteTitle": "Aufgabe abgeschlossen",
-  "openTab": "Öffnen"
+  "openTab": "Öffnen",
+  "orphanSection": "Orphan tmux ({count})",
+  "refreshOrphans": "Refresh tmux sessions",
+  "cleanAllOrphans": "Clean all",
+  "cleanOrphansTitle": "Kill all orphan tmux sessions?",
+  "cleanOrphansDescription": "This will permanently terminate {count} tmux session(s) with no attached terminal tab.",
+  "attachOrphan": "Attach",
+  "killOrphan": "Kill",
+  "orphanKilled": "Orphan tmux session terminated",
+  "orphansCleaned": "Cleaned {count} orphan tmux session(s)",
+  "orphanAttached": "Orphan tmux session attached to workspace",
+  "orphanActionFailed": "Tmux session action failed"
 }

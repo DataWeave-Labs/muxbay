@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { useLayoutStore } from '@/hooks/use-layout';
 import type { ITab } from '@/types/terminal';
 
 interface IUseTabDragOptions {
@@ -89,9 +90,11 @@ const useTabDrag = ({ paneId, sortedTabs, onReorderTabs, onMoveTab }: IUseTabDra
   }, []);
 
   const startDrag = useCallback((e: React.DragEvent, tabId: string) => {
+    const wsId = useLayoutStore.getState().workspaceId;
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/tab-id', tabId);
     e.dataTransfer.setData('text/pane-id', paneId);
+    if (wsId) e.dataTransfer.setData('text/workspace-id', wsId);
     e.dataTransfer.setData(`application/x-pane/${paneId}`, '');
 
     const ghost = e.currentTarget.cloneNode(true) as HTMLElement;

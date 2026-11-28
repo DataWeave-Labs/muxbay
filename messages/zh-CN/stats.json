@@ -49,9 +49,9 @@
   "hourSuffix": "时",
   "messageCount": "{count}条消息",
   "totalSessions": "总会话数",
-  "totalCost": "总费用",
-  "todayCost": "今日费用",
-  "thisMonthCost": "本月费用",
+  "totalCost": "Est. API Value",
+  "todayCost": "Est. API (Today)",
+  "thisMonthCost": "Est. API (Month)",
   "dailyActivityTrend": "每日活动趋势",
   "vsPreviousPeriod": "与上期对比",
   "projectAnalysis": "项目分析",
@@ -100,5 +100,6 @@
   "aggregatedChartTitle": "按供应商统计的每日 Token",
   "aggregatedChartA11y": "Claude 和 Codex 每日 Token 使用量堆叠图 (+ Gemini)",
   "aggregatedEmpty": "此期间没有会话",
-  "aggregatedAgyLabel": "Gemini"
+  "aggregatedAgyLabel": "Gemini",
+  "apiCostDisclaimer": "Estimated at public API rates (Claude/Codex only) — does not reflect flat-rate subscription billing (Claude Max/Pro, Gemini)."
 }

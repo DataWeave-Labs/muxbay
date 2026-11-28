@@ -49,9 +49,9 @@
   "hourSuffix": " Uhr",
   "messageCount": "{count} Nachrichten",
   "totalSessions": "Sitzungen gesamt",
-  "totalCost": "Gesamtkosten",
-  "todayCost": "Kosten heute",
-  "thisMonthCost": "Kosten diesen Monat",
+  "totalCost": "Est. API Value",
+  "todayCost": "Est. API (Today)",
+  "thisMonthCost": "Est. API (Month)",
   "dailyActivityTrend": "Täglicher Aktivitätstrend",
   "vsPreviousPeriod": "im Vergleich zum Vorzeitraum",
   "projectAnalysis": "Projektanalyse",
@@ -100,5 +100,6 @@
   "aggregatedChartTitle": "Tägliche Token nach Anbieter",
   "aggregatedChartA11y": "Tägliches Token-Nutzungsdiagramm, Claude und Codex gestapelt (+ Gemini)",
   "aggregatedEmpty": "Keine Sitzungen in diesem Zeitraum",
-  "aggregatedAgyLabel": "Gemini"
+  "aggregatedAgyLabel": "Gemini",
+  "apiCostDisclaimer": "Estimated at public API rates (Claude/Codex only) — does not reflect flat-rate subscription billing (Claude Max/Pro, Gemini)."
 }

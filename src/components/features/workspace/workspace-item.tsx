@@ -22,6 +22,7 @@ interface IWorkspaceItemProps {
   workspace: IWorkspace;
   isActive: boolean;
   isDeleting: boolean;
+  isTabDropTarget?: boolean;
   shortcutLabel?: string;
   showShortcut: boolean;
   tabs?: ITab[];
@@ -34,6 +35,7 @@ const WorkspaceItem = ({
   workspace,
   isActive,
   isDeleting,
+  isTabDropTarget = false,
   shortcutLabel,
   showShortcut,
   tabs,
@@ -94,6 +96,7 @@ const WorkspaceItem = ({
           isActive
             ? 'border-l-focus-indicator bg-accent text-foreground'
             : 'border-l-transparent text-muted-foreground hover:bg-sidebar-accent',
+          isTabDropTarget && 'ring-1 ring-inset ring-focus-indicator bg-accent-color/15 text-foreground',
         )}
         style={{
           opacity: isDeleting ? 0.5 : 1,
@@ -106,7 +109,12 @@ const WorkspaceItem = ({
         tabIndex={0}
         render={<div />}
       >
-        {shortcutLabel && (
+        {isTabDropTarget && (
+          <span className="absolute right-1.5 top-1.5 rounded bg-accent-color/20 px-1.5 py-0.5 text-[10px] font-medium leading-none text-foreground">
+            {ts('dropTabHere')}
+          </span>
+        )}
+        {shortcutLabel && !isTabDropTarget && (
           <span
             className={cn(
               'absolute right-1.5 top-1.5 rounded bg-muted px-1 py-0.5 text-[10px] font-medium leading-none text-muted-foreground transition-opacity duration-200',

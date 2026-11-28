@@ -11,7 +11,7 @@ import { findPane } from '@/lib/layout-tree';
 import useTerminal from '@/hooks/use-terminal';
 import useTerminalWebSocket from '@/hooks/use-terminal-websocket';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
-import { useLayoutStore } from '@/hooks/use-layout';
+import { useLayoutStore, type ICreateTabOptions } from '@/hooks/use-layout';
 import useConfigStore, { type TGitAskProvider } from '@/hooks/use-config-store';
 import useIsMobileDevice from '@/hooks/use-is-mobile-device';
 import { resolveLineHeight } from '@/lib/terminal-line-height';
@@ -29,6 +29,7 @@ import TerminalContainer from '@/components/features/workspace/terminal-containe
 import TerminalContextMenu from '@/components/features/workspace/terminal-context-menu';
 import { TerminalPasteDialog } from '@/components/features/workspace/terminal-paste-button';
 import CopyPaneDrawer from '@/components/features/workspace/copy-pane-drawer';
+import WorktreeCloseDialog from '@/components/features/workspace/worktree-close-dialog';
 import { readFromClipboard } from '@/lib/clipboard';
 import { pasteTerminalText } from '@/lib/terminal-input';
 import ClaudeCodePanel from '@/components/features/workspace/claude-code-panel';
@@ -453,6 +454,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
   const [pasteDialogOpen, setPasteDialogOpen] = useState(false);
   const [copyDrawerSession, setCopyDrawerSession] = useState<string | null>(null);
+  const [worktreeCloseTab, setWorktreeCloseTab] = useState<ITab | null>(null);
   const terminalConnectedRef = useRef(false);
 
   const handleRequestTerminalPaste = useCallback(async () => {
@@ -733,9 +735,20 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     [paneId, activeTabId, switchTabInPane],
   );
 
-  const handleCreateTab = useCallback(async (panelType?: TPanelType, options?: { command?: string; resumeSessionId?: string }) => {
+  const handleCreateTab = useCallback(async (panelType?: TPanelType, options?: ICreateTabOptions) => {
     setIsCreating(true);
-    const newTab = await createTabInPane(paneId, panelType, options?.command, options?.resumeSessionId);
+    const newTab = await createTabInPane(
+      paneId,
+      panelType,
+      options?.command,
+      options?.resumeSessionId,
+      {
+        name: options?.name,
+        worktree: options?.worktree,
+        initialPrompt: options?.initialPrompt,
+        profileId: options?.profileId,
+      },
+    );
     if (newTab) {
       useTabStore.getState().initTab(newTab.id, { panelType, workspaceId: layoutWsId ?? '' });
       if (options?.command || options?.resumeSessionId) {
@@ -745,7 +758,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       const currentTitle = currentTabId
         ? useTabMetadataStore.getState().metadata[currentTabId]?.title
         : null;
-      if (currentTitle && panelType !== 'web-browser' && panelType !== 'agent-sessions') {
+      if (currentTitle && panelType !== 'web-browser' && panelType !== 'agent-sessions' && !options?.worktree) {
         useTabMetadataStore.getState().setTitle(newTab.id, currentTitle);
       }
     }
@@ -755,6 +768,11 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const handleDeleteTab = useCallback(
     async (tabId: string) => {
       if (closingTabIdRef.current) return;
+      const targetTab = tabs.find((t) => t.id === tabId);
+      if (targetTab?.worktree) {
+        setWorktreeCloseTab(targetTab);
+        return;
+      }
       const isLastTab = tabs.length === 1;
       if (isLastTab && paneCount > 1) {
         closePane(paneId);
@@ -768,6 +786,21 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       }
     },
     [paneId, tabs, paneCount, deleteTabInPane, closePane],
+  );
+
+  const handleConfirmWorktreeClose = useCallback(
+    async (options: { removeWorktree: boolean; forceRemoveWorktree: boolean; deleteWorktreeBranch: boolean }) => {
+      const target = worktreeCloseTab;
+      if (!target || closingTabIdRef.current) return;
+      closingTabIdRef.current = target.id;
+      try {
+        await deleteTabInPane(paneId, target.id, options);
+      } finally {
+        closingTabIdRef.current = null;
+        setWorktreeCloseTab(null);
+      }
+    },
+    [deleteTabInPane, paneId, worktreeCloseTab],
   );
 
   const handleCloseOtherTabs = useCallback(
@@ -1419,6 +1452,9 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
         onDeleteTab={handleDeleteTab}
         onCloseOtherTabs={handleCloseOtherTabs}
         onCopyOutput={(sessionName) => setCopyDrawerSession(sessionName)}
+        onMoveTabToWorkspace={(tabId, targetWsId) => {
+          void useLayoutStore.getState().moveTabToWorkspace(tabId, paneId, targetWsId);
+        }}
         onRenameTab={handleRenameTab}
         onSwitchPanelType={handleSwitchPanelType}
         onReorderTabs={handleReorderTabs}
@@ -1756,6 +1792,13 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
             if (!open) setCopyDrawerSession(null);
           }}
           sessionName={copyDrawerSession}
+        />
+        <WorktreeCloseDialog
+          tab={worktreeCloseTab}
+          onOpenChange={(open) => {
+            if (!open) setWorktreeCloseTab(null);
+          }}
+          onConfirmClose={handleConfirmWorktreeClose}
         />
       </div>
     </div>

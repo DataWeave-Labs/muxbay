@@ -12,7 +12,8 @@
     "sidebarItems": "Barre latérale",
     "agent": "Agent",
     "notification": "Notification",
-    "system": "Système"
+    "system": "Système",
+    "cliProfiles": "Profils CLI"
   },
   "general": {
     "theme": "Thème",
@@ -273,5 +274,43 @@
     "deleteCancel": "Annuler",
     "deleteConfirm": "Supprimer"
   },
-  "saveFailed": "Impossible de sauvegarder les paramètres"
+  "saveFailed": "Impossible de sauvegarder les paramètres",
+  "cliProfiles": {
+    "title": "Profils CLI",
+    "description": "Définissez des profils nommés (agent + flags ou commande personnalisée) avec prompt initial et mode worktree optionnels.",
+    "addButton": "Ajouter un profil",
+    "addProfile": "Nouveau profil CLI",
+    "editProfile": "Modifier le profil",
+    "deleteTitle": "Supprimer le profil",
+    "deleteDescription": "Supprimer ce profil CLI ? Les onglets déjà ouverts ne sont pas affectés.",
+    "empty": "Aucun profil CLI configuré pour le moment.",
+    "worktreeBadge": "Worktree",
+    "worktreeBadgeTitle": "Propose un worktree Git isolé par défaut",
+    "nameLabel": "Nom du profil",
+    "namePlaceholder": "ex. Gemini High, Codex YOLO, Aider…",
+    "providerLabel": "Agent de base / mode",
+    "providers": {
+      "claude": "Claude",
+      "codex": "Codex",
+      "agy": "Gemini (agy)",
+      "pi": "Pi",
+      "omp": "Omp",
+      "custom": "Commande CLI personnalisée"
+    },
+    "commandLabel": "Commande complète",
+    "extraFlagsLabel": "Arguments supplémentaires (optionnel)",
+    "commandHint": "Saisissez la commande shell exacte à exécuter dans un onglet terminal (sans saut de ligne).",
+    "extraFlagsHint": "Arguments ajoutés à la commande de lancement de l’agent sélectionné.",
+    "commandPlaceholder": "ex. opencode --model anthropic/claude-sonnet-4",
+    "extraFlagsPlaceholder": "ex. --model opus --verbose",
+    "defaultPromptLabel": "Prompt initial par défaut (optionnel)",
+    "defaultPromptPlaceholder": "Consigne envoyée automatiquement au démarrage de la session…",
+    "defaultWorktreeLabel": "Ouvrir dans un worktree Git isolé par défaut",
+    "errors": {
+      "nameRequired": "Saisissez un nom de profil (1 à 60 caractères).",
+      "nameTooLong": "Le nom du profil ne doit pas dépasser 60 caractères.",
+      "commandRequired": "Saisissez la commande à exécuter pour un profil personnalisé.",
+      "commandNewline": "La commande doit tenir sur une seule ligne."
+    }
+  }
 }

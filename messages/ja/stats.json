@@ -49,9 +49,9 @@
   "hourSuffix": "時",
   "messageCount": "{count}メッセージ",
   "totalSessions": "総セッション数",
-  "totalCost": "総コスト",
-  "todayCost": "本日のコスト",
-  "thisMonthCost": "今月のコスト",
+  "totalCost": "Est. API Value",
+  "todayCost": "Est. API (Today)",
+  "thisMonthCost": "Est. API (Month)",
   "dailyActivityTrend": "日別アクティビティ推移",
   "vsPreviousPeriod": "前期比",
   "projectAnalysis": "プロジェクト分析",
@@ -100,5 +100,6 @@
   "aggregatedChartTitle": "プロバイダ別 日次トークン",
   "aggregatedChartA11y": "ClaudeとCodexの日次トークン使用量積み上げチャート (+ Gemini)",
   "aggregatedEmpty": "この期間にセッションがありません",
-  "aggregatedAgyLabel": "Gemini"
+  "aggregatedAgyLabel": "Gemini",
+  "apiCostDisclaimer": "Estimated at public API rates (Claude/Codex only) — does not reflect flat-rate subscription billing (Claude Max/Pro, Gemini)."
 }

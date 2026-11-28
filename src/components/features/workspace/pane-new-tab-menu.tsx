@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { History, Plus, Globe } from 'lucide-react';
+import { History, Plus, Globe, GitBranch, GitBranchPlus } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
@@ -12,7 +12,11 @@ import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { TPanelType } from '@/types/terminal';
-import { useLayoutStore } from '@/hooks/use-layout';
+import { useLayoutStore, type ICreateTabOptions } from '@/hooks/use-layout';
+import useCliProfiles from '@/hooks/use-cli-profiles';
+import { renderProfileProviderIcon } from '@/components/features/settings/cli-profiles-settings';
+import LaunchSessionDialog, { resolveBaseLaunchCommand } from '@/components/features/workspace/launch-session-dialog';
+import { panelTypeForBaseProvider, resolveProfileLaunchCommand, type ICliProfile } from '@/lib/cli-profiles-utils';
 import useIsMobile from '@/hooks/use-is-mobile';
 import useIsMac from '@/hooks/use-is-mac';
 import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
@@ -28,7 +32,7 @@ interface IPaneNewTabMenuProps {
   paneId: string;
   isCreating: boolean;
   activePanelType?: TPanelType;
-  onCreateTab: (panelType?: TPanelType, options?: { command?: string; resumeSessionId?: string }) => void;
+  onCreateTab: (panelType?: TPanelType, options?: ICreateTabOptions) => void | Promise<void>;
 }
 
 const useCodexI18n = () => {
@@ -67,24 +71,43 @@ const PaneNewTabMenu = ({ paneId, isCreating, activePanelType, onCreateTab }: IP
   const isMac = useIsMac();
   const mod = isMac ? '⌘' : 'Ctrl+';
   const [open, setOpen] = useState(false);
+  const [launchDialogOpen, setLaunchDialogOpen] = useState(false);
+  const [launchInitialProfileId, setLaunchInitialProfileId] = useState<string | null>(null);
   const isMobile = useIsMobile();
   const wsId = useLayoutStore((s) => s.workspaceId);
   const codexI18n = useCodexI18n();
   const { ensureAgentInstalled, installDialogs } = useAgentInstallCheck();
+  const { enabledProfiles } = useCliProfiles();
 
-  const menuItems = useMemo(() => {
-    const all = [
-      { key: 'claude', type: 'claude-code' as const, icon: <ClaudeCodeIcon className="h-3.5 w-3.5" />, label: t('claudeNewConversation'), startAgent: 'claude' as const },
-      { key: 'codex', type: 'codex-cli' as const, icon: <OpenAIIcon className="h-3.5 w-3.5" />, label: t('codexNewConversation'), startAgent: 'codex' as const },
-      { key: 'pi', type: 'pi-cli' as const, icon: <PiIcon className="h-3.5 w-3.5" />, label: 'Pi', startAgent: 'pi' as const },
-      { key: 'omp', type: 'omp-cli' as const, icon: <PiIcon className="h-3.5 w-3.5" />, label: 'Omp', startAgent: 'omp' as const },
-      { key: 'agy', type: 'agy-cli' as const, icon: <GeminiIcon className="h-3.5 w-3.5" />, label: 'Gemini (agy)', startAgent: 'agy' as const },
-      { key: 'agent-sessions', type: 'agent-sessions' as const, icon: <History className="h-3.5 w-3.5 text-muted-foreground" />, label: t('sessionList') },
-      { key: 'terminal', type: 'terminal' as const, icon: <ProcessIcon className="h-3.5 w-3.5 text-muted-foreground" />, label: 'Terminal' },
-      { key: 'web-browser', type: 'web-browser' as const, icon: <Globe className="h-3.5 w-3.5 text-muted-foreground" />, label: 'Web Browser' },
+  type TMenuEntry =
+    | { key: string; kind: 'launch-dialog'; icon: React.ReactNode; label: string }
+    | { key: string; kind: 'builtin-agent'; type: TPanelType; icon: React.ReactNode; label: string; startAgent: 'claude' | 'codex' | 'pi' | 'omp' | 'agy' }
+    | { key: string; kind: 'builtin-panel'; type: TPanelType; icon: React.ReactNode; label: string }
+    | { key: string; kind: 'profile'; profile: ICliProfile; icon: React.ReactNode; label: string };
+
+  const menuItems = useMemo<TMenuEntry[]>(() => {
+    const base: TMenuEntry[] = [
+      { key: 'launch-dialog', kind: 'launch-dialog', icon: <GitBranchPlus className="h-3.5 w-3.5 text-ui-purple" />, label: t('launchSession.menuLabel') },
+      { key: 'claude', kind: 'builtin-agent', type: 'claude-code', icon: <ClaudeCodeIcon className="h-3.5 w-3.5" />, label: t('claudeNewConversation'), startAgent: 'claude' },
+      { key: 'codex', kind: 'builtin-agent', type: 'codex-cli', icon: <OpenAIIcon className="h-3.5 w-3.5" />, label: t('codexNewConversation'), startAgent: 'codex' },
+      { key: 'pi', kind: 'builtin-agent', type: 'pi-cli', icon: <PiIcon className="h-3.5 w-3.5" />, label: 'Pi', startAgent: 'pi' },
+      { key: 'omp', kind: 'builtin-agent', type: 'omp-cli', icon: <PiIcon className="h-3.5 w-3.5" />, label: 'Omp', startAgent: 'omp' },
+      { key: 'agy', kind: 'builtin-agent', type: 'agy-cli', icon: <GeminiIcon className="h-3.5 w-3.5" />, label: 'Gemini (agy)', startAgent: 'agy' },
+      { key: 'agent-sessions', kind: 'builtin-panel', type: 'agent-sessions', icon: <History className="h-3.5 w-3.5 text-muted-foreground" />, label: t('sessionList') },
+      { key: 'terminal', kind: 'builtin-panel', type: 'terminal', icon: <ProcessIcon className="h-3.5 w-3.5 text-muted-foreground" />, label: 'Terminal' },
+      ...(isMobile ? [] : [{ key: 'web-browser', kind: 'builtin-panel' as const, type: 'web-browser' as const, icon: <Globe className="h-3.5 w-3.5 text-muted-foreground" />, label: 'Web Browser' }]),
     ];
-    return isMobile ? all.filter((item) => item.key !== 'web-browser') : all;
-  }, [isMobile, t]);
+    for (const profile of enabledProfiles) {
+      base.push({
+        key: `profile:${profile.id}`,
+        kind: 'profile',
+        profile,
+        icon: renderProfileProviderIcon(profile.baseProvider, 'h-3.5 w-3.5'),
+        label: profile.name,
+      });
+    }
+    return base;
+  }, [enabledProfiles, isMobile, t]);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -182,17 +205,47 @@ const PaneNewTabMenu = ({ paneId, isCreating, activePanelType, onCreateTab }: IP
     void launchPiNewConversation();
   }, [ensureAgentInstalled, launchAgyNewConversation, launchCodexNewConversation, launchPiNewConversation, launchOmpNewConversation, onCreateTab, wsId]);
 
-  const handleOpenList = (item: typeof menuItems[number]) => {
+  const handleStartProfile = useCallback(async (profile: ICliProfile) => {
     setOpen(false);
-    onCreateTab(item.type);
-  };
+    if (profile.defaultWorktree) {
+      setLaunchInitialProfileId(profile.id);
+      setLaunchDialogOpen(true);
+      return;
+    }
+    try {
+      const baseCmd = profile.baseProvider === 'custom'
+        ? ''
+        : await resolveBaseLaunchCommand(profile.baseProvider, wsId, ensureAgentInstalled);
+      if (baseCmd === null) return;
+      const cmd = resolveProfileLaunchCommand(profile, baseCmd);
+      await onCreateTab(panelTypeForBaseProvider(profile.baseProvider), {
+        name: profile.name,
+        command: cmd || undefined,
+        initialPrompt: profile.defaultPrompt,
+        profileId: profile.id,
+      });
+    } catch {
+      toast.error(t('launchSession.errors.launchFailed'));
+    }
+  }, [ensureAgentInstalled, onCreateTab, t, wsId]);
 
-  const handleSelect = (item: typeof menuItems[number]) => {
-    if ('startAgent' in item && item.startAgent) {
+  const handleSelect = (item: TMenuEntry) => {
+    if (item.kind === 'launch-dialog') {
+      setOpen(false);
+      setLaunchInitialProfileId(null);
+      setLaunchDialogOpen(true);
+      return;
+    }
+    if (item.kind === 'profile') {
+      void handleStartProfile(item.profile);
+      return;
+    }
+    if (item.kind === 'builtin-agent') {
       void handleStartAgent(item.startAgent);
       return;
     }
-    handleOpenList(item);
+    setOpen(false);
+    void onCreateTab(item.type);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -235,27 +288,61 @@ const PaneNewTabMenu = ({ paneId, isCreating, activePanelType, onCreateTab }: IP
           <TooltipContent side="bottom">{t('newTabTooltip', { shortcut: `${mod}T` })}</TooltipContent>
         </Tooltip>
         <PopoverContent side="bottom" align="start" className="w-max min-w-52 max-w-[calc(100vw-1rem)] gap-0 p-0.5" onKeyDown={handleKeyDown}>
-          {menuItems.map((item, idx) => (
-            <div
-              key={item.key}
-              className={cn('flex rounded-sm', activeIndex === idx && 'bg-accent')}
-              onMouseEnter={() => setActiveIndex(idx)}
-            >
-              <button
-                ref={(el) => { itemRefs.current[idx] = el; }}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-2.5 py-2 text-xs text-foreground hover:bg-accent focus:outline-none"
-                onClick={() => void handleSelect(item)}
-              >
-                {item.icon}
-                <span className="min-w-0 flex-1 truncate text-left">
-                  {item.label}
-                </span>
-              </button>
-            </div>
-          ))}
+          {menuItems.map((item, idx) => {
+            const isFirstProfile = item.kind === 'profile' && menuItems[idx - 1]?.kind !== 'profile';
+            return (
+              <div key={item.key}>
+                {item.kind === 'builtin-agent' && menuItems[idx - 1]?.kind === 'launch-dialog' && (
+                  <div className="my-0.5 h-px bg-border" />
+                )}
+                {isFirstProfile && (
+                  <>
+                    <div className="my-0.5 h-px bg-border" />
+                    <div className="px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">
+                      {t('launchSession.profilesGroup')}
+                    </div>
+                  </>
+                )}
+                <div
+                  className={cn('flex rounded-sm', activeIndex === idx && 'bg-accent')}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                >
+                  <button
+                    ref={(el) => { itemRefs.current[idx] = el; }}
+                    className="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-2.5 py-2 text-xs text-foreground hover:bg-accent focus:outline-none"
+                    onClick={() => void handleSelect(item)}
+                  >
+                    {item.icon}
+                    <span className="min-w-0 flex-1 truncate text-left">
+                      {item.label}
+                    </span>
+                    {item.kind === 'profile' && item.profile.defaultWorktree && (
+                      <GitBranch className="h-3 w-3 shrink-0 text-ui-purple" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </PopoverContent>
       </Popover>
     </div>
+    <LaunchSessionDialog
+      open={launchDialogOpen}
+      onOpenChange={setLaunchDialogOpen}
+      workspaceId={wsId}
+      initialProfileId={launchInitialProfileId}
+      initialBuiltin={
+        activePanelType === 'codex-cli' ? 'codex'
+          : activePanelType === 'agy-cli' ? 'agy'
+            : activePanelType === 'pi-cli' ? 'pi'
+              : activePanelType === 'omp-cli' ? 'omp'
+                : activePanelType === 'terminal' ? 'terminal'
+                  : 'claude'
+      }
+      ensureAgentInstalled={ensureAgentInstalled}
+      onLaunch={onCreateTab}
+    />
     {installDialogs}
     </>
   );

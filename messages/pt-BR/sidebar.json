@@ -16,5 +16,7 @@
   "removeFromGroup": "Remover do grupo",
   "ungrouped": "Sem grupo",
   "defaultGroupName": "Novo grupo",
-  "emptyGroup": "(vazio)"
+  "emptyGroup": "(vazio)",
+  "dropTabHere": "Drop tab here",
+  "orphanBadgeTooltip": "{count} orphan tmux session(s)"
 }

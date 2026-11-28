@@ -16,5 +16,7 @@
   "removeFromGroup": "Retirer du groupe",
   "ungrouped": "Non groupé",
   "defaultGroupName": "Nouveau groupe",
-  "emptyGroup": "(vide)"
+  "emptyGroup": "(vide)",
+  "dropTabHere": "Déposer l’onglet ici",
+  "orphanBadgeTooltip": "{count} session(s) tmux orpheline(s)"
 }

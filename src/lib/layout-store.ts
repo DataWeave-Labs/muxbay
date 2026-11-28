@@ -2,7 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { nanoid } from 'nanoid';
-import { createSession, hasSession, killSession, resolveExistingDir, sendKeys, workspaceSessionName } from '@/lib/tmux';
+import { createSession, hasSession, killSession, renameSession, resolveExistingDir, sendKeys, workspaceSessionName } from '@/lib/tmux';
 import { broadcastSync } from '@/lib/sync-server';
 import { createLogger } from '@/lib/logger';
 import {
@@ -15,7 +15,7 @@ import {
   equalizeNode,
   isEqualized,
 } from '@/lib/layout-tree';
-import type { ITab, TLayoutNode, IPaneNode, ILayoutData, TPanelType, IDiffSettings } from '@/types/terminal';
+import type { ITab, ITabWorktree, TLayoutNode, IPaneNode, ILayoutData, TPanelType, IDiffSettings } from '@/types/terminal';
 import type { TCliState } from '@/types/timeline';
 import type { IAgentProvider } from '@/lib/providers/types';
 import { claudeProvider } from '@/lib/providers/claude';
@@ -23,6 +23,7 @@ import { defaultTabNameForPanelType, resolveTabNameForPanelTypeChange } from '@/
 import { getSessionCwd } from '@/lib/tmux';
 import { findSharedCodexSession, findSharedCodexSessionByNativeId } from '@/lib/providers/codex/shared-session';
 import { getWorkspaceById } from '@/lib/workspace-store';
+import { getWorktreeStatus, removeGitWorktree } from '@/lib/git-worktree';
 
 const log = createLogger('layout');
 
@@ -35,6 +36,7 @@ const BASE_DIR = path.join(os.homedir(), '.purplemux');
 interface ILayoutReconciler {
   reconcileWorkspaceTabs: (wsId: string, validTabIds: readonly string[]) => void;
   removeWorkspaceTabs: (wsId: string) => void;
+  moveTabToWorkspace?: (tabId: string, toWsId: string, newSessionName: string) => void;
 }
 
 const g = globalThis as unknown as {
@@ -166,16 +168,29 @@ export const clearLayoutCache = (wsId: string): void => {
 export { collectPanes, collectAllTabs, normalizeTree } from '@/lib/layout-tree';
 
 const syncWorkspaceDirectories = (wsId: string, root: TLayoutNode): void => {
-  const cwds = [...new Set(
-    collectAllTabs(root)
-      .map((t) => t.cwd)
-      .filter((c): c is string => !!c),
-  )];
-  if (cwds.length > 0) {
-    import('@/lib/workspace-store').then(({ updateWorkspaceDirectories }) => {
-      updateWorkspaceDirectories(wsId, cwds).catch(() => {});
-    }).catch(() => {});
-  }
+  const allTabs = collectAllTabs(root);
+  import('@/lib/workspace-store').then(async ({ getWorkspaceById: lookupWs, updateWorkspaceDirectories }) => {
+    const existingWs = await lookupWs(wsId).catch(() => undefined);
+    const ordered: string[] = [];
+    const seen = new Set<string>();
+    const pushDir = (dir?: string) => {
+      if (!dir || seen.has(dir)) return;
+      seen.add(dir);
+      ordered.push(dir);
+    };
+
+    // Preserve workspace primary root directory so worktrees or moved tabs never clobber it.
+    if (existingWs?.directories?.[0]) pushDir(existingWs.directories[0]);
+    for (const tab of allTabs) pushDir(tab.worktree?.repoRoot);
+    for (const tab of allTabs) {
+      if (!tab.worktree) pushDir(tab.cwd);
+    }
+    for (const tab of allTabs) pushDir(tab.cwd);
+
+    if (ordered.length > 0) {
+      await updateWorkspaceDirectories(wsId, ordered).catch(() => {});
+    }
+  }).catch(() => {});
 };
 
 const isAgentPanelType = (panelType: TPanelType | undefined): boolean =>
@@ -325,7 +340,21 @@ export const deletePane = async (
   }
 };
 
-export const addTabToPane = async (wsId: string, paneId: string, name?: string, cwd?: string, panelType?: string, command?: string, resumeSessionId?: string): Promise<ITab | null> =>
+export interface IAddTabExtraOptions {
+  worktree?: ITabWorktree;
+  profileId?: string;
+}
+
+export const addTabToPane = async (
+  wsId: string,
+  paneId: string,
+  name?: string,
+  cwd?: string,
+  panelType?: string,
+  command?: string,
+  resumeSessionId?: string,
+  extra?: IAddTabExtraOptions,
+): Promise<ITab | null> =>
   withLock(async () => {
     const filePath = resolveLayoutFile(wsId);
     const layout = await readLayoutFile(filePath);
@@ -341,10 +370,9 @@ export const addTabToPane = async (wsId: string, paneId: string, name?: string, 
       ? await findSharedCodexSessionByNativeId(resumeSessionId, cwd)
       : null;
     const sessionName = shared?.tmux_session_name || workspaceSessionName(wsId, paneId, tabId);
-    // Agent CLI tabs always launch inside the workspace root directory, never
-    // the arbitrary cwd of whichever tab happens to be active in the pane.
-    let resolvedCwd = cwd;
-    if (!isWebBrowser && isAgentCli) {
+    // Agent CLI tabs launch inside the workspace root directory unless explicitly scoped to a worktree.
+    let resolvedCwd = extra?.worktree ? extra.worktree.path : cwd;
+    if (!isWebBrowser && isAgentCli && !extra?.worktree) {
       try {
         const ws = await getWorkspaceById(wsId);
         const rootDir = ws?.directories?.[0];
@@ -362,7 +390,7 @@ export const addTabToPane = async (wsId: string, paneId: string, name?: string, 
 
     const nextOrder = pane.tabs.length > 0 ? Math.max(...pane.tabs.map((t) => t.order)) + 1 : 0;
     const defaultName = defaultTabNameForPanelType(panelType as ITab['panelType']);
-    const tabName = name?.trim() || defaultName;
+    const tabName = name?.trim() || extra?.worktree?.branch || defaultName;
     const tab: ITab = {
       id: tabId,
       sessionName,
@@ -370,6 +398,8 @@ export const addTabToPane = async (wsId: string, paneId: string, name?: string, 
       order: nextOrder,
       ...(resolvedCwd ? { cwd: resolvedCwd } : {}),
       ...(panelType ? { panelType: panelType as ITab['panelType'] } : {}),
+      ...(extra?.worktree ? { worktree: extra.worktree } : {}),
+      ...(extra?.profileId ? { profileId: extra.profileId } : {}),
       ...(shared ? { sharedSession: true, sharedNativeSessionId: shared.native_session_id } : {}),
       ...(shared?.native_session_id ? {
         agentState: {
@@ -385,12 +415,23 @@ export const addTabToPane = async (wsId: string, paneId: string, name?: string, 
     pane.activeTabId = tabId;
     layout.updatedAt = new Date().toISOString();
     await writeLayoutFile(layout, filePath);
-    syncWorkspaceDirectories(wsId,layout.root);
+    syncWorkspaceDirectories(wsId, layout.root);
 
     return tab;
   });
 
-export const removeTabFromPane = async (wsId: string, paneId: string, tabId: string): Promise<boolean> => {
+export interface IRemoveTabOptions {
+  removeWorktree?: boolean;
+  forceRemoveWorktree?: boolean;
+  deleteWorktreeBranch?: boolean;
+}
+
+export const removeTabFromPane = async (
+  wsId: string,
+  paneId: string,
+  tabId: string,
+  options?: IRemoveTabOptions,
+): Promise<boolean> => {
   const tabInfo = await withLock(async () => {
     const filePath = resolveLayoutFile(wsId);
     const layout = await readLayoutFile(filePath);
@@ -401,13 +442,41 @@ export const removeTabFromPane = async (wsId: string, paneId: string, tabId: str
 
     const tab = pane.tabs.find((t) => t.id === tabId);
     if (!tab) return null;
-    return { sessionName: tab.sessionName, panelType: tab.panelType, sharedSession: tab.sharedSession };
+    return {
+      sessionName: tab.sessionName,
+      panelType: tab.panelType,
+      sharedSession: tab.sharedSession,
+      worktree: tab.worktree,
+    };
   });
 
   if (!tabInfo) return false;
 
+  if (options?.removeWorktree && tabInfo.worktree && !options.forceRemoveWorktree) {
+    const wtStatus = await getWorktreeStatus(tabInfo.worktree.path);
+    if (wtStatus.exists && wtStatus.dirty) {
+      const err = new Error('Worktree has uncommitted changes') as Error & { code?: string };
+      err.code = 'worktree-dirty';
+      throw err;
+    }
+  }
+
+  try {
+    const { cancelInitialPromptDelivery } = await import('@/lib/initial-prompt-delivery');
+    cancelInitialPromptDelivery(tabId);
+  } catch {
+    // ignore
+  }
+
   if (tabInfo.panelType !== 'web-browser' && !tabInfo.sharedSession) {
     await killSession(tabInfo.sessionName);
+  }
+
+  if (options?.removeWorktree && tabInfo.worktree) {
+    await removeGitWorktree(tabInfo.worktree, {
+      force: options.forceRemoveWorktree,
+      deleteBranch: options.deleteWorktreeBranch,
+    });
   }
 
   return withLock(async () => {
@@ -839,6 +908,136 @@ export const moveTabBetweenPanes = async (
     return layout;
   });
 };
+
+export const moveTabBetweenWorkspaces = async (
+  fromWsId: string,
+  fromPaneId: string,
+  tabId: string,
+  toWsId: string,
+  toPaneId?: string,
+): Promise<{ fromLayout: ILayoutData; toLayout: ILayoutData; tab: ITab } | null> =>
+  withLock(async () => {
+    if (!fromWsId || !toWsId || fromWsId === toWsId) return null;
+
+    const fromFilePath = resolveLayoutFile(fromWsId);
+    const fromLayout = await readLayoutFile(fromFilePath);
+    if (!fromLayout) return null;
+
+    const toWs = await getWorkspaceById(toWsId);
+    if (!toWs) return null;
+
+    const fromPane = findPane(fromLayout.root, fromPaneId);
+    if (!fromPane) return null;
+    const tabIdx = fromPane.tabs.findIndex((t) => t.id === tabId);
+    if (tabIdx === -1) return null;
+
+    const toFilePath = resolveLayoutFile(toWsId);
+    let toLayout = await readLayoutFile(toFilePath);
+    if (!toLayout) {
+      toLayout = await createDefaultLayout(toWsId, toWs.directories[0] || os.homedir());
+    }
+
+    const toPane =
+      (toPaneId ? findPane(toLayout.root, toPaneId) : null)
+      ?? (toLayout.activePaneId ? findPane(toLayout.root, toLayout.activePaneId) : null)
+      ?? collectPanes(toLayout.root)[0];
+    if (!toPane) return null;
+
+    const [tab] = fromPane.tabs.splice(tabIdx, 1);
+    if (fromPane.activeTabId === tabId) {
+      fromPane.activeTabId = fromPane.tabs[0]?.id ?? null;
+    }
+    fromPane.tabs.forEach((t, i) => { t.order = i; });
+    if (fromPane.tabs.length === 0 && collectPanes(fromLayout.root).length > 1) {
+      removePaneWithFocus(fromLayout, fromPaneId);
+    }
+
+    const newSessionName =
+      !tab.sharedSession && tab.panelType !== 'web-browser'
+        ? workspaceSessionName(toWsId, toPane.id, tab.id)
+        : tab.sessionName;
+
+    if (newSessionName !== tab.sessionName && (await hasSession(tab.sessionName))) {
+      await renameSession(tab.sessionName, newSessionName);
+    }
+
+    tab.sessionName = newSessionName;
+    tab.order = toPane.tabs.length;
+    toPane.tabs.push(tab);
+    toPane.tabs.forEach((t, i) => { t.order = i; });
+    toPane.activeTabId = tab.id;
+    toLayout.activePaneId = toPane.id;
+
+    const now = new Date().toISOString();
+    fromLayout.updatedAt = now;
+    toLayout.updatedAt = now;
+
+    try {
+      const { cancelInitialPromptDelivery } = await import('@/lib/initial-prompt-delivery');
+      cancelInitialPromptDelivery(tab.id);
+    } catch {
+      // ignore
+    }
+
+    // Reassign status tracking BEFORE writeLayoutFile(fromLayout) triggers reconcileWorkspaceTabs(fromWsId).
+    g.__ptLayoutReconciler?.moveTabToWorkspace?.(tab.id, toWsId, newSessionName);
+
+    await writeLayoutFile(toLayout, toFilePath);
+    await writeLayoutFile(fromLayout, fromFilePath);
+
+    syncWorkspaceDirectories(fromWsId, fromLayout.root);
+    syncWorkspaceDirectories(toWsId, toLayout.root);
+
+    return { fromLayout, toLayout, tab };
+  });
+
+export const attachOrphanSessionToWorkspace = async (
+  sessionName: string,
+  targetWsId: string,
+): Promise<ITab | null> =>
+  withLock(async () => {
+    if (!sessionName || !targetWsId) return null;
+    if (!(await hasSession(sessionName))) return null;
+
+    const toWs = await getWorkspaceById(targetWsId);
+    if (!toWs) return null;
+
+    const filePath = resolveLayoutFile(targetWsId);
+    let layout = await readLayoutFile(filePath);
+    if (!layout) {
+      layout = await createDefaultLayout(targetWsId, toWs.directories[0] || os.homedir());
+    }
+
+    const toPane =
+      (layout.activePaneId ? findPane(layout.root, layout.activePaneId) : null)
+      ?? collectPanes(layout.root)[0];
+    if (!toPane) return null;
+
+    const tabId = generateTabId();
+    const newSessionName = workspaceSessionName(targetWsId, toPane.id, tabId);
+    const cwd = (await getSessionCwd(sessionName)) ?? undefined;
+
+    await renameSession(sessionName, newSessionName);
+
+    const tab: ITab = {
+      id: tabId,
+      sessionName: newSessionName,
+      name: '',
+      order: toPane.tabs.length,
+      ...(cwd ? { cwd } : {}),
+      panelType: 'terminal',
+    };
+
+    toPane.tabs.push(tab);
+    toPane.tabs.forEach((t, i) => { t.order = i; });
+    toPane.activeTabId = tabId;
+    layout.activePaneId = toPane.id;
+    layout.updatedAt = new Date().toISOString();
+
+    await writeLayoutFile(layout, filePath);
+    syncWorkspaceDirectories(targetWsId, layout.root);
+    return tab;
+  });
 
 export const patchTab = async (
   wsId: string,

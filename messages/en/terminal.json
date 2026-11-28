@@ -172,5 +172,52 @@
   "pasteDialogPlaceholderDesktop": "Press {shortcut} here to paste",
   "pasteDialogPlaceholderTouch": "Long-press here to paste",
   "pasteDialogPaste": "Paste",
-  "pasteDialogPasteAndSend": "Paste & Send"
+  "pasteDialogPasteAndSend": "Paste & Send",
+  "launchSession": {
+    "menuLabel": "Launch with prompt / worktree…",
+    "title": "Launch Session",
+    "description": "Pick an agent or CLI profile, an optional initial prompt, and an isolated Git worktree.",
+    "agentLabel": "Agent or CLI profile",
+    "manageProfiles": "Manage profiles",
+    "builtinGroup": "Built-in agents",
+    "profilesGroup": "CLI Profiles",
+    "promptLabel": "Initial prompt (optional)",
+    "promptPlaceholder": "Task to send once the session becomes ready… (⌘/Ctrl+Enter to launch)",
+    "worktreeLegend": "Git Isolation",
+    "worktreeToggle": "Isolated Git worktree",
+    "worktreeHint": "Creates a dedicated directory and branch under ~/.purplemux/worktrees/.",
+    "notGitRepo": "This workspace directory is not a Git repository.",
+    "checkingGitRepo": "Checking Git repository…",
+    "baseBranchLabel": "Base branch",
+    "branchNameLabel": "New branch name",
+    "branchHint": "e.g. feat/auth or fix/bug-123 (no spaces).",
+    "generateBranch": "Suggest",
+    "useExistingBranch": "Reuse existing local branch",
+    "tabNameLabel": "Tab name (optional)",
+    "tabNamePlaceholder": "Defaults to branch or profile name",
+    "launchButton": "Launch",
+    "launching": "Launching…",
+    "errors": {
+      "branchRequired": "Enter a Git branch name.",
+      "branchInvalid": "Invalid Git branch name (no spaces, .., or ~).",
+      "launchFailed": "Failed to launch session."
+    }
+  },
+  "worktree": {
+    "copyPath": "Copy worktree path",
+    "pathCopied": "Worktree path copied",
+    "closeTitle": "Close worktree tab",
+    "closeDescription": "This tab runs in isolated branch \"{branch}\". What would you like to do with its Git worktree?",
+    "checkingStatus": "Checking Git worktree status…",
+    "dirtyWarning": "{count} modified or untracked file(s) in this worktree.",
+    "forceRemove": "Force remove uncommitted local changes",
+    "deleteBranch": "Also delete branch \"{branch}\"",
+    "keepWorktree": "Close tab (keep)",
+    "removeWorktree": "Close & remove worktree",
+    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it."
+  },
+  "moveToWorkspace": "Move to workspace",
+  "tabMovedToWorkspace": "Tab moved to \"{workspace}\"",
+  "tabMoveFailed": "Failed to move tab",
+  "switchAction": "Switch"
 }

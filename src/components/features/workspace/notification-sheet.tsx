@@ -9,7 +9,11 @@ import {
   FileText,
   FilePen,
   FilePlus,
+  Link2,
+  RefreshCw,
   Terminal,
+  Trash2,
+  Unlink,
   Search,
   Users,
   Wrench,
@@ -24,11 +28,22 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import useTabStore from '@/hooks/use-tab-store';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useSessionHistoryStore from '@/hooks/use-session-history-store';
+import useOrphanTmuxSessions from '@/hooks/use-orphan-tmux-sessions';
 import { dismissTab } from '@/hooks/use-agent-status';
 import { navigateToTab, navigateToTabOrCreate, useLayoutStore } from '@/hooks/use-layout';
 import { findPane } from '@/lib/layout-tree';
@@ -461,10 +476,15 @@ const toSessionHistoryProvider = (providerId?: string): TSessionHistoryProvider 
 
 export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: () => void; className?: string }) => {
   const t = useTranslations('notification');
+  const tc = useTranslations('common');
   const tabs = useTabStore((s) => s.tabs);
   const workspaces = useWorkspaceStore((s) => s.workspaces);
+  const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const { id: activeTabId, agentSessionId: activeAgentSessionId, providerId: activeProviderId } = useActiveTab();
   const historyEntries = useSessionHistoryStore((s) => s.entries);
+  const { orphans, refresh: refreshOrphans, killOrphan, killAllOrphans, attachOrphan } = useOrphanTmuxSessions();
+  const [cleanOrphansOpen, setCleanOrphansOpen] = useState(false);
+  const [busyOrphanName, setBusyOrphanName] = useState<string | null>(null);
   const liveSessionKey = (providerId: TSessionHistoryProvider, agentSessionId: string | null): string =>
     `${providerId}:${agentSessionId ?? ''}`;
   const sessionTabMap = useMemo(() => {
@@ -554,7 +574,35 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
     }
   }, [onNavigated]);
 
-  const isEmpty = busyItems.length === 0 && needsInputItems.length === 0 && reviewItems.length === 0 && dateGroups.length === 0;
+  const handleAttachOrphan = useCallback(async (sessionName: string) => {
+    setBusyOrphanName(sessionName);
+    try {
+      const targetWs = activeWorkspaceId ?? workspaces[0]?.id ?? null;
+      const result = await attachOrphan(sessionName, targetWs);
+      if (result) {
+        navigateToTab(result.workspaceId, result.tab.id);
+        onNavigated?.();
+      }
+    } finally {
+      setBusyOrphanName(null);
+    }
+  }, [activeWorkspaceId, attachOrphan, onNavigated, workspaces]);
+
+  const handleKillOrphan = useCallback(async (sessionName: string) => {
+    setBusyOrphanName(sessionName);
+    try {
+      await killOrphan(sessionName);
+    } finally {
+      setBusyOrphanName(null);
+    }
+  }, [killOrphan]);
+
+  const isEmpty =
+    busyItems.length === 0
+    && needsInputItems.length === 0
+    && reviewItems.length === 0
+    && orphans.length === 0
+    && dateGroups.length === 0;
 
   return (
     <div className={cn('flex-1 overflow-y-auto', className)} style={{ scrollbarWidth: 'none' }}>
@@ -644,8 +692,117 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
             </section>
           )}
 
-          {dateGroups.length > 0 && (
+          {orphans.length > 0 && (
             <section className={busyItems.length > 0 || needsInputItems.length > 0 || reviewItems.length > 0 ? 'mt-4' : ''}>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-1.5 text-xs font-medium text-ui-amber">
+                  <Unlink className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t('orphanSection', { count: orphans.length })}</span>
+                </h3>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                    aria-label={t('refreshOrphans')}
+                    onClick={() => void refreshOrphans()}
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                  </button>
+                  {orphans.length >= 2 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      className="h-5 px-1.5 text-[11px] text-ui-red hover:text-ui-red"
+                      onClick={() => setCleanOrphansOpen(true)}
+                    >
+                      {t('cleanAllOrphans')}
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {orphans.map((orphan) => {
+                  const shortCwd = orphan.cwd.replace(/^\/Users\/[^/]+/, '~');
+                  const ts = orphan.lastActivityAt ?? orphan.createdAt;
+                  const isBusy = busyOrphanName === orphan.name;
+                  return (
+                    <div
+                      key={orphan.name}
+                      className="rounded-md border border-border/60 bg-background/60 px-2.5 py-2 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
+                          <Terminal className="h-3 w-3 shrink-0 text-ui-amber" />
+                          <span className="truncate">{orphan.command || 'shell'}</span>
+                        </span>
+                        {ts && (
+                          <span className="shrink-0 text-[11px] text-muted-foreground/60">
+                            {formatNotificationTime(ts)}
+                          </span>
+                        )}
+                      </div>
+                      {shortCwd && (
+                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{shortCwd}</p>
+                      )}
+                      <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/60">
+                        {orphan.name}
+                      </p>
+                      <div className="mt-2 flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-6 px-2 text-xs"
+                          disabled={isBusy || workspaces.length === 0}
+                          onClick={() => void handleAttachOrphan(orphan.name)}
+                        >
+                          <Link2 className="mr-1 h-3 w-3" />
+                          {t('attachOrphan')}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 px-2 text-xs text-ui-red hover:text-ui-red"
+                          disabled={isBusy}
+                          onClick={() => void handleKillOrphan(orphan.name)}
+                        >
+                          <Trash2 className="mr-1 h-3 w-3" />
+                          {t('killOrphan')}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <AlertDialog open={cleanOrphansOpen} onOpenChange={setCleanOrphansOpen}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t('cleanOrphansTitle')}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {t('cleanOrphansDescription', { count: orphans.length })}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{tc('cancel')}</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-ui-red hover:bg-ui-red/80"
+                      onClick={() => {
+                        setCleanOrphansOpen(false);
+                        void killAllOrphans();
+                      }}
+                    >
+                      {t('cleanAllOrphans')}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </section>
+          )}
+
+          {dateGroups.length > 0 && (
+            <section className={busyItems.length > 0 || needsInputItems.length > 0 || reviewItems.length > 0 || orphans.length > 0 ? 'mt-4' : ''}>
               <h3 className="mb-2 text-xs font-medium text-muted-foreground">
                 {t('doneSection', { count: historyEntries.length >= 200 ? '200+' : historyEntries.length })}
               </h3>

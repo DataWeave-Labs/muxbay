@@ -172,5 +172,52 @@
   "pasteDialogPlaceholderDesktop": "Appuyez sur {shortcut} ici pour coller",
   "pasteDialogPlaceholderTouch": "Appuyez longuement ici pour coller",
   "pasteDialogPaste": "Coller",
-  "pasteDialogPasteAndSend": "Coller et envoyer"
+  "pasteDialogPasteAndSend": "Coller et envoyer",
+  "launchSession": {
+    "menuLabel": "Lancer avec prompt / worktree…",
+    "title": "Lancer une session",
+    "description": "Choisissez un agent ou un profil CLI, un prompt initial optionnel et un worktree Git isolé.",
+    "agentLabel": "Agent ou profil CLI",
+    "manageProfiles": "Gérer les profils",
+    "builtinGroup": "Agents intégrés",
+    "profilesGroup": "Profils CLI",
+    "promptLabel": "Prompt initial (optionnel)",
+    "promptPlaceholder": "Tâche à envoyer dès que la session est prête… (⌘/Ctrl+Entrée pour lancer)",
+    "worktreeLegend": "Isolation Git",
+    "worktreeToggle": "Worktree Git isolé",
+    "worktreeHint": "Crée un répertoire et une branche dédiés dans ~/.purplemux/worktrees/.",
+    "notGitRepo": "Le dossier de cet espace de travail n’est pas un dépôt Git.",
+    "checkingGitRepo": "Vérification du dépôt Git…",
+    "baseBranchLabel": "Branche de base",
+    "branchNameLabel": "Nouvelle branche",
+    "branchHint": "Ex. feat/auth ou fix/bug-123 (sans espaces).",
+    "generateBranch": "Suggérer",
+    "useExistingBranch": "Réutiliser la branche locale existante",
+    "tabNameLabel": "Nom de l’onglet (optionnel)",
+    "tabNamePlaceholder": "Par défaut : nom de la branche ou de l’agent",
+    "launchButton": "Lancer",
+    "launching": "Lancement…",
+    "errors": {
+      "branchRequired": "Saisissez un nom de branche Git.",
+      "branchInvalid": "Nom de branche Git invalide (pas d’espace ni .. ou ~).",
+      "launchFailed": "Impossible de lancer la session."
+    }
+  },
+  "worktree": {
+    "copyPath": "Copier le chemin du worktree",
+    "pathCopied": "Chemin du worktree copié",
+    "closeTitle": "Fermer l’onglet worktree",
+    "closeDescription": "Cet onglet est isolé sur la branche « {branch} ». Que voulez-vous faire du worktree Git ?",
+    "checkingStatus": "Vérification de l’état Git du worktree…",
+    "dirtyWarning": "{count} fichier(s) modifié(s) ou non suivi(s) dans ce worktree.",
+    "forceRemove": "Forcer la suppression même avec des modifications non commitées",
+    "deleteBranch": "Supprimer aussi la branche « {branch} »",
+    "keepWorktree": "Fermer l’onglet (garder)",
+    "removeWorktree": "Fermer et supprimer le worktree",
+    "dirtyRemoveFailed": "Worktree sale : cochez la suppression forcée pour supprimer les modifications locales."
+  },
+  "moveToWorkspace": "Déplacer vers l’espace",
+  "tabMovedToWorkspace": "Onglet déplacé vers « {workspace} »",
+  "tabMoveFailed": "Impossible de déplacer l’onglet",
+  "switchAction": "Basculer"
 }

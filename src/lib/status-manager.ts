@@ -877,6 +877,18 @@ class StatusManager {
     }
   }
 
+  getTabCliState(tabId: string): TCliState | null {
+    return this.tabs.get(tabId)?.cliState ?? null;
+  }
+
+  moveTabToWorkspace(tabId: string, toWorkspaceId: string, newTmuxSession: string): void {
+    const entry = this.tabs.get(tabId);
+    if (!entry) return;
+    entry.workspaceId = toWorkspaceId;
+    entry.tmuxSession = newTmuxSession;
+    this.broadcastUpdate(tabId, entry);
+  }
+
   registerTab(tabId: string, entry: ITabStatusEntry): void {
     this.tabs.set(tabId, entry);
     this.broadcastUpdate(tabId, entry);
@@ -1235,6 +1247,7 @@ export const getStatusManager = (): StatusManager => {
     setLayoutReconciler({
       reconcileWorkspaceTabs: (wsId, validTabIds) => manager.reconcileWorkspaceTabs(wsId, validTabIds),
       removeWorkspaceTabs: (wsId) => manager.removeWorkspaceTabs(wsId),
+      moveTabToWorkspace: (tabId, toWsId, newSessionName) => manager.moveTabToWorkspace(tabId, toWsId, newSessionName),
     });
   }
   return g.__ptStatusManager;

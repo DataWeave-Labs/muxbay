@@ -65,6 +65,7 @@ const OverviewSection = ({ data }: IOverviewSectionProps) => {
           </Card>
         ))}
       </div>
+      <p className="text-xs text-muted-foreground/75">{t('apiCostDisclaimer')}</p>
 
       {chartData.length > 0 && (
         <Card size="sm">

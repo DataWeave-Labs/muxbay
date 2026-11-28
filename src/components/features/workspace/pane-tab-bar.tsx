@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ITab, TPanelType } from '@/types/terminal';
+import { useLayoutStore, type ICreateTabOptions } from '@/hooks/use-layout';
+import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useTabDrag from '@/hooks/use-tab-drag';
 import PaneTabItem from '@/components/features/workspace/pane-tab-item';
 import PaneNewTabMenu from '@/components/features/workspace/pane-new-tab-menu';
@@ -22,10 +24,11 @@ interface IPaneTabBarProps {
   paneCount: number;
   isSplitting: boolean;
   onSwitchTab: (tabId: string) => void;
-  onCreateTab: (panelType?: TPanelType, options?: { command?: string; resumeSessionId?: string }) => void;
+  onCreateTab: (panelType?: TPanelType, options?: ICreateTabOptions) => void | Promise<void>;
   onDeleteTab: (tabId: string) => void;
   onCloseOtherTabs?: (tabId: string) => void;
   onCopyOutput?: (sessionName: string) => void;
+  onMoveTabToWorkspace?: (tabId: string, targetWorkspaceId: string) => void;
   onRenameTab: (tabId: string, name: string) => void;
   onSwitchPanelType: (panelType: TPanelType) => void;
   onReorderTabs: (tabIds: string[]) => void;
@@ -51,6 +54,7 @@ const PaneTabBar = ({
   onDeleteTab,
   onCloseOtherTabs,
   onCopyOutput,
+  onMoveTabToWorkspace,
   onRenameTab,
   onSwitchPanelType,
   onReorderTabs,
@@ -62,6 +66,14 @@ const PaneTabBar = ({
   const t = useTranslations('terminal');
   const tc = useTranslations('common');
   const scrollRef = useRef<HTMLDivElement>(null);
+  const currentWorkspaceId = useLayoutStore((s) => s.workspaceId);
+  const workspaces = useWorkspaceStore((s) => s.workspaces);
+  const otherWorkspaces = useMemo(
+    () => workspaces
+      .filter((w) => w.id !== currentWorkspaceId)
+      .map((w) => ({ id: w.id, name: w.name })),
+    [workspaces, currentWorkspaceId],
+  );
   const sortedTabs = useMemo(() => [...tabs].sort((a, b) => a.order - b.order), [tabs]);
   const canSwitchMode = (panelType: TPanelType | undefined) =>
     !panelType || panelType === 'terminal' || panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli' || panelType === 'omp-cli' || panelType === 'agy-cli';
@@ -210,6 +222,8 @@ const PaneTabBar = ({
             onDelete={() => onDeleteTab(tab.id)}
             onCloseOtherTabs={onCloseOtherTabs ? () => onCloseOtherTabs(tab.id) : undefined}
             onCopyOutput={onCopyOutput ? () => onCopyOutput(tab.sessionName) : undefined}
+            otherWorkspaces={otherWorkspaces}
+            onMoveToWorkspace={onMoveTabToWorkspace ? (targetWsId) => onMoveTabToWorkspace(tab.id, targetWsId) : undefined}
             onRename={(name) => handleRenameTab(tab.id, name)}
             onFocusPane={onFocusPane}
             onDragStart={(e) => startDrag(e, tab.id)}
