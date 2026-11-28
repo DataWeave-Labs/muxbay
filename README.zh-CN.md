@@ -8,7 +8,7 @@
 
 > **提示**：Fork 之后的最新功能文档（Gemini `agy` 支持、Git Worktree 隔离、初始提示词、自定义 CLI 配置、跨工作区拖拽、孤立 tmux 清理以及远程剪贴板优化）请优先参阅英文版 [README.md](README.md) 与 [CHANGELOG.md](CHANGELOG.md)。本仓库主页：[`byackee/muxbay`](https://github.com/byackee/muxbay)。
 
-![muxbay](docs/images/screenshot.png)
+![muxbay](docs/images/demo.gif)
 
 ![muxbay mobile](docs/images/screenshot-mobile.png)
 
@@ -16,6 +16,7 @@
 
 ```bash
 npx muxbay@latest
+# 或通过 Homebrew (macOS): brew install byackee/tap/muxbay
 ```
 
 在浏览器中打开 [http://localhost:8022](http://localhost:8022)。完成。

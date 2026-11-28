@@ -43,13 +43,14 @@
 > ⚡ **Run in one command (zero clone, zero build)** — requires Node.js 20+ &amp; `tmux`:
 > ```bash
 > npx muxbay@latest
+> # or via Homebrew on macOS: brew install byackee/tap/muxbay
 > # or install globally: npm install -g muxbay
 > ```
 
 <table>
   <tr>
     <td width="72%" valign="top">
-      <img src="docs/images/screenshot.png" alt="muxbay desktop workspace" width="100%" />
+      <img src="docs/images/demo.gif" alt="muxbay desktop workspace animated demo" width="100%" />
       <p align="center"><sub><strong>Desktop workspace</strong> — split terminals, live agent timelines, sidebar quota gauges, and Git diff</sub></p>
     </td>
     <td width="28%" valign="top">

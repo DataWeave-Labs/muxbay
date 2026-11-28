@@ -11,10 +11,11 @@
     "type": "git",
     "url": "https://github.com/byackee/muxbay.git"
   },
-  "homepage": "https://github.com/byackee/muxbay",
+  "homepage": "https://byackee.github.io/muxbay/",
   "bugs": {
     "url": "https://github.com/byackee/muxbay/issues"
   },
+  "funding": "https://byackee.github.io/muxbay/#support",
   "keywords": [
     "muxbay",
     "claude",

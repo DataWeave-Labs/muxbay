@@ -43,13 +43,14 @@
 > ⚡ **Démarrer en une commande (sans rien cloner ni compiler)** — nécessite Node.js 20+ &amp; `tmux` :
 > ```bash
 > npx muxbay@latest
+> # ou via Homebrew sur macOS : brew install byackee/tap/muxbay
 > # ou installation globale : npm install -g muxbay
 > ```
 
 <table>
   <tr>
     <td width="72%" valign="top">
-      <img src="docs/images/screenshot.png" alt="Espace de travail desktop muxbay" width="100%" />
+      <img src="docs/images/demo.gif" alt="Démo animée de l'espace de travail desktop muxbay" width="100%" />
       <p align="center"><sub><strong>Espace de travail desktop</strong> — terminaux fractionnés, timelines d'agents en direct, jauges de quota en barre latérale et diff Git</sub></p>
     </td>
     <td width="28%" valign="top">
