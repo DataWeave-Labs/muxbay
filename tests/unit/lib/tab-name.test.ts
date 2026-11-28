@@ -15,6 +15,10 @@ describe('tab names', () => {
     expect(defaultTabNameForPanelType('pi-cli')).toBe('Pi');
   });
 
+  it('uses Gemini as the default Gemini agent tab name', () => {
+    expect(defaultTabNameForPanelType('agy-cli')).toBe('Gemini');
+  });
+
   it('clears a session list default name when switching to Codex', () => {
     expect(resolveTabNameForPanelTypeChange('Session List', 'agent-sessions', 'codex-cli')).toBe('');
   });

@@ -6,6 +6,7 @@ import Spinner from '@/components/ui/spinner';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 import ProcessIcon from '@/components/icons/process-icon';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -18,6 +19,7 @@ import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { fetchPiLaunchCommand } from '@/lib/providers/pi/client';
 import { fetchOmpLaunchCommand } from '@/lib/providers/omp/client';
+import { fetchAgyLaunchCommand } from '@/lib/providers/agy/client';
 import { notifyCodexLaunchFailed } from '@/lib/codex-notifications';
 import useConfigStore from '@/hooks/use-config-store';
 import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
@@ -52,6 +54,7 @@ const defaultKeyForPanelType = (panelType?: TPanelType): string => {
     case 'codex-cli': return 'codex';
     case 'pi-cli': return 'pi';
     case 'omp-cli': return 'omp';
+    case 'agy-cli': return 'agy';
     case 'agent-sessions': return 'agent-sessions';
     case 'diff':
     case 'claude-code':
@@ -75,6 +78,7 @@ const PaneNewTabMenu = ({ paneId, isCreating, activePanelType, onCreateTab }: IP
       { key: 'codex', type: 'codex-cli' as const, icon: <OpenAIIcon className="h-3.5 w-3.5" />, label: t('codexNewConversation'), startAgent: 'codex' as const },
       { key: 'pi', type: 'pi-cli' as const, icon: <PiIcon className="h-3.5 w-3.5" />, label: 'Pi', startAgent: 'pi' as const },
       { key: 'omp', type: 'omp-cli' as const, icon: <PiIcon className="h-3.5 w-3.5" />, label: 'Omp', startAgent: 'omp' as const },
+      { key: 'agy', type: 'agy-cli' as const, icon: <GeminiIcon className="h-3.5 w-3.5" />, label: 'Gemini (agy)', startAgent: 'agy' as const },
       { key: 'agent-sessions', type: 'agent-sessions' as const, icon: <History className="h-3.5 w-3.5 text-muted-foreground" />, label: t('sessionList') },
       { key: 'terminal', type: 'terminal' as const, icon: <ProcessIcon className="h-3.5 w-3.5 text-muted-foreground" />, label: 'Terminal' },
       { key: 'web-browser', type: 'web-browser' as const, icon: <Globe className="h-3.5 w-3.5 text-muted-foreground" />, label: 'Web Browser' },
@@ -142,7 +146,17 @@ const PaneNewTabMenu = ({ paneId, isCreating, activePanelType, onCreateTab }: IP
     }
   }, [ensureAgentInstalled, onCreateTab, wsId]);
 
-  const handleStartAgent = useCallback(async (agent: 'claude' | 'codex' | 'pi' | 'omp') => {
+  const launchAgyNewConversation = useCallback(async () => {
+    if (!await ensureAgentInstalled('agy')) return;
+    try {
+      const cmd = await fetchAgyLaunchCommand(wsId);
+      onCreateTab('agy-cli', { command: cmd });
+    } catch {
+      toast.error('Gemini launch failed. Check the terminal.');
+    }
+  }, [ensureAgentInstalled, onCreateTab, wsId]);
+
+  const handleStartAgent = useCallback(async (agent: 'claude' | 'codex' | 'pi' | 'omp' | 'agy') => {
     setOpen(false);
     if (agent === 'claude') {
       if (!await ensureAgentInstalled('claude')) return;
@@ -161,8 +175,12 @@ const PaneNewTabMenu = ({ paneId, isCreating, activePanelType, onCreateTab }: IP
       void launchOmpNewConversation();
       return;
     }
+    if (agent === 'agy') {
+      void launchAgyNewConversation();
+      return;
+    }
     void launchPiNewConversation();
-  }, [ensureAgentInstalled, launchCodexNewConversation, launchPiNewConversation, launchOmpNewConversation, onCreateTab, wsId]);
+  }, [ensureAgentInstalled, launchAgyNewConversation, launchCodexNewConversation, launchPiNewConversation, launchOmpNewConversation, onCreateTab, wsId]);
 
   const handleOpenList = (item: typeof menuItems[number]) => {
     setOpen(false);

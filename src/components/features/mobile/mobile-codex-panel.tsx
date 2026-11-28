@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import Spinner from '@/components/ui/spinner';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 import useTabStore, { selectSessionView } from '@/hooks/use-tab-store';
 import useTimeline from '@/hooks/use-timeline';
 import { useCodexSessions } from '@/hooks/use-codex-sessions';
 import { usePiSessions } from '@/hooks/use-pi-sessions';
+import { useAgySessions } from '@/hooks/use-agy-sessions';
 import useSessionMeta from '@/hooks/use-session-meta';
 import useGitBranch from '@/hooks/use-git-branch';
 import useGitStatus from '@/hooks/use-git-status';
@@ -32,7 +34,7 @@ import type { ITrustPromptInfo, TTrustAnswer } from '@/lib/trust-prompt-detector
 const CODEX_BOOT_CHECK_INTERVAL_MS = 800;
 
 interface IMobileCodexPanelProps {
-  provider?: 'codex' | 'pi';
+  provider?: 'codex' | 'pi' | 'agy';
   tabId?: string;
   wsId?: string;
   sessionName?: string;
@@ -75,6 +77,7 @@ const MobileCodexPanel = ({
   const compactingSince = useTabStore((s) => (tabId ? s.tabs[tabId]?.compactingSince ?? null : null));
   const agentSessionId = useTabStore((s) => (tabId ? s.tabs[tabId]?.agentSessionId ?? null : null));
   const isPi = provider === 'pi';
+  const isAgy = provider === 'agy';
   const tabAgentSummary = useTabStore((s) => (tabId ? s.tabs[tabId]?.agentSummary ?? null : null));
   const tabLastUserMessage = useTabStore((s) => (tabId ? s.tabs[tabId]?.lastUserMessage ?? null : null));
   const view = useTabStore((s) => (tabId ? selectSessionView(s.tabs, tabId) : 'session-list' as const));
@@ -108,8 +111,8 @@ const MobileCodexPanel = ({
   );
   const handleResumeError = useCallback(() => {
     setResumingSessionId(null);
-    toast.error(isPi ? 'Pi resume failed.' : t('codexResumeFailed'));
-  }, [isPi, t]);
+    toast.error(isAgy ? 'Gemini resume failed.' : isPi ? 'Pi resume failed.' : t('codexResumeFailed'));
+  }, [isAgy, isPi, t]);
 
   const {
     entries,
@@ -132,7 +135,7 @@ const MobileCodexPanel = ({
   } = useTimeline({
     sessionName: sessionName ?? '',
     agentSessionId,
-    panelType: isPi ? 'pi-cli' : 'codex-cli',
+    panelType: isAgy ? 'agy-cli' : isPi ? 'pi-cli' : 'codex-cli',
     enabled: !!sessionName,
     resumeCallbacks: {
       onResumeStarted: handleResumeStarted,
@@ -160,12 +163,16 @@ const MobileCodexPanel = ({
     cwd,
     provider === 'pi' && !!cwd && view === 'session-list' && agentProcess !== true,
   );
+  const agySessionData = useAgySessions(
+    cwd,
+    provider === 'agy' && !!cwd && view === 'session-list' && agentProcess !== true,
+  );
   const {
     sessions: codexSessions,
     isLoading: isCodexSessionListLoading,
     error: codexSessionListError,
     refresh: refetchCodexSessions,
-  } = isPi ? piSessionData : codexSessionData;
+  } = isAgy ? agySessionData : isPi ? piSessionData : codexSessionData;
 
   const prevAgentProcessRef = useRef(agentProcess);
   useEffect(() => {
@@ -205,7 +212,8 @@ const MobileCodexPanel = ({
         const res = await fetch(`/api/check-agent?session=${sessionName}`);
         if (!res.ok) return;
         const data = await res.json() as { running?: boolean; providerPanelType?: unknown; checkedAt?: number };
-        if (stopped || data.running !== true || data.providerPanelType !== (isPi ? 'pi-cli' : 'codex-cli')) return;
+        const expectedPanelType = isAgy ? 'agy-cli' : isPi ? 'pi-cli' : 'codex-cli';
+        if (stopped || data.running !== true || data.providerPanelType !== expectedPanelType) return;
         useTabStore.getState().setAgentProcess(
           tabId,
           true,
@@ -221,7 +229,7 @@ const MobileCodexPanel = ({
       stopped = true;
       window.clearInterval(id);
     };
-  }, [agentProcess, agentProcessFromTimeline, cliState, isPi, sessionName, tabId, view]);
+  }, [agentProcess, agentProcessFromTimeline, cliState, isAgy, isPi, sessionName, tabId, view]);
 
   const { meta } = useSessionMeta(entries, sessionSummary, initMeta, sessionStats, tabAgentSummary, tabLastUserMessage);
   const { branch, isLoading: isBranchLoading } = useGitBranch(sessionName ?? '');
@@ -247,9 +255,19 @@ const MobileCodexPanel = ({
         className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-muted px-6 text-center text-muted-foreground"
         role="status"
       >
-        {isPi ? <PiIcon size={32} className="text-muted-foreground/60" /> : <OpenAIIcon size={32} className="text-muted-foreground/60" />}
+        {isAgy ? (
+          <GeminiIcon size={32} className="text-muted-foreground/60" />
+        ) : isPi ? (
+          <PiIcon size={32} className="text-muted-foreground/60" />
+        ) : (
+          <OpenAIIcon size={32} className="text-muted-foreground/60" />
+        )}
         <span className="text-sm font-medium text-foreground">
-          {isPi ? 'Install Pi CLI: npm i -g @mariozechner/pi-coding-agent' : t('codexNotInstalled')}
+          {isAgy
+            ? 'Install Antigravity CLI (agy) and retry'
+            : isPi
+              ? 'Install Pi CLI: npm i -g @mariozechner/pi-coding-agent'
+              : t('codexNotInstalled')}
         </span>
       </div>
     );
@@ -298,7 +316,9 @@ const MobileCodexPanel = ({
           provider={provider}
           sessions={codexSessions}
           isLoading={isCodexSessionListLoading}
-          error={codexSessionListError ? (isPi ? 'Failed to load Pi sessions' : t('codexSessionsLoadFailed')) : null}
+          error={codexSessionListError
+            ? (isAgy ? 'Failed to load Gemini sessions' : isPi ? 'Failed to load Pi sessions' : t('codexSessionsLoadFailed'))
+            : null}
           resumingSessionId={resumingSessionId}
           onSelectSession={handleSelectCodexSession}
           onRefresh={refetchCodexSessions}
@@ -311,12 +331,20 @@ const MobileCodexPanel = ({
   if (cliState === 'inactive' && agentProcess === false && !agentSessionId && !isTimelineLoading) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 bg-muted px-6 text-center" role="status">
-        {isPi ? <PiIcon size={32} className="text-muted-foreground/60" /> : <OpenAIIcon size={32} className="text-muted-foreground/60" />}
-        <p className="text-sm font-medium text-foreground">{isPi ? 'Pi session is not running' : t('codexInactiveMessage')}</p>
+        {isAgy ? (
+          <GeminiIcon size={32} className="text-muted-foreground/60" />
+        ) : isPi ? (
+          <PiIcon size={32} className="text-muted-foreground/60" />
+        ) : (
+          <OpenAIIcon size={32} className="text-muted-foreground/60" />
+        )}
+        <p className="text-sm font-medium text-foreground">
+          {isAgy ? 'Gemini session is not running' : isPi ? 'Pi session is not running' : t('codexInactiveMessage')}
+        </p>
         {onNewSession && (
           <Button size="default" className="min-h-11" onClick={handleStart}>
             <Plus className="size-4" />
-            {isPi ? 'Start Pi' : t('codexStartSession')}
+            {isAgy ? 'Start Gemini' : isPi ? 'Start Pi' : t('codexStartSession')}
           </Button>
         )}
       </div>

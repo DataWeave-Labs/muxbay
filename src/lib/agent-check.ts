@@ -1,7 +1,7 @@
 import type { TPanelType } from '@/types/terminal';
 import useTabStore from '@/hooks/use-tab-store';
 
-export type TAgentPanelType = Extract<TPanelType, 'claude-code' | 'codex-cli' | 'pi-cli' | 'omp-cli'>;
+export type TAgentPanelType = Extract<TPanelType, 'claude-code' | 'codex-cli' | 'pi-cli' | 'omp-cli' | 'agy-cli'>;
 
 export interface IAgentCheckResponse {
   running?: boolean;
@@ -19,7 +19,7 @@ export interface IAgentCheckOutcome {
 }
 
 export const isAgentPanelType = (value: unknown): value is TAgentPanelType =>
-  value === 'claude-code' || value === 'codex-cli' || value === 'pi-cli' || value === 'omp-cli';
+  value === 'claude-code' || value === 'codex-cli' || value === 'pi-cli' || value === 'omp-cli' || value === 'agy-cli';
 
 export const applyAgentCheckResult = (
   tabId: string,
@@ -35,7 +35,9 @@ export const applyAgentCheckResult = (
           ? 'pi'
           : data.providerPanelType === 'omp-cli'
             ? 'omp'
-            : 'claude';
+            : data.providerPanelType === 'agy-cli'
+              ? 'agy'
+              : 'claude';
     const detectedSessionId = typeof data.sessionId === 'string' && data.sessionId ? data.sessionId : undefined;
     useTabStore.getState().setDetectedAgent(tabId, {
       running: true,

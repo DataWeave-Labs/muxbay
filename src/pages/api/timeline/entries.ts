@@ -2,7 +2,8 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { readEntriesBefore } from '@/lib/session-parser';
 import { readCodexEntriesBefore } from '@/lib/session-parser-codex';
 import { readPiEntriesBefore } from '@/lib/session-parser-pi';
-import { isAllowedJsonlPath, isCodexJsonlPath, isPiJsonlPath } from '@/lib/path-validation';
+import { readAgyEntriesBefore } from '@/lib/session-parser-agy';
+import { isAgyJsonlPath, isAllowedJsonlPath, isCodexJsonlPath, isPiJsonlPath } from '@/lib/path-validation';
 
 const DEFAULT_LIMIT = 256;
 
@@ -34,17 +35,20 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const isCodex = isCodexJsonlPath(jsonlPath);
   const isPi = isPiJsonlPath(jsonlPath);
+  const isAgy = isAgyJsonlPath(jsonlPath);
   const result = isCodex
     ? await readCodexEntriesBefore(jsonlPath, beforeByte, limit, untilByte)
     : isPi
       ? await readPiEntriesBefore(jsonlPath, beforeByte, limit)
-    : await readEntriesBefore(jsonlPath, beforeByte, limit);
+      : isAgy
+        ? await readAgyEntriesBefore(jsonlPath, beforeByte, limit)
+        : await readEntriesBefore(jsonlPath, beforeByte, limit);
 
   return res.status(200).json({
     entries: result.entries,
     startByteOffset: result.startByteOffset,
     hasMore: result.hasMore,
-    replaceEntries: isCodex || isPi,
+    replaceEntries: isCodex || isPi || isAgy,
   });
 };
 

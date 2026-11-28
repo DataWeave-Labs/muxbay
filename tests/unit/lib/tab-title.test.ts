@@ -21,4 +21,8 @@ describe('formatTabTitle', () => {
   it('shows Pi for pi agent tabs', () => {
     expect(formatTabTitle('pi|/Users/me/project', 'pi-cli')).toBe('Pi');
   });
+
+  it('shows Gemini for agy agent tabs', () => {
+    expect(formatTabTitle('agy|/Users/me/project', 'agy-cli')).toBe('Gemini');
+  });
 });

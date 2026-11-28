@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import type { IRuntimePreflightResult } from '@/types/preflight';
 
-export type TAgentInstallProvider = 'claude' | 'codex' | 'pi' | 'omp';
+export type TAgentInstallProvider = 'claude' | 'codex' | 'pi' | 'omp' | 'agy';
 
 interface IInstallTarget {
   command: string;
@@ -34,6 +34,7 @@ const isInstalled = (status: IRuntimePreflightResult, provider: TAgentInstallPro
   provider === 'codex' ? status.codex.installed
     : provider === 'pi' ? status.pi.installed
     : provider === 'omp' ? status.omp.installed
+    : provider === 'agy' ? status.agy.installed
     : status.claude.installed;
 
 const fetchRuntimePreflight = async (): Promise<IRuntimePreflightResult | null> => {
@@ -89,6 +90,15 @@ export const useAgentInstallCheck = () => {
       setInstallPrompt({
         title: 'Omp is not installed',
         description: 'Install the Omp coding agent (Oh My Pi) and retry.',
+        confirmLabel: tc('close'),
+      });
+      return false;
+    }
+
+    if (provider === 'agy') {
+      setInstallPrompt({
+        title: 'Gemini (agy) is not installed',
+        description: 'Install the Antigravity CLI (agy) and retry.',
         confirmLabel: tc('close'),
       });
       return false;

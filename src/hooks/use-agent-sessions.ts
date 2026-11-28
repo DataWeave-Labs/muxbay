@@ -2,11 +2,13 @@ import { useCallback, useMemo } from 'react';
 import useSessionList from '@/hooks/use-session-list';
 import { useCodexSessions } from '@/hooks/use-codex-sessions';
 import { usePiSessions } from '@/hooks/use-pi-sessions';
+import { useAgySessions } from '@/hooks/use-agy-sessions';
 import type { ICodexSessionEntry } from '@/lib/codex-session-list';
 import type { IPiSessionEntry } from '@/lib/pi-session-list';
+import type { IAgySessionEntry } from '@/lib/agy-session-list';
 import type { ISessionMeta } from '@/types/timeline';
 
-export type TAgentSessionProvider = 'claude' | 'codex' | 'pi';
+export type TAgentSessionProvider = 'claude' | 'codex' | 'pi' | 'agy';
 
 export interface IAgentSessionEntry {
   provider: TAgentSessionProvider;
@@ -64,6 +66,16 @@ const fromPiSession = (session: IPiSessionEntry): IAgentSessionEntry => ({
   turnCount: session.turnCount,
 });
 
+const fromAgySession = (session: IAgySessionEntry): IAgentSessionEntry => ({
+  provider: 'agy',
+  sessionId: session.sessionId,
+  key: `agy:${session.jsonlPath}`,
+  startedAt: new Date(session.startedAt).toISOString(),
+  lastActivityAt: new Date(session.lastActivityAt || session.startedAt).toISOString(),
+  firstMessage: session.firstUserMessage,
+  turnCount: session.turnCount,
+});
+
 const useAgentSessions = ({
   tmuxSession,
   enabled,
@@ -77,12 +89,14 @@ const useAgentSessions = ({
 
   const codex = useCodexSessions(cwd, enabled && !!cwd);
   const pi = usePiSessions(cwd, enabled && !!cwd);
+  const agy = useAgySessions(cwd, enabled && !!cwd);
 
   const sessions = useMemo(() => {
     const merged = [
       ...claude.sessions.map(fromClaudeSession),
       ...codex.sessions.map(fromCodexSession),
       ...pi.sessions.map(fromPiSession),
+      ...agy.sessions.map(fromAgySession),
     ];
 
     merged.sort(
@@ -90,22 +104,23 @@ const useAgentSessions = ({
     );
 
     return merged;
-  }, [claude.sessions, codex.sessions, pi.sessions]);
+  }, [claude.sessions, codex.sessions, pi.sessions, agy.sessions]);
 
   const refetch = useCallback(async () => {
     await Promise.all([
       claude.refetch(),
       codex.refresh(),
       pi.refresh(),
+      agy.refresh(),
     ]);
-  }, [claude, codex, pi]);
+  }, [claude, codex, pi, agy]);
 
   return {
     sessions,
-    isLoading: claude.isLoading || codex.isLoading || pi.isLoading,
+    isLoading: claude.isLoading || codex.isLoading || pi.isLoading || agy.isLoading,
     isLoadingMore: claude.isLoadingMore,
     hasMore: claude.hasMore,
-    error: claude.error || (codex.error ? 'codex' : pi.error ? 'pi' : null),
+    error: claude.error || (codex.error ? 'codex' : pi.error ? 'pi' : agy.error ? 'agy' : null),
     refetch,
     loadMore: claude.loadMore,
   };

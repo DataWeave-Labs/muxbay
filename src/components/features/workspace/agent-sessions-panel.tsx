@@ -12,6 +12,7 @@ interface IAgentSessionsPanelProps {
   onNewClaudeSession?: () => void;
   onNewCodexSession?: () => void;
   onNewPiSession?: () => void;
+  onNewAgySession?: () => void;
 }
 
 const AgentSessionsPanel = ({
@@ -22,6 +23,7 @@ const AgentSessionsPanel = ({
   onNewClaudeSession,
   onNewCodexSession,
   onNewPiSession,
+  onNewAgySession,
 }: IAgentSessionsPanelProps) => {
   const [resumingSessionKey, setResumingSessionKey] = useState<string | null>(null);
   const mountedRef = useRef(true);
@@ -78,6 +80,7 @@ const AgentSessionsPanel = ({
         onNewClaudeSession={onNewClaudeSession}
         onNewCodexSession={onNewCodexSession}
         onNewPiSession={onNewPiSession}
+        onNewAgySession={onNewAgySession}
       />
     </div>
   );

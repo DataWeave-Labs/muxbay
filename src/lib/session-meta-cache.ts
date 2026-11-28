@@ -1,6 +1,6 @@
 import type { ISessionMeta } from '@/types/timeline';
 
-export type TMetaCacheProviderId = 'claude' | 'codex' | 'pi';
+export type TMetaCacheProviderId = 'claude' | 'codex' | 'pi' | 'agy';
 
 interface ICacheEntry {
   meta: ISessionMeta;

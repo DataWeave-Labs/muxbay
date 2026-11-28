@@ -1,4 +1,4 @@
-export type TSessionHistoryProvider = 'claude' | 'codex' | 'pi';
+export type TSessionHistoryProvider = 'claude' | 'codex' | 'pi' | 'agy';
 
 export interface ISessionHistoryEntry {
   id: string;

@@ -15,6 +15,7 @@ import ConnectionStatus from '@/components/features/workspace/connection-status'
 import MobileClaudeCodePanel from '@/components/features/mobile/mobile-claude-code-panel';
 import MobileCodexPanel from '@/components/features/mobile/mobile-codex-panel';
 import MobilePiPanel from '@/components/features/mobile/mobile-pi-panel';
+import MobileAgyPanel from '@/components/features/mobile/mobile-agy-panel';
 import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-panel';
 import MobileTerminalToolbar from '@/components/features/mobile/mobile-terminal-toolbar';
 import TerminalKeyBar from '@/components/features/workspace/terminal-key-bar';
@@ -33,6 +34,7 @@ import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
 import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { fetchPiLaunchCommand } from '@/lib/providers/pi/client';
+import { fetchAgyLaunchCommand } from '@/lib/providers/agy/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import { toast } from 'sonner';
 import type { IAgentSessionEntry } from '@/hooks/use-agent-sessions';
@@ -118,8 +120,9 @@ const MobileSurfaceView = ({
   const isClaudeCode = panelType === 'claude-code';
   const isCodex = panelType === 'codex-cli';
   const isPi = panelType === 'pi-cli';
+  const isAgy = panelType === 'agy-cli';
   const isAgentSessionList = panelType === 'agent-sessions';
-  const isAgentPanel = isClaudeCode || isCodex || isPi;
+  const isAgentPanel = isClaudeCode || isCodex || isPi || isAgy;
   const usesHiddenTerminal = isAgentPanel || isAgentSessionList;
   const isWebBrowser = panelType === 'web-browser';
   const isDiff = panelType === 'diff';
@@ -496,6 +499,10 @@ const MobileSurfaceView = ({
     (resumeSessionId?: string | null) => fetchPiLaunchCommand(layoutWsId, resumeSessionId),
     [layoutWsId],
   );
+  const buildAgyCommand = useCallback(
+    (resumeSessionId?: string | null) => fetchAgyLaunchCommand(layoutWsId, resumeSessionId),
+    [layoutWsId],
+  );
 
   const markAgentLaunch = useCallback((tabId: string, options?: { resetAgentSession?: boolean }) => {
     fetch('/api/status/agent-launch', {
@@ -556,9 +563,37 @@ const MobileSurfaceView = ({
     void handleNewPiSession();
   }, [activeTabId, ensureAgentInstalled, handleNewPiSession, onUpdateTabPanelType, paneId]);
 
+  const handleNewAgySession = useCallback(async () => {
+    if (status !== 'connected' || !activeTabId) return;
+    if (!await ensureAgentInstalled('agy')) return;
+    let command: string;
+    try {
+      command = await buildAgyCommand();
+    } catch {
+      toast.error('Gemini launch failed. Check the terminal.');
+      return;
+    }
+    markAgentLaunch(activeTabId, { resetAgentSession: true });
+    useTabStore.getState().setSessionView(activeTabId, 'check');
+    sendStdin(`${command}\r`);
+  }, [activeTabId, buildAgyCommand, ensureAgentInstalled, markAgentLaunch, sendStdin, status]);
+
+  const handleNewAgyFromSessionList = useCallback(async () => {
+    if (!activeTabId) return;
+    if (!await ensureAgentInstalled('agy')) return;
+    onUpdateTabPanelType(paneId, activeTabId, 'agy-cli');
+    void handleNewAgySession();
+  }, [activeTabId, ensureAgentInstalled, handleNewAgySession, onUpdateTabPanelType, paneId]);
+
   const handleSelectAgentSession = useCallback(async (session: IAgentSessionEntry) => {
     if (status !== 'connected' || !activeTabId) return;
-    const nextPanelType = session.provider === 'codex' ? 'codex-cli' : session.provider === 'pi' ? 'pi-cli' : 'claude-code';
+    const nextPanelType = session.provider === 'codex'
+      ? 'codex-cli'
+      : session.provider === 'pi'
+        ? 'pi-cli'
+        : session.provider === 'agy'
+          ? 'agy-cli'
+          : 'claude-code';
     if (!await ensureAgentInstalled(session.provider)) return;
     onUpdateTabPanelType(paneId, activeTabId, nextPanelType);
     useTabStore.getState().setSessionView(activeTabId, 'check');
@@ -589,8 +624,21 @@ const MobileSurfaceView = ({
       return;
     }
 
+    if (session.provider === 'agy') {
+      let command: string;
+      try {
+        command = await buildAgyCommand(session.sessionId);
+      } catch {
+        toast.error('Gemini launch failed. Check the terminal.');
+        return;
+      }
+      markAgentLaunch(activeTabId, { resetAgentSession: false });
+      sendStdin(`${command}\r`);
+      return;
+    }
+
     sendStdin(`${buildClaudeCommand(session.sessionId)}\r`);
-  }, [activeTabId, buildClaudeCommand, buildPiCommand, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
+  }, [activeTabId, buildAgyCommand, buildClaudeCommand, buildPiCommand, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
 
   const handleRelaunchCodexSession = useCallback(async () => {
     if (status !== 'connected' || !activeTabId) return;
@@ -643,18 +691,38 @@ const MobileSurfaceView = ({
     sendStdin('/exit\r');
   }, [activeTabId, buildPiCommand, ensureAgentInstalled, markAgentLaunch, sendStdin, status]);
 
+  const handleRestartAgySession = useCallback(async () => {
+    if (status !== 'connected' || !activeTabId) return;
+    if (!await ensureAgentInstalled('agy')) return;
+    let command: string;
+    try {
+      command = await buildAgyCommand();
+    } catch {
+      toast.error('Gemini launch failed. Check the terminal.');
+      return;
+    }
+    pendingRestartRef.current = command;
+    markAgentLaunch(activeTabId, { resetAgentSession: true });
+    useTabStore.getState().setSessionView(activeTabId, 'check');
+    sendStdin('/exit\r');
+  }, [activeTabId, buildAgyCommand, ensureAgentInstalled, markAgentLaunch, sendStdin, status]);
+
   useEffect(() => {
     const handleStartAgentRequest = (event: Event) => {
       const detail = (event as CustomEvent<{
         tabId?: string;
-        provider?: 'claude' | 'codex' | 'pi';
+        provider?: 'claude' | 'codex' | 'pi' | 'agy';
       }>).detail;
       if (detail?.tabId !== activeTabId) return;
-      if (detail.provider !== 'claude' && detail.provider !== 'codex' && detail.provider !== 'pi') return;
+      if (detail.provider !== 'claude' && detail.provider !== 'codex' && detail.provider !== 'pi' && detail.provider !== 'agy') return;
       const provider = detail.provider;
       void (async () => {
         if (!await ensureAgentInstalled(provider)) return;
-        onUpdateTabPanelType(paneId, activeTabId, provider === 'codex' ? 'codex-cli' : provider === 'pi' ? 'pi-cli' : 'claude-code');
+        onUpdateTabPanelType(
+          paneId,
+          activeTabId,
+          provider === 'codex' ? 'codex-cli' : provider === 'pi' ? 'pi-cli' : provider === 'agy' ? 'agy-cli' : 'claude-code',
+        );
         if (provider === 'codex') {
           void handleNewCodexSession();
           return;
@@ -663,13 +731,17 @@ const MobileSurfaceView = ({
           void handleNewPiSession();
           return;
         }
+        if (provider === 'agy') {
+          void handleNewAgySession();
+          return;
+        }
         void handleNewClaudeSession();
       })();
     };
 
     window.addEventListener('purplemux-start-agent', handleStartAgentRequest);
     return () => window.removeEventListener('purplemux-start-agent', handleStartAgentRequest);
-  }, [activeTabId, ensureAgentInstalled, handleNewClaudeSession, handleNewCodexSession, handleNewPiSession, onUpdateTabPanelType, paneId]);
+  }, [activeTabId, ensureAgentInstalled, handleNewAgySession, handleNewClaudeSession, handleNewCodexSession, handleNewPiSession, onUpdateTabPanelType, paneId]);
 
   useEffect(() => {
     if (!pendingRestartRef.current || agentProcess === true) return;
@@ -746,12 +818,26 @@ const MobileSurfaceView = ({
       return;
     }
 
+    if (prompt.panelType === 'agy-cli') {
+      if (!await ensureAgentInstalled('agy')) return;
+      try {
+        pendingRestartRef.current = await buildAgyCommand(resumeSessionId);
+      } catch {
+        toast.error('Gemini launch failed. Check the terminal.');
+        return;
+      }
+      markAgentLaunch(activeTabId, { resetAgentSession: !resumeSessionId });
+      useTabStore.getState().setSessionView(activeTabId, 'check');
+      sendStdin('/exit\r');
+      return;
+    }
+
     if (!await ensureAgentInstalled('claude')) return;
     pendingRestartRef.current = buildClaudeCommand(resumeSessionId);
     useTabStore.getState().setSessionView(activeTabId, 'check');
     sendStdin('\x03');
     setTimeout(() => sendStdin('\x03'), 300);
-  }, [activeTabId, agentModePrompt, buildClaudeCommand, buildPiCommand, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
+  }, [activeTabId, agentModePrompt, buildAgyCommand, buildClaudeCommand, buildPiCommand, ensureAgentInstalled, layoutWsId, markAgentLaunch, onUpdateTabPanelType, paneId, sendStdin, status, tt]);
 
   const handleSendToAgent = useCallback(async (text: string, provider: TGitAskProvider) => {
     if (!activeTabId) return;
@@ -862,6 +948,7 @@ const MobileSurfaceView = ({
           onNewClaudeSession={handleNewClaudeFromSessionList}
           onNewCodexSession={handleNewCodexFromSessionList}
           onNewPiSession={handleNewPiFromSessionList}
+          onNewAgySession={handleNewAgyFromSessionList}
         />
       )}
 
@@ -919,6 +1006,24 @@ const MobileSurfaceView = ({
           setInputValueRef={setInputValueRef}
           onNewSession={handleNewPiSession}
           onRestart={handleRestartPiSession}
+          trustPrompt={trustPrompt}
+          onTrustResponse={onTrustResponse}
+        />
+      )}
+
+      {isAgy && activeTab && (
+        <MobileAgyPanel
+          tabId={activeTabId ?? undefined}
+          wsId={layoutWsId ?? undefined}
+          sessionName={activeTab.sessionName}
+          cwd={activeTabCwd || activeTab.cwd}
+          sendStdin={sendWebStdin}
+          terminalWsConnected={status === 'connected'}
+          focusTerminal={focus}
+          focusInputRef={focusInputRef}
+          setInputValueRef={setInputValueRef}
+          onNewSession={handleNewAgySession}
+          onRestart={handleRestartAgySession}
           trustPrompt={trustPrompt}
           onTrustResponse={onTrustResponse}
         />

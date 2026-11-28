@@ -3,6 +3,7 @@ import type { TPanelType } from '@/types/terminal';
 export const defaultTabNameForPanelType = (panelType?: TPanelType): string => {
   if (panelType === 'web-browser') return 'Web Browser';
   if (panelType === 'pi-cli') return 'Pi';
+  if (panelType === 'agy-cli') return 'Gemini';
   return '';
 };
 

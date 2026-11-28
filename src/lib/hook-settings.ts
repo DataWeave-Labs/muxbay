@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { createLogger } from '@/lib/logger';
+import { ensureAgyHooksConfig } from '@/lib/providers/agy/hook-config';
 import { STATUSLINE_SCRIPT_PATH, STATUSLINE_SCRIPT_CONTENT } from '@/lib/statusline-script';
 
 const log = createLogger('hooks');
@@ -117,6 +118,12 @@ export const ensureHookSettings = async (port: number): Promise<IEnsureHookSetti
   } catch (err) {
     codexHookInstallFailed = true;
     codexLog.error({ err }, 'codex-hook script write failed');
+  }
+
+  try {
+    await ensureAgyHooksConfig();
+  } catch (err) {
+    log.warn({ err }, 'agy hooks config install failed');
   }
 
   const settings = buildHookSettings();

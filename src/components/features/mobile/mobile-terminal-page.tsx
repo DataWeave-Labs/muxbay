@@ -24,6 +24,7 @@ import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
 import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { fetchPiLaunchCommand } from '@/lib/providers/pi/client';
+import { fetchAgyLaunchCommand } from '@/lib/providers/agy/client';
 
 const MobileTerminalPage = () => {
   const t = useTranslations('terminal');
@@ -213,6 +214,14 @@ const MobileTerminalPage = () => {
         cmd = await fetchPiLaunchCommand(activeWorkspaceId);
       } catch {
         toast.error('Pi launch failed. Check the terminal.');
+        return;
+      }
+    } else if (options?.command === 'agy-new') {
+      if (!await ensureAgentInstalled('agy')) return;
+      try {
+        cmd = await fetchAgyLaunchCommand(activeWorkspaceId);
+      } catch {
+        toast.error('Gemini launch failed. Check the terminal.');
         return;
       }
     }

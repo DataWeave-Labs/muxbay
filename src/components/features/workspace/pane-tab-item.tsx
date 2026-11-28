@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 import ProcessIcon from '@/components/icons/process-icon';
 import { cn } from '@/lib/utils';
 import type { ITab } from '@/types/terminal';
@@ -123,6 +124,8 @@ const PaneTabItem = ({
             <OpenAIIcon className="mx-0.5 h-3 w-3 shrink-0 text-foreground" aria-label="Codex" />
           ) : tab.panelType === 'pi-cli' ? (
             <PiIcon className="mx-0.5 h-3 w-3 shrink-0 text-foreground" aria-label="Pi" />
+          ) : tab.panelType === 'agy-cli' ? (
+            <GeminiIcon className="mx-0.5 h-3 w-3 shrink-0 text-foreground" aria-label="Gemini" />
           ) : tab.panelType === 'web-browser' ? (
             <Globe className="mx-0.5 h-3 w-3 shrink-0 text-muted-foreground" />
           ) : tab.panelType === 'diff' ? (

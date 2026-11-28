@@ -38,7 +38,7 @@ interface IWebInputBarProps {
   wsId?: string;
   sessionName?: string;
   agentSessionId?: string | null;
-  provider?: 'claude' | 'codex' | 'pi';
+  provider?: 'claude' | 'codex' | 'pi' | 'agy';
   cliState: TCliState;
   sendStdin: (data: string) => void;
   terminalWsConnected: boolean;
@@ -78,7 +78,7 @@ const WebInputBar = ({
 }: IWebInputBarProps) => {
   const t = useTranslations('terminal');
   const tc = useTranslations('common');
-  const isExternalAgent = provider === 'codex' || provider === 'pi';
+  const isExternalAgent = provider === 'codex' || provider === 'pi' || provider === 'agy';
   const { entries, isLoading, isError, fetchHistory, addHistory, deleteHistory } =
     useMessageHistory({ wsId });
   const isMobileDevice = useIsMobileDevice();
@@ -98,7 +98,9 @@ const WebInputBar = ({
       tabId,
       onRestartSession,
       onMessageSent: handleMessageSent,
-      disabledMessage: isExternalAgent ? (provider === 'pi' ? 'Pi session is not running' : t('codexInactiveMessage')) : t('inputDisabledPlaceholder'),
+      disabledMessage: isExternalAgent
+        ? (provider === 'agy' ? 'Gemini session is not running' : provider === 'pi' ? 'Pi session is not running' : t('codexInactiveMessage'))
+        : t('inputDisabledPlaceholder'),
       submitDelayMs,
     },
   );
@@ -539,7 +541,9 @@ const WebInputBar = ({
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
               placeholder={t('inputPlaceholder')}
-              aria-label={isExternalAgent ? (provider === 'pi' ? 'Send message to Pi' : t('codexInputAriaLabel')) : t('inputAriaLabel')}
+              aria-label={isExternalAgent
+                ? (provider === 'agy' ? 'Send message to Gemini' : provider === 'pi' ? 'Send message to Pi' : t('codexInputAriaLabel'))
+                : t('inputAriaLabel')}
               className="flex-1 resize-none bg-transparent py-1 text-sm text-foreground outline-none placeholder:text-muted-foreground"
               rows={1}
               style={{

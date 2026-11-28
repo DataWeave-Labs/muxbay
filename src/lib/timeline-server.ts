@@ -6,12 +6,15 @@ import { type ISessionWatcher } from '@/lib/providers/types';
 import { readTailEntries, parseIncremental, parseJsonlContent } from './session-parser';
 import { CodexParser, createCodexParser, parseCodexContent, readTailCodexEntries } from './session-parser-codex';
 import { readTailPiEntries } from './session-parser-pi';
+import { readTailAgyEntries } from './session-parser-agy';
 import { CODEX_PROVIDER_ID } from '@/lib/providers/codex';
 import { PI_PROVIDER_ID } from '@/lib/providers/pi';
 import { OMP_PROVIDER_ID, OMP_SESSIONS_ROOT } from '@/lib/providers/omp';
+import { AGY_PROVIDER_ID } from '@/lib/providers/agy';
 import { findCodexSessionById } from '@/lib/providers/codex/session-detection';
 import { findPiSessionById } from '@/lib/providers/pi/session-detection';
-import { isCodexJsonlPath, isPiJsonlPath } from './path-validation';
+import { findAgySessionById } from '@/lib/providers/agy/session-detection';
+import { isAgyJsonlPath, isCodexJsonlPath, isPiJsonlPath } from './path-validation';
 import { open as fsOpen } from 'fs/promises';
 import { createReadStream } from 'fs';
 import { createInterface } from 'readline';
@@ -84,6 +87,7 @@ interface IFileWatcher {
   initOffsets: Map<WebSocket, number>;
   codexParser: CodexParser | null;
   piMode: boolean;
+  agyMode: boolean;
 }
 
 interface IJsonlWatcher {
@@ -231,8 +235,10 @@ const processFileChange = async (fw: IFileWatcher) => {
   }
   fw.processing = true;
   try {
-    if (fw.piMode) {
-      const result = await readTailPiEntries(fw.jsonlPath, MAX_INIT_ENTRIES);
+    if (fw.piMode || fw.agyMode) {
+      const result = fw.agyMode
+        ? await readTailAgyEntries(fw.jsonlPath, MAX_INIT_ENTRIES)
+        : await readTailPiEntries(fw.jsonlPath, MAX_INIT_ENTRIES);
       fw.offset = result.fileSize;
       const sessionId = fw.provider.sessionIdFromJsonlPath(fw.jsonlPath) ?? '';
       const meta = computeInitMeta(result.entries, result.fileSize);
@@ -372,10 +378,11 @@ const readFirstTimestamp = async (filePath: string): Promise<string | null> => {
       if (!line.trim()) continue;
       try {
         const obj = JSON.parse(line);
-        if (obj.timestamp) {
+        const ts = obj.timestamp ?? obj.created_at;
+        if (ts) {
           rl.close();
           stream.destroy();
-          return new Date(obj.timestamp).toISOString();
+          return new Date(ts).toISOString();
         }
       } catch { /* skip malformed line */ }
       rl.close();
@@ -439,6 +446,7 @@ const subscribeToFile = async (
     }
     const isCodex = provider.id === CODEX_PROVIDER_ID || isCodexJsonlPath(jsonlPath);
     const isPi = provider.id === PI_PROVIDER_ID || provider.id === OMP_PROVIDER_ID || isPiJsonlPath(jsonlPath);
+    const isAgy = provider.id === AGY_PROVIDER_ID || isAgyJsonlPath(jsonlPath);
     fw = {
       watcher: null,
       jsonlPath,
@@ -455,6 +463,7 @@ const subscribeToFile = async (
       initOffsets: new Map(),
       codexParser: isCodex ? createCodexParser(jsonlPath) : null,
       piMode: isPi,
+      agyMode: isAgy,
     };
     fileWatchers.set(jsonlPath, fw);
   }
@@ -463,9 +472,11 @@ const subscribeToFile = async (
 
   const result = fw.codexParser
     ? await readInitForCodex(fw.codexParser, isNewWatcher, MAX_INIT_ENTRIES)
-    : fw.piMode
-      ? await readTailPiEntries(jsonlPath, MAX_INIT_ENTRIES)
-      : await readTailEntries(jsonlPath, MAX_INIT_ENTRIES);
+    : fw.agyMode
+      ? await readTailAgyEntries(jsonlPath, MAX_INIT_ENTRIES)
+      : fw.piMode
+        ? await readTailPiEntries(jsonlPath, MAX_INIT_ENTRIES)
+        : await readTailEntries(jsonlPath, MAX_INIT_ENTRIES);
 
   if (result.errorCount > 0) {
     sendJson(ws, {
@@ -484,7 +495,7 @@ const subscribeToFile = async (
   const meta = computeInitMeta(result.entries, result.fileSize, firstTimestamp, result.customTitle);
 
   const resolvedSessionId = sessionId ?? provider.sessionIdFromJsonlPath(jsonlPath) ?? '';
-  const sessionStats = await readTimelineSessionStats(jsonlPath, resolvedSessionId, Boolean(fw.codexParser), fw.piMode);
+  const sessionStats = await readTimelineSessionStats(jsonlPath, resolvedSessionId, Boolean(fw.codexParser), fw.piMode || fw.agyMode);
 
   sendJson(ws, {
     type: 'timeline:init',
@@ -548,7 +559,7 @@ const watchForJsonlFile = (
   cwd: string,
   provider: IAgentProvider,
 ) => {
-  if (provider.id === PI_PROVIDER_ID) return;
+  if (provider.id === PI_PROVIDER_ID || provider.id === AGY_PROVIDER_ID) return;
   cancelJsonlWatcher(sessionName);
 
   const projectDir = cwdToProjectPath(cwd);
@@ -671,6 +682,9 @@ const resolveJsonlPath = async (
   }
   if (provider.id === OMP_PROVIDER_ID) {
     return (await findPiSessionById(sessionId, { sessionsRoot: OMP_SESSIONS_ROOT }))?.jsonlPath ?? null;
+  }
+  if (provider.id === AGY_PROVIDER_ID) {
+    return (await findAgySessionById(sessionId))?.jsonlPath ?? null;
   }
 
   const cwd = await getSessionCwd(tmuxSession);

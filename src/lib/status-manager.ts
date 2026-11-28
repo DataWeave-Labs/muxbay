@@ -532,7 +532,13 @@ class StatusManager {
       ? completedAt - startedAt
       : (stats?.turnDurationMs ?? (completedAt - startedAt));
 
-    const providerId = entry.agentProviderId === 'codex' ? 'codex' : entry.agentProviderId === 'pi' ? 'pi' : 'claude';
+    const providerId = entry.agentProviderId === 'codex'
+      ? 'codex'
+      : entry.agentProviderId === 'pi'
+        ? 'pi'
+        : entry.agentProviderId === 'agy'
+          ? 'agy'
+          : 'claude';
     const historyEntry: ISessionHistoryEntry = {
       id: nanoid(),
       workspaceId: entry.workspaceId,
@@ -1186,7 +1192,13 @@ class StatusManager {
     const title = pushType === 'needs-input' ? 'Input Required' : 'Task Complete';
     const body = entry.lastUserMessage?.slice(0, 100) || entry.tabName || tabId;
     const ws = (await getWorkspaces()).workspaces.find((w) => w.id === entry.workspaceId);
-    const providerId = entry.agentProviderId === 'codex' ? 'codex' : entry.agentProviderId === 'pi' ? 'pi' : 'claude';
+    const providerId = entry.agentProviderId === 'codex'
+      ? 'codex'
+      : entry.agentProviderId === 'pi'
+        ? 'pi'
+        : entry.agentProviderId === 'agy'
+          ? 'agy'
+          : 'claude';
     const payload = JSON.stringify({
       title,
       body,

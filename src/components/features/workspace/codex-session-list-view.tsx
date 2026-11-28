@@ -5,11 +5,12 @@ import { AlertCircle, Loader2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 import { cn } from '@/lib/utils';
 import type { ICodexSessionEntry } from '@/lib/codex-session-list';
 
 interface ICodexSessionListViewProps {
-  provider?: 'codex' | 'pi' | 'omp';
+  provider?: 'codex' | 'pi' | 'omp' | 'agy';
   sessions: ICodexSessionEntry[];
   isLoading: boolean;
   error: string | null;
@@ -160,13 +161,14 @@ const CodexSessionListView = ({
   }, [onRefresh]);
 
   const isResumeInProgress = !!resumingSessionId;
-  const isPi = provider !== 'codex';
+  const isAgy = provider === 'agy';
+  const isPi = provider === 'pi' || provider === 'omp';
 
   return (
     <div className={cn('flex h-full flex-col', className)}>
       <div className="flex items-center justify-between border-b px-4 py-2">
         <span className="text-sm font-medium">
-          {isPi ? 'Pi sessions' : t('codexSessionList')}
+          {isAgy ? 'Gemini sessions' : isPi ? 'Pi sessions' : t('codexSessionList')}
           {sessions.length > 0 && `(${sessions.length})`}
         </span>
         {onNewSession && (
@@ -189,12 +191,20 @@ const CodexSessionListView = ({
         </div>
       ) : sessions.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
-          {isPi ? <PiIcon size={40} className="text-muted-foreground/50" /> : <OpenAIIcon size={40} className="text-muted-foreground/50" />}
-          <p className="text-sm text-muted-foreground">{isPi ? 'No Pi sessions found' : t('codexSessionsEmpty')}</p>
+          {isAgy ? (
+            <GeminiIcon size={40} className="text-muted-foreground/50" />
+          ) : isPi ? (
+            <PiIcon size={40} className="text-muted-foreground/50" />
+          ) : (
+            <OpenAIIcon size={40} className="text-muted-foreground/50" />
+          )}
+          <p className="text-sm text-muted-foreground">
+            {isAgy ? 'No Gemini sessions found' : isPi ? 'No Pi sessions found' : t('codexSessionsEmpty')}
+          </p>
           {onNewSession && (
             <Button size="sm" onClick={onNewSession}>
               <Plus className="h-3.5 w-3.5" />
-              {isPi ? 'Pi' : t('codexNewConversation')}
+              {isAgy ? 'Gemini' : isPi ? 'Pi' : t('codexNewConversation')}
             </Button>
           )}
         </div>

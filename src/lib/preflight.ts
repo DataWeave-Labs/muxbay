@@ -8,6 +8,7 @@ import { claudeProvider } from '@/lib/providers/claude';
 import { runCodexPreflight, invalidateCodexPreflight } from '@/lib/providers/codex/preflight';
 import { runPiPreflight } from '@/lib/providers/pi/preflight';
 import { runOmpPreflight } from '@/lib/providers/omp/preflight';
+import { runAgyPreflight } from '@/lib/providers/agy/preflight';
 import { parseSemanticVersion } from '@/lib/process-utils';
 
 const execFile = promisify(execFileCb);
@@ -149,13 +150,14 @@ export const getCachedPreflightStatus = async (): Promise<IPreflightResult> => {
 
 export const getRuntimePreflightStatus = async (): Promise<IRuntimePreflightResult> => {
   shellPathCache = await resolveShellPathAsync();
-  const [tmux, git, claudeFull, codex, pi, omp] = await Promise.all([
+  const [tmux, git, claudeFull, codex, pi, omp, agy] = await Promise.all([
     checkTool('tmux', ['-V'], parseSemanticVersion),
     checkTool('git', ['--version'], parseSemanticVersion),
     claudeProvider.preflight(),
     runCodexPreflight(),
     runPiPreflight(),
     runOmpPreflight(),
+    runAgyPreflight(),
   ]);
 
   return {
@@ -174,6 +176,7 @@ export const getRuntimePreflightStatus = async (): Promise<IRuntimePreflightResu
     },
     pi,
     omp,
+    agy,
   };
 };
 

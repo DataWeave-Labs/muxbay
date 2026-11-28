@@ -26,6 +26,7 @@ export interface IRuntimePreflightResult {
   codex: IAgentRuntimeToolStatus;
   pi: IAgentRuntimeToolStatus;
   omp: IAgentRuntimeToolStatus;
+  agy: IAgentRuntimeToolStatus;
 }
 
 export const isRuntimeOk = (status: IRuntimePreflightResult): boolean =>

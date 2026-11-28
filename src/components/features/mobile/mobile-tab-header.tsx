@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 import CopyPaneDrawer from '@/components/features/workspace/copy-pane-drawer';
 import useTabStore from '@/hooks/use-tab-store';
@@ -45,19 +46,19 @@ const gitIndicatorToneClass: Record<TGitStatusIndicatorTone, string> = {
 };
 
 type TModeButton = {
-  type: Extract<TPanelType, 'terminal' | 'claude-code' | 'codex-cli' | 'pi-cli' | 'omp-cli'>;
+  type: Extract<TPanelType, 'terminal' | 'claude-code' | 'codex-cli' | 'pi-cli' | 'omp-cli' | 'agy-cli'>;
   label: string;
   startAction?: boolean;
 };
 
 const canSwitchMode = (panelType: TPanelType) =>
-  panelType === 'terminal' || panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli' || panelType === 'omp-cli';
+  panelType === 'terminal' || panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli' || panelType === 'omp-cli' || panelType === 'agy-cli';
 
 const getButtonLabel = (mode: TModeButton) =>
   mode.startAction ? `Start ${mode.label}` : mode.label;
 
 const getAgentLabel = (panelType: TPanelType): string => {
-  if (panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli' || panelType === 'omp-cli') return 'Chat';
+  if (panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli' || panelType === 'omp-cli' || panelType === 'agy-cli') return 'Chat';
   return 'Terminal';
 };
 
@@ -68,6 +69,7 @@ const processMatchesAgent = (panelType: TPanelType | undefined, process: string 
   if (panelType === 'codex-cli') return normalized === 'codex';
   if (panelType === 'pi-cli') return normalized === 'pi';
   if (panelType === 'omp-cli') return normalized === 'omp';
+  if (panelType === 'agy-cli') return normalized === 'agy';
   return false;
 };
 
@@ -142,6 +144,7 @@ const MobileTabHeader = ({
           { type: 'claude-code' as const, label: 'Claude', startAction: true },
           { type: 'codex-cli' as const, label: 'Codex', startAction: true },
           { type: 'pi-cli' as const, label: 'Pi', startAction: true },
+          { type: 'agy-cli' as const, label: 'Gemini', startAction: true },
         ]),
   ];
   const processColor = tabEntry?.terminalStatus === 'server'
@@ -154,6 +157,7 @@ const MobileTabHeader = ({
     if (panelType === 'claude-code') return <ClaudeCodeIcon size={16} />;
     if (panelType === 'codex-cli') return <OpenAIIcon size={16} className="shrink-0 text-foreground" aria-label="Codex" />;
     if (panelType === 'pi-cli') return <PiIcon size={16} className="shrink-0 text-foreground" aria-label="Pi" />;
+    if (panelType === 'agy-cli') return <GeminiIcon size={16} className="shrink-0 text-foreground" aria-label="Gemini" />;
     if (panelType === 'diff') return <GitCompareArrows className={cn(iconClassName, 'text-muted-foreground')} />;
     if (panelType === 'agent-sessions') return <History className={cn(iconClassName, 'text-muted-foreground')} />;
     return (
@@ -186,7 +190,13 @@ const MobileTabHeader = ({
       window.dispatchEvent(new CustomEvent('purplemux-start-agent', {
         detail: {
           tabId,
-          provider: mode.type === 'codex-cli' ? 'codex' : mode.type === 'pi-cli' ? 'pi' : 'claude',
+          provider: mode.type === 'codex-cli'
+            ? 'codex'
+            : mode.type === 'pi-cli'
+              ? 'pi'
+              : mode.type === 'agy-cli'
+                ? 'agy'
+                : 'claude',
         },
       }));
       return;

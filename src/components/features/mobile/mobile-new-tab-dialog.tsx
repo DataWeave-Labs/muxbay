@@ -5,6 +5,7 @@ import Spinner from '@/components/ui/spinner';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,7 @@ const MobileNewTabDialog = ({ open, onOpenChange, onCreateTab }: IMobileNewTabDi
     { key: 'claude', type: 'claude-code' as const, icon: <ClaudeCodeIcon className="h-5 w-5" />, label: tt('claudeNewConversation'), startCommand: 'claude-new' as const },
     { key: 'codex', type: 'codex-cli' as const, icon: <OpenAIIcon className="h-5 w-5" />, label: tt('codexNewConversation'), startCommand: 'codex-new' as const },
     { key: 'pi', type: 'pi-cli' as const, icon: <PiIcon className="h-5 w-5" />, label: 'Pi', startCommand: 'pi-new' as const },
+    { key: 'agy', type: 'agy-cli' as const, icon: <GeminiIcon className="h-5 w-5" />, label: 'Gemini (agy)', startCommand: 'agy-new' as const },
     { key: 'agent-sessions', type: 'agent-sessions' as const, icon: <History className="h-5 w-5 text-muted-foreground" />, label: tt('sessionList') },
     { key: 'terminal', type: 'terminal' as const, icon: <Terminal className="h-5 w-5 text-muted-foreground" />, label: 'Terminal' },
   ] as const;
@@ -39,7 +41,7 @@ const MobileNewTabDialog = ({ open, onOpenChange, onCreateTab }: IMobileNewTabDi
     onOpenChange(false);
   };
 
-  const handleStartNew = async (item: Extract<(typeof MENU_ITEMS)[number], { startCommand: 'claude-new' | 'codex-new' | 'pi-new' }>) => {
+  const handleStartNew = async (item: Extract<(typeof MENU_ITEMS)[number], { startCommand: 'claude-new' | 'codex-new' | 'pi-new' | 'agy-new' }>) => {
     const key = `${item.key}-new`;
     setCreatingKey(key);
     await onCreateTab(item.type, { command: item.startCommand });

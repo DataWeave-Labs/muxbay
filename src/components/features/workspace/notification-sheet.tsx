@@ -39,6 +39,7 @@ import { stripMarkdown } from '@/lib/strip-markdown';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 
 const ACTION_ICONS: Record<string, typeof FileText> = {
   Read: FileText,
@@ -79,7 +80,9 @@ const useActiveTab = (): IActiveTabInfo => {
       ? 'codex'
       : tab.agentState?.providerId === 'pi'
         ? 'pi'
-        : 'claude';
+        : tab.agentState?.providerId === 'agy'
+          ? 'agy'
+          : 'claude';
     const agentSessionId = tab.agentState?.sessionId ?? tab.claudeSessionId ?? null;
     return { id: pane.activeTabId, agentSessionId, providerId };
   }));
@@ -138,7 +141,13 @@ const collectItems = (
       busySince: tab.busySince,
       dismissedAt: tab.dismissedAt,
       agentSessionId: tab.agentSessionId,
-      providerId: tab.agentProviderId === 'codex' ? 'codex' : tab.agentProviderId === 'pi' ? 'pi' : 'claude',
+      providerId: tab.agentProviderId === 'codex'
+        ? 'codex'
+        : tab.agentProviderId === 'pi'
+          ? 'pi'
+          : tab.agentProviderId === 'agy'
+            ? 'agy'
+            : 'claude',
     });
   }
 
@@ -191,11 +200,17 @@ const groupHistoryBySession = (entries: ISessionHistoryEntry[]): ISessionHistory
 };
 
 const ProviderBadge = ({ providerId }: { providerId: TSessionHistoryProvider }) => {
-  const Icon = providerId === 'codex' ? OpenAIIcon : providerId === 'pi' ? PiIcon : ClaudeCodeIcon;
+  const Icon = providerId === 'codex'
+    ? OpenAIIcon
+    : providerId === 'pi'
+      ? PiIcon
+      : providerId === 'agy'
+        ? GeminiIcon
+        : ClaudeCodeIcon;
   return (
     <span
       className="inline-flex items-center gap-1 text-xs text-muted-foreground/60"
-      aria-label={providerId === 'codex' ? 'Codex' : providerId === 'pi' ? 'Pi' : 'Claude'}
+      aria-label={providerId === 'codex' ? 'Codex' : providerId === 'pi' ? 'Pi' : providerId === 'agy' ? 'Gemini' : 'Claude'}
     >
       <Icon className="size-3" />
     </span>
@@ -441,6 +456,9 @@ const NotificationItem = ({
   );
 };
 
+const toSessionHistoryProvider = (providerId?: string): TSessionHistoryProvider =>
+  providerId === 'codex' ? 'codex' : providerId === 'pi' ? 'pi' : providerId === 'agy' ? 'agy' : 'claude';
+
 export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: () => void; className?: string }) => {
   const t = useTranslations('notification');
   const tabs = useTabStore((s) => s.tabs);
@@ -453,8 +471,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
     const map = new Map<string, string>();
     for (const [tabId, tab] of Object.entries(tabs)) {
       if (!tab.agentSessionId) continue;
-      const provider: TSessionHistoryProvider = tab.agentProviderId === 'codex' ? 'codex' : tab.agentProviderId === 'pi' ? 'pi' : 'claude';
-      map.set(liveSessionKey(provider, tab.agentSessionId), tabId);
+      map.set(liveSessionKey(toSessionHistoryProvider(tab.agentProviderId), tab.agentSessionId), tabId);
     }
     return map;
   }, [tabs]);
@@ -467,8 +484,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
     const keys = new Set<string>();
     for (const [, tab] of Object.entries(tabs)) {
       if ((tab.cliState === 'busy' || tab.cliState === 'needs-input' || tab.cliState === 'ready-for-review') && tab.agentSessionId) {
-        const provider: TSessionHistoryProvider = tab.agentProviderId === 'codex' ? 'codex' : tab.agentProviderId === 'pi' ? 'pi' : 'claude';
-        keys.add(liveSessionKey(provider, tab.agentSessionId));
+        keys.add(liveSessionKey(toSessionHistoryProvider(tab.agentProviderId), tab.agentSessionId));
       }
     }
     return keys;
@@ -477,8 +493,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
     const keys = new Set<string>();
     for (const [, tab] of Object.entries(tabs)) {
       if (tab.cliState === 'ready-for-review' && tab.agentSessionId) {
-        const provider: TSessionHistoryProvider = tab.agentProviderId === 'codex' ? 'codex' : tab.agentProviderId === 'pi' ? 'pi' : 'claude';
-        keys.add(liveSessionKey(provider, tab.agentSessionId));
+        keys.add(liveSessionKey(toSessionHistoryProvider(tab.agentProviderId), tab.agentSessionId));
       }
     }
     return keys;

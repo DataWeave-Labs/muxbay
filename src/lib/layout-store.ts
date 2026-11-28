@@ -28,7 +28,7 @@ const log = createLogger('layout');
 
 // Agent CLI tabs always launch inside the workspace root directory, never the
 // arbitrary cwd of whichever tab happens to be active in the pane (e.g. /tmp).
-const AGENT_CLI_PANEL_TYPES = new Set<string>(['claude-code', 'codex-cli', 'pi-cli', 'omp-cli']);
+const AGENT_CLI_PANEL_TYPES = new Set<string>(['claude-code', 'codex-cli', 'pi-cli', 'omp-cli', 'agy-cli']);
 
 const BASE_DIR = path.join(os.homedir(), '.purplemux');
 
@@ -179,7 +179,7 @@ const syncWorkspaceDirectories = (wsId: string, root: TLayoutNode): void => {
 };
 
 const isAgentPanelType = (panelType: TPanelType | undefined): boolean =>
-  panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli';
+  panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli' || panelType === 'omp-cli' || panelType === 'agy-cli';
 
 export const crossCheckLayout = async (
   layout: ILayoutData,

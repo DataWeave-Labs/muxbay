@@ -23,12 +23,14 @@ import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { fetchPiLaunchCommand } from '@/lib/providers/pi/client';
 import { fetchOmpLaunchCommand } from '@/lib/providers/omp/client';
+import { fetchAgyLaunchCommand } from '@/lib/providers/agy/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import TerminalContainer from '@/components/features/workspace/terminal-container';
 import ClaudeCodePanel from '@/components/features/workspace/claude-code-panel';
 import CodexPanel from '@/components/features/workspace/codex-panel';
 import PiPanel from '@/components/features/workspace/pi-panel';
 import OmpPanel from '@/components/features/workspace/omp-panel';
+import AgyPanel from '@/components/features/workspace/agy-panel';
 import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-panel';
 import WebInputBar from '@/components/features/workspace/web-input-bar';
 import QuickPromptBar from '@/components/features/workspace/quick-prompt-bar';
@@ -136,8 +138,9 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const isCodex = activePanelType === 'codex-cli';
   const isPi = activePanelType === 'pi-cli';
   const isOmp = activePanelType === 'omp-cli';
+  const isAgy = activePanelType === 'agy-cli';
   const isAgentSessionList = activePanelType === 'agent-sessions';
-  const isAgentPanel = isClaudeCode || isCodex || isPi || isOmp;
+  const isAgentPanel = isClaudeCode || isCodex || isPi || isOmp || isAgy;
   const isWebBrowser = activePanelType === 'web-browser';
   const isDiff = activePanelType === 'diff';
   const { ensureAgentInstalled, installDialogs } = useAgentInstallCheck();
@@ -613,7 +616,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
     connectedSessionRef.current = tab.sessionName;
     const { cols, rows } = fit();
-    const isAgentTab = tab.panelType === 'claude-code' || tab.panelType === 'codex-cli' || tab.panelType === 'pi-cli' || tab.panelType === 'omp-cli';
+    const isAgentTab = tab.panelType === 'claude-code' || tab.panelType === 'codex-cli' || tab.panelType === 'pi-cli' || tab.panelType === 'omp-cli' || tab.panelType === 'agy-cli';
     const initialSize = normalizeTerminalSize(
       cols,
       rows,
@@ -888,6 +891,10 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     (resumeSessionId?: string | null) => fetchOmpLaunchCommand(layoutWsId, resumeSessionId),
     [layoutWsId],
   );
+  const buildAgyCommand = useCallback(
+    (resumeSessionId?: string | null) => fetchAgyLaunchCommand(layoutWsId, resumeSessionId),
+    [layoutWsId],
+  );
 
   const markAgentLaunch = useCallback((tabId: string, options?: { resetAgentSession?: boolean }) => {
     fetch('/api/status/agent-launch', {
@@ -977,9 +984,36 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     void handleNewPiSession();
   }, [ensureAgentInstalled, handleNewPiSession, handleSwitchPanelType]);
 
+  const handleNewAgySession = useCallback(async () => {
+    if (status !== 'connected' || !activeTabId) return;
+    if (!await ensureAgentInstalled('agy')) return;
+    let command: string;
+    try {
+      command = await buildAgyCommand();
+    } catch {
+      toast.error('Gemini launch failed. Check the terminal.');
+      return;
+    }
+    markAgentLaunch(activeTabId, { resetAgentSession: true });
+    useTabStore.getState().setSessionView(activeTabId, 'check');
+    sendStdin(`${command}\r`);
+  }, [activeTabId, buildAgyCommand, ensureAgentInstalled, markAgentLaunch, sendStdin, status]);
+
+  const handleNewAgyFromSessionList = useCallback(async () => {
+    if (!await ensureAgentInstalled('agy')) return;
+    handleSwitchPanelType('agy-cli');
+    void handleNewAgySession();
+  }, [ensureAgentInstalled, handleNewAgySession, handleSwitchPanelType]);
+
   const handleSelectAgentSession = useCallback(async (session: IAgentSessionEntry) => {
     if (status !== 'connected' || !activeTabId) return;
-    const nextPanelType = session.provider === 'codex' ? 'codex-cli' : session.provider === 'pi' ? 'pi-cli' : 'claude-code';
+    const nextPanelType = session.provider === 'codex'
+      ? 'codex-cli'
+      : session.provider === 'pi'
+        ? 'pi-cli'
+        : session.provider === 'agy'
+          ? 'agy-cli'
+          : 'claude-code';
     if (!await ensureAgentInstalled(session.provider)) return;
     handleSwitchPanelType(nextPanelType);
     useTabStore.getState().setSessionView(activeTabId, 'check');
@@ -1010,8 +1044,21 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       return;
     }
 
+    if (session.provider === 'agy') {
+      let command: string;
+      try {
+        command = await buildAgyCommand(session.sessionId);
+      } catch {
+        toast.error('Gemini launch failed. Check the terminal.');
+        return;
+      }
+      markAgentLaunch(activeTabId, { resetAgentSession: false });
+      sendStdin(`${command}\r`);
+      return;
+    }
+
     sendStdin(`${buildClaudeCommand(session.sessionId)}\r`);
-  }, [activeTabId, buildClaudeCommand, buildPiCommand, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, markAgentLaunch, sendStdin, status, t]);
+  }, [activeTabId, buildAgyCommand, buildClaudeCommand, buildPiCommand, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, markAgentLaunch, sendStdin, status, t]);
 
   const handleRelaunchCodexSession = useCallback(async () => {
     if (status !== 'connected' || !activeTabId) return;
@@ -1064,19 +1111,41 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     sendStdin('/exit\r');
   }, [activeTabId, buildPiCommand, ensureAgentInstalled, markAgentLaunch, sendStdin, status]);
 
+  const handleRestartAgySession = useCallback(async () => {
+    if (status !== 'connected' || !activeTabId) return;
+    if (!await ensureAgentInstalled('agy')) return;
+    let command: string;
+    try {
+      command = await buildAgyCommand();
+    } catch {
+      toast.error('Gemini launch failed. Check the terminal.');
+      return;
+    }
+    pendingRestartRef.current = command;
+    markAgentLaunch(activeTabId, { resetAgentSession: true });
+    useTabStore.getState().setSessionView(activeTabId, 'check');
+    sendStdin('/exit\r');
+  }, [activeTabId, buildAgyCommand, ensureAgentInstalled, markAgentLaunch, sendStdin, status]);
+
   useEffect(() => {
     const handleStartAgentRequest = (event: Event) => {
       const detail = (event as CustomEvent<{
         paneId?: string;
         tabId?: string;
-        provider?: 'claude' | 'codex' | 'pi';
+        provider?: 'claude' | 'codex' | 'pi' | 'agy';
       }>).detail;
       if (detail?.paneId !== paneId || detail.tabId !== activeTabId) return;
-      if (detail.provider !== 'claude' && detail.provider !== 'codex' && detail.provider !== 'pi') return;
+      if (detail.provider !== 'claude' && detail.provider !== 'codex' && detail.provider !== 'pi' && detail.provider !== 'agy') return;
       const provider = detail.provider;
       void (async () => {
         if (!await ensureAgentInstalled(provider)) return;
-        const panelType = provider === 'codex' ? 'codex-cli' : provider === 'pi' ? 'pi-cli' : 'claude-code';
+        const panelType = provider === 'codex'
+          ? 'codex-cli'
+          : provider === 'pi'
+            ? 'pi-cli'
+            : provider === 'agy'
+              ? 'agy-cli'
+              : 'claude-code';
         useTabStore.getState().setDetectedAgent(activeTabId, {
           running: true,
           checkedAt: Date.now(),
@@ -1092,13 +1161,17 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
           void handleNewPiSession();
           return;
         }
+        if (provider === 'agy') {
+          void handleNewAgySession();
+          return;
+        }
         void handleNewClaudeSession();
       })();
     };
 
     window.addEventListener('purplemux-start-agent', handleStartAgentRequest);
     return () => window.removeEventListener('purplemux-start-agent', handleStartAgentRequest);
-  }, [activeTabId, ensureAgentInstalled, handleNewClaudeSession, handleNewCodexSession, handleNewPiSession, handleSwitchPanelType, paneId]);
+  }, [activeTabId, ensureAgentInstalled, handleNewAgySession, handleNewClaudeSession, handleNewCodexSession, handleNewPiSession, handleSwitchPanelType, paneId]);
 
   const handleSwitchToAgentMode = useCallback(async () => {
     const prompt = agentModePrompt;
@@ -1139,12 +1212,26 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       return;
     }
 
+    if (prompt.panelType === 'agy-cli') {
+      if (!await ensureAgentInstalled('agy')) return;
+      try {
+        pendingRestartRef.current = await buildAgyCommand(resumeSessionId);
+      } catch {
+        toast.error('Gemini launch failed. Check the terminal.');
+        return;
+      }
+      markAgentLaunch(activeTabId, { resetAgentSession: !resumeSessionId });
+      useTabStore.getState().setSessionView(activeTabId, 'check');
+      sendStdin('/exit\r');
+      return;
+    }
+
     if (!await ensureAgentInstalled('claude')) return;
     pendingRestartRef.current = buildClaudeCommand(resumeSessionId);
     useTabStore.getState().setSessionView(activeTabId, 'check');
     sendStdin('\x03');
     setTimeout(() => sendStdin('\x03'), 300);
-  }, [activeTabId, agentModePrompt, status, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, markAgentLaunch, sendStdin, t, buildClaudeCommand, buildPiCommand]);
+  }, [activeTabId, agentModePrompt, status, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, markAgentLaunch, sendStdin, t, buildAgyCommand, buildClaudeCommand, buildPiCommand]);
 
   useEffect(() => {
     if (!pendingRestartRef.current || agentProcess === true) return;
@@ -1312,6 +1399,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
             onNewClaudeSession={handleNewClaudeFromSessionList}
             onNewCodexSession={handleNewCodexFromSessionList}
             onNewPiSession={handleNewPiFromSessionList}
+            onNewAgySession={handleNewAgyFromSessionList}
           />
         )}
 
@@ -1427,6 +1515,22 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
                   removePendingMessageRef={removePendingMessageRef}
                 />
               )}
+              {isAgy && activeTab && !showInitialLoading && activeTabId && (
+                <AgyPanel
+                  key={activeTab.sessionName}
+                  tabId={activeTabId}
+                  sessionName={activeTab.sessionName}
+                  cwd={activeTabCwd || activeTab.cwd}
+                  onClose={() => handleSwitchPanelType('terminal')}
+                  onNewSession={handleNewAgySession}
+                  onRestart={handleRestartAgySession}
+                  trustPrompt={trustPrompt}
+                  onTrustResponse={onTrustResponse}
+                  scrollToBottomRef={scrollToBottomRef}
+                  addPendingMessageRef={addPendingMessageRef}
+                  removePendingMessageRef={removePendingMessageRef}
+                />
+              )}
               {isAgentPanel && !showInitialLoading && agentInputVisible && (
                 <WebInputBar
                   key={activeTabId}
@@ -1434,7 +1538,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
                   wsId={layoutWsId ?? undefined}
                   sessionName={activeTab?.sessionName}
                   agentSessionId={claudeSessionId}
-                  provider={isCodex ? 'codex' : (isPi || isOmp) ? 'pi' : 'claude'}
+                  provider={isCodex ? 'codex' : (isPi || isOmp) ? 'pi' : isAgy ? 'agy' : 'claude'}
                   cliState={claudeCliState}
                   sendStdin={sendWebStdin}
                   terminalWsConnected={status === 'connected'}
@@ -1442,7 +1546,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
                   focusTerminal={focus}
                   focusInputRef={focusInputRef}
                   setInputValueRef={setInputValueRef}
-                  onRestartSession={isCodex ? handleRestartCodexSession : (isPi || isOmp) ? handleRestartPiSession : handleRestartClaudeSession}
+                  onRestartSession={isCodex ? handleRestartCodexSession : (isPi || isOmp) ? handleRestartPiSession : isAgy ? handleRestartAgySession : handleRestartClaudeSession}
                   onSend={handleScrollToBottom}
                   onOptimisticSend={handleOptimisticSend}
                   onAddPendingMessage={handleAddPendingMessage}

@@ -2,12 +2,14 @@ import { claudeProvider } from '@/lib/providers/claude';
 import { codexProvider } from '@/lib/providers/codex';
 import { piProvider } from '@/lib/providers/pi';
 import { ompProvider } from '@/lib/providers/omp';
+import { agyProvider } from '@/lib/providers/agy';
 import { registerProvider } from '@/lib/providers/registry';
 
 registerProvider(claudeProvider);
 registerProvider(codexProvider);
 registerProvider(piProvider);
 registerProvider(ompProvider);
+registerProvider(agyProvider);
 
 export {
   detectAnyActiveSession,

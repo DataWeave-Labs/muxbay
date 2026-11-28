@@ -158,7 +158,13 @@ const useWebPush = () => {
       workspaceName?: string;
       workspaceDir?: string | null;
     }) => {
-      const providerId = params.providerId === 'codex' ? 'codex' : params.providerId === 'pi' ? 'pi' : 'claude';
+      const providerId = params.providerId === 'codex'
+        ? 'codex'
+        : params.providerId === 'pi'
+          ? 'pi'
+          : params.providerId === 'agy'
+            ? 'agy'
+            : 'claude';
       if (params.claudeSessionId) {
         navigateToTabOrCreate(
           params.workspaceId,

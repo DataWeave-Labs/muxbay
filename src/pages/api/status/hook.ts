@@ -11,6 +11,8 @@ import {
   processHookSessionSwitch,
 } from '@/lib/providers/pi/hook-handler';
 import { piHookEvents } from '@/lib/providers/pi/hook-events';
+import { translateAgyHookEvent } from '@/lib/providers/agy/hook-handler';
+import { agyHookEvents } from '@/lib/providers/agy/hook-events';
 
 const log = createLogger('hooks');
 
@@ -102,6 +104,27 @@ const handlePiHook = async (req: NextApiRequest, res: NextApiResponse, providerI
   return res.status(204).end();
 };
 
+const handleAgyHook = (req: NextApiRequest, res: NextApiResponse) => {
+  const tmuxSession = req.query.tmuxSession;
+  if (typeof tmuxSession !== 'string' || !tmuxSession) {
+    log.warn({ event: req.query.event ?? req.body?.hookEventName }, 'agy hook missing tmuxSession');
+    return res.status(400).json({ error: 'missing tmuxSession' });
+  }
+  log.debug({ event: req.query.event ?? req.body?.hookEventName, tmuxSession }, 'agy hook received');
+  const translation = translateAgyHookEvent(req.body ?? {}, req.query.event);
+  const statusManager = getStatusManager();
+  const applied = translation.meta
+    ? statusManager.applyAgentHookMeta('agy', tmuxSession, translation.meta)
+    : true;
+  if (!applied) {
+    log.debug({ tmuxSession, event: req.query.event, reason: 'unknown-session' }, 'agy hook skipped');
+    return res.status(204).end();
+  }
+  if (translation.sessionInfo) agyHookEvents.emit('session-info', tmuxSession, translation.sessionInfo);
+  if (translation.event) statusManager.handleProviderEvent('agy', tmuxSession, translation.event);
+  return res.status(204).end();
+};
+
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -118,6 +141,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (provider === 'codex') return handleCodexHook(req, res);
   if (provider === 'pi') return await handlePiHook(req, res, 'pi');
   if (provider === 'omp') return await handlePiHook(req, res, 'omp');
+  if (provider === 'agy') return handleAgyHook(req, res);
   return handleClaudeHook(req, res);
 };
 

@@ -615,8 +615,8 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
         const updated: ITab = { ...t, panelType, name: nextName };
         if (nextName !== t.name) resolvedName = nextName;
         if (
-          (panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli')
-          && (t.panelType === 'claude-code' || t.panelType === 'codex-cli' || t.panelType === 'pi-cli')
+          (panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli' || panelType === 'omp-cli' || panelType === 'agy-cli')
+          && (t.panelType === 'claude-code' || t.panelType === 'codex-cli' || t.panelType === 'pi-cli' || t.panelType === 'omp-cli' || t.panelType === 'agy-cli')
           && panelType !== t.panelType
         ) {
           updated.claudeSessionId = null;
@@ -767,7 +767,7 @@ export const navigateToTabOrCreate = async (
   agentSessionId: string | null,
   workspaceName: string,
   workspaceDir: string | null,
-  providerId: 'claude' | 'codex' | 'pi' = 'claude',
+  providerId: 'claude' | 'codex' | 'pi' | 'agy' = 'claude',
 ): Promise<void> => {
   const wsStore = useWorkspaceStore.getState();
 
@@ -775,10 +775,13 @@ export const navigateToTabOrCreate = async (
     ? 'codex-cli'
     : providerId === 'pi'
       ? 'pi-cli'
-      : 'claude-code';
+      : providerId === 'agy'
+        ? 'agy-cli'
+        : 'claude-code';
   const matchSessionId = (tab: ITab): boolean => {
     if (providerId === 'codex') return tab.agentState?.providerId === 'codex' && tab.agentState.sessionId === agentSessionId;
     if (providerId === 'pi') return tab.agentState?.providerId === 'pi' && tab.agentState.sessionId === agentSessionId;
+    if (providerId === 'agy') return tab.agentState?.providerId === 'agy' && tab.agentState.sessionId === agentSessionId;
     return tab.agentState?.providerId === 'claude'
       ? tab.agentState.sessionId === agentSessionId
       : tab.claudeSessionId === agentSessionId;
