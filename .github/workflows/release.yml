@@ -153,3 +153,24 @@ jobs:
             mac/*.blockmap
             mac/latest-mac.yml
           fail_on_unmatched_files: true
+
+  update-homebrew-tap:
+    needs: publish-npm
+    if: vars.ENABLE_NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger byackee/homebrew-tap formula update
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [ -z "$HOMEBREW_TAP_TOKEN" ]; then
+            echo "HOMEBREW_TAP_TOKEN secret not set; byackee/homebrew-tap will auto-sync from npm on its 6h schedule."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $HOMEBREW_TAP_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/byackee/homebrew-tap/actions/workflows/update-muxbay.yml/dispatches" \
+            -d '{"ref":"main"}'
+          echo "Triggered byackee/homebrew-tap update-muxbay.yml"
