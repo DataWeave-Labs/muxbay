@@ -83,7 +83,7 @@
   },
   "claude": {
     "skipPermissions": "Pular Verificacao de Permissoes",
-    "skipPermissionsDescription": "Ignora prompts de permissao ao executar agentes Claude e Codex.",
+    "skipPermissionsDescription": "Ignora prompts de permissao ao executar agentes Claude, Codex e Gemini.",
     "showTerminal": "Mostrar Terminal com o agente",
     "showTerminalDescription": "Exibe a area do terminal ao lado das abas de agente. Quando desativado, novas abas de agente abrem com o terminal recolhido.",
     "gitAskProvider": "Git Help Agent",

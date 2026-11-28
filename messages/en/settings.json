@@ -83,7 +83,7 @@
   },
   "claude": {
     "skipPermissions": "Skip Permission Checks",
-    "skipPermissionsDescription": "Skips permission prompts when running Claude and Codex agents.",
+    "skipPermissionsDescription": "Skips permission prompts when running Claude, Codex, and Gemini agents.",
     "showTerminal": "Show Terminal with Agent",
     "showTerminalDescription": "Display the terminal area alongside agent tabs. When off, new agent tabs open with the terminal collapsed.",
     "gitAskProvider": "Git Help Agent",

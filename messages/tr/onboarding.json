@@ -30,7 +30,7 @@
   "languageDescription": "Tercih ettiğiniz dili seçin.",
   "appearanceDescription": "Uygulama genelinde görüntüleme temasını seçin.",
   "skipPermissions": "İzin Kontrollerini Atla",
-  "skipPermissionsDescription": "Skips permission prompts when running Claude and Codex agents.",
+  "skipPermissionsDescription": "Claude, Codex ve Gemini ajanları çalıştırılırken izin istemlerini atlar.",
   "networkDescription": "Hangi ağların agentmux'a erişebileceğini seçin. Daha sonra Ayarlar > Sistem'den değiştirilebilir.",
   "networkFootnote": "Ters proxy, tünel veya Tailscale Serve kullanıyorsanız \"Yalnızca Localhost\" yeterlidir.",
   "networkOptions": {

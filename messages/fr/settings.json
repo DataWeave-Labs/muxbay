@@ -83,7 +83,7 @@
   },
   "claude": {
     "skipPermissions": "Ignorer les vérifications de permissions",
-    "skipPermissionsDescription": "Ignore les demandes de permissions lors de l'exécution des agents Claude et Codex.",
+    "skipPermissionsDescription": "Ignore les demandes de permissions lors de l'exécution des agents Claude, Codex et Gemini.",
     "showTerminal": "Afficher le terminal avec l'agent",
     "showTerminalDescription": "Affiche la zone du terminal à côté des onglets d'agent. Désactivé, les nouveaux onglets d'agent s'ouvrent avec le terminal réduit.",
     "gitAskProvider": "Git Help Agent",

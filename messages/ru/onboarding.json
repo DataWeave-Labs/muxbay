@@ -30,7 +30,7 @@
   "languageDescription": "Выберите предпочитаемый язык.",
   "appearanceDescription": "Выберите тему оформления приложения.",
   "skipPermissions": "Пропустить проверку прав доступа",
-  "skipPermissionsDescription": "Skips permission prompts when running Claude and Codex agents.",
+  "skipPermissionsDescription": "Пропускает запросы разрешений при запуске агентов Claude, Codex и Gemini.",
   "networkDescription": "Выберите, из каких сетей можно обращаться к agentmux. Изменить можно позже в Настройках > Система.",
   "networkFootnote": "Если используется обратный прокси, туннель или Tailscale Serve, достаточно варианта «Только Localhost».",
   "networkOptions": {

@@ -83,7 +83,7 @@
   },
   "claude": {
     "skipPermissions": "Пропустить проверку прав доступа",
-    "skipPermissionsDescription": "Пропускает запросы разрешений при запуске агентов Claude и Codex.",
+    "skipPermissionsDescription": "Пропускает запросы разрешений при запуске агентов Claude, Codex и Gemini.",
     "showTerminal": "Показывать терминал вместе с агентом",
     "showTerminalDescription": "Отображает область терминала рядом с вкладками агента. Если выключено, новые вкладки агента открываются со свёрнутым терминалом.",
     "gitAskProvider": "Git Help Agent",

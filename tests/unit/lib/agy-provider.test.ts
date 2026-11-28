@@ -11,6 +11,7 @@ vi.mock('@/lib/config-store', () => ({
 }));
 
 import { agyProvider } from '@/lib/providers/agy';
+import { getDangerouslySkipPermissions } from '@/lib/config-store';
 import { readAgyRuntimeSnapshot } from '@/lib/providers/agy/runtime-snapshot';
 import { readAgySessionHistoryStats } from '@/lib/providers/agy/session-history-stats';
 
@@ -25,12 +26,18 @@ describe('agyProvider', () => {
     expect(agyProvider.isValidSessionId('invalid')).toBe(false);
   });
 
-  it('builds launch and resume commands', async () => {
+  it('builds launch and resume commands respecting skip permissions', async () => {
     const launch = await agyProvider.buildLaunchCommand({});
     const resume = await agyProvider.buildResumeCommand(SESSION_ID, {});
 
     expect(launch).toBe('agy --dangerously-skip-permissions');
     expect(resume).toBe(`agy --conversation '${SESSION_ID}' --dangerously-skip-permissions`);
+
+    vi.mocked(getDangerouslySkipPermissions).mockResolvedValueOnce(false);
+    expect(await agyProvider.buildLaunchCommand({})).toBe('agy');
+    vi.mocked(getDangerouslySkipPermissions).mockResolvedValueOnce(false);
+    expect(await agyProvider.buildResumeCommand(SESSION_ID, {})).toBe(`agy --conversation '${SESSION_ID}'`);
+
     await expect(agyProvider.buildResumeCommand("bad'; rm -rf /", {})).rejects.toThrow('Invalid agy session ID');
   });
 

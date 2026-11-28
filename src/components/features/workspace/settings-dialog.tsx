@@ -685,6 +685,9 @@ const AgentTab = () => {
             <span>
               Codex: <code className="rounded bg-muted px-1 py-0.5 font-mono">--yolo</code>
             </span>
+            <span>
+              Gemini: <code className="rounded bg-muted px-1 py-0.5 font-mono">--dangerously-skip-permissions</code>
+            </span>
           </div>
         </div>
         <Switch

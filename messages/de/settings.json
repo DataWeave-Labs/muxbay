@@ -83,7 +83,7 @@
   },
   "claude": {
     "skipPermissions": "Berechtigungsprüfungen überspringen",
-    "skipPermissionsDescription": "Überspringt Berechtigungsabfragen beim Ausführen von Claude- und Codex-Agenten.",
+    "skipPermissionsDescription": "Überspringt Berechtigungsabfragen beim Ausführen von Claude-, Codex- und Gemini-Agenten.",
     "showTerminal": "Terminal zusammen mit Agent anzeigen",
     "showTerminalDescription": "Zeigt den Terminalbereich neben Agent-Tabs an. Wenn deaktiviert, werden neue Agent-Tabs mit eingeklapptem Terminal geöffnet.",
     "gitAskProvider": "Git Help Agent",
