@@ -5,6 +5,10 @@
 <h3>Run Claude Code, Codex, Gemini (<code>agy</code>), Pi, and custom CLIs side by side — persistent, live-streamed, and reachable from any device.</h3>
 
 <p>
+  <a href="https://github.com/byackee/agentmux/actions/workflows/ci.yml"><img alt="CI Status" src="https://img.shields.io/github/actions/workflow/status/byackee/agentmux/ci.yml?branch=main&style=flat-square&label=CI" /></a>
+  <a href="https://github.com/byackee/agentmux/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/byackee/agentmux?style=flat-square&color=7c3aed" /></a>
+  <a href="https://byackee.github.io/agentmux/"><img alt="Website" src="https://img.shields.io/badge/Website-byackee.github.io%2Fagentmux-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
+  <a href="https://github.com/byackee/agentmux/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/byackee/agentmux?style=flat-square&color=f59e0b" /></a>
   <img alt="Platform macOS | Linux" src="https://img.shields.io/badge/Platform-macOS%20%7C%20Linux-0f172a?style=flat-square&logo=apple&logoColor=white" />
   <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js-20%2B-3fb7a3?style=flat-square&logo=nodedotjs&logoColor=white" />
   <img alt="tmux -L purple" src="https://img.shields.io/badge/tmux--L-purple-1bb91f?style=flat-square&logo=tmux&logoColor=white" />
@@ -270,6 +274,7 @@ flowchart TB
 | **Release Notes** | [CHANGELOG.md](CHANGELOG.md) — Everything added &amp; improved since the `purplemux` fork |
 | **Core Architecture** | [Data Directory (`~/.purplemux/`)](docs/DATA-DIR.md) · [tmux Backend &amp; Orphans](docs/TMUX.md) · [Work-State &amp; Hooks](docs/STATUS.md) |
 | **Operations &amp; Integrations** | [Deployment Guide (systemd &amp; LaunchAgent)](docs/DEPLOYMENT.md) · [Shared GPTWork Codex Sessions](docs/SHARED-CODEX.md) |
+| **Community &amp; Governance** | [Contributing](CONTRIBUTING.md) · [Security Policy](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md) |
 
 ## 🛠️ Development
 

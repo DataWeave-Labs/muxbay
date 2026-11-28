@@ -17,12 +17,22 @@
     "claude",
     "claude-code",
     "codex",
+    "codex-cli",
     "gemini",
+    "gemini-cli",
     "agy",
     "pi",
+    "ai-agents",
+    "coding-agent",
+    "git-worktree",
+    "cli-profiles",
     "terminal",
+    "web-terminal",
     "multiplexer",
-    "tmux"
+    "tmux",
+    "pwa",
+    "self-hosted",
+    "tailscale"
   ],
   "engines": {
     "node": ">=20.0.0"

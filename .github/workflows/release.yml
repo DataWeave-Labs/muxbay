@@ -38,6 +38,7 @@ jobs:
 
   publish-npm:
     needs: check
+    if: vars.ENABLE_NPM_PUBLISH == 'true'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -72,6 +73,7 @@ jobs:
 
   build-electron:
     needs: check
+    if: vars.ENABLE_ELECTRON_RELEASE == 'true'
     runs-on: macos-14
     env:
       APPLE_ID: ${{ secrets.APPLE_ID }}
@@ -106,6 +108,7 @@ jobs:
 
   github-release:
     needs: [publish-npm, build-electron]
+    if: vars.ENABLE_ELECTRON_RELEASE == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a problem with purplemux
+description: Report a problem with agentmux
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -7,8 +7,8 @@ body:
     id: version
     attributes:
       label: Version
-      description: purplemux version (see the app footer or `package.json`)
-      placeholder: "0.1.15"
+      description: agentmux version (see the app footer or `package.json`)
+      placeholder: "0.4.5"
     validations:
       required: true
 
