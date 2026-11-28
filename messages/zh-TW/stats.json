@@ -88,7 +88,7 @@
   "period7d": "7 天",
   "period30d": "30 天",
   "periodAll": "全部",
-  "aggregatedTitle": "Claude + Codex",
+  "aggregatedTitle": "Claude + Codex + Gemini",
   "aggregatedClaudeLabel": "Claude",
   "aggregatedCodexLabel": "Codex",
   "aggregatedModelBreakdownTitle": "依模型的使用量",
@@ -98,6 +98,7 @@
   "aggregatedProviderEmpty": "此期間無使用紀錄",
   "aggregatedProviderError": "載入失敗",
   "aggregatedChartTitle": "依供應商每日 Token",
-  "aggregatedChartA11y": "Claude 與 Codex 每日 Token 使用量堆疊圖",
-  "aggregatedEmpty": "此期間沒有工作階段"
+  "aggregatedChartA11y": "Claude 與 Codex 每日 Token 使用量堆疊圖 (+ Gemini)",
+  "aggregatedEmpty": "此期間沒有工作階段",
+  "aggregatedAgyLabel": "Gemini"
 }

@@ -88,7 +88,7 @@
   "period7d": "7 Dias",
   "period30d": "30 Dias",
   "periodAll": "Tudo",
-  "aggregatedTitle": "Claude + Codex",
+  "aggregatedTitle": "Claude + Codex + Gemini",
   "aggregatedClaudeLabel": "Claude",
   "aggregatedCodexLabel": "Codex",
   "aggregatedModelBreakdownTitle": "Uso por modelo",
@@ -98,6 +98,7 @@
   "aggregatedProviderEmpty": "Sem uso neste período",
   "aggregatedProviderError": "Falha ao carregar",
   "aggregatedChartTitle": "Tokens diários por provedor",
-  "aggregatedChartA11y": "Gráfico empilhado de uso diário de tokens, Claude e Codex",
-  "aggregatedEmpty": "Sem sessões neste período"
+  "aggregatedChartA11y": "Gráfico empilhado de uso diário de tokens, Claude e Codex (+ Gemini)",
+  "aggregatedEmpty": "Sem sessões neste período",
+  "aggregatedAgyLabel": "Gemini"
 }

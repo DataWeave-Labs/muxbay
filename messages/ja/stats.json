@@ -88,7 +88,7 @@
   "period7d": "7日間",
   "period30d": "30日間",
   "periodAll": "全期間",
-  "aggregatedTitle": "Claude + Codex",
+  "aggregatedTitle": "Claude + Codex + Gemini",
   "aggregatedClaudeLabel": "Claude",
   "aggregatedCodexLabel": "Codex",
   "aggregatedModelBreakdownTitle": "モデル別使用量",
@@ -98,6 +98,7 @@
   "aggregatedProviderEmpty": "この期間に利用なし",
   "aggregatedProviderError": "読み込み失敗",
   "aggregatedChartTitle": "プロバイダ別 日次トークン",
-  "aggregatedChartA11y": "ClaudeとCodexの日次トークン使用量積み上げチャート",
-  "aggregatedEmpty": "この期間にセッションがありません"
+  "aggregatedChartA11y": "ClaudeとCodexの日次トークン使用量積み上げチャート (+ Gemini)",
+  "aggregatedEmpty": "この期間にセッションがありません",
+  "aggregatedAgyLabel": "Gemini"
 }

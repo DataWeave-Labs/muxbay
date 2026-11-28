@@ -3,6 +3,7 @@ import { createReadStream } from 'fs';
 import { stat } from 'fs/promises';
 import { createInterface } from 'readline';
 import { isAllowedJsonlPath } from '@/lib/path-validation';
+import { extractAgyUserText } from '@/lib/session-parser-agy';
 
 interface IRawEntry {
   type?: string;
@@ -10,6 +11,9 @@ interface IRawEntry {
   requestId?: string;
   isMeta?: boolean;
   isSidechain?: boolean;
+  content?: unknown;
+  thinking?: unknown;
+  tool_calls?: Array<{ name?: unknown }>;
   message?: {
     content?: unknown;
   };
@@ -116,6 +120,8 @@ export const countMessages = async (filePath: string): Promise<ICountResult> => 
   let codexAssistantCount = 0;
   let codexFallbackUserCount = 0;
   let codexFallbackAssistantCount = 0;
+  let agyUserCount = 0;
+  let agyAssistantCount = 0;
 
   const stream = createReadStream(filePath, { encoding: 'utf-8' });
   const rl = createInterface({ input: stream, crlfDelay: Infinity });
@@ -173,6 +179,22 @@ export const countMessages = async (filePath: string): Promise<ICountResult> => 
           toolCount++;
           toolBreakdown.shell = (toolBreakdown.shell ?? 0) + 1;
         }
+      } else if (obj.type === 'USER_INPUT') {
+        if (extractAgyUserText(obj.content)) {
+          agyUserCount++;
+        }
+      } else if (obj.type === 'PLANNER_RESPONSE') {
+        const calls = Array.isArray(obj.tool_calls) ? obj.tool_calls : [];
+        for (const call of calls) {
+          if (!call || typeof call.name !== 'string' || !call.name.trim()) continue;
+          toolCount++;
+          toolBreakdown[call.name] = (toolBreakdown[call.name] ?? 0) + 1;
+        }
+        const hasText = typeof obj.content === 'string' && obj.content.trim().length > 0;
+        const hasThinking = typeof obj.thinking === 'string' && obj.thinking.trim().length > 0;
+        if (hasText || hasThinking || calls.length > 0) {
+          agyAssistantCount++;
+        }
       }
     }
   } finally {
@@ -183,8 +205,8 @@ export const countMessages = async (filePath: string): Promise<ICountResult> => 
   const hasCodexEventCounts = codexUserCount > 0 || codexAssistantCount > 0;
 
   return {
-    userCount: hasCodexEventCounts ? codexUserCount : claudeUserCount + codexFallbackUserCount,
-    assistantCount: hasCodexEventCounts ? codexAssistantCount : assistantIds.size + codexFallbackAssistantCount,
+    userCount: hasCodexEventCounts ? codexUserCount : claudeUserCount + codexFallbackUserCount + agyUserCount,
+    assistantCount: hasCodexEventCounts ? codexAssistantCount : assistantIds.size + codexFallbackAssistantCount + agyAssistantCount,
     toolCount,
     toolBreakdown,
   };

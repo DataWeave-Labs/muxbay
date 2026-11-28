@@ -9,8 +9,10 @@ export interface IStatsCacheDailyActivity {
   toolCallCount: number;
   claudeMessageCount?: number;
   codexMessageCount?: number;
+  agyMessageCount?: number;
   claudeSessionCount?: number;
   codexSessionCount?: number;
+  agySessionCount?: number;
 }
 
 export interface ITokenBreakdown {
@@ -79,7 +81,7 @@ export interface IOverviewResponse {
     cacheCreation5m: number;
     cacheCreation1h: number;
     cost: number;
-    provider?: 'claude' | 'codex';
+    provider?: 'claude' | 'codex' | 'agy';
     model?: string | null;
     cachedInput?: number;
   }>;
@@ -184,23 +186,26 @@ export interface IUptimeResponse {
   maxConcurrent: number;
 }
 
-// --- Aggregated (Claude + Codex) ---
+// --- Aggregated (Claude + Codex + Gemini) ---
 
 export interface IAggregatedDailyEntry {
   date: string;
   claudeTokens: number;
   codexTokens: number;
+  agyTokens: number;
   claudeSessions: number;
   codexSessions: number;
+  agySessions: number;
 }
 
 export interface IAggregatedTotals {
   claude: { tokens: number; tokensWithCached: number; sessions: number };
   codex: { tokens: number; tokensWithCached: number; sessions: number; cachedInputTokens: number };
+  agy: { tokens: number; tokensWithCached: number; sessions: number; cachedInputTokens: number };
 }
 
 export interface IAggregatedModelBreakdown {
-  provider: 'claude' | 'codex';
+  provider: 'claude' | 'codex' | 'agy';
   model: string | null;
   tokens: number;
   sessions: number;
@@ -231,7 +236,7 @@ export interface IAggregatedStatsResponse {
   totals: IAggregatedTotals;
   modelBreakdown: IAggregatedModelBreakdown[];
   codexExtras: IAggregatedCodexExtras | null;
-  errors: { provider: 'claude' | 'codex'; message: string }[];
+  errors: { provider: 'claude' | 'codex' | 'agy'; message: string }[];
   computedAt: string;
 }
 
@@ -243,7 +248,7 @@ export interface IDailyReportDay {
   detail: string;
   generatedAt: string;
   locale?: string;
-  provider?: 'claude' | 'codex';
+  provider?: 'claude' | 'codex' | 'agy';
 }
 
 export interface IDailyReportCacheResponse {

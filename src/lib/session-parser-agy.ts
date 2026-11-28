@@ -64,7 +64,7 @@ const timestampMs = (raw: unknown): number => {
   return 0;
 };
 
-const extractUserText = (raw: unknown): string => {
+export const extractAgyUserText = (raw: unknown): string => {
   if (typeof raw !== 'string') return '';
   const match = raw.match(/<USER_REQUEST>([\s\S]*?)<\/USER_REQUEST>/);
   if (match) return match[1].trim();
@@ -201,7 +201,7 @@ export const parseAgyContent = (content: string): IAgyParseResult => {
     }
 
     if (type === 'USER_INPUT') {
-      const text = extractUserText(record.content);
+      const text = extractAgyUserText(record.content);
       if (!text) continue;
       pushEntry({
         id: `step-${stepKey}-user`,

@@ -12,6 +12,7 @@ export const readRateLimitsCache = async (): Promise<Partial<IRateLimitsCache>> 
     return {
       ...(parsed.claude ? { claude: parsed.claude } : {}),
       ...(parsed.codex ? { codex: parsed.codex } : {}),
+      ...('agy' in parsed ? { agy: parsed.agy ?? null } : {}),
     };
   } catch {
     return {};

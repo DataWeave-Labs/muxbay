@@ -7,12 +7,14 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import type { ChartConfig } from '@/components/ui/chart';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 import { formatNumberWithComma, formatAxisTick, formatDate } from '@/components/features/stats/stats-utils';
 import type { IAggregatedStatsResponse } from '@/types/stats';
 import { formatModelDisplayName } from '@/lib/claude-tokens';
 
 const CLAUDE_COLOR = 'var(--ui-violet, #a78bfa)';
 const CODEX_COLOR = 'var(--ui-teal, #5eead4)';
+const AGY_COLOR = 'var(--ui-blue, #60a5fa)';
 
 interface IAggregatedSectionProps {
   data: IAggregatedStatsResponse;
@@ -67,10 +69,14 @@ const ProviderTotalCard = ({
   );
 };
 
-const providerColor = (provider: 'claude' | 'codex'): string =>
-  provider === 'claude' ? CLAUDE_COLOR : CODEX_COLOR;
+const providerColor = (provider: 'claude' | 'codex' | 'agy'): string =>
+  provider === 'claude' ? CLAUDE_COLOR : provider === 'codex' ? CODEX_COLOR : AGY_COLOR;
 
-const formatBreakdownModel = (provider: 'claude' | 'codex', model: string | null, unknownLabel: string): string => {
+const formatBreakdownModel = (
+  provider: 'claude' | 'codex' | 'agy',
+  model: string | null,
+  unknownLabel: string,
+): string => {
   if (!model) return unknownLabel;
   if (provider === 'claude') return formatModelDisplayName(model);
   return model.replace(/^(openai\/|models\/)/, '');
@@ -82,6 +88,7 @@ const AggregatedSection = ({ data }: IAggregatedSectionProps) => {
   const chartConfig: ChartConfig = useMemo(() => ({
     claudeTokens: { label: t('aggregatedClaudeLabel'), color: CLAUDE_COLOR },
     codexTokens: { label: t('aggregatedCodexLabel'), color: CODEX_COLOR },
+    agyTokens: { label: t('aggregatedAgyLabel'), color: AGY_COLOR },
   }), [t]);
 
   const chartData = useMemo(
@@ -89,18 +96,21 @@ const AggregatedSection = ({ data }: IAggregatedSectionProps) => {
       date: d.date,
       claudeTokens: d.claudeTokens,
       codexTokens: d.codexTokens,
+      agyTokens: d.agyTokens ?? 0,
     })),
     [data.daily],
   );
 
   const errorByProvider = useMemo(() => {
-    const map = { claude: false, codex: false };
+    const map = { claude: false, codex: false, agy: false };
     for (const e of data.errors) map[e.provider] = true;
     return map;
   }, [data.errors]);
 
+  const agyTotals = data.totals.agy ?? { tokens: 0, tokensWithCached: 0, sessions: 0, cachedInputTokens: 0 };
   const claudeEmpty = data.totals.claude.tokens === 0 && data.totals.claude.sessions === 0;
   const codexEmpty = data.totals.codex.tokens === 0 && data.totals.codex.sessions === 0;
+  const agyEmpty = agyTotals.tokens === 0 && agyTotals.sessions === 0;
   const allEmpty = chartData.length === 0;
   const modelBreakdown = data.modelBreakdown ?? [];
 
@@ -115,7 +125,7 @@ const AggregatedSection = ({ data }: IAggregatedSectionProps) => {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <ProviderTotalCard
           icon={ClaudeCodeIcon}
           label={t('aggregatedClaudeLabel')}
@@ -133,6 +143,15 @@ const AggregatedSection = ({ data }: IAggregatedSectionProps) => {
           sessions={data.totals.codex.sessions}
           errored={errorByProvider.codex}
           empty={codexEmpty}
+        />
+        <ProviderTotalCard
+          icon={GeminiIcon}
+          label={t('aggregatedAgyLabel')}
+          tokens={agyTotals.tokens}
+          tokensWithCached={agyTotals.tokensWithCached ?? agyTotals.tokens}
+          sessions={agyTotals.sessions}
+          errored={errorByProvider.agy}
+          empty={agyEmpty}
         />
       </div>
 
@@ -171,6 +190,12 @@ const AggregatedSection = ({ data }: IAggregatedSectionProps) => {
                   dataKey="codexTokens"
                   stackId="provider"
                   fill={CODEX_COLOR}
+                  radius={0}
+                />
+                <Bar
+                  dataKey="agyTokens"
+                  stackId="provider"
+                  fill={AGY_COLOR}
                   radius={[2, 2, 0, 0]}
                 />
               </BarChart>
@@ -191,7 +216,9 @@ const AggregatedSection = ({ data }: IAggregatedSectionProps) => {
               {modelBreakdown.map((row) => {
                 const providerLabel = row.provider === 'claude'
                   ? t('aggregatedClaudeLabel')
-                  : t('aggregatedCodexLabel');
+                  : row.provider === 'codex'
+                    ? t('aggregatedCodexLabel')
+                    : t('aggregatedAgyLabel');
                 return (
                   <div
                     key={`${row.provider}:${row.model ?? 'unknown'}`}

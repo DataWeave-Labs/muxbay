@@ -32,6 +32,7 @@ import { getProviderByPanelType } from '@/lib/providers';
 import type { IAgentProvider } from '@/lib/providers';
 import { extractSessionIdFromJsonlPath, readSessionStats } from './session-stats';
 import { readCodexTimelineSessionStats } from './stats/jsonl-parser-codex';
+import { readAgyTimelineSessionStats } from './stats/jsonl-parser-agy';
 import type { TTimelineServerMessage, IInitMeta, ITimelineEntry, ISessionStats } from '@/types/timeline';
 import path from 'path';
 import { isAllowedJsonlPath } from './path-validation';
@@ -125,8 +126,10 @@ const readTimelineSessionStats = async (
   sessionId: string,
   isCodex: boolean,
   isPi = false,
+  isAgy = false,
 ): Promise<ISessionStats | null> => {
   if (isCodex) return readCodexTimelineSessionStats(jsonlPath);
+  if (isAgy) return readAgyTimelineSessionStats(jsonlPath, sessionId);
   if (isPi) return null;
   return sessionId ? readSessionStats(sessionId) : null;
 };
@@ -242,6 +245,9 @@ const processFileChange = async (fw: IFileWatcher) => {
       fw.offset = result.fileSize;
       const sessionId = fw.provider.sessionIdFromJsonlPath(fw.jsonlPath) ?? '';
       const meta = computeInitMeta(result.entries, result.fileSize);
+      const sessionStats = fw.agyMode
+        ? await readAgyTimelineSessionStats(fw.jsonlPath, sessionId).catch(() => null)
+        : null;
       const msg: TTimelineServerMessage = {
         type: 'timeline:init',
         entries: result.entries,
@@ -251,7 +257,7 @@ const processFileChange = async (fw: IFileWatcher) => {
         hasMore: result.hasMore,
         jsonlPath: fw.jsonlPath,
         meta,
-        sessionStats: null,
+        sessionStats,
       };
       for (const ws of fw.connections) sendJson(ws, msg);
       const lastMsg = findLastUserMessage(result.entries);
@@ -495,7 +501,7 @@ const subscribeToFile = async (
   const meta = computeInitMeta(result.entries, result.fileSize, firstTimestamp, result.customTitle);
 
   const resolvedSessionId = sessionId ?? provider.sessionIdFromJsonlPath(jsonlPath) ?? '';
-  const sessionStats = await readTimelineSessionStats(jsonlPath, resolvedSessionId, Boolean(fw.codexParser), fw.piMode || fw.agyMode);
+  const sessionStats = await readTimelineSessionStats(jsonlPath, resolvedSessionId, Boolean(fw.codexParser), fw.piMode, fw.agyMode);
 
   sendJson(ws, {
     type: 'timeline:init',

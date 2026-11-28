@@ -204,7 +204,7 @@ const DiffPanel = ({ sessionName, onSendToAgent, onClose, settings, onSettingsCh
         toast.error(t(messageKey), {
           duration: ERROR_TOAST_DURATION,
           action: onSendToAgent ? {
-            label: t(gitAskProvider === 'codex' ? 'askCodex' : 'askClaude'),
+            label: t(gitAskProvider === 'agy' ? 'askAgy' : gitAskProvider === 'codex' ? 'askCodex' : 'askClaude'),
             onClick: () => {
               const promptKey = AGENT_PROMPT_KEYS[kind];
               const intro = t(promptKey, {

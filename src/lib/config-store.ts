@@ -8,7 +8,7 @@ import type { TNetworkAccess } from '@/lib/network-access';
 import type { TEditorPreset } from '@/lib/editor-url';
 import type { TToastPosition } from '@/lib/toast-position';
 
-export type TAgentProvider = 'claude' | 'codex';
+export type TAgentProvider = 'claude' | 'codex' | 'agy';
 export type TGitAskProvider = TAgentProvider;
 export type TNoteSummaryProvider = TAgentProvider;
 

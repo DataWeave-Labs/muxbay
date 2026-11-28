@@ -19,6 +19,7 @@ const OverviewSection = ({ data }: IOverviewSectionProps) => {
   const chartConfig: ChartConfig = {
     claudeMessages: { label: t('aggregatedClaudeLabel'), color: 'var(--ui-purple)' },
     codexMessages: { label: t('aggregatedCodexLabel'), color: 'var(--ui-teal)' },
+    agyMessages: { label: t('aggregatedAgyLabel'), color: 'var(--ui-blue)' },
   };
 
   const chartData = useMemo(() => {
@@ -28,6 +29,7 @@ const OverviewSection = ({ data }: IOverviewSectionProps) => {
         date: d.date,
         claudeMessages: d.claudeMessageCount ?? d.messageCount,
         codexMessages: d.codexMessageCount ?? 0,
+        agyMessages: d.agyMessageCount ?? 0,
       }));
   }, [data.dailyActivity]);
 
@@ -101,6 +103,12 @@ const OverviewSection = ({ data }: IOverviewSectionProps) => {
                   dataKey="codexMessages"
                   stackId="messages"
                   fill="var(--ui-teal)"
+                  radius={0}
+                />
+                <Bar
+                  dataKey="agyMessages"
+                  stackId="messages"
+                  fill="var(--ui-blue)"
                   radius={[2, 2, 0, 0]}
                 />
               </BarChart>

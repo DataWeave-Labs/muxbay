@@ -12,8 +12,7 @@
   "activityPattern": "Activity Pattern",
   "project": "Projects",
   "session": "Sessions",
-
-  "aggregatedTitle": "Claude + Codex",
+  "aggregatedTitle": "Claude + Codex + Gemini",
   "aggregatedClaudeLabel": "Claude",
   "aggregatedCodexLabel": "Codex",
   "aggregatedModelBreakdownTitle": "Usage by Model",
@@ -23,9 +22,8 @@
   "aggregatedProviderEmpty": "No usage in this period",
   "aggregatedProviderError": "Failed to load",
   "aggregatedChartTitle": "Daily Tokens by Provider",
-  "aggregatedChartA11y": "Daily token usage chart, Claude and Codex stacked",
+  "aggregatedChartA11y": "Daily token usage chart, Claude and Codex stacked (+ Gemini)",
   "aggregatedEmpty": "No sessions in this period",
-
   "tokenLabel": "Tokens",
   "inputLabel": "Input",
   "outputLabel": "Output",
@@ -37,9 +35,7 @@
   "claudeModelTokens": "Claude Tokens by Model",
   "dailyTokenTrend": "Daily Token Trend",
   "total": "Total",
-
   "errorLoadFailed": "Unable to load data",
-
   "today": "Today",
   "generating": "Generating...",
   "sessionCount": "{count} sessions",
@@ -52,7 +48,6 @@
   "collapse": "Collapse",
   "showMore": "Show more",
   "noActivity": "No activity",
-
   "messages": "Messages",
   "sessions": "Sessions",
   "toolCalls": "Tool Calls",
@@ -65,20 +60,17 @@
   "more": "More",
   "hourSuffix": "h",
   "messageCount": "{count} messages",
-
   "totalSessions": "Total Sessions",
   "totalCost": "Total Cost",
   "todayCost": "Today's Cost",
   "thisMonthCost": "This Month's Cost",
   "dailyActivityTrend": "Daily Activity Trend",
   "vsPreviousPeriod": "vs previous period",
-
   "projectAnalysis": "Project Analysis",
   "projectTokenUsageTop": "Token Usage by Project (TOP {count})",
   "noProjectData": "No project data",
   "sessionCountLabel": "{count} sessions",
   "messageCountLabel": "{count} messages",
-
   "longestStreak": "Longest Streak",
   "currentStreak": "Current Streak",
   "streakCount": "Total Streaks",
@@ -93,7 +85,6 @@
   "accumulated": "Total {duration}",
   "noRecentActivity": "No agent usage in the last 7 days",
   "currentlyRunning": "Currently running — {duration} streak",
-
   "avgSessionLength": "Avg Session Length",
   "longestSession": "Longest Session",
   "totalToolCalls": "Total Tool Calls",
@@ -105,9 +96,9 @@
   "goalAchievement": "Goal Achievement",
   "topCommands": "Top 10 Commands",
   "inputLengthDist": "Input Length Distribution",
-
   "periodToday": "Today",
   "period7d": "7 Days",
   "period30d": "30 Days",
-  "periodAll": "All"
+  "periodAll": "All",
+  "aggregatedAgyLabel": "Gemini"
 }

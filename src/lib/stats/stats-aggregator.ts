@@ -1,20 +1,24 @@
 import { parseAllSessions } from './jsonl-parser';
 import { parseCodexJsonl, type ICodexExtras, type ICodexProviderStats } from './jsonl-parser-codex';
+import { parseAgyJsonl, type IAgyProviderStats } from './jsonl-parser-agy';
 import type { IAggregatedModelBreakdown, ISessionStats, TPeriod } from '@/types/stats';
 
-export type TAggregatedProvider = 'claude' | 'codex';
+export type TAggregatedProvider = 'claude' | 'codex' | 'agy';
 
 export interface IAggregatedDailyEntry {
   date: string;
   claudeTokens: number;
   codexTokens: number;
+  agyTokens: number;
   claudeSessions: number;
   codexSessions: number;
+  agySessions: number;
 }
 
 export interface IAggregatedTotals {
   claude: { tokens: number; tokensWithCached: number; sessions: number };
   codex: { tokens: number; tokensWithCached: number; sessions: number; cachedInputTokens: number };
+  agy: { tokens: number; tokensWithCached: number; sessions: number; cachedInputTokens: number };
 }
 
 export interface IAggregatedError {
@@ -79,6 +83,7 @@ const addModelUsage = (
 const buildModelBreakdown = (
   claude: { sessions: ISessionStats[] } | null,
   codex: ICodexProviderStats | null,
+  agy: IAgyProviderStats | null,
 ): IAggregatedModelBreakdown[] => {
   const map = new Map<string, IAggregatedModelBreakdown>();
   for (const s of claude?.sessions ?? []) {
@@ -87,14 +92,24 @@ const buildModelBreakdown = (
   for (const s of codex?.sessions ?? []) {
     addModelUsage(map, 'codex', s.model, s.totalTokens);
   }
+  for (const s of agy?.sessions ?? []) {
+    addModelUsage(map, 'agy', s.model, s.totalTokens);
+  }
   return Array.from(map.values())
     .filter((row) => row.tokens > 0)
     .sort((a, b) => b.tokens - a.tokens);
 };
 
+const toDailyMap = (entries: { date: string; tokens: number; sessions: number }[] | undefined) => {
+  const map = new Map<string, { tokens: number; sessions: number }>();
+  for (const d of entries ?? []) map.set(d.date, { tokens: d.tokens, sessions: d.sessions });
+  return map;
+};
+
 const mergeStats = (
   claude: { sessions: ISessionStats[] } | null,
   codex: ICodexProviderStats | null,
+  agy: IAgyProviderStats | null,
   period: TPeriod,
   errors: IAggregatedError[],
 ): IAggregatedStats => {
@@ -102,23 +117,28 @@ const mergeStats = (
     ? claudeDaily(claude.sessions)
     : { dailyMap: new Map<string, { tokens: number; sessions: number }>(), totalTokens: 0, totalTokensWithCached: 0 };
 
-  const codexDailyMap = new Map<string, { tokens: number; sessions: number }>();
-  if (codex) {
-    for (const d of codex.daily) codexDailyMap.set(d.date, { tokens: d.tokens, sessions: d.sessions });
-  }
+  const codexDailyMap = toDailyMap(codex?.daily);
+  const agyDailyMap = toDailyMap(agy?.daily);
 
-  const allDates = new Set<string>([...claudeAgg.dailyMap.keys(), ...codexDailyMap.keys()]);
+  const allDates = new Set<string>([
+    ...claudeAgg.dailyMap.keys(),
+    ...codexDailyMap.keys(),
+    ...agyDailyMap.keys(),
+  ]);
   const daily: IAggregatedDailyEntry[] = Array.from(allDates)
     .sort()
     .map((date) => {
       const c = claudeAgg.dailyMap.get(date) ?? { tokens: 0, sessions: 0 };
       const x = codexDailyMap.get(date) ?? { tokens: 0, sessions: 0 };
+      const g = agyDailyMap.get(date) ?? { tokens: 0, sessions: 0 };
       return {
         date,
         claudeTokens: c.tokens,
         codexTokens: x.tokens,
+        agyTokens: g.tokens,
         claudeSessions: c.sessions,
         codexSessions: x.sessions,
+        agySessions: g.sessions,
       };
     });
 
@@ -132,8 +152,9 @@ const mergeStats = (
         sessions: claude?.sessions.length ?? 0,
       },
       codex: codex?.totals ?? { tokens: 0, tokensWithCached: 0, sessions: 0, cachedInputTokens: 0 },
+      agy: agy?.totals ?? { tokens: 0, tokensWithCached: 0, sessions: 0, cachedInputTokens: 0 },
     },
-    modelBreakdown: buildModelBreakdown(claude, codex),
+    modelBreakdown: buildModelBreakdown(claude, codex, agy),
     codexExtras: codex?.extras ?? null,
     errors,
     computedAt: new Date().toISOString(),
@@ -141,9 +162,10 @@ const mergeStats = (
 };
 
 export const aggregateStats = async (period: TPeriod): Promise<IAggregatedStats> => {
-  const [claudeResult, codexResult] = await Promise.allSettled([
+  const [claudeResult, codexResult, agyResult] = await Promise.allSettled([
     parseAllSessions(period),
     parseCodexJsonl(period),
+    parseAgyJsonl(period),
   ]);
 
   const errors: IAggregatedError[] = [];
@@ -159,5 +181,10 @@ export const aggregateStats = async (period: TPeriod): Promise<IAggregatedStats>
     errors.push({ provider: 'codex', message: codexResult.reason instanceof Error ? codexResult.reason.message : String(codexResult.reason) });
   }
 
-  return mergeStats(claude, codex, period, errors);
+  const agy = agyResult.status === 'fulfilled' ? agyResult.value : null;
+  if (agyResult.status === 'rejected') {
+    errors.push({ provider: 'agy', message: agyResult.reason instanceof Error ? agyResult.reason.message : String(agyResult.reason) });
+  }
+
+  return mergeStats(claude, codex, agy, period, errors);
 };

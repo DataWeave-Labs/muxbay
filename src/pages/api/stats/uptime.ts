@@ -5,6 +5,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import dayjs from 'dayjs';
 import { parseTimestampsByDay } from '@/lib/stats/jsonl-parser';
 import { parseCodexTimestampsByDay } from '@/lib/stats/jsonl-parser-codex';
+import { parseAgyTimestampsByDay } from '@/lib/stats/jsonl-parser-agy';
 import { getCached, setCached } from '@/lib/stats/cache';
 import type { IUptimeResponse, IStreak, IStreakDay } from '@/types/stats';
 
@@ -12,7 +13,7 @@ const SLOT_MS = 60 * 1000;
 const ACTIVITY_GAP_MS = 15 * 60 * 1000;
 const CACHE_DIR = pathModule.join(os.homedir(), '.purplemux', 'stats');
 const CACHE_PATH = pathModule.join(CACHE_DIR, 'uptime-cache.json');
-const DISK_CACHE_VERSION = 2;
+const DISK_CACHE_VERSION = 3;
 
 interface IUptimeDiskCache {
   version: number;
@@ -186,19 +187,22 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     }
   }
 
-  const [claudeFreshData, codexFreshData] = await Promise.all([
+  const [claudeFreshData, codexFreshData, agyFreshData] = await Promise.all([
     parseTimestampsByDay(needDates),
     parseCodexTimestampsByDay(needDates),
+    parseAgyTimestampsByDay(needDates),
   ]);
   const freshData = new Map<string, Map<string, number[]>>(claudeFreshData);
-  for (const [date, daySessions] of codexFreshData) {
-    const existing = freshData.get(date);
-    if (existing) {
-      for (const [sessionId, timestamps] of daySessions) {
-        existing.set(sessionId, [...(existing.get(sessionId) ?? []), ...timestamps]);
+  for (const extraData of [codexFreshData, agyFreshData]) {
+    for (const [date, daySessions] of extraData) {
+      const existing = freshData.get(date);
+      if (existing) {
+        for (const [sessionId, timestamps] of daySessions) {
+          existing.set(sessionId, [...(existing.get(sessionId) ?? []), ...timestamps]);
+        }
+      } else {
+        freshData.set(date, daySessions);
       }
-    } else {
-      freshData.set(date, daySessions);
     }
   }
 

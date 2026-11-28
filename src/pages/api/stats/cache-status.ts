@@ -3,6 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { countCodexJsonlFiles } from '@/lib/stats/jsonl-parser-codex';
+import { countAgyJsonlFiles } from '@/lib/stats/jsonl-parser-agy';
 
 const CACHE_PATH = path.join(os.homedir(), '.purplemux', 'stats', 'cache.json');
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
@@ -30,11 +31,12 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(405).json({ error: 'method-not-allowed' });
   }
 
-  const [claudeFileCount, codexFileCount] = await Promise.all([
+  const [claudeFileCount, codexFileCount, agyFileCount] = await Promise.all([
     countJsonlFiles(),
     countCodexJsonlFiles(),
+    countAgyJsonlFiles(),
   ]);
-  const fileCount = claudeFileCount + codexFileCount;
+  const fileCount = claudeFileCount + codexFileCount + agyFileCount;
 
   try {
     await fs.access(CACHE_PATH);

@@ -151,8 +151,8 @@ const useConfigStore = create<IConfigState>((set, get) => ({
     set({
       dangerouslySkipPermissions: data.dangerouslySkipPermissions ?? false,
       claudeShowTerminal: data.claudeShowTerminal ?? true,
-      gitAskProvider: data.gitAskProvider === 'codex' ? 'codex' : 'claude',
-      noteSummaryProvider: data.noteSummaryProvider === 'codex' ? 'codex' : 'claude',
+      gitAskProvider: data.gitAskProvider === 'codex' || data.gitAskProvider === 'agy' ? data.gitAskProvider : 'claude',
+      noteSummaryProvider: data.noteSummaryProvider === 'codex' || data.noteSummaryProvider === 'agy' ? data.noteSummaryProvider : 'claude',
       editorUrl: data.editorUrl ?? '',
       editorPreset: data.editorPreset ?? 'code-server',
       notificationsEnabled: data.notificationsEnabled ?? true,

@@ -88,7 +88,7 @@
   "period7d": "7 дней",
   "period30d": "30 дней",
   "periodAll": "Всё",
-  "aggregatedTitle": "Claude + Codex",
+  "aggregatedTitle": "Claude + Codex + Gemini",
   "aggregatedClaudeLabel": "Claude",
   "aggregatedCodexLabel": "Codex",
   "aggregatedModelBreakdownTitle": "Использование по моделям",
@@ -98,6 +98,7 @@
   "aggregatedProviderEmpty": "Нет использования за этот период",
   "aggregatedProviderError": "Ошибка загрузки",
   "aggregatedChartTitle": "Ежедневные токены по провайдерам",
-  "aggregatedChartA11y": "Стек ежедневного использования токенов, Claude и Codex",
-  "aggregatedEmpty": "Нет сессий за этот период"
+  "aggregatedChartA11y": "Стек ежедневного использования токенов, Claude и Codex (+ Gemini)",
+  "aggregatedEmpty": "Нет сессий за этот период",
+  "aggregatedAgyLabel": "Gemini"
 }

@@ -52,4 +52,35 @@ describe('countMessages', () => {
       toolBreakdown: { exec_command: 1 },
     });
   });
+
+  it('counts Gemini (agy) user messages, planner responses, and tool calls', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-message-counts-agy-'));
+    const jsonlPath = path.join(dir, 'transcript.jsonl');
+    const lines = [
+      {
+        type: 'USER_INPUT',
+        content: '<USER_REQUEST>\nFix bug\n</USER_REQUEST>',
+      },
+      {
+        type: 'PLANNER_RESPONSE',
+        thinking: 'Checking files',
+        content: '',
+        tool_calls: [{ name: 'read_file' }, { name: 'edit_file' }],
+      },
+      {
+        type: 'PLANNER_RESPONSE',
+        content: 'Done!',
+        tool_calls: [],
+      },
+    ];
+
+    await fs.writeFile(jsonlPath, lines.map((line) => JSON.stringify(line)).join('\n') + '\n');
+
+    await expect(countMessages(jsonlPath)).resolves.toMatchObject({
+      userCount: 1,
+      assistantCount: 2,
+      toolCount: 2,
+      toolBreakdown: { read_file: 1, edit_file: 1 },
+    });
+  });
 });

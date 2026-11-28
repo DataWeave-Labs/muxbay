@@ -36,6 +36,7 @@ const MODEL_COLOR_MAP: Record<string, string> = {
 
 const getModelColor = (model: string): string => {
   if (model.startsWith('codex:')) return 'var(--ui-teal)';
+  if (model.startsWith('agy:')) return 'var(--ui-blue)';
   const key = normalizeModelName(model);
   if (MODEL_COLOR_MAP[key]) return MODEL_COLOR_MAP[key];
   const lower = model.toLowerCase();
@@ -50,13 +51,17 @@ const getModelLabel = (
   tokens: IOverviewResponse['modelTokens'][string],
   claudeLabel: string,
   codexLabel: string,
+  agyLabel: string,
 ): string => {
-  const provider = tokens.provider ?? (rawKey.startsWith('codex:') ? 'codex' : 'claude');
-  const model = tokens.model ?? (rawKey.startsWith('codex:') ? rawKey.slice('codex:'.length) : rawKey);
+  const provider = tokens.provider
+    ?? (rawKey.startsWith('codex:') ? 'codex' : rawKey.startsWith('agy:') ? 'agy' : 'claude');
+  const stripped = rawKey.replace(/^(codex|agy):/, '');
+  const model = tokens.model ?? stripped;
   const modelLabel = provider === 'claude'
     ? formatModelDisplayName(model || rawKey)
     : (model || 'Unknown model').replace(/^(openai\/|models\/)/, '');
-  return `${provider === 'codex' ? codexLabel : claudeLabel} / ${modelLabel}`;
+  const providerLabel = provider === 'codex' ? codexLabel : provider === 'agy' ? agyLabel : claudeLabel;
+  return `${providerLabel} / ${modelLabel}`;
 };
 
 const TokenSection = ({ data }: ITokenSectionProps) => {
@@ -90,7 +95,13 @@ const TokenSection = ({ data }: ITokenSectionProps) => {
   const modelBarData = useMemo(() => {
     return Object.entries(data.modelTokens)
       .map(([model, tokens]) => ({
-        model: getModelLabel(model, tokens, t('aggregatedClaudeLabel'), t('aggregatedCodexLabel')),
+        model: getModelLabel(
+          model,
+          tokens,
+          t('aggregatedClaudeLabel'),
+          t('aggregatedCodexLabel'),
+          t('aggregatedAgyLabel'),
+        ),
         input: tokens.input,
         output: tokens.output,
         cacheRead: tokens.cacheRead,

@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import type { IHistoryResponse, TPeriod } from '@/types/stats';
 import { isWithinPeriod } from './period-filter';
 import { parseCodexHistory } from './jsonl-parser-codex';
+import { parseAgyHistory } from './jsonl-parser-agy';
 
 const HISTORY_PATH = path.join(os.homedir(), '.claude', 'history.jsonl');
 
@@ -86,8 +87,11 @@ export const parseHistory = async (period: TPeriod, limit: number = 10): Promise
     // file doesn't exist
   }
 
-  const codexHistory = await parseCodexHistory(period);
-  for (const entry of codexHistory) {
+  const [codexHistory, agyHistory] = await Promise.all([
+    parseCodexHistory(period),
+    parseAgyHistory(period),
+  ]);
+  for (const entry of [...codexHistory, ...agyHistory]) {
     addEntry(entry.text, entry.timestamp);
   }
 

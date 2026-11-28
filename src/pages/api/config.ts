@@ -14,11 +14,11 @@ const NETWORK_ACCESS_VALUES = ['localhost', 'tailscale', 'all'] as const;
 const isValidNetworkAccess = (value: unknown): boolean =>
   typeof value === 'string' && (NETWORK_ACCESS_VALUES as readonly string[]).includes(value);
 
-const GIT_ASK_PROVIDER_VALUES = ['claude', 'codex'] as const;
+const GIT_ASK_PROVIDER_VALUES = ['claude', 'codex', 'agy'] as const;
 const isValidGitAskProvider = (value: unknown): boolean =>
   typeof value === 'string' && (GIT_ASK_PROVIDER_VALUES as readonly string[]).includes(value);
 
-const NOTE_SUMMARY_PROVIDER_VALUES = ['claude', 'codex'] as const;
+const NOTE_SUMMARY_PROVIDER_VALUES = ['claude', 'codex', 'agy'] as const;
 const isValidNoteSummaryProvider = (value: unknown): boolean =>
   typeof value === 'string' && (NOTE_SUMMARY_PROVIDER_VALUES as readonly string[]).includes(value);
 
@@ -60,11 +60,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     }
 
     if ('gitAskProvider' in updates && !isValidGitAskProvider(updates.gitAskProvider)) {
-      return res.status(400).json({ error: 'gitAskProvider must be one of: claude, codex.' });
+      return res.status(400).json({ error: 'gitAskProvider must be one of: claude, codex, agy.' });
     }
 
     if ('noteSummaryProvider' in updates && !isValidNoteSummaryProvider(updates.noteSummaryProvider)) {
-      return res.status(400).json({ error: 'noteSummaryProvider must be one of: claude, codex.' });
+      return res.status(400).json({ error: 'noteSummaryProvider must be one of: claude, codex, agy.' });
     }
 
     if ('toastPositionDesktop' in updates && !isValidToastPosition(updates.toastPositionDesktop)) {

@@ -714,9 +714,9 @@ const AgentTab = () => {
         <RadioGroup
           value={gitAskProvider}
           onValueChange={(value) => setGitAskProvider(value as TGitAskProvider)}
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-3"
         >
-          {(['claude', 'codex'] as const).map((provider) => (
+          {(['claude', 'codex', 'agy'] as const).map((provider) => (
             <Label
               key={provider}
               htmlFor={`git-ask-provider-${provider}`}
@@ -739,9 +739,9 @@ const AgentTab = () => {
         <RadioGroup
           value={noteSummaryProvider}
           onValueChange={(value) => setNoteSummaryProvider(value as TNoteSummaryProvider)}
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-3"
         >
-          {(['claude', 'codex'] as const).map((provider) => (
+          {(['claude', 'codex', 'agy'] as const).map((provider) => (
             <Label
               key={provider}
               htmlFor={`note-summary-provider-${provider}`}

@@ -3,6 +3,7 @@ import useRateLimitsStore from '@/hooks/use-rate-limits-store';
 import type { IRateLimitWindow, IRateLimitsData, TRateLimitsProvider } from '@/types/status';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
 import {
   Tooltip,
   TooltipContent,
@@ -103,11 +104,13 @@ const LimitBar = ({ label, window }: { label: TLimitLabel; window: IRateLimitWin
 const PROVIDER_LABELS: Record<TRateLimitsProvider, string> = {
   claude: 'Claude',
   codex: 'Codex',
+  agy: 'Gemini',
 };
 
 const PROVIDER_ICONS = {
   claude: ClaudeCodeIcon,
   codex: OpenAIIcon,
+  agy: GeminiIcon,
 } satisfies Record<TRateLimitsProvider, typeof ClaudeCodeIcon>;
 
 const ProviderRateLimits = ({ provider, data }: { provider: TRateLimitsProvider; data: IRateLimitsData }) => {
@@ -135,7 +138,7 @@ const ProviderRateLimits = ({ provider, data }: { provider: TRateLimitsProvider;
 const SidebarRateLimits = () => {
   const data = useRateLimitsStore((s) => s.data);
   const [, setTick] = useState(0);
-  const providers: TRateLimitsProvider[] = ['claude', 'codex'];
+  const providers: TRateLimitsProvider[] = ['claude', 'codex', 'agy'];
   const visibleProviders = providers.filter((provider) => {
     const limits = data?.[provider];
     return limits && (limits.five_hour || limits.seven_day);

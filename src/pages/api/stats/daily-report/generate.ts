@@ -3,7 +3,7 @@ import { generateDailyReport } from '@/lib/stats/daily-report-builder';
 import type { TNoteSummaryProvider } from '@/lib/config-store';
 
 const isValidProvider = (value: unknown): value is TNoteSummaryProvider =>
-  value === 'claude' || value === 'codex';
+  value === 'claude' || value === 'codex' || value === 'agy';
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
@@ -21,7 +21,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(400).json({ error: 'invalid-date', message: 'date must be YYYY-MM-DD' });
   }
   if (provider !== undefined && !isValidProvider(provider)) {
-    return res.status(400).json({ error: 'invalid-provider', message: 'provider must be claude or codex' });
+    return res.status(400).json({ error: 'invalid-provider', message: 'provider must be claude, codex, or agy' });
   }
 
   const resolvedLocale = typeof locale === 'string' && locale.trim() ? locale : 'en';

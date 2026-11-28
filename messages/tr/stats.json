@@ -88,7 +88,7 @@
   "period7d": "7 Gün",
   "period30d": "30 Gün",
   "periodAll": "Tümü",
-  "aggregatedTitle": "Claude + Codex",
+  "aggregatedTitle": "Claude + Codex + Gemini",
   "aggregatedClaudeLabel": "Claude",
   "aggregatedCodexLabel": "Codex",
   "aggregatedModelBreakdownTitle": "Modele göre kullanım",
@@ -98,6 +98,7 @@
   "aggregatedProviderEmpty": "Bu dönemde kullanım yok",
   "aggregatedProviderError": "Yüklenemedi",
   "aggregatedChartTitle": "Sağlayıcıya göre günlük token",
-  "aggregatedChartA11y": "Claude ve Codex yığınlanmış günlük token kullanım grafiği",
-  "aggregatedEmpty": "Bu dönemde oturum yok"
+  "aggregatedChartA11y": "Claude ve Codex yığınlanmış günlük token kullanım grafiği (+ Gemini)",
+  "aggregatedEmpty": "Bu dönemde oturum yok",
+  "aggregatedAgyLabel": "Gemini"
 }

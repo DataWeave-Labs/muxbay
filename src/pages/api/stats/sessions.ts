@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { parseAllSessions } from '@/lib/stats/jsonl-parser';
 import { parseCodexSessions } from '@/lib/stats/jsonl-parser-codex';
+import { parseAgySessions } from '@/lib/stats/jsonl-parser-agy';
 import { parsePeriod } from '@/lib/stats/period-filter';
 import { getCached, setCached } from '@/lib/stats/cache';
 import type { IStatsCacheLongestSession, ISessionStats, ISessionsResponse } from '@/types/stats';
@@ -37,11 +38,12 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const cached = getCached<ISessionsResponse>(cacheKey);
   if (cached) return res.status(200).json(cached);
 
-  const [claudeSessions, codexSessions] = await Promise.all([
+  const [claudeSessions, codexSessions, agySessions] = await Promise.all([
     parseAllSessions(period),
     parseCodexSessions(period),
+    parseAgySessions(period),
   ]);
-  const sessions = [...claudeSessions, ...codexSessions]
+  const sessions = [...claudeSessions, ...codexSessions, ...agySessions]
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 
   const durations = sessions

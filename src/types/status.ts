@@ -97,12 +97,13 @@ export interface IRateLimitsData {
   seven_day: IRateLimitWindow | null;
 }
 
-export type TRateLimitsProvider = 'claude' | 'codex';
+export type TRateLimitsProvider = 'claude' | 'codex' | 'agy';
 
 export interface IRateLimitsCache {
   ts: number;
   claude?: IRateLimitsData | null;
   codex?: IRateLimitsData | null;
+  agy?: IRateLimitsData | null;
 }
 
 export interface IRateLimitsUpdateMessage {

@@ -6,6 +6,8 @@ import readline from 'readline';
 import { execFile } from 'child_process';
 import { getShellPath } from '@/lib/preflight';
 import { getConfig, type TNoteSummaryProvider } from '@/lib/config-store';
+import { extractAgyUserText } from '@/lib/session-parser-agy';
+import { resolveAgyDir } from '@/lib/providers/agy/session-detection';
 import { collectJsonlFiles } from './stats-cache';
 import type { IDailyReportDay } from '@/types/stats';
 
@@ -251,12 +253,105 @@ const extractCodexSessionsForDate = async (targetDate: string): Promise<ISession
   return sessions;
 };
 
+const extractAgySessionsForDate = async (targetDate: string): Promise<ISessionData[]> => {
+  const agyDir = resolveAgyDir();
+  const workspaceById = new Map<string, string>();
+
+  try {
+    const rawHistory = await fs.readFile(path.join(agyDir, 'history.jsonl'), 'utf-8');
+    for (const line of rawHistory.split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const row = JSON.parse(line) as { conversationId?: unknown; workspace?: unknown };
+        if (typeof row.conversationId === 'string' && typeof row.workspace === 'string' && row.workspace.trim()) {
+          workspaceById.set(row.conversationId.trim(), row.workspace.trim());
+        }
+      } catch {
+        // skip malformed lines
+      }
+    }
+  } catch {
+    // history.jsonl absent
+  }
+
+  const brainDir = path.join(agyDir, 'brain');
+  let dirs: string[];
+  try {
+    dirs = await fs.readdir(brainDir);
+  } catch {
+    return [];
+  }
+
+  const sessions: ISessionData[] = [];
+  for (const dir of dirs) {
+    const filePath = path.join(brainDir, dir, '.system_generated', 'logs', 'transcript.jsonl');
+    const st = await fs.stat(filePath).catch(() => null);
+    if (!st?.isFile()) continue;
+
+    const userMessages: { time: string; text: string }[] = [];
+    const timestamps: string[] = [];
+    let toolCount = 0;
+
+    try {
+      const stream = createReadStream(filePath, { encoding: 'utf-8' });
+      const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+
+      for await (const line of rl) {
+        if (!line.trim()) continue;
+        try {
+          const entry = JSON.parse(line) as {
+            type?: unknown;
+            created_at?: unknown;
+            content?: unknown;
+            tool_calls?: unknown[];
+          };
+          const rawTs = typeof entry.created_at === 'string' ? entry.created_at : '';
+          if (!rawTs) continue;
+          const localDate = new Date(rawTs);
+          if (Number.isNaN(localDate.getTime())) continue;
+          const dateKey = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, '0')}-${String(localDate.getDate()).padStart(2, '0')}`;
+          if (dateKey !== targetDate && !rawTs.startsWith(targetDate)) continue;
+
+          timestamps.push(rawTs);
+          if (entry.type === 'USER_INPUT') {
+            const text = extractAgyUserText(entry.content);
+            if (text) {
+              userMessages.push({ time: rawTs.slice(11, 16), text: text.slice(0, 200) });
+            }
+          } else if (entry.type === 'PLANNER_RESPONSE' && Array.isArray(entry.tool_calls)) {
+            toolCount += entry.tool_calls.length;
+          }
+        } catch {
+          // skip malformed lines
+        }
+      }
+    } catch {
+      // file read error
+    }
+
+    if (timestamps.length > 0 && userMessages.length > 0) {
+      const cwd = workspaceById.get(dir) ?? '';
+      sessions.push({
+        provider: 'agy',
+        project: cwd ? shortenCwd(cwd) : dir.slice(0, 8),
+        start: Math.min(...timestamps.map((t) => new Date(t).getTime())).toString(),
+        msgCount: userMessages.length,
+        toolCount,
+        firstMessage: userMessages[0].text,
+      });
+    }
+  }
+
+  return sessions;
+};
+
 const extractAllSessionsForDate = async (targetDate: string): Promise<ISessionData[]> => {
-  const [claudeSessions, codexSessions] = await Promise.all([
+  const [claudeSessions, codexSessions, agySessions] = await Promise.all([
     extractSessionsForDate(targetDate),
     extractCodexSessionsForDate(targetDate),
+    extractAgySessionsForDate(targetDate),
   ]);
-  return [...claudeSessions, ...codexSessions]
+  return [...claudeSessions, ...codexSessions, ...agySessions]
     .sort((a, b) => Number(a.start) - Number(b.start));
 };
 
@@ -329,6 +424,26 @@ const callCodexCli = async (input: string, systemPrompt: string): Promise<string
   });
 };
 
+const callAgyCli = async (input: string, systemPrompt: string): Promise<string> => {
+  const resolvedPath = await getShellPath();
+  const prompt = `${systemPrompt}\n\n${input}`;
+  return new Promise((resolve, reject) => {
+    const child = execFile(
+      'agy',
+      ['-p', '--disable-slash-commands', prompt],
+      { timeout: 120_000, maxBuffer: 1024 * 1024, env: { ...process.env, PATH: resolvedPath } },
+      (error, stdout, stderr) => {
+        if (error) {
+          reject(new Error(`agy -p failed: ${error.message}${stderr ? `: ${stderr.trim()}` : ''}`));
+          return;
+        }
+        resolve(stdout.trim());
+      },
+    );
+    child.stdin?.end();
+  });
+};
+
 const callSummaryCli = (
   provider: TNoteSummaryProvider,
   input: string,
@@ -336,7 +451,9 @@ const callSummaryCli = (
 ): Promise<string> =>
   provider === 'codex'
     ? callCodexCli(input, systemPrompt)
-    : callClaudeCli(input, systemPrompt);
+    : provider === 'agy'
+      ? callAgyCli(input, systemPrompt)
+      : callClaudeCli(input, systemPrompt);
 
 const LOCALE_LANGUAGE_NAMES: Record<string, string> = {
   en: 'English',
@@ -357,7 +474,7 @@ const resolveLanguageName = (locale: string): string =>
 
 const SUMMARY_PROMPT = (date: string, locale: string) => {
   const languageName = resolveLanguageName(locale);
-  return `Summarize the Claude and Codex session history for ${date}.
+  return `Summarize the Claude, Codex, and Gemini session history for ${date}.
 
 Output format (use exactly this structure):
 
@@ -407,7 +524,10 @@ export const generateDailyReport = async (
   provider?: TNoteSummaryProvider,
 ): Promise<IDailyReportDay> => {
   const config = await getConfig();
-  const summaryProvider = provider ?? (config.noteSummaryProvider === 'codex' ? 'codex' : 'claude');
+  const summaryProvider = provider
+    ?? (config.noteSummaryProvider === 'codex' || config.noteSummaryProvider === 'agy'
+      ? config.noteSummaryProvider
+      : 'claude');
 
   if (!force) {
     const existing = await readCachedReport(date);

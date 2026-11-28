@@ -777,7 +777,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const handleSendToAgent = useCallback(async (text: string, provider: TGitAskProvider) => {
     if (!await ensureAgentInstalled(provider)) return;
     pendingAgentInputRef.current = { text, provider };
-    handleSwitchPanelType(provider === 'codex' ? 'codex-cli' : 'claude-code');
+    handleSwitchPanelType(provider === 'agy' ? 'agy-cli' : provider === 'codex' ? 'codex-cli' : 'claude-code');
   }, [ensureAgentInstalled, handleSwitchPanelType]);
 
   useEffect(() => {
@@ -798,7 +798,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   useEffect(() => {
     const pending = pendingAgentInputRef.current;
     if (!pending) return;
-    const targetPanelType: TPanelType = pending.provider === 'codex' ? 'codex-cli' : 'claude-code';
+    const targetPanelType: TPanelType = pending.provider === 'agy' ? 'agy-cli' : pending.provider === 'codex' ? 'codex-cli' : 'claude-code';
     if (activePanelType !== targetPanelType) return;
     pendingAgentInputRef.current = null;
     const timer = window.setTimeout(() => {

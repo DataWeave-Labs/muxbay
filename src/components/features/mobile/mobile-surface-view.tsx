@@ -843,7 +843,7 @@ const MobileSurfaceView = ({
     if (!activeTabId) return;
     if (!await ensureAgentInstalled(provider)) return;
     pendingAgentInputRef.current = { text, provider };
-    onUpdateTabPanelType(paneId, activeTabId, provider === 'codex' ? 'codex-cli' : 'claude-code');
+    onUpdateTabPanelType(paneId, activeTabId, provider === 'agy' ? 'agy-cli' : provider === 'codex' ? 'codex-cli' : 'claude-code');
   }, [activeTabId, ensureAgentInstalled, paneId, onUpdateTabPanelType]);
 
   useEffect(() => {
@@ -864,7 +864,7 @@ const MobileSurfaceView = ({
   useEffect(() => {
     const pending = pendingAgentInputRef.current;
     if (!pending) return;
-    const targetPanelType: TPanelType = pending.provider === 'codex' ? 'codex-cli' : 'claude-code';
+    const targetPanelType: TPanelType = pending.provider === 'agy' ? 'agy-cli' : pending.provider === 'codex' ? 'codex-cli' : 'claude-code';
     if (panelType !== targetPanelType) return;
     pendingAgentInputRef.current = null;
     const timer = window.setTimeout(() => {

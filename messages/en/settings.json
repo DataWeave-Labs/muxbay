@@ -89,13 +89,15 @@
     "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
     "gitAskProviderOptions": {
       "claude": "Claude",
-      "codex": "Codex"
+      "codex": "Codex",
+      "agy": "Gemini"
     },
     "noteSummaryProvider": "Note Summary Agent",
     "noteSummaryProviderDescription": "Choose which agent generates note and daily work summaries.",
     "noteSummaryProviderOptions": {
       "claude": "Claude",
-      "codex": "Codex"
+      "codex": "Codex",
+      "agy": "Gemini"
     }
   },
   "auth": {
