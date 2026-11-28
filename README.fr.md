@@ -5,6 +5,7 @@
 <h3>Exécutez Claude Code, Codex, Gemini (<code>agy</code>), Pi et vos CLI personnalisés côte à côte — persistants, diffusés en direct et accessibles depuis n'importe quel appareil.</h3>
 
 <p>
+  <a href="https://www.npmjs.com/package/muxbay"><img alt="Version npm" src="https://img.shields.io/npm/v/muxbay?style=flat-square&logo=npm&color=cb3837" /></a>
   <a href="https://github.com/byackee/muxbay/actions/workflows/ci.yml"><img alt="Statut CI" src="https://img.shields.io/github/actions/workflow/status/byackee/muxbay/ci.yml?branch=main&style=flat-square&label=CI" /></a>
   <a href="https://github.com/byackee/muxbay/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/byackee/muxbay?style=flat-square&color=7c3aed" /></a>
   <a href="https://byackee.github.io/muxbay/fr/"><img alt="Site web" src="https://img.shields.io/badge/Site-byackee.github.io%2Fmuxbay-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
@@ -138,7 +139,17 @@
 
 ## 🚀 Démarrage rapide
 
-### 1. Cloner, compiler et lancer depuis les sources
+### 1. Lancer via npx (le plus rapide)
+
+```bash
+npx muxbay@latest
+```
+
+> [!TIP]
+> Ou installez globalement avec `npm install -g muxbay` (expose `muxbay`, `agentmux`, `purplemux` et `pmux`).
+
+<details>
+<summary>🛠️ Ou cloner, compiler et lancer depuis les sources</summary>
 
 ```bash
 git clone https://github.com/byackee/muxbay.git
@@ -150,6 +161,8 @@ pnpm start
 
 > [!TIP]
 > Pour développer ? Utilisez `pnpm dev` pour profiter du rechargement à chaud Next.js + WebSocket sur le port `8022`.
+
+</details>
 
 ### 2. Ouvrir le tableau de bord
 
