@@ -1,7 +1,7 @@
 ---
 title: Invites de permission
 description: Comment agentmux intercepte les boîtes de dialogue « puis-je exécuter ceci ? » de Claude Code et vous laisse approuver depuis le tableau de bord, le clavier ou votre téléphone.
-eyebrow: Claude Code
+eyebrow: Agents IA & modes
 permalink: /fr/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

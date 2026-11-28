@@ -1,7 +1,7 @@
 ---
 title: Prompts rapides & pièces jointes
 description: Une bibliothèque de prompts enregistrés, glisser-déposer d'images, pièces jointes et historique de messages réutilisable — tout depuis la barre de saisie en bas de la timeline.
-eyebrow: Claude Code
+eyebrow: Agents IA & modes
 permalink: /fr/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

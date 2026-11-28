@@ -1,83 +1,60 @@
 ---
-title: Visualização de sessão ao vivo
-description: O que o painel de timeline mostra de fato — mensagens, chamadas de ferramenta, tarefas e prompts dispostos como eventos, em vez de scrollback de CLI.
-eyebrow: Claude Code
+title: Modo terminal e chat (timeline)
+description: Alterne livremente entre o modo Chat/Timeline, modo Terminal cru, visualização dividida lado a lado e Git Diff em qualquer sessão de agente IA.
+eyebrow: Agentes IA e Modos
 permalink: /pt-BR/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Quando uma aba está rodando o Claude Code, o agentmux substitui a visualização de terminal crua por uma timeline estruturada. Mesma sessão, mesma transcrição JSONL — mas disposta como eventos discretos que você pode escanear, rolar e linkar.
+Cada aba de agente IA no **agentmux** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) é sustentada por um shell real dentro do `tmux -L purple`. Dependendo de como você prefere trabalhar, pode controlar exatamente a mesma sessão ao vivo no **modo Chat / Timeline**, **modo Terminal cru** ou **Lado a lado**.
 
-## Por que uma timeline supera o scrollback
+## Três formas de ver a mesma sessão
 
-O CLI do Claude é interativo. Olhar o que ele fez quinze minutos atrás em um terminal significa rolar por tudo que aconteceu desde então, ler linhas quebradas e adivinhar onde uma chamada de ferramenta termina e a próxima começa.
+1. **Modo Chat / Timeline** — analisa a transcrição JSONL do agente em tempo real e organiza prompts do usuário, respostas em Markdown, chamadas de ferramentas, sub-agentes, tarefas e prompts de permissão inline como cartões estruturados.
+2. **Modo Terminal (`xterm.js`)** — visualização interativa crua do terminal conectada diretamente ao PTY do tmux. Ideal para slash commands, seletores TUI (`/resume`) ou rodar comandos shell ao lado do seu agente.
+3. **Divisão lado a lado** — quando **Configurações → Agente → Mostrar terminal com agente** está habilitado (padrão), o Chat/Timeline estruturado e o Terminal cru ficam lado a lado na mesma aba para você ter os dois sem trocar de tela.
 
-A timeline mantém os mesmos dados e adiciona estrutura:
+Alternar visualizações nunca reinicia nem interrompe o agente — a sessão tmux permanece viva por baixo.
 
-- Uma linha por mensagem, chamada de ferramenta, tarefa ou prompt
-- Inputs e outputs de ferramenta agrupados juntos
-- Âncoras permanentes — eventos não somem do topo quando o buffer enche
-- O passo atual fica sempre fixado na base, com um contador de tempo decorrido
+## Atalhos de modo de visualização
 
-Você ainda pode entrar no terminal a qualquer momento pelo seletor de modo na barra superior. A timeline é uma visualização sobre a mesma sessão, não uma sessão separada.
+| Modo de visualização | macOS | Linux / Windows |
+|---|---|---|
+| **Terminal** | <kbd>⌘⇧T</kbd> | <kbd>Ctrl+Shift+T</kbd> |
+| Timeline **Claude** | <kbd>⌘⇧C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| Timeline **Codex** | <kbd>⌘⇧X</kbd> | <kbd>Ctrl+Shift+X</kbd> |
+| Timeline **Gemini (`agy`)** | <kbd>⌘⇧G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| Painel **Git Diff** | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-## O que você vê
+## O que o Chat / Timeline mostra
 
-Cada linha da timeline corresponde a uma entrada na transcrição JSONL do Claude Code:
+Cada linha corresponde a uma entrada na transcrição JSONL do agente ativo:
 
 | Tipo | O que mostra |
 |---|---|
-| **Mensagem do usuário** | Seu prompt como balão de chat. |
-| **Mensagem do assistente** | A resposta do Claude, renderizada como Markdown. |
-| **Chamada de ferramenta** | O nome da ferramenta, argumentos-chave e a resposta — `read`, `edit`, `bash`, etc. |
-| **Grupo de ferramenta** | Chamadas consecutivas de ferramenta colapsadas em um cartão. |
-| **Tarefa / plano** | Planos de múltiplas etapas com progresso por checkbox. |
-| **Sub-agente** | Invocações de agentes agrupadas com seu próprio progresso. |
-| **Prompt de permissão** | O prompt interceptado, com as mesmas opções que o Claude oferece. |
-| **Compacting** | Um indicador discreto quando o Claude está auto-compactando o contexto. |
+| **Mensagem do usuário** | Seu prompt como um balão de chat |
+| **Mensagem do assistente** | Resposta renderizada em Markdown com botões **Copiar** de um clique em mensagens e blocos de código |
+| **Chamada / grupo de ferramenta** | Nome da ferramenta, argumentos e saída (com chamadas consecutivas recolhidas de forma limpa) |
+| **Tarefa / plano** | Planos em múltiplas etapas com progresso por checkboxes |
+| **Sub-agente** | Invocações de sub-agentes agrupadas com seu próprio progresso |
+| **Prompt de permissão** | Aprovação inline correspondendo às escolhas da CLI |
+| **Compactando** | Indicador sutil enquanto a compactação de contexto está em execução |
 
-Mensagens longas do assistente colapsam para um trecho com botão de expandir; outputs longos de ferramenta são truncados com um botão "mostrar mais".
+Enquanto um agente está `busy`, a barra de status inferior mostra um spinner de tempo decorrido, a ação atual (ex.: `Reading src/lib/auth.ts`) e um trecho de texto ao vivo.
 
-## Como ela se mantém ao vivo
+## Sessão segue aba e rastreamento TUI de Pi/`omp`
 
-A timeline é alimentada por um WebSocket em `/api/timeline`. O servidor roda um `fs.watch` sobre o arquivo JSONL ativo, faz parse das entradas anexadas e empurra para o navegador conforme acontecem. Não há polling nem re-fetch completo — o payload inicial envia as entradas existentes, e tudo a partir dali é incremental.
+- Trocar de aba exibe imediatamente a conversa vinculada àquela aba na timeline.
+- No **Pi** e **`omp`**, executar `/resume` dentro da TUI sem argumentos de CLI é rastreado ao vivo via hook `session_before_switch` para que a timeline acompanhe automaticamente a sessão recém-selecionada.
 
-Enquanto o Claude está `busy`, você também vê:
+## Rolagem, âncoras e controle pelo teclado
 
-- Um spinner com o tempo decorrido ao vivo do passo atual
-- A chamada de ferramenta atual (ex.: "Reading src/lib/auth.ts")
-- Um trecho curto do texto mais recente do assistente
-
-Esses dados vêm do passe de metadata do watcher do JSONL e atualizam sem alterar o estado da sessão.
-
-## Rolagem, âncoras e histórico
-
-A timeline auto-rola quando você já está na base e fica parada quando você rola para cima para ler algo. Um botão flutuante **Rolar para o final** aparece quando você está mais de uma tela acima da última entrada.
-
-Para sessões longas, entradas mais antigas carregam sob demanda conforme você rola para cima. O ID da sessão Claude é preservado entre resumes, então retomar uma sessão de ontem te leva direto para onde você parou.
-
-{% call callout('tip', 'Pule para o input') %}
-Pressione <kbd>⌘I</kbd> de qualquer lugar na timeline para focar a barra de input no final. <kbd>Esc</kbd> envia um interrupt ao processo Claude em execução.
-{% endcall %}
-
-## Prompts de permissão inline
-
-Quando o Claude pede para rodar uma ferramenta ou editar um arquivo, o prompt aparece inline na timeline em vez de como modal. Você pode clicar na opção, pressionar a tecla numérica correspondente, ou ignorar e responder pelo celular via Web Push. Veja [Prompts de permissão](/agentmux/pt-BR/docs/permission-prompts/) para o fluxo completo.
-
-## Modos em uma única aba
-
-A barra superior permite alternar o que o painel da direita mostra para a mesma sessão:
-
-- **Claude** — a timeline (padrão)
-- **Terminal** — a visualização xterm.js crua
-- **Diff** — mudanças do Git para o diretório de trabalho
-
-Trocar de modo não reinicia nada. A sessão continua rodando no tmux por trás das três visualizações.
-
-Atalhos: <kbd>⌘⇧C</kbd> · <kbd>⌘⇧T</kbd> · <kbd>⌘⇧F</kbd>.
+- Rola automaticamente quando você está no final; congela no lugar quando você sobe para ler o histórico, com um botão flutuante **Ir para o fim**.
+- Pressione <kbd>⌘I</kbd> / <kbd>Ctrl+I</kbd> de qualquer lugar para focar a barra de input do Chat.
+- Pressione <kbd>Esc</kbd> enquanto um agente está ocupado para enviar uma interrupção.
 
 ## Próximos passos
 
-- **[Prompts de permissão](/agentmux/pt-BR/docs/permission-prompts/)** — o fluxo de aprovação inline.
-- **[Status da sessão](/agentmux/pt-BR/docs/session-status/)** — os badges que dirigem os indicadores da timeline.
-- **[Quick prompts e anexos](/agentmux/pt-BR/docs/quick-prompts-attachments/)** — o que a barra de input no final faz.
+- **[Agentes suportados e perfis CLI](/agentmux/pt-BR/docs/agents-cli-profiles/)** — matriz completa de recursos para Claude, Codex, Gemini (`agy`), Pi e `omp`.
+- **[Copiar, colar e menus de contexto](/agentmux/pt-BR/docs/clipboard-context-menus/)** — menus de clique direito no terminal, fallback HTTP da área de transferência e botões de cópia no chat.
+- **[Prompts de permissão](/agentmux/pt-BR/docs/permission-prompts/)** — aprove ou negue chamadas de ferramentas pelo desktop ou Web Push mobile.

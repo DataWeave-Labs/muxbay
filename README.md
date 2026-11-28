@@ -272,6 +272,7 @@ flowchart TB
 
 | Topic | Guides |
 |---|---|
+| **User Guide (11 Languages)** | [docs/README.md](docs/README.md) · [Online User Guide](https://byackee.github.io/agentmux/docs/) — Copy/paste, drag-and-drop, Terminal/Chat modes, worktrees, CLI profiles &amp; all 12 Settings tabs |
 | **Release Notes** | [CHANGELOG.md](CHANGELOG.md) — Everything added &amp; improved since the `purplemux` fork |
 | **Core Architecture** | [Data Directory (`~/.purplemux/`)](docs/DATA-DIR.md) · [tmux Backend &amp; Orphans](docs/TMUX.md) · [Work-State &amp; Hooks](docs/STATUS.md) |
 | **Operations &amp; Integrations** | [Deployment Guide (systemd &amp; LaunchAgent)](docs/DEPLOYMENT.md) · [Shared GPTWork Codex Sessions](docs/SHARED-CODEX.md) |

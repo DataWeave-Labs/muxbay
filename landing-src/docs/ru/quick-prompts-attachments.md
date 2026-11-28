@@ -1,7 +1,7 @@
 ---
 title: Быстрые промпты и вложения
 description: Сохранённая библиотека промптов, drag-and-drop изображения, файловые вложения и переиспользуемая история сообщений — всё из строки ввода под таймлайном.
-eyebrow: Claude Code
+eyebrow: AI-агенты и режимы
 permalink: /ru/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

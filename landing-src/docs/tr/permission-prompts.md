@@ -1,7 +1,7 @@
 ---
 title: İzin istemleri
 description: agentmux'ın Claude Code'un "bunu çalıştırabilir miyim?" diyaloglarını nasıl yakaladığı ve panelden, klavyeden veya telefonunuzdan onaylamanıza nasıl izin verdiği.
-eyebrow: Claude Code
+eyebrow: Yapay Zeka Ajanları & Modlar
 permalink: /tr/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

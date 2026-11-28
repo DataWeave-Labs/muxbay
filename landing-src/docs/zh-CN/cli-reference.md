@@ -1,142 +1,93 @@
 ---
 title: CLI 参考
-description: agentmux 和 pmux 二进制的所有子命令与参数。
+description: agentmux、purplemux 与 pmux 二进制的所有子命令、面板类型与参数。
 eyebrow: 参考
 permalink: /zh-CN/docs/cli-reference/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-`agentmux` 提供两种使用方式:作为服务启动器(`agentmux` / `agentmux start`)和作为与运行中服务对话的 HTTP API 包装器(`agentmux <subcommand>`)。短别名 `pmux` 与之等价。
+**`agentmux`** 提供三个等价的二进制命令名 — `agentmux`、`purplemux` 和 `pmux`（均路由到 `bin/purplemux.js`）— 既用于启动服务器，也用于通过本地 HTTP API 脚本化控制标签页和浏览器。
 
-## 一个二进制,两种角色
+## 两种角色，一个二进制
 
-| 形式 | 行为 |
+| 形式 | 作用 |
 |---|---|
-| `agentmux` | 启动服务。等价于 `agentmux start`。 |
-| `agentmux <subcommand>` | 与运行中的服务的 CLI HTTP API 通信。 |
-| `pmux ...` | `agentmux ...` 的别名。 |
+| `agentmux` / `agentmux start` | 在 `:8022` 上启动服务器 |
+| `agentmux <subcommand>` | 与运行中服务器的 CLI HTTP API 通信 |
+| `purplemux ...` / `pmux ...` | `agentmux ...` 的向后兼容别名 |
 
-`bin/purplemux.js` 中的分发器会剥离第一个参数:已知子命令路由到 `bin/cli.js`,其他(或没有参数)则启动服务。
-
-## 启动服务
+## 启动服务器
 
 ```bash
-agentmux              # 默认
-agentmux start        # 同上,显式
+agentmux              # 默认监听 127.0.0.1:8022
+agentmux start        # 显式启动
 PORT=9000 agentmux    # 自定义端口
-HOST=all agentmux     # 全部绑定
+HOST=all agentmux     # 绑定全部接口 (0.0.0.0)
 ```
 
-完整环境变量见 [端口与环境变量](/agentmux/zh-CN/docs/ports-env-vars/)。
-
-服务会打印绑定的 URL、模式和认证状态:
-
-```
-  ⚡ agentmux  v0.x.x
-  ➜  Available on:
-       http://127.0.0.1:8022
-       http://192.168.1.42:8022
-  ➜  Mode:   production
-  ➜  Auth:   configured
-```
-
-如果 `8022` 已被占用,服务会发出警告并改绑随机空闲端口。
+所有环境变量见 [端口与环境变量](/agentmux/zh-CN/docs/ports-env-vars/)。
 
 ## 子命令
 
-所有子命令都需要一个运行中的服务。它们从 `~/.purplemux/port` 读端口、从 `~/.purplemux/cli-token` 读认证 token,这两个文件都会在服务启动时自动写好。
+子命令会自动读取 `~/.purplemux/port` 和 `~/.purplemux/cli-token`：
 
 | 命令 | 用途 |
 |---|---|
 | `agentmux workspaces` | 列出工作区 |
-| `agentmux tab list [-w WS]` | 列出标签(可按工作区限定) |
-| `agentmux tab create -w WS [-n NAME] [-t TYPE]` | 创建新标签 |
-| `agentmux tab send -w WS TAB_ID CONTENT...` | 给标签发送输入 |
-| `agentmux tab status -w WS TAB_ID` | 查看标签状态 |
-| `agentmux tab result -w WS TAB_ID` | 抓取标签窗格当前内容 |
-| `agentmux tab close -w WS TAB_ID` | 关闭标签 |
-| `agentmux tab browser ...` | 驱动 `web-browser` 标签(仅 Electron) |
-| `agentmux api-guide` | 打印完整 HTTP API 参考 |
-| `agentmux help` | 显示用法 |
+| `agentmux tab list [-w WS]` | 列出标签页（可选按工作区过滤） |
+| `agentmux tab create -w WS [-n NAME] [-t TYPE]` | 创建新标签页 |
+| `agentmux tab send -w WS TAB_ID CONTENT...` | 向标签页发送输入 |
+| `agentmux tab status -w WS TAB_ID` | 检查标签页状态 |
+| `agentmux tab result -w WS TAB_ID` | 捕获标签页窗格的当前内容 |
+| `agentmux tab close -w WS TAB_ID` | 关闭标签页 |
+| `agentmux tab browser ...` | 控制 `web-browser` 标签页（仅限 macOS Electron） |
+| `agentmux api-guide` | 打印完整的 `/api/cli/*` HTTP API 参考 |
+| `agentmux help` | 显示帮助用法 |
 
-输出默认为 JSON。`--workspace` 和 `-w` 可互换。
-
-### `tab create` 面板类型
-
-`-t` / `--type` 选择面板类型。有效值:
+### `tab create` 面板类型（`-t` / `--type`）
 
 | 值 | 面板 |
 |---|---|
-| `terminal` | 普通 shell |
-| `claude-code` | 已经在跑 `claude` 的 shell |
-| `web-browser` | 内嵌浏览器(仅 Electron) |
-| `diff` | Git 差异面板 |
-
-不带 `-t` 时,得到一个普通终端。
+| `terminal` | 普通 shell（省略 `-t` 时的默认值） |
+| `claude-code` | Claude Code 会话 |
+| `codex-cli` | OpenAI Codex CLI 会话 |
+| `agy-cli` | Gemini (`agy`) CLI 会话 |
+| `agent-sessions` | 统一最近会话选择器 |
+| `web-browser` | 内嵌浏览器（仅限 macOS Electron） |
+| `diff` | Git 差异与同步面板 |
 
 ### `tab browser` 子命令
 
-只有当标签的面板类型是 `web-browser`,且仅在 macOS Electron 应用中工作时可用 — 否则桥接返回 503。
+当 macOS Electron 应用中某个标签页的类型为 `web-browser` 时可用：
 
 | 子命令 | 返回内容 |
 |---|---|
 | `agentmux tab browser url -w WS TAB_ID` | 当前 URL + 页面标题 |
-| `agentmux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | PNG。带 `-o` 保存到磁盘;不带则返回 base64。`--full` 整页截图。 |
-| `agentmux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | 最近控制台条目(环形缓冲,500 条) |
-| `agentmux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | 最近网络条目;`--request ID` 抓取一条响应体 |
-| `agentmux tab browser eval -w WS TAB_ID EXPR` | 执行 JS 表达式并序列化结果 |
+| `agentmux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | PNG 截图（`--full` 截取整页） |
+| `agentmux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | 最近的控制台日志条目 |
+| `agentmux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | 最近的网络请求与响应体 |
+| `agentmux tab browser eval -w WS TAB_ID EXPR` | 在页面中执行 JS 表达式 |
 
 ## 示例
 
 ```bash
-# 找到工作区
 agentmux workspaces
-
-# 在 ws-MMKl07 工作区里创建一个 Claude 标签
 agentmux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
-
-# 给它发提示(TAB_ID 来自 `tab list`)
-agentmux tab send -w ws-MMKl07 tb-abc "Refactor src/lib/auth.ts to remove the cookie path"
-
-# 查看状态
-agentmux tab status -w ws-MMKl07 tb-abc
-
-# 抓取窗格内容
-agentmux tab result -w ws-MMKl07 tb-abc
-
-# 给一个 Web 浏览器标签整页截图
-agentmux tab browser screenshot -w ws-MMKl07 tb-xyz -o page.png --full
+agentmux tab create -w ws-MMKl07 -t codex-cli -n "fix tests"
+agentmux tab create -w ws-MMKl07 -t agy-cli -n "gemini review"
+agentmux tab send -w ws-MMKl07 tb-abc "Run the unit test suite"
 ```
 
-## 认证
+## 认证（`x-pmux-token`）
 
-每个子命令都发送 `x-pmux-token: $(cat ~/.purplemux/cli-token)`,服务端用 `timingSafeEqual` 校验。`~/.purplemux/cli-token` 文件在首次服务启动时通过 `randomBytes(32)` 生成,以 `0600` 模式存放。
-
-如果你需要从看不到 `~/.purplemux/` 的另一个 shell 或脚本驱动 CLI,改用环境变量:
-
-| 变量 | 默认 | 作用 |
-|---|---|---|
-| `PMUX_PORT` | `~/.purplemux/port` 的内容 | CLI 通信的端口 |
-| `PMUX_TOKEN` | `~/.purplemux/cli-token` 的内容 | 作为 `x-pmux-token` 发送的 bearer token |
-
-```bash
-PMUX_PORT=8022 PMUX_TOKEN=$(cat ~/.purplemux/cli-token) agentmux workspaces
-```
+每个 CLI 请求都会携带 `x-pmux-token: $(cat ~/.purplemux/cli-token)`，由服务端通过 `timingSafeEqual` 校验。如果在无法访问 `~` 的脚本中调用，可通过 `PMUX_PORT` 和 `PMUX_TOKEN` 覆盖。
 
 {% call callout('warning') %}
-CLI token 授予服务的完全访问权限。把它当作密码对待。不要粘到聊天里、提交进版本库,或暴露为构建环境变量。要轮换的话,删除 `~/.purplemux/cli-token` 并重启服务。
+CLI token 授予对运行中服务器的完全控制权限。切勿提交或泄露它。要轮换 token，请删除 `~/.purplemux/cli-token` 并重启服务。
 {% endcall %}
-
-## update-notifier
-
-`agentmux` 在每次启动时检查 npm 上是否有更新版本(通过 `update-notifier`),并在有新版本时打印横幅。用 `NO_UPDATE_NOTIFIER=1` 或任意 [`update-notifier` 标准退出方式](https://github.com/yeoman/update-notifier#user-settings) 关闭。
-
-## 完整 HTTP API
-
-`agentmux api-guide` 打印每个 `/api/cli/*` endpoint 的完整 HTTP API 参考,包括请求体和响应结构 — 当你想直接用 `curl` 或其他运行时驱动 agentmux 时很有用。
 
 ## 下一步
 
-- **[端口与环境变量](/agentmux/zh-CN/docs/ports-env-vars/)** — `PMUX_PORT` / `PMUX_TOKEN` 在更广环境变量中的位置。
-- **[架构](/agentmux/zh-CN/docs/architecture/)** — CLI 实际在跟谁通信。
-- **[故障排查](/agentmux/zh-CN/docs/troubleshooting/)** — 当 CLI 说 "服务在运行吗?" 的时候。
+- **[端口与环境变量](/agentmux/zh-CN/docs/ports-env-vars/)** — `PMUX_PORT`、`PMUX_TOKEN`、`LOG_LEVEL` 与 `HOST`。
+- **[tmux 与孤立会话管理](/agentmux/zh-CN/docs/orphan-tmux-sessions/)** — 直接检查 `tmux -L purple`。
+- **[架构](/agentmux/zh-CN/docs/architecture/)** — CLI 调用如何抵达 `tmux` 与 `node-pty`。

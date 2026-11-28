@@ -1,84 +1,64 @@
 ---
-title: Nutzung & Rate-Limits
-description: Echtzeit-Countdowns für 5h- und 7d-Rate-Limits in der Seitenleiste, plus ein Statistik-Dashboard für Tokens, Kosten und Projekt-Aufschlüsselungen.
-eyebrow: Claude Code
+title: Nutzung, Quotas & /stats
+description: Echtzeit-5-Stunden- und 7-Tage-Quota-Balken für Claude, Codex und Gemini (agy) sowie Multi-Provider-/stats-v4-Analysen mit geschätztem API-Wert.
+eyebrow: KI-Agenten & Modi
 permalink: /de/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Mitten in der Arbeit ein Rate-Limit zu reißen, ist die schlimmste Art von Unterbrechung. agentmux zieht Claude Codes Quota-Zahlen in die Seitenleiste und ergänzt ein Statistik-Dashboard, sodass du deinen Nutzungsrhythmus auf einen Blick siehst.
+Mitten in einer Aufgabe in ein Rate-Limit zu laufen unterbricht den Flow. **agentmux** holt **5-Stunden-** und **7-Tage-Quota-Anzeigen** für **Claude Code**, **Codex** und **Gemini (`agy`)** direkt in die Seitenleiste und bietet ein lokales Multi-Provider-Analyse-Dashboard unter **`/stats`**.
 
-## Das Sidebar-Widget
+## Multi-Provider-Quota-Anzeigen in der Seitenleiste
 
-Zwei dünne Balken sitzen unten in der Seitenleiste: **5h** und **7d**. Jeder zeigt:
+Unten in der Seitenleiste zeigen **5h**- und **7d**-Balken den verbrauchten Prozentsatz, die verbleibende Zeit bis zum Reset sowie eine blasse Verbrauchs-Projektion:
 
-- Den Prozentsatz des Fensters, den du verbraucht hast
-- Die Restzeit bis zum Reset
-- Einen schwachen Projektions-Balken dafür, wo du landest, wenn du dein aktuelles Tempo hältst
-
-Hover einen Balken für die volle Aufschlüsselung — verbrauchter Prozent, projizierter Prozent und Reset-Zeit als relative Dauer.
-
-Die Zahlen kommen aus Claude Codes eigenem statusline-JSON. agentmux installiert ein winziges `~/.purplemux/statusline.sh`-Skript, das die Daten jedes Mal an den lokalen Server postet, wenn Claude seine Statusline auffrischt; ein `fs.watch` hält die UI synchron.
-
-## Farb-Schwellen
-
-Beide Balken wechseln die Farbe, abhängig vom Verbrauchsprozent:
-
-| Verbrauch | Farbe |
+| Provider | Datenquelle |
 |---|---|
-| 0–49 % | teal — entspannt |
-| 50–79 % | gelb — Tempo runter |
-| 80–100 % | rot — gleich an die Wand |
+| **Claude Code** | `~/.purplemux/statusline.sh`, das Claude-Statusline-JSON an `/api/status/statusline` sendet |
+| **Codex** | Eingebaute Codex-Session-Rate-Limit-Verfolgung |
+| **Gemini (`agy`)** | `~/.cache/antigravity-quota-gauge/latest.json` (von `antigravity-quota-gauge`) |
 
-Die Schwellen passen zum Rate-Limit-Widget der Landingpage. Hast du Gelb ein paar Mal gesehen, wird die Seitenleiste zum peripheren Pacing-Tool — du nimmst es nicht mehr bewusst wahr, aber du verteilst Arbeit über Fenster.
+### Farbschwellen
 
-{% call callout('tip', 'Projektion schlägt Prozent') %}
-Der schwache Balken hinter dem soliden ist eine Projektion — wenn du in deinem aktuellen Tempo weitermachst, landest du beim Reset hier. Die Projektion lange vor dem tatsächlichen Verbrauch über 80 % wandern zu sehen, ist die sauberste Frühwarnung.
+| Verbraucht | Farbe |
+|---|---|
+| 0–49 % | Türkis — entspannt |
+| 50–79 % | Gelb/Amber — Tempo einteilen |
+| 80–100 % | Rot — nahe am Fenster-Limit |
+
+{% call callout('tip', 'Projektion schlägt rohe Prozente') %}
+Der blasse Balken hinter jedem ausgefüllten Balken zeigt, wo deine aktuelle Verbrauchsrate vor dem Reset des Zeitfensters landen wird — so wirst du gewarnt, lange bevor 100 % erreicht sind.
 {% endcall %}
 
-## Das Statistik-Dashboard
+## Das `/stats`-Dashboard (`⌘⇧U` / `Ctrl+Shift+U`)
 
-Öffne das Dashboard aus der Seitenleiste (oder mit <kbd>⌘⇧U</kbd>). Fünf Sektionen, von oben nach unten:
+Öffne die Nutzungsanalyse über die Seitenleiste oder mit <kbd>⌘⇧U</kbd> / <kbd>Ctrl+Shift+U</kbd>. Du kannst **Claude**, **Codex**, **Gemini** oder die **aggregierte Ansicht (`Claude + Codex + Gemini`)** untersuchen:
 
-### Übersichts-Karten
+### Übersichtskarten & **Geschätzter API-Wert (Est. API Value)**
 
-Vier Karten: **Sessions gesamt**, **Gesamtkosten**, **Heutige Kosten**, **Kosten dieses Monats**. Jede Karte zeigt die Veränderung gegenüber dem Vorzeitraum in Grün oder Rot.
+Vier KPI-Karten — **Sessions gesamt**, **Geschätzter API-Wert (Gesamt)**, **Geschätzter API-Wert (Heute)** und **Geschätzter API-Wert (Dieser Monat)** — jeweils mit Periodenvergleich.
 
-### Token-Nutzung pro Modell
+{% call callout('note', 'Was „Geschätzter API-Wert“ bedeutet') %}
+Der Token-Verbrauch wird zu öffentlichen API-Preisen bewertet, damit du die Aktivität einheitlich über Claude, Codex und Gemini hinweg vergleichen kannst. Wenn du ein Flatrate-Abo nutzt (Claude Pro/Max, ChatGPT Plus/Pro, Google-AI-Tarif), steht **Est. API Value** für den entsprechenden API-Gegenwert — nicht für deine Monatsrechnung.
+{% endcall %}
 
-Ein gestapeltes Balkendiagramm pro Tag, aufgeschlüsselt nach Modell und Token-Typ — Input, Output, Cache-Reads, Cache-Writes. Die Modell-Legende nutzt Claudes Anzeigenamen (Opus / Sonnet / Haiku) und dieselbe Farb-Behandlung wie die Sidebar-Balken.
+### Diagramme & Aufschlüsselungen
 
-Das ist der einfachste Ort, um z. B. zu sehen, dass ein unerwarteter Kosten-Spike ein Opus-lastiger Tag war oder dass Cache-Reads die meiste Arbeit machen.
+- **Token-Nutzung nach Modell** — gestapelte Tagesbalken nach Modell und Token-Typ (Input, Output, Cache-Reads, Cache-Writes).
+- **Aufschlüsselung pro Projekt** — Sessions, Nachrichten, Tokens und geschätzter API-Wert je Arbeitsverzeichnis, mit Drill-down-Diagrammen.
+- **Aktivität & Serien** — 30-Tage-Aktivitätskurve mit längster Serie, aktueller Serie, aktiven Tagen und durchschnittlichen Sessions pro Tag.
+- **Wochen-Timeline** — Tag × Stunde-Heatmap zur Darstellung von Parallelitäts-Mustern über die Woche.
 
-### Pro-Projekt-Aufschlüsselung
+## Genauigkeit & Cache v4
 
-Eine Tabelle mit jedem Claude-Code-Projekt (Arbeitsverzeichnis), das du genutzt hast, mit Sessions, Nachrichten, Tokens und Kosten. Klick eine Zeile, um ein Pro-Tag-Diagramm nur für dieses Projekt zu sehen.
+Die Stats-Engine (`~/.purplemux/stats/cache.json`, `CACHE_VERSION = 4`) liest lokale JSONL-Transkripte (`~/.claude/projects/`, `~/.codex/sessions/` und Gemini-Transkripte) komplett offline und wendet drei Genauigkeits-Schutzmaßnahmen an:
 
-Nützlich für Shared-Maschinen oder zum Trennen von Kundenarbeit und privaten Hacks.
-
-### Aktivität & Streaks
-
-Ein 30-Tage-Daily-Activity-Area-Chart, plus vier Streak-Metriken:
-
-- **Längster Streak** — dein Rekord an aufeinanderfolgenden Arbeitstagen
-- **Aktueller Streak** — wie viele Tage du gerade in Folge gearbeitet hast
-- **Gesamt aktive Tage** — Anzahl im Zeitraum
-- **Durchschnittliche Sessions pro Tag**
-
-### Wochen-Timeline
-
-Ein Tag × Stunde-Raster, das zeigt, wann du Claude in der letzten Woche tatsächlich genutzt hast. Gleichzeitige Sessions stapeln sich visuell, sodass ein „fünf Sessions um 15 Uhr"-Dienstag leicht zu spotten ist.
-
-## Woher die Daten kommen
-
-Alles im Dashboard wird lokal aus Claude Codes eigenen Session-JSONLs unter `~/.claude/projects/` berechnet. agentmux liest sie, cached die geparsten Counts in `~/.purplemux/stats/` und sendet kein Byte aus der Maschine. Sprache wechseln oder den Cache neu generieren reicht nirgendwohin nach außen.
-
-## Reset-Verhalten
-
-Die 5h- und 7d-Fenster sind rollend und an deinen Claude-Code-Account gebunden. Wenn ein Fenster resettet, fällt der Balken auf 0 %, und Prozent und Restzeit rechnen sich aus dem nächsten Reset-Timestamp neu. Wenn agentmux den Reset verpasst (Server war aus), korrigiert sich das Widget beim nächsten Statusline-Tick selbst.
+- **Dateiübergreifende Deduplizierung** anhand von `usageId`, sodass fortgesetzte oder überlappende JSONL-Logs niemals doppelt gezählt werden.
+- **Filterung synthetischer Nachrichten**, damit reine Tool-Ergebnis-`user`-Einträge nicht als menschliche Prompts gezählt werden.
+- **Lokale Zeitzonen-Gruppierung**, sodass Tages- und Stunden-Diagramme deiner lokalen Uhr statt UTC folgen.
 
 ## Wie es weitergeht
 
-- **[Notizen (AI-Tagesbericht)](/agentmux/de/docs/notes-daily-report/)** — dieselben Daten, als pro-Tag-Briefing geschrieben.
-- **[Session-Status](/agentmux/de/docs/session-status/)** — was die Seitenleiste sonst noch pro Tab verfolgt.
-- **[Tastenkürzel](/agentmux/de/docs/keyboard-shortcuts/)** — inklusive <kbd>⌘⇧U</kbd> für Statistiken.
+- **[Notizen (AI-Tagesbericht)](/agentmux/de/docs/notes-daily-report/)** — abendliche Markdown-Zusammenfassungen aus diesen Sessions.
+- **[Unterstützte Agenten & CLI-Profile](/agentmux/de/docs/agents-cli-profiles/)** — Setup-Details für Claude, Codex und Gemini (`agy`).
+- **[Daten-Verzeichnis](/agentmux/de/docs/data-directory/)** — wie die Caches unter `~/.purplemux/stats/` gespeichert werden.

@@ -1,66 +1,58 @@
 ---
 title: Panneau de workflow Git
-description: Une visionneuse de diff, un explorateur d'historique et des contrôles de sync à côté de votre terminal — avec un transfert en un clic vers Claude quand quelque chose casse.
+description: Visionneuse de diff côte à côte ou en ligne, historique des commits, sync fetch/pull/push, transfert en un clic vers Ask Agent et worktrees Git isolés.
 eyebrow: Espaces de travail & terminal
 permalink: /fr/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Le panneau Git est un type d'onglet, comme un terminal. Ouvrez-le à côté d'une session Claude et vous pouvez lire les changements, parcourir l'historique et pousser sans quitter le tableau de bord. Quand git lui-même râle, « Demander à Claude » transmet le problème à une session en un clic.
+Le panneau Git est un type d'onglet à part entière à côté de votre terminal et de vos agents. Consultez les modifications locales, parcourez l'historique, synchronisez vos branches et confiez les erreurs Git à l'agent IA de votre choix en un clic.
 
 ## Ouvrir le panneau
 
-Ajoutez un nouvel onglet et choisissez **Diff** comme type de panneau, ou basculez-y depuis le menu de type d'onglet sur un onglet existant. Le panneau se cale sur le même répertoire de travail que ses onglets frères — si votre onglet est dans `~/code/api`, le panneau de diff lit ce dépôt.
+Ajoutez un onglet **Diff** ou basculez sur l'onglet actif :
 
 | Action | macOS | Linux / Windows |
 |---|---|---|
-| Basculer l'onglet actif en mode Diff | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
+| Basculer vers le panneau Git Diff | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-Si le répertoire n'est pas un dépôt git, le panneau le dit et reste hors du chemin.
+Le panneau suit automatiquement le répertoire de l'onglet courant (y compris lorsqu'il s'agit d'un worktree Git isolé).
 
 ## La visionneuse de diff
 
-L'onglet Modifications affiche les changements de l'arbre de travail par fichier.
+- **Côte à côte ou en ligne** — basculez entre vue scindée et vue unifiée depuis l'en-tête.
+- **Coloration syntaxique** — détection automatique du langage.
+- **Expansion de hunks en ligne** — dépliez les lignes de contexte autour d'un changement.
+- **Liste de fichiers** — naviguez rapidement entre les fichiers modifiés.
 
-- **Côte à côte ou en ligne** — bascule dans l'en-tête du panneau. Côte à côte reproduit la vue split de GitHub ; en ligne reproduit la vue unifiée de GitHub.
-- **Coloration syntaxique** — détection de langage complète pour les langages que votre éditeur colorise.
-- **Expansion de hunks en ligne** — cliquez sur les lignes de contexte autour d'un hunk pour étendre le code environnant sans quitter le panneau.
-- **Liste de fichiers** — naviguez entre les fichiers modifiés dans la barre latérale du panneau.
-
-Les changements se rafraîchissent toutes les 10 secondes pendant que le panneau est visible, et immédiatement quand vous sauvegardez depuis un autre outil.
+Les changements se rafraîchissent toutes les 10 secondes lorsqu'ils sont visibles et dès qu'un fichier est enregistré.
 
 ## Historique des commits
 
-Passez à l'onglet **Historique** pour un journal paginé des commits sur la branche courante. Chaque entrée affiche le hash, le sujet, l'auteur et l'heure ; cliquez pour voir le diff posé par ce commit. Utile pour vous rappeler pourquoi un fichier a sa tête actuelle sans repasser par le terminal pour `git log`.
+L'onglet **Historique** affiche les commits paginés de la branche courante (hash, titre, auteur, horodatage) avec ouverture du diff au clic.
 
-## Panneau de sync
+## Contrôles de synchronisation
 
-La bande d'en-tête montre la branche courante, l'upstream et un compteur ahead/behind. Trois actions :
+L'en-tête affiche la branche courante, sa branche amont et les compteurs ahead/behind :
 
-- **Fetch** — `git fetch` contre l'upstream toutes les 3 minutes en arrière-plan, plus à la demande.
-- **Pull** — fast-forward quand c'est possible.
-- **Push** — pousse vers l'upstream configuré.
+- **Fetch** — `git fetch` automatique toutes les 3 minutes et à la demande.
+- **Pull** — fast-forward lorsqu'aucun conflit n'existe.
+- **Push** — pousse vers la branche distante configurée.
 
-Sync est volontairement étroit. Il refuse tout ce qui demande une décision — branches divergentes, arbre de travail sale, upstream manquant — et vous dit pourquoi.
-
-{% call callout('warning', "Quand sync ne passe pas") %}
-Échecs courants que le panneau signale clairement :
-
-- **Pas d'upstream** — `git push -u` n'a pas encore été exécuté.
-- **Auth** — identifiants manquants ou rejetés.
-- **Divergent** — local et distant ont chacun des commits uniques ; rebase ou merge d'abord.
-- **Modifications locales** — du travail non commité bloque le pull.
-- **Rejeté** — push rejeté pour non fast-forward.
+{% call callout('warning', 'Blocages volontaires de sécurité') %}
+La sync refuse les opérations ambiguës — **Pas d'upstream**, **Échec d'auth**, **Branches divergentes**, **Modifications locales** ou **Push rejeté non fast-forward** — en affichant la cause exacte.
 {% endcall %}
 
-## Demander à Claude
+## Bouton Ask Agent en un clic
 
-Quand sync échoue, le toast d'erreur propose un bouton **Demander à Claude**. Un clic envoie le contexte de l'échec — le type d'erreur, la sortie `git` pertinente et l'état courant de la branche — dans l'onglet Claude du même espace, sous forme de prompt. Claude vous accompagne ensuite dans la récupération : rebaser, résoudre les conflits, configurer un upstream, quoi que demande l'erreur.
+En cas d'échec de synchronisation, la notification propose un bouton **Ask Agent**. Un clic injecte le contexte complet (erreur, sortie `git`, état de la branche) dans une session active (**Claude**, **Codex** ou **Gemini (`agy`)**, configurable dans **Paramètres → Agent → Agent d'aide Git**).
 
-C'est le pari principal du panneau : de l'outillage pour le cas courant, un LLM pour la longue traîne. Vous ne changez pas de contexte ; le prompt arrive dans la session que vous alliez utiliser de toute façon.
+## Worktrees Git isolés
+
+Pour exécuter plusieurs tâches en parallèle sur le même dépôt sans conflit de fichiers, utilisez **Lancer une session…** afin de créer un **worktree Git** dédié par onglet sous `~/.purplemux/worktrees/`, avec suggestion de branche et nettoyage sécurisé à la fermeture. Voir [Worktrees Git & lancement](/agentmux/fr/docs/worktrees-launch/).
 
 ## Pour aller plus loin
 
-- **[Onglets & volets](/agentmux/fr/docs/tabs-panes/)** — diviser le panneau de diff à côté d'une session Claude.
-- **[Première session](/agentmux/fr/docs/first-session/)** — comment les invites de permission Claude apparaissent dans le tableau de bord.
-- **[Panneau navigateur web](/agentmux/fr/docs/web-browser-panel/)** — l'autre type de panneau qui mérite d'être placé à côté d'un terminal.
+- **[Worktrees Git & lancement](/agentmux/fr/docs/worktrees-launch/)** — branches isolées en parallèle par onglet.
+- **[Onglets, volets & glisser-déposer](/agentmux/fr/docs/tabs-panes/)** — placer le Diff côte à côte avec un agent.
+- **[Guide complet des paramètres](/agentmux/fr/docs/settings-reference/)** — choisir votre fournisseur pour l'aide Git.

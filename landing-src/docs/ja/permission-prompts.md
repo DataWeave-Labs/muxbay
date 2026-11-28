@@ -1,7 +1,7 @@
 ---
 title: 権限プロンプト
 description: agentmux が Claude Code の「これを実行してもよいですか?」ダイアログをインターセプトし、ダッシュボード・キーボード・スマートフォンから承認できるようにする方法。
-eyebrow: Claude Code
+eyebrow: AI エージェント & モード
 permalink: /ja/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

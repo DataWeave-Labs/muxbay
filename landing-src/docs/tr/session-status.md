@@ -1,7 +1,7 @@
 ---
 title: Oturum durumu
 description: agentmux'ın Claude Code etkinliğini dört durumlu bir rozete nasıl çevirdiği — ve neredeyse anlık güncellenmesinin nedeni.
-eyebrow: Claude Code
+eyebrow: Yapay Zeka Ajanları & Modlar
 permalink: /tr/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

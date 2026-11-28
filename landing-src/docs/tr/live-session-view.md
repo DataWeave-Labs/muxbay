@@ -1,83 +1,60 @@
 ---
-title: Canlı oturum görünümü
-description: Zaman tüneli panelinin gerçekte ne gösterdiği — mesajlar, araç çağrıları, görevler ve istemler, CLI kaydırma tamponu yerine olaylar olarak düzenlenmiş.
-eyebrow: Claude Code
+title: Terminal & sohbet modu (zaman akışı)
+description: Herhangi bir yapay zeka ajan oturumunda Sohbet/Zaman Akışı modu, ham Terminal modu, yan yana bölünmüş görünüm ve Git Diff arasında özgürce geçiş yapın.
+eyebrow: Yapay Zeka Ajanları & Modlar
 permalink: /tr/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Bir sekme Claude Code çalıştırırken agentmux ham terminal görünümünün yerine yapılandırılmış bir zaman tüneli koyar. Aynı oturum, aynı JSONL transkripti — ama tarayıp kaydırabileceğiniz ve bağlantı kurabileceğiniz ayrık olaylar olarak düzenlenmiş.
+**agentmux** içindeki her yapay zeka ajan sekmesi (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**), `tmux -L purple` içinde gerçek bir shell tarafından desteklenir. Nasıl çalışmayı sevdiğinize bağlı olarak aynı canlı oturumu **Sohbet / Zaman Akışı modu**, **Ham Terminal modu** veya **Yan yana** yönetebilirsiniz.
 
-## Neden zaman tüneli kaydırma tamponunu yener
+## Aynı oturumu görüntülemenin üç yolu
 
-Claude CLI etkileşimlidir. Onun on beş dakika önce ne yaptığını terminalde izlemek, sonradan olan her şeyi geçerek kaydırmak, sarmalanmış satırları okumak ve bir araç çağrısının nerede bitip diğerinin nerede başladığını tahmin etmek demektir.
+1. **Sohbet / Zaman Akışı modu** — ajanın JSONL transkriptini gerçek zamanlı ayrıştırır ve kullanıcı prompt'larını, Markdown yanıtlarını, araç çağrılarını, alt ajanları, görevleri ve satır içi izin istemlerini yapılandırılmış kartlar olarak düzenler.
+2. **Terminal modu (`xterm.js`)** — doğrudan tmux PTY'ye bağlı ham etkileşimli terminal görünümü. Slash komutları, TUI seçicileri (`/resume`) veya ajanınızın yanında shell komutları çalıştırmak için idealdir.
+3. **Yan yana bölünmüş görünüm** — **Settings → Agent → Show Terminal with Agent** etkinleştirildiğinde (varsayılan), yapılandırılmış Sohbet/Zaman Akışı ve ham Terminal aynı sekmede yan yana durur; böylece geçiş yapmadan ikisini de alırsınız.
 
-Zaman tüneli aynı veriyi tutar ve yapı ekler:
+Görünüm değiştirmek ajanı asla yeniden başlatmaz veya kesintiye uğratmaz — tmux oturumu altta canlı kalır.
 
-- Mesaj, araç çağrısı, görev veya istem başına bir satır
-- Birlikte gruplanmış araç girdi ve çıktıları
-- Kalıcı çapalar — olaylar tampon dolduğunda yukarıdan kaymaz
-- Geçerli adım her zaman geçen-süre sayacı ile altta sabittir
+## Görünüm modu kısayolları
 
-Üst çubuktaki mod düğmesiyle istediğiniz an terminale geçebilirsiniz. Zaman tüneli aynı oturuma açılan bir görünümdür, ayrı bir oturum değil.
+| Görünüm modu | macOS | Linux / Windows |
+|---|---|---|
+| **Terminal** | <kbd>⌘⇧T</kbd> | <kbd>Ctrl+Shift+T</kbd> |
+| **Claude** zaman akışı | <kbd>⌘⇧C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| **Codex** zaman akışı | <kbd>⌘⇧X</kbd> | <kbd>Ctrl+Shift+X</kbd> |
+| **Gemini (`agy`)** zaman akışı | <kbd>⌘⇧G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| **Git Diff** paneli | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-## Göreceğiniz şeyler
+## Sohbet / Zaman Akışı neler gösterir
 
-Zaman tünelindeki her satır, Claude Code JSONL transkriptindeki bir girdiye karşılık gelir:
+Her satır etkin ajanın JSONL transkriptindeki bir girişe karşılık gelir:
 
-| Tür | Gösterdiği |
+| Tür | Ne gösterir |
 |---|---|
-| **Kullanıcı mesajı** | Sohbet baloncuğu olarak prompt'unuz. |
-| **Asistan mesajı** | Markdown olarak işlenen Claude yanıtı. |
-| **Araç çağrısı** | Araç adı, anahtar argümanlar ve yanıt — `read`, `edit`, `bash`, vb. |
-| **Araç grubu** | Ardışık araç çağrıları tek karta daraltılır. |
-| **Görev / plan** | Onay kutulu ilerlemeli çok adımlı planlar. |
-| **Alt-ajan** | Kendi ilerlemesiyle gruplanmış ajan çağrıları. |
-| **İzin istemi** | Claude'un sunduğu seçeneklerle yakalanmış istem. |
-| **Sıkıştırma** | Claude bağlamı otomatik sıkıştırırken küçük bir gösterge. |
+| **Kullanıcı mesajı** | Sohbet balonu olarak prompt'unuz |
+| **Asistan mesajı** | Mesajlarda ve kod bloklarında tek tık **Copy** düğmeleriyle Markdown olarak işlenmiş yanıt |
+| **Araç çağrısı / Araç grubu** | Araç adı, argümanlar ve çıktı (ardışık çağrılar temizce daraltılır) |
+| **Görev / plan** | Onay kutulu ilerleme içeren çok adımlı planlar |
+| **Alt ajan** | Kendi ilerlemeleriyle gruplanmış alt ajan çağrıları |
+| **İzin istemi** | CLI'nın seçenekleriyle eşleşen satır içi onay istemi |
+| **Sıkıştırma** | Bağlam sıkıştırma çalıştığında zarif gösterge |
 
-Uzun asistan mesajları genişletme imkanıyla bir parçacığa daralır; uzun araç çıktıları "daha fazla göster" düğmesiyle kısaltılır.
+Bir ajan `busy` iken alt durum çubuğu geçen süre döndürücüsünü, geçerli eylemi (ör. `Reading src/lib/auth.ts`) ve canlı bir metin parçasını gösterir.
 
-## Nasıl canlı kalır
+## Sekmeyi izleyen oturum & Pi/omp TUI takibi
 
-Zaman tüneli `/api/timeline` üzerinden bir WebSocket ile beslenir. Sunucu aktif JSONL dosyası üzerinde bir `fs.watch` çalıştırır, eklenen girdileri ayrıştırır ve olduğu gibi tarayıcıya gönderir. Polling yoktur, tam yeniden alma yoktur — ilk yük mevcut girdileri gönderir, sonrası artımlıdır.
+- Sekme değiştirmek o sekmeye bağlı konuşmayı zaman akışında hemen gösterir.
+- **Pi** ve **`omp`** içinde CLI argümanları olmadan TUI içinde `/resume` çalıştırmak `session_before_switch` hook'u aracılığıyla canlı izlenir; böylece zaman akışı yeni seçilen oturumu otomatik olarak takip eder.
 
-Claude `busy` iken ayrıca şunları görürsünüz:
+## Kaydırma, çapalar & klavye kontrolü
 
-- Geçerli adım için canlı geçen-süre sayaçlı bir spinner
-- Geçerli araç çağrısı (örn. "Reading src/lib/auth.ts")
-- En son asistan metninden kısa bir parçacık
-
-Bunlar JSONL izleyicisinin metadata geçişinden gelir ve oturum durumunu değiştirmeden güncellenir.
-
-## Kaydırma, çapalar ve geçmiş
-
-Zaten en alttaysanız zaman tüneli otomatik kayar; bir şey okumak için yukarı kaydırırsanız yerinde kalır. En son girişten bir ekran daha yukarı gittiğinizde kayan bir **En alta kaydır** düğmesi belirir.
-
-Uzun oturumlar için, yukarı kaydırdıkça eski girişler talep üzerine yüklenir. Claude oturum kimliği sürdürmeler arasında korunur, böylece dünden bir oturumu açtığınızda kaldığınız yere düşersiniz.
-
-{% call callout('tip', 'Girdiye atla') %}
-Zaman tünelinin herhangi bir yerinden <kbd>⌘I</kbd> ile alttaki girdi çubuğuna odaklanın. <kbd>Esc</kbd>, çalışan Claude sürecine bir kesinti gönderir.
-{% endcall %}
-
-## Satır içi izin istemleri
-
-Claude bir aracı çalıştırmak veya bir dosyayı düzenlemek istediğinde, istem zaman tüneli içinde modal yerine satır içi belirir. Seçeneğe tıklayabilir, eşleşen sayı tuşuna basabilir veya yok sayıp telefonunuzdan Web Push üzerinden yanıtlayabilirsiniz. Tam akış için [İzin istemleri](/agentmux/tr/docs/permission-prompts/) sayfasına bakın.
-
-## Tek bir sekmede modlar
-
-Üst çubuk, sağdaki panelin aynı oturum için neyi göstereceğini değiştirmenize izin verir:
-
-- **Claude** — zaman tüneli (varsayılan)
-- **Terminal** — ham xterm.js görünümü
-- **Diff** — çalışma dizini için Git değişiklikleri
-
-Modları değiştirmek hiçbir şeyi yeniden başlatmaz. Oturum üç görünümün arkasında da tmux üzerinde çalışmaya devam eder.
-
-Kısayollar: <kbd>⌘⇧C</kbd> · <kbd>⌘⇧T</kbd> · <kbd>⌘⇧F</kbd>.
+- En alttayken otomatik kaydırır; geçmişi okumak için yukarı kaydırdığınızda yerinde sabitlenir ve kayan bir **Scroll to bottom** düğmesi gösterir.
+- Herhangi bir yerden Sohbet girdi çubuğuna odaklanmak için <kbd>⌘I</kbd> / <kbd>Ctrl+I</kbd> tuşlayın.
+- Bir ajan meşgulken kesinti göndermek için <kbd>Esc</kbd> tuşuna basın.
 
 ## Sıradaki adımlar
 
-- **[İzin istemleri](/agentmux/tr/docs/permission-prompts/)** — satır içi onay akışı.
-- **[Oturum durumu](/agentmux/tr/docs/session-status/)** — zaman tüneli göstergelerini süren rozetler.
-- **[Hızlı promptlar & ekler](/agentmux/tr/docs/quick-prompts-attachments/)** — alttaki girdi çubuğunun yapabilecekleri.
+- **[Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profiles/)** — Claude, Codex, Gemini (`agy`), Pi ve `omp` için tam özellik matrisi.
+- **[Kopyalama, yapıştırma & bağlam menüleri](/agentmux/tr/docs/clipboard-context-menus/)** — terminal sağ tık menüleri, HTTP pano yedeği ve sohbet kopyala düğmeleri.
+- **[İzin istemleri](/agentmux/tr/docs/permission-prompts/)** — masaüstünden veya mobil Web Push'tan araç çağrılarını onaylayın ya da reddedin.

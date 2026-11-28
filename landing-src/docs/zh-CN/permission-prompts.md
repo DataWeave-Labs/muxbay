@@ -1,7 +1,7 @@
 ---
 title: 权限提示
 description: agentmux 如何拦截 Claude Code 的 "可以运行这个吗?" 对话框,让你从仪表盘、键盘或手机批准。
-eyebrow: Claude Code
+eyebrow: AI 智能体与模式
 permalink: /zh-CN/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

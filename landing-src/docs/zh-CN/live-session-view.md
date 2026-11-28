@@ -1,83 +1,60 @@
 ---
-title: 实时会话视图
-description: 时间线面板实际上展示什么 — 消息、工具调用、任务和提示,以事件而不是 CLI 滚动条的方式呈现。
-eyebrow: Claude Code
+title: 终端与聊天模式（时间线）
+description: 在任意 AI 智能体会话上自由切换聊天/时间线模式、原始终端模式、并排分屏视图以及 Git Diff。
+eyebrow: AI 智能体与模式
 permalink: /zh-CN/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-当一个标签在跑 Claude Code 时,agentmux 把原始终端视图替换成结构化的时间线。同一个会话、同一份 JSONL 转录 — 只是布局成可扫读、可滚动、可链接的离散事件。
+**agentmux** 中的每一个 AI 智能体标签页（**Claude Code**、**Codex**、**Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**）都由 `tmux -L purple` 内的真实 shell 驱动。你可以根据自己的工作习惯，在 **聊天 / 时间线模式**、**原始终端模式** 或 **并排分屏** 下操作同一个实时会话。
 
-## 为什么时间线优于滚动条
+## 同一个会话的三种视图方式
 
-Claude CLI 是交互式的。要在终端里看 15 分钟前它做了什么,需要滚过此后所有东西、读折行、还要猜一个工具调用从哪结束、下一个从哪开始。
+1. **聊天 / 时间线模式** — 实时解析智能体的 JSONL 转录文件，将用户提示词、Markdown 回复、工具调用、子智能体、任务以及内联权限提示渲染为结构化卡片。
+2. **终端模式（`xterm.js`）** — 直接连接到 tmux PTY 的原始交互式终端视图。非常适合输入斜杠命令、使用 TUI 选择器（`/resume`）或在智能体旁边执行 shell 命令。
+3. **并排分屏** — 当 **设置 → 智能体 → 与智能体一同显示终端** 开启时（默认开启），结构化的聊天/时间线与原始终端会在同一个标签页里并排显示，无需切换即可兼得两者。
 
-时间线保留同样的数据并加上结构:
+切换视图永远不会重启或打断智能体 — 底层的 tmux 会话始终保持运行。
 
-- 每条消息、工具调用、任务或提示一行
-- 工具的输入和输出归到一起
-- 永久锚点 — 缓冲区填满时事件不会从顶部滑走
-- 当前步骤始终钉在底部,带上耗时计数
+## 视图模式快捷键
 
-你随时可以通过顶栏的模式切换回终端。时间线只是同一个会话的另一种视图,不是另一个会话。
+| 视图模式 | macOS | Linux / Windows |
+|---|---|---|
+| **Terminal** | <kbd>⌘⇧T</kbd> | <kbd>Ctrl+Shift+T</kbd> |
+| **Claude** 时间线 | <kbd>⌘⇧C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| **Codex** 时间线 | <kbd>⌘⇧X</kbd> | <kbd>Ctrl+Shift+X</kbd> |
+| **Gemini (`agy`)** 时间线 | <kbd>⌘⇧G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| **Git Diff** 面板 | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-## 你会看到什么
+## 聊天 / 时间线里会显示什么
 
-时间线的每一行对应 Claude Code JSONL 转录中的一条记录:
+每一行都对应活动智能体 JSONL 转录文件中的一条记录：
 
-| 类型 | 显示 |
+| 类型 | 显示内容 |
 |---|---|
-| **用户消息** | 你的提示,以聊天气泡呈现。 |
-| **Assistant 消息** | Claude 的回复,以 Markdown 渲染。 |
-| **工具调用** | 工具名、关键参数和响应 — `read`、`edit`、`bash` 等。 |
-| **工具组** | 连续的工具调用折叠成一张卡片。 |
-| **任务 / 计划** | 多步计划带勾选进度。 |
-| **子代理** | 子代理调用与其各自进度归在一起。 |
-| **权限提示** | 拦截的提示,与 Claude 提供的选项一致。 |
-| **压缩中** | Claude 自动压缩上下文时的细微指示。 |
+| **用户消息** | 你的提示词，以聊天气泡呈现 |
+| **助手消息** | 渲染后的 Markdown 回复，每条消息和每个代码块均带有一键 **复制** 按钮 |
+| **工具调用 / 工具组** | 工具名称、参数和输出（连续调用会自动整洁折叠） |
+| **任务 / 计划** | 带复选框进度的多步骤计划 |
+| **子智能体** | 归组显示的子智能体调用及其各自进度 |
+| **权限提示** | 与 CLI 选项一致的内联审批提示 |
+| **压缩中** | 上下文自动压缩运行时的细微指示 |
 
-较长的 assistant 消息折叠为片段并提供展开按钮;较长的工具输出会被截断并有 "显示更多" 切换。
+当智能体处于 `busy` 状态时，底部状态栏会显示耗时旋转器、当前动作（例如 `Reading src/lib/auth.ts`）以及实时文本片段。
 
-## 它如何保持实时
+## 会话随标签页切换与 Pi/omp TUI 追踪
 
-时间线由 `/api/timeline` 上的 WebSocket 喂数据。服务端对活跃 JSONL 文件运行 `fs.watch`,解析新追加的条目,实时推到浏览器。没有轮询、没有完整重取 — 初始 payload 发送已有条目,之后全是增量。
+- 切换标签页会立即在时间线中显示该标签页绑定的会话。
+- 在 **Pi** 和 **`omp`** 中，不带 CLI 参数直接在 TUI 内运行 `/resume` 时，agentmux 会通过 `session_before_switch` hook 实时追踪，时间线会自动切换到新选中的会话。
 
-当 Claude 处于 `busy` 时,你还会看到:
+## 滚动、锚点与键盘控制
 
-- 当前步骤实时耗时的旋转图标
-- 当前的工具调用(例如 "Reading src/lib/auth.ts")
-- 最近 assistant 文本的简短片段
-
-这些来自 JSONL 监视器的元数据通道,不改变会话状态。
-
-## 滚动、锚点和历史
-
-当你已经在底部时时间线会自动滚动,你滚上去阅读时它停在原地。一旦你比最新条目高一屏以上,就会出现一个浮动的 **滚到底部** 按钮。
-
-对于长会话,旧条目会按需在向上滚动时加载。Claude 会话 ID 在 resume 时保留,所以接续昨天的会话时仍会落在你离开的地方。
-
-{% call callout('tip', '跳到输入框') %}
-在时间线任何位置按 <kbd>⌘I</kbd> 即可聚焦底部的输入栏。<kbd>Esc</kbd> 向运行中的 Claude 进程发送 interrupt。
-{% endcall %}
-
-## 内联权限提示
-
-当 Claude 请求运行工具或修改文件时,提示直接在时间线里以行内方式出现,而不是模态。你可以点选项、按对应数字键,或忽略它然后从手机上通过 Web Push 回答。完整流程见 [权限提示](/agentmux/zh-CN/docs/permission-prompts/)。
-
-## 同一标签上的多种模式
-
-顶栏可以让你切换右侧面板对同一会话展示什么:
-
-- **Claude** — 时间线(默认)
-- **Terminal** — 原始 xterm.js 视图
-- **Diff** — 工作目录的 Git 改动
-
-切换模式不会重启任何东西。会话仍在 tmux 的背后运行,三个视图共用一个。
-
-快捷键:<kbd>⌘⇧C</kbd> · <kbd>⌘⇧T</kbd> · <kbd>⌘⇧F</kbd>。
+- 处于底部时自动滚动；向上滚动查看历史记录时保持静止，并显示浮动的 **滚到底部** 按钮。
+- 在任意位置按 <kbd>⌘I</kbd> / <kbd>Ctrl+I</kbd> 聚焦聊天输入栏。
+- 智能体忙碌时按 <kbd>Esc</kbd> 发送中断信号。
 
 ## 下一步
 
-- **[权限提示](/agentmux/zh-CN/docs/permission-prompts/)** — 内联审批流。
-- **[会话状态](/agentmux/zh-CN/docs/session-status/)** — 驱动时间线指示的徽章。
-- **[快捷提示与附件](/agentmux/zh-CN/docs/quick-prompts-attachments/)** — 底部输入栏能做什么。
+- **[支持的智能体与 CLI 配置](/agentmux/zh-CN/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`)、Pi 和 `omp` 的完整功能矩阵。
+- **[复制粘贴与右键菜单](/agentmux/zh-CN/docs/clipboard-context-menus/)** — 终端右键菜单、HTTP 剪贴板兜底和聊天复制按钮。
+- **[权限提示](/agentmux/zh-CN/docs/permission-prompts/)** — 从桌面端或移动端 Web Push 批准或拒绝工具调用。

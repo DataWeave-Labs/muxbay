@@ -1,79 +1,44 @@
 ---
 title: Notas (informe diario de IA)
-description: Un resumen de fin de día de cada sesión de Claude Code, escrito por un LLM, almacenado localmente en Markdown.
-eyebrow: Claude Code
+description: Resúmenes Markdown de fin de día de tus sesiones de Claude, Codex y Gemini, generados localmente por el proveedor de IA que elijas.
+eyebrow: Agentes IA y modos
 permalink: /es/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Cuando termina el día, agentmux puede leer los logs de las sesiones del día y redactarte un brief de una línea más un resumen Markdown por proyecto. Vive en la barra lateral como **Notas** y existe para que las retros, dailies y 1:1 dejen de empezar con "¿qué hice ayer?".
+Al final del día, **agentmux** puede leer los transcripts de tus sesiones en **Claude Code**, **Codex** y **Gemini (`agy`)** y redactar un resumen breve de una línea más un resumen en Markdown por proyecto dentro de **Notas** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
 
 ## Qué obtienes por día
 
-Cada entrada tiene dos capas:
+- **Resumen de una línea** — síntesis concisa visible en la lista de Notas.
+- **Vista detallada** — informe Markdown expandible agrupado por proyecto con secciones temáticas H3 y puntos destacados, además de recuento de sesiones y cabecera de Valor API Est.
 
-- **Brief de una línea** — una sola frase que captura la forma del día. Visible directamente en la lista de Notas.
-- **Vista detallada** — expande el brief para ver un informe Markdown agrupado por proyecto, con secciones H3 por tema y puntos con los puntos destacados debajo.
+## Generar informes y elegir el proveedor de IA
 
-El brief es lo que escaneas; la vista detallada es lo que pegas en un documento de retro.
+Los informes se generan bajo demanda desde la vista Notas (**Generar**, **Regenerar** o **Generar todo** para completar días faltantes de forma secuencial).
 
-Una pequeña cabecera en cada día muestra el conteo de sesiones y el coste total — los mismos números que usa el [dashboard de estadísticas](/agentmux/es/docs/usage-rate-limits/), en forma de resumen.
+Puedes elegir qué CLI de IA redacta los resúmenes en **Configuración (<kbd>⌘,</kbd>) → Agente → Agente de informe diario**:
 
-## Generar un informe
-
-Los informes se generan bajo demanda, no automáticamente. Desde la vista de Notas:
-
-- **Generar** junto a un día que falta crea el informe de ese día desde los transcripts JSONL.
-- **Regenerar** sobre una entrada existente reconstruye el mismo día con contenido fresco (útil si has añadido contexto o cambiado de idioma).
-- **Generar todo** recorre cada día faltante y los rellena secuencialmente. Puedes parar el lote en cualquier momento.
-
-El LLM procesa cada sesión individualmente antes de fusionarlas por proyecto, así que el contexto no se pierde en días largos con muchas pestañas.
+- **Claude** (`claude`)
+- **Codex** (`codex`)
+- **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', 'El idioma sigue al de la app') %}
-Los informes se escriben en el idioma al que esté configurado purplemux. Cambiar el idioma de la app y regenerar te da el mismo contenido en el nuevo locale.
+Los informes se generan en el idioma configurado en **agentmux** (en los 11 idiomas admitidos). Cambia el idioma en **Configuración → General** y haz clic en **Regenerar** para reescribir un día en ese idioma.
 {% endcall %}
 
-## Dónde vive
+## Almacenamiento y atajos
 
 | Superficie | Ruta |
 |---|---|
-| Barra lateral | Entrada **Notas**, abre la vista de lista |
-| Atajo | <kbd>⌘⇧E</kbd> en macOS, <kbd>Ctrl⇧E</kbd> en Linux |
+| Barra lateral | Entrada **Notas** |
+| Atajo | <kbd>⌘⇧E</kbd> (macOS) · <kbd>Ctrl+Shift+E</kbd> (Linux/Windows) |
 | Almacenamiento | `~/.purplemux/stats/daily-reports/<date>.json` |
 
-Cada día es un archivo JSON con el brief, el Markdown detallado, el locale y los metadatos de sesión. Nada sale de tu máquina excepto la propia llamada al LLM, que va a través de la cuenta de Claude Code que tengas configurada en el host.
-
-## Estructura por proyecto
-
-Dentro de la vista detallada, un día típico se ve así:
-
-```markdown
-**agentmux**
-
-### Borrador de la landing
-- Diseñé la estructura de ocho secciones con disposiciones Hero / Por qué / Móvil / Stats
-- Convertí el morado de marca en una variable OKLCH
-- Apliqué frames de mockup de captura de escritorio/móvil
-
-### Mockups de tarjetas de funcionalidades
-- Reproduje los indicadores reales de spinner/pulso en el dashboard multisesión
-- Ajusté el CSS de los mockups de Git Diff, espacio de trabajo y self-hosted
-```
-
-Las sesiones que trabajaron en el mismo proyecto se fusionan bajo un mismo encabezado de proyecto; los temas dentro de un proyecto se convierten en secciones H3. Puedes copiar el Markdown renderizado directo a una plantilla de retro.
-
-## Cuando un día no tiene sentido resumir
-
-Un día sin sesiones de Claude no tiene entrada. Un día con una sesión diminuta puede producir un brief muy corto — está bien; volverá a generar más largo cuando realmente trabajes.
-
-El generador por lotes salta los días que ya tienen un informe en el locale actual y solo rellena huecos reales.
-
-## Privacidad
-
-El texto que se usa para construir un informe son los mismos transcripts JSONL que puedes leer tú en `~/.claude/projects/`. La petición de resumen es una sola llamada al LLM por día; la salida cacheada se queda en `~/.purplemux/`. No hay telemetría, ni subida, ni caché compartida.
+Todos los transcripts e informes generados permanecen locales en `~/.purplemux/`.
 
 ## Siguientes pasos
 
-- **[Uso y límites de tasa](/agentmux/es/docs/usage-rate-limits/)** — el dashboard de donde vienen los conteos y costes de sesiones.
-- **[Vista de sesión en directo](/agentmux/es/docs/live-session-view/)** — los datos fuente, en tiempo real.
-- **[Atajos de teclado](/agentmux/es/docs/keyboard-shortcuts/)** — incluyendo <kbd>⌘⇧E</kbd> para Notas.
+- **[Uso, cuotas y /stats](/agentmux/es/docs/usage-rate-limits/)** — gráficos de tokens multi-proveedor y KPIs de Valor API Est.
+- **[Guía completa de configuración](/agentmux/es/docs/settings-reference/)** — cambia el proveedor del Agente de informe diario.
+- **[Atajos de teclado](/agentmux/es/docs/keyboard-shortcuts/)** — incluido <kbd>⌘⇧E</kbd> para Notas.

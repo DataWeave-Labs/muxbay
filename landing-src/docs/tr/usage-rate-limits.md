@@ -1,84 +1,64 @@
 ---
-title: Kullanım & kota sınırları
-description: Kenar çubuğunda gerçek zamanlı 5 saatlik ve 7 günlük kota sayaçları, ayrıca tokenler, maliyet ve proje dağılımları için bir istatistik paneli.
-eyebrow: Claude Code
+title: Kullanım, kotalar & /stats
+description: Claude, Codex ve Gemini (agy) için gerçek zamanlı 5 saatlik ve 7 günlük kota çubukları, ayrıca Est. API Value KPI'larıyla çoklu sağlayıcılı /stats v4 analizleri.
+eyebrow: Yapay Zeka Ajanları & Modlar
 permalink: /tr/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Görev ortasında kota sınırına çarpmak en kötü kesinti türüdür. agentmux, Claude Code'un kota sayılarını kenar çubuğuna çeker ve bir istatistik paneli ekler, böylece kullanım ritminizi bir bakışta görebilirsiniz.
+Bir görevin ortasında hız sınırına çarpmak akışı keser. **agentmux**, **Claude Code**, **Codex** ve **Gemini (`agy`)** için **5 saatlik** ve **7 günlük** kota göstergelerini doğrudan kenar çubuğuna çeker ve yerel çoklu sağlayıcılı bir **`/stats`** analiz panosu sunar.
 
-## Kenar çubuğu widget'ı
+## Çoklu sağlayıcılı kenar çubuğu kota göstergeleri
 
-Kenar çubuğunun altında iki ince çubuk oturur: **5h** ve **7d**. Her biri şunları gösterir:
+Kenar çubuğunun altındaki **5h** ve **7d** çubukları tüketilen yüzdeyi, sıfırlamaya kalan süreyi ve soluk bir hız projeksiyon çubuğunu gösterir:
 
-- Pencerenin tükettiğiniz yüzdesi
-- Sıfırlamaya kalan süre
-- Mevcut hızınızı korursanız nereye varacağınızı gösteren soluk bir projeksiyon çubuğu
-
-Tam dağılım için herhangi bir çubuğun üzerine gelin — kullanılan yüzde, projeksiyon yüzdesi ve sıfırlama zamanı bağıl bir süre olarak.
-
-Sayılar Claude Code'un kendi statusline JSON'undan gelir. agentmux, Claude statusline'ını her yenilediğinde verileri yerel sunucuya gönderen küçük bir `~/.purplemux/statusline.sh` betiği kurar; bir `fs.watch` arayüzü senkronize tutar.
-
-## Renk eşikleri
-
-Her iki çubuk da kullanım yüzdesine göre renk değiştirir:
-
-| Kullanılan | Renk |
+| Sağlayıcı | Veri kaynağı |
 |---|---|
-| 0–49 % | mavi-yeşil — rahat |
-| 50–79 % | sarı — kendinizi tutun |
-| 80–100 % | kırmızı — duvara çarpmak üzeresiniz |
+| **Claude Code** | Claude statusline JSON'unu `/api/status/statusline` adresine gönderen `~/.purplemux/statusline.sh` |
+| **Codex** | Yerleşik Codex oturumu hız sınırı takibi |
+| **Gemini (`agy`)** | `~/.cache/antigravity-quota-gauge/latest.json` (`antigravity-quota-gauge` kaynağından) |
 
-Eşikler açılış sayfasının kota widget'ıyla eşleşir. Sarıyı birkaç kez gördükten sonra kenar çubuğu çevresel bir hız aleti olur — bilinçli olarak fark etmemeye başlar, ama işi pencereler arasında yaymaya başlarsınız.
+### Renk eşikleri
 
-{% call callout('tip', 'Projeksiyon yüzdeyi yener') %}
-Tam çubuğun arkasındaki soluk çubuk bir projeksiyondur — mevcut hızda devam ederseniz sıfırlama zamanında bulunacağınız yer. Projeksiyonun gerçek kullanımdan çok önce %80'i geçmesini izlemek en temiz erken uyarıdır.
+| Kullanım | Renk |
+|---|---|
+| 0–49 % | Turkuaz — rahat |
+| 50–79 % | Kehribar — hızınızı ayarlayın |
+| 80–100 % | Kırmızı — pencere sınırına yaklaşıyor |
+
+{% call callout('tip', 'Projeksiyon ham yüzdeden iyidir') %}
+Her dolu çubuğun arkasındaki soluk çubuk, pencere sıfırlanmadan önce mevcut tüketim hızınızın nereye varacağını gösterir — %100'e ulaşmadan çok önce erken uyarı verir.
 {% endcall %}
 
-## İstatistik paneli
+## `/stats` panosu (`⌘⇧U` / `Ctrl+Shift+U`)
 
-Paneli kenar çubuğundan (veya <kbd>⌘⇧U</kbd> ile) açın. Yukarıdan aşağıya beş bölüm:
+Kullanım analizlerini kenar çubuğundan veya <kbd>⌘⇧U</kbd> / <kbd>Ctrl+Shift+U</kbd> ile açın. **Claude**, **Codex**, **Gemini** veya **birleşik (`Claude + Codex + Gemini`)** görünümünü inceleyebilirsiniz:
 
-### Genel bakış kartları
+### Genel bakış kartları & **Est. API Value**
 
-Dört kart: **Toplam oturum**, **Toplam maliyet**, **Bugünün maliyeti**, **Bu ayın maliyeti**. Her kart, önceki döneme göre değişimi yeşil veya kırmızı gösterir.
+Dört KPI kartı — **Total sessions**, **Est. API Value (Total)**, **Est. API Value (Today)** ve **Est. API Value (This month)** — dönemden döneme eğilimlerle birlikte.
 
-### Modele göre token kullanımı
+{% call callout('note', '"Est. API Value" ne anlama gelir') %}
+Claude, Codex ve Gemini genelinde etkinliği tek biçimde karşılaştırabilmeniz için token kullanımı genel API tarifeleri üzerinden fiyatlandırılır. Sabit ücretli bir abonelikle (Claude Pro/Max, ChatGPT Plus/Pro, Google AI planı) çalışıyorsanız, **Est. API Value** aylık faturanızı değil, eşdeğer API tüketimini temsil eder.
+{% endcall %}
 
-Modele ve token türüne — input, output, cache reads, cache writes — göre bölünmüş günlük yığın çubuk grafiği. Model lejandı Claude'un görünen adlarını (Opus / Sonnet / Haiku) ve kenar çubuğu çubuklarıyla aynı renk işlemini kullanır.
+### Grafikler & dağılımlar
 
-Bu, beklenmedik bir maliyet artışının Opus ağırlıklı bir gün olduğunu veya cache reads'in işin çoğunu yaptığını görmenin en kolay yeridir.
+- **Modele göre token kullanımı** — modele ve token türüne (girdi, çıktı, önbellek okumaları, önbellek yazmaları) göre bölünmüş yığılmış günlük çubuklar.
+- **Proje başına dağılım** — çalışma dizini başına oturumlar, mesajlar, tokenlar ve Est. API Value, detay grafiklerle.
+- **Etkinlik & seriler** — en uzun seri, mevcut seri, aktif günler ve günlük ortalama oturumlarla 30 günlük etkinlik eğrisi.
+- **Haftalık zaman çizelgesi** — hafta boyunca eşzamanlılık kalıplarını gösteren gün × saat ısı haritası.
 
-### Proje başına dağılım
+## Doğruluk & önbellek v4
 
-Kullandığınız her Claude Code projesinin (çalışma dizini) bir tablosu — oturumlar, mesajlar, tokenler ve maliyetle. Yalnızca o proje için günlük grafiği görmek için bir satıra tıklayın.
+İstatistik motoru (`~/.purplemux/stats/cache.json`, `CACHE_VERSION = 4`), yerel JSONL transkriptlerini (`~/.claude/projects/`, `~/.codex/sessions/` ve Gemini transkriptleri) tamamen çevrimdışı okur ve üç doğruluk koruması uygular:
 
-Paylaşılan makineler veya müşteri işini kişisel hack'lerden ayırmak için yararlıdır.
-
-### Etkinlik & seri
-
-30 günlük günlük etkinlik alan grafiği, ayrıca dört seri metriği:
-
-- **En uzun seri** — ardışık çalışma günlerinin rekoru
-- **Mevcut seri** — şu anda art arda kaç gündür çalıştığınız
-- **Toplam aktif gün** — dönem içinde sayım
-- **Gün başına ortalama oturum**
-
-### Haftalık zaman çizelgesi
-
-Son haftada Claude'u gerçekte ne zaman kullandığınızı gösteren gün × saat ızgarası. Eşzamanlı oturumlar görsel olarak yığılır, böylece "Salı 15:00'te beş oturum" kolayca fark edilir.
-
-## Veri nereden geliyor
-
-Paneldeki her şey, `~/.claude/projects/` altındaki Claude Code'un kendi oturum JSONL'lerinden yerel olarak hesaplanır. agentmux onları okur, ayrıştırılmış sayıları `~/.purplemux/stats/` altında önbelleğe alır ve makineden bir bayt bile göndermez. Dilleri değiştirmek veya önbelleği yeniden oluşturmak hiçbir yere ulaşmaz.
-
-## Sıfırlama davranışı
-
-5 saatlik ve 7 günlük pencereler kayan ve Claude Code hesabınıza bağlıdır. Bir pencere sıfırlandığında çubuk %0'a düşer ve yüzde ile kalan süre bir sonraki sıfırlama zaman damgasından yeniden hesaplanır. agentmux sıfırlamayı kaçırdıysa (sunucu kapalıydı), widget bir sonraki statusline tikinde kendini düzeltir.
+- **Dosyalar arası tekilleştirme** (`usageId` ile); böylece devam ettirilen veya çakışan JSONL günlükleri asla çift sayılmaz.
+- **Sentetik mesaj filtreleme**; yalnızca araç sonucu içeren `user` girişlerinin insan prompt'u olarak şişirilmesini önler.
+- **Yerel saat dilimi gruplaması**; günlük ve saatlik grafiklerin UTC yerine yerel saatinizle hizalanmasını sağlar.
 
 ## Sıradaki adımlar
 
-- **[Notlar (AI günlük raporu)](/agentmux/tr/docs/notes-daily-report/)** — aynı veri, gün başına özet olarak yazılmış.
-- **[Oturum durumu](/agentmux/tr/docs/session-status/)** — kenar çubuğunun sekme başına izlediği diğer şey.
-- **[Klavye kısayolları](/agentmux/tr/docs/keyboard-shortcuts/)** — istatistik için <kbd>⌘⇧U</kbd> dahil.
+- **[Notlar (AI günlük raporu)](/agentmux/tr/docs/notes-daily-report/)** — bu oturumlardan üretilen gün sonu Markdown özetleri.
+- **[Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profiles/)** — Claude, Codex ve Gemini (`agy`) için kurulum ayrıntıları.
+- **[Veri dizini](/agentmux/tr/docs/data-directory/)** — `~/.purplemux/stats/` önbelleklerinin nasıl saklandığı.

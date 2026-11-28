@@ -1,7 +1,7 @@
 ---
 title: 快速 prompts 與附件
 description: 已儲存的 prompt 庫、拖放圖片、檔案附件以及可重用的訊息歷史 — 全都從時間軸底部的輸入列提供。
-eyebrow: Claude Code
+eyebrow: AI 代理與模式
 permalink: /zh-TW/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

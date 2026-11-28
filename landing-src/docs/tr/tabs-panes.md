@@ -1,16 +1,16 @@
 ---
-title: Sekmeler & paneller
-description: Bir çalışma alanı içinde sekmelerin nasıl çalıştığı, panellerin nasıl bölüneceği ve aralarında odağı taşıyan kısayollar.
+title: Sekmeler, paneller & sürükle-bırak
+description: Bir çalışma alanı içinde sekmelerin ve bölünmüş panellerin nasıl çalıştığı, tüm panel şablonları, sekme bağlam menüleri ve tüm sürükle-bırak etkileşimleri.
 eyebrow: Çalışma alanları & Terminal
 permalink: /tr/docs/tabs-panes/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Bir çalışma alanı **panellere** ayrılır ve her panel bir **sekme** yığını barındırır. Bölmeler size paralel görünümler verir; sekmeler ise tek panelin ekran alanı çalmadan birden fazla shell barındırmasını sağlar.
+Bir çalışma alanı **panellere** ayrılır ve her panel bir **sekme** yığını barındırır. Bölmeler size paralel görünümler verir; sekmeler ise tek bir panelin ekran alanı çalmadan birden fazla shell, yapay zeka ajanı, fark (diff) ve tarayıcı önizlemesi barındırmasını sağlar.
 
-## Sekmeler
+## Sekmeler & panel şablonları
 
-Her sekme, bir tmux oturumuna bağlı gerçek bir shell'dir. Sekme başlığı ön plandaki süreçten gelir — `vim` yazın, sekme kendini yeniden adlandırır; çıkın, dizin adına geri döner.
+Her shell sekmesi yalıtılmış bir `tmux -L purple` oturumuna bağlıdır. Sekme başlığı ön plandaki süreçten güncellenir (veya worktree sekmelerinde özel adınızı / dal adınızı korur).
 
 | Eylem | macOS | Linux / Windows |
 |---|---|---|
@@ -20,11 +20,35 @@ Her sekme, bir tmux oturumuna bağlı gerçek bir shell'dir. Sekme başlığı �
 | Sonraki sekme | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | 1–9 sekmeye git | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-Sekme çubuğunda bir sekmeyi sürükleyerek yeniden sıralayın. Sekme çubuğunun sonundaki **+** düğmesi <kbd>⌘T</kbd> ile aynı şablon seçiciyi açar.
+Başlatmak için sekme çubuğunun sonundaki **+** düğmesine tıklayın (veya <kbd>⌘T</kbd> / <kbd>Ctrl+T</kbd> tuşlayın):
 
-{% call callout('tip', 'Terminal dışındaki şablonlar') %}
-Yeni sekme menüsü panel türü olarak **Terminal**, **Claude**, **Diff** veya **Web tarayıcı** seçmenize izin verir. Hepsi sekmedir — aynı panelde karıştırabilir, yukarıdaki kısayollarla aralarında geçiş yapabilirsiniz.
-{% endcall %}
+- **Terminal** — sade shell
+- **Claude**, **Codex**, **Gemini (`agy`)**, **Pi / Oh My Pi (`omp`)** — canlı zaman akışı + terminal görünümlü yapay zeka ajan oturumları
+- **CLI Profiles** — **Settings → CLI Profiles** içinde kayıtlı herhangi bir özel önayar
+- **Launch Session…** — isteğe bağlı Initial Prompt ve yalıtılmış Git worktree içeren tam başlatıcı
+- **Diff** — Git değişiklikleri, commit geçmişi ve senkronizasyon kontrolleri
+- **Web browser** — gömülü tarayıcı önizlemesi (macOS Electron uygulaması)
+
+## Sürükle & bırak etkileşimleri
+
+**agentmux** dört yüzeyde sürükle-bırak desteği sunar:
+
+1. **Bir paneldeki sekmeleri yeniden sıralama** — herhangi bir sekmeyi sekme çubuğu boyunca yatay sürükleyin.
+2. **Canlı bir sekmeyi başka bir çalışma alanına taşıma** — herhangi bir sekmeyi doğrudan kenar çubuğundaki başka bir çalışma alanının üzerine sürükleyin. agentmux `tmux rename-session` çağırır ve `StatusManager` durumunu taşır; böylece çalışan shell veya yapay zeka ajanı kesintisiz canlı kalır.
+3. **Bölünmüş panelleri yeniden boyutlandırma** — iki panel arasındaki bölücüyü sürükleyin.
+4. **Çalışma alanlarını & ayarları düzenleme** — çalışma alanlarını kenar çubuğunda gruplara sürükleyin, eklemek için görüntüleri/dosyaları Sohbet/Zaman Akışı girdi çubuğuna sürükleyin ve yeniden sıralamak için **Settings → Quick Prompts** veya **Sidebar Items** içindeki tutamaçları sürükleyin.
+
+## Sekme sağ tık bağlam menüsü
+
+Bir sekmeye sağ tıklamak şunlara hızlı erişim sağlar:
+
+| Eylem | Açıklama |
+|---|---|
+| **Rename** | Sekme etiketini satır içi düzenle |
+| **Copy terminal output…** | Sekmenin tmux paneli için kaydırılabilir yakalama çekmecesini açar |
+| **Copy worktree path** | Yalıtılmış `~/.purplemux/worktrees/...` yolunu kopyalar (yalnızca worktree sekmeleri) |
+| **Move to workspace** | Canlı sekmeyi yeniden başlatmadan başka bir çalışma alanına taşımak için alt menü |
+| **Close** / **Close other tabs** | Sekmeyi kapatır (worktree sekmelerinde kirli dosyaları denetler) veya kardeş sekmeleri kapatır |
 
 ## Panelleri bölme
 
@@ -35,7 +59,7 @@ Sekmeler ekran alanını paylaşır. İki şeyi aynı anda görmek için paneli 
 | Sağa böl | <kbd>⌘D</kbd> | <kbd>Ctrl+D</kbd> |
 | Aşağı böl | <kbd>⌘⇧D</kbd> | <kbd>Ctrl+Shift+D</kbd> |
 
-Yeni bölme çalışma alanının varsayılan dizinini miras alır ve boş bir terminal sekmesiyle başlar. Her panelin kendi sekme çubuğu vardır, bu yüzden sağdaki panel diff görüntüleyicisini barındırırken soldaki panel `claude`'u çalıştırabilir.
+Yeni bölme çalışma alanının birincil kök dizinini miras alır ve boş bir terminal sekmesiyle başlar. Her panelin kendi sekme çubuğu vardır, bu yüzden sağdaki panel fark görüntüleyicisini barındırırken soldaki panel bir yapay zeka ajanını çalıştırabilir.
 
 ## Paneller arasında odağı taşıma
 
@@ -60,24 +84,16 @@ Yön kısayollarını kullanın — bölme ağacında dolaşırlar, böylece der
 | Aşağı yeniden boyutlandır | <kbd>⌘⌃⇧↓</kbd> | <kbd>Ctrl+Alt+Shift+↓</kbd> |
 | Bölmeleri eşitle | <kbd>⌘⌥=</kbd> | <kbd>Ctrl+Alt+=</kbd> |
 
-Eşitleme, kullanılamaz uçlara doğru kaymış bir düzeni sıfırlamanın en hızlı yoludur.
-
 ## Ekranı temizle
-
-<kbd>⌘K</kbd> geçerli panelin terminalini temizler — çoğu yerel terminalin yaptığı gibi. Shell süreci çalışmaya devam eder; yalnızca görünür arabellek silinir.
 
 | Eylem | macOS | Linux / Windows |
 |---|---|---|
 | Ekranı temizle | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
-## Sekmeler her şeye dayanır
-
-Bir sekmeyi kapatmak tmux oturumunu sonlandırır. *Tarayıcıyı* kapatmak, yenilemek veya ağı kaybetmek bunu yapmaz — her sekme sunucuda çalışmaya devam eder. Yeniden açın, aynı paneller, bölmeler ve sekmeler geri gelir.
-
-Sunucu yeniden başlatmaları arasındaki kurtarma hikayesi için [Düzenleri kaydet & geri yükle](/agentmux/tr/docs/save-restore/) sayfasına bakın.
+Yalnızca görünür kaydırma arabelleği silinir; alttaki shell çalışmaya devam eder.
 
 ## Sıradaki adımlar
 
-- **[Düzenleri kaydet & geri yükle](/agentmux/tr/docs/save-restore/)** — bu düzen nasıl kalıcı kalır.
-- **[Klavye kısayolları](/agentmux/tr/docs/keyboard-shortcuts/)** — tüm bağlamalar tek tabloda.
-- **[Git workflow paneli](/agentmux/tr/docs/git-workflow/)** — bir bölmeye atılacak kullanışlı bir sekme türü.
+- **[Kopyalama, yapıştırma & bağlam menüleri](/agentmux/tr/docs/clipboard-context-menus/)** — terminal seçimi, HTTP pano yedeği, OSC 52 ve Paste & Send.
+- **[Git worktree ve başlatma penceresi](/agentmux/tr/docs/worktrees-launch/)** — paralel ajanları yalıtılmış dallarda çalıştırın.
+- **[tmux ve sahipsiz oturumlar](/agentmux/tr/docs/orphan-tmux-sessions/)** — bağlı olmayan oturumları bağlayın veya temizleyin.

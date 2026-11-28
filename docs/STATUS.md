@@ -1,8 +1,8 @@
-# Claude CLI Work-State Detection
+# Multi-Agent CLI Work-State Detection
 
-System that detects the in-progress state of the Claude CLI on the server, broadcasts it to the client over WebSocket, and reflects it in the UI indicators.
+System that detects the in-progress state of AI agent CLIs (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, and **Oh My Pi (`omp`)**) on the server, broadcasts it to the client over WebSocket, and reflects it in the UI indicators.
 
-**Core principle**: `cliState` has a **single source of truth — hook events** (real Claude Code hooks + one hook-equivalent synthesized on the server from the JSONL interrupt marker). All transitions go through `deriveStateFromEvent`, and seq is monotonic per tab. The previous multi-source heuristics (JSONL-driven promotion, pane capture, client-side local derivation) have otherwise been removed; JSONL is only consulted for the synthetic `interrupt` event and for metadata (snippet, currentAction).
+**Core principle**: `cliState` has a **single source of truth — hook events** (provider hooks posted to `/api/status/hook` — e.g., Claude Code hooks via `status-hook.sh`, Gemini `agy` hooks via `agy-hook.sh`, Codex/Pi/omp lifecycle hooks — plus one hook-equivalent synthesized on the server from the JSONL interrupt marker). All transitions go through `deriveStateFromEvent`, and seq is monotonic per tab. The previous multi-source heuristics (JSONL-driven promotion, pane capture, client-side local derivation) have otherwise been removed; JSONL is only consulted for the synthetic `interrupt` event and for metadata (snippet, currentAction).
 
 ---
 

@@ -1,83 +1,60 @@
 ---
-title: 即時工作階段檢視
-description: 時間軸面板實際顯示什麼 — 訊息、工具呼叫、任務與 prompts，全部以事件而非 CLI 卷軸的形式呈現。
-eyebrow: Claude Code
+title: 終端機與聊天模式（時間軸）
+description: 在任何 AI 代理工作階段上自由切換聊天/時間軸模式、原始終端機模式、並排分割檢視與 Git Diff。
+eyebrow: AI 代理與模式
 permalink: /zh-TW/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-當分頁正在執行 Claude Code 時，agentmux 會以結構化的時間軸取代純終端機檢視。一樣的工作階段、一樣的 JSONL 紀錄 — 但被排成可掃視、可滾動、可連結的離散事件。
+**agentmux** 中的每個 AI 代理分頁（**Claude Code**、**Codex**、**Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**）都由 `tmux -L purple` 內的真實 shell 驅動。依據你的工作偏好，你可以在 **聊天 / 時間軸模式**、**原始終端機模式** 或 **並排分割** 下操作完全相同的即時工作階段。
 
-## 為何時間軸勝過卷軸
+## 檢視同一個工作階段的三種方式
 
-Claude CLI 是互動式的。要查看十五分鐘前它做了什麼，意味著要在終端機中滾過此後發生的所有事情、讀換行包裹的字串、猜某個工具呼叫在哪結束、下一個又從哪開始。
+1. **聊天 / 時間軸模式** — 即時解析代理的 JSONL 紀錄檔，將使用者 prompts、Markdown 回覆、工具呼叫、sub-agent、任務與行內權限提示排版為結構化卡片。
+2. **終端機模式（`xterm.js`）** — 直接連至 tmux PTY 的原始互動式終端機檢視。非常適合執行 slash commands、TUI 選擇器（`/resume`），或在代理旁執行 shell 指令。
+3. **並排分割** — 當啟用 **設定 → 代理 → 與代理一同顯示終端機**（預設開啟）時，結構化的聊天/時間軸與原始終端機會並排顯示在同一個分頁中，不需切換就能兼得。
 
-時間軸保留同樣的資料並加上結構：
+切換檢視永遠不會重新啟動或中斷代理 — 底層的 tmux 工作階段始終在背後運作。
 
-- 每則訊息、工具呼叫、任務或 prompt 各一列
-- 工具輸入與輸出歸在一起
-- 永久錨點 — 緩衝區滿了事件也不會滑出頂部
-- 目前步驟永遠釘在底部，附上經過時間計數器
+## 檢視模式快速鍵
 
-你隨時都可以用頂部列的模式切換鈕回到終端機。時間軸是同一工作階段的另一種檢視，而不是另一個工作階段。
+| 檢視模式 | macOS | Linux / Windows |
+|---|---|---|
+| **Terminal** | <kbd>⌘⇧T</kbd> | <kbd>Ctrl+Shift+T</kbd> |
+| **Claude** 時間軸 | <kbd>⌘⇧C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| **Codex** 時間軸 | <kbd>⌘⇧X</kbd> | <kbd>Ctrl+Shift+X</kbd> |
+| **Gemini (`agy`)** 時間軸 | <kbd>⌘⇧G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| **Git Diff** 面板 | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-## 你會看到什麼
+## 聊天 / 時間軸顯示什麼
 
-時間軸中的每一列對應 Claude Code JSONL 紀錄中的一筆條目：
+每一列都對應作用中代理 JSONL 紀錄檔中的一筆條目：
 
 | 類型 | 顯示內容 |
 |---|---|
-| **使用者訊息** | 你的 prompt，以聊天氣泡呈現。 |
-| **助理訊息** | Claude 的回覆，以 Markdown 渲染。 |
-| **工具呼叫** | 工具名稱、關鍵參數與回應 — `read`、`edit`、`bash` 等。 |
-| **工具群組** | 連續的工具呼叫摺疊成一張卡。 |
-| **任務 / 計畫** | 多步驟計畫，含勾選進度。 |
-| **Sub-agent** | Agent 呼叫與其進度群組在一起。 |
-| **權限提示** | 攔截到的提示，含 Claude 提供的相同選項。 |
-| **壓縮中** | Claude 在自動壓縮 context 時的輕微指示。 |
+| **使用者訊息** | 你的 prompt，以聊天氣泡呈現 |
+| **助理訊息** | Markdown 渲染回覆，每則訊息與每個程式碼區塊皆附一鍵 **複製** 按鈕 |
+| **工具呼叫 / 工具群組** | 工具名稱、參數與輸出（連續呼叫會整潔摺疊） |
+| **任務 / 計畫** | 含核取方塊進度的多步驟計畫 |
+| **Sub-agent** | Sub-agent 呼叫與各自進度群組在一起 |
+| **權限提示** | 與 CLI 選項相符的行內核可提示 |
+| **壓縮中** | Context 壓縮執行時的輕微指示 |
 
-冗長的助理訊息會摺疊成片段，含展開鈕；冗長的工具輸出會被截斷，附上「顯示更多」切換鈕。
+當代理處於 `busy` 狀態時，底部狀態列會顯示經過時間 spinner、目前動作（例如 `Reading src/lib/auth.ts`）以及即時文字片段。
 
-## 它如何保持即時
+## 分頁跟隨工作階段與 Pi/omp TUI 追蹤
 
-時間軸由 `/api/timeline` 上的 WebSocket 餵入。伺服器對作用中的 JSONL 檔案執行 `fs.watch`，解析新加入的條目並即時推送給瀏覽器。沒有輪詢、沒有完整重新抓取 — 初始 payload 送出已存在的條目，之後一切都是增量。
+- 切換分頁會立即在時間軸顯示該分頁繫結的對話。
+- 在 **Pi** 與 **`omp`** 中，不帶 CLI 參數直接在 TUI 內執行 `/resume` 時，agentmux 會透過 `session_before_switch` hook 即時追蹤，讓時間軸自動跟隨新選取的工作階段。
 
-當 Claude 處於 `busy` 時，你還會看到：
+## 捲動、錨點與鍵盤控制
 
-- 帶有目前步驟即時經過時間的 spinner
-- 目前的工具呼叫（例如「Reading src/lib/auth.ts」）
-- 最近一段助理文字的簡短片段
-
-這些來自 JSONL 監看器的 metadata pass，更新時不會改變工作階段狀態。
-
-## 滾動、錨點與歷史
-
-當你已經在底部時，時間軸會自動滾動；當你向上滾去讀某段內容時則會停住。當你高於最新條目超過一個螢幕時，會出現浮動的 **回到底部** 按鈕。
-
-對於長工作階段，較舊的條目會在你向上滾動時按需載入。Claude 工作階段 ID 會在恢復時保留，所以你昨天接續下來的工作階段會回到你離開的地方。
-
-{% call callout('tip', '跳到輸入框') %}
-在時間軸的任何位置按 <kbd>⌘I</kbd> 即可聚焦底部的輸入列。<kbd>Esc</kbd> 會對正在執行的 Claude 程序送出 interrupt。
-{% endcall %}
-
-## 行內權限提示
-
-當 Claude 要求執行工具或編輯檔案時，提示會出現在時間軸的行內，而非以 modal 顯示。你可以點選選項、按下對應數字鍵，或不予理會、改從手機透過 Web Push 回應。完整流程請見 [權限提示](/agentmux/zh-TW/docs/permission-prompts/)。
-
-## 單一分頁中的多種模式
-
-頂部列可切換右側面板針對同一工作階段顯示什麼：
-
-- **Claude** — 時間軸（預設）
-- **Terminal** — 原始 xterm.js 檢視
-- **Diff** — 工作目錄的 Git 變更
-
-切換模式不會重新啟動任何東西。工作階段在三種檢視背後始終在 tmux 上執行。
-
-快速鍵：<kbd>⌘⇧C</kbd> · <kbd>⌘⇧T</kbd> · <kbd>⌘⇧F</kbd>。
+- 位在底部時自動捲動；向上捲動閱讀歷史紀錄時會固定不動，並顯示浮動的 **捲動至底部** 按鈕。
+- 從任何位置按 <kbd>⌘I</kbd> / <kbd>Ctrl+I</kbd> 即可聚焦聊天輸入列。
+- 代理忙碌時按 <kbd>Esc</kbd> 送出中斷訊號。
 
 ## 下一步
 
-- **[權限提示](/agentmux/zh-TW/docs/permission-prompts/)** — 行內核可流程。
-- **[工作階段狀態](/agentmux/zh-TW/docs/session-status/)** — 驅動時間軸指示的徽章。
-- **[快速 prompts 與附件](/agentmux/zh-TW/docs/quick-prompts-attachments/)** — 底部輸入列能做什麼。
+- **[支援的代理與 CLI 設定檔](/agentmux/zh-TW/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`)、Pi 與 `omp` 的完整功能矩陣。
+- **[複製貼上與右鍵選單](/agentmux/zh-TW/docs/clipboard-context-menus/)** — 終端機右鍵選單、HTTP 剪貼簿備援與聊天複製按鈕。
+- **[權限提示](/agentmux/zh-TW/docs/permission-prompts/)** — 從桌面端或行動端 Web Push 核可或拒絕工具呼叫。

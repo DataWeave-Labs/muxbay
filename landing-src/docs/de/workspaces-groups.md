@@ -1,70 +1,75 @@
 ---
 title: Workspaces & Gruppen
-description: Organisiere zusammengehörige Tabs in Workspaces und bündle Workspaces per Drag-and-Drop in Gruppen in der Seitenleiste.
+description: Zusammengehörige Tabs in Workspaces organisieren, Workspaces in der Seitenleiste gruppieren und laufende Tabs ohne Unterbrechung zwischen Workspaces verschieben.
 eyebrow: Workspaces & Terminal
 permalink: /de/docs/workspaces-groups/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Ein Workspace ist ein Ordner zusammengehöriger Tabs — Terminal, Diff-Panel und Claude-Session eines Projekts liegen beieinander. Sobald du mehrere hast, halten Gruppen in der Seitenleiste Ordnung.
+Ein Workspace ist ein Ordner für zusammengehörige Tabs — Terminal, Diff-Panel und KI-Agenten-Sessions eines Projekts liegen beisammen. Sobald du mehrere hast, sorgen Seitenleisten-Gruppen für Ordnung, und du kannst laufende Tabs jederzeit zwischen Workspaces verschieben.
 
 ## Was ein Workspace enthält
 
-Jeder Workspace hat sein eigenes:
+Jeder Workspace hat:
 
-- **Standard-Verzeichnis** — wo die Shells neuer Tabs starten.
-- **Tabs und Panels** — Terminals, Claude-Sessions, Diff-Panels, Web-Browser-Panels.
-- **Layout** — Split-Verhältnisse, Fokus, der aktive Tab in jedem Panel.
+- **Primäres Verzeichnis** — hier starten die Shells neuer Standard-Tabs (`directories[0]`). Das Öffnen isolierter Git-Worktree-Tabs überschreibt dieses Stammverzeichnis niemals.
+- **Tabs und Panels** — Terminals, Sessions für Claude / Codex / Gemini (`agy`) / Pi / `omp`, eigene CLI-Profile, Diff-Panels und Web-Browser-Panels.
+- **Layout** — Split-Verhältnisse, Fokus und der aktive Tab in jedem Panel.
 
-Alles wird in `~/.purplemux/workspaces.json` persistiert, der Workspace ist also die Einheit, die agentmux speichert und wiederherstellt. Browser schließen löst keinen Workspace auf; tmux hält die Shells offen, das Layout bleibt.
+Der gesamte Layout-Zustand wird unter `~/.purplemux/workspaces.json` und `~/.purplemux/workspaces/{wsId}/layout.json` gespeichert. Das Schließen des Browsers löst keinen Workspace auf; tmux hält die Shells offen und das Layout bleibt erhalten.
 
-## Einen Workspace anlegen
+## Workspace erstellen
 
-Beim ersten Start hast du einen Standard-Workspace. Um einen weiteren hinzuzufügen:
+Beim ersten Start erhältst du einen Standard-Workspace. Um einen weiteren hinzuzufügen:
 
-1. Klicke **+ Neuer Workspace** oben in der Seitenleiste oder drücke <kbd>⌘N</kbd>.
-2. Benenne ihn und wähle ein Standard-Verzeichnis — typischerweise das Repo-Root des Projekts.
+1. Klicke oben in der Seitenleiste auf **+ Neuer Workspace** oder drücke <kbd>⌘N</kbd> / <kbd>Ctrl+N</kbd>.
+2. Gib ihm einen Namen und wähle ein Standardverzeichnis — typischerweise das Repo-Root des Projekts.
 3. Drücke Enter. Der leere Workspace öffnet sich.
 
-{% call callout('tip', 'Wähle das richtige Startverzeichnis') %}
-Das Standard-Verzeichnis ist das cwd jeder neuen Shell in diesem Workspace. Zeigst du es auf den Projektroot, ist jeder frische Tab nur eine Tastenkombination von `pnpm dev`, `git status` oder dem Start einer Claude-Session am richtigen Ort entfernt.
+{% call callout('tip', 'Das richtige Startverzeichnis wählen') %}
+Das primäre Verzeichnis ist das Start-Arbeitsverzeichnis (cwd) jeder neuen Shell in diesem Workspace (sowie das Repository, das geprüft wird, wenn du im Dialog „Session starten“ einen isolierten Git-Worktree aktivierst).
 {% endcall %}
+
+## Laufende Tabs zwischen Workspaces verschieben
+
+Du möchtest Tabs neu ordnen, ohne einen laufenden Agenten oder Build neu zu starten? Es gibt zwei Wege, einen aktiven Tab in einen anderen Workspace zu verschieben:
+
+- **Drag & Drop** — ziehe einen beliebigen Tab aus seiner Tab-Leiste und lasse ihn auf dem Ziel-Workspace in der Seitenleiste fallen.
+- **Kontextmenü** — Rechtsklick auf den Tab → **In Workspace verschieben** → Ziel-Workspace wählen.
+
+Unter der Haube ruft agentmux `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` auf, benennt die zugrundeliegende tmux-Session um (`tmux rename-session`) und migriert den `StatusManager`-Zustand, bevor beide Layouts aktualisiert werden — der Prozess läuft nahtlos weiter.
 
 ## Umbenennen und Löschen
 
-In der Seitenleiste, Rechtsklick auf einen Workspace (oder das Kebab-Menü) für **Umbenennen** und **Löschen**. Umbenennen ist auch auf <kbd>⌘⇧R</kbd> für den aktuell aktiven Workspace gebunden.
+Klicke in der Seitenleiste mit der rechten Maustaste auf einen Workspace (oder nutze das Drei-Punkte-Menü) für **Umbenennen** und **Löschen**. Umbenennen ist für den aktuell aktiven Workspace auch auf <kbd>⌘⇧R</kbd> / <kbd>Ctrl+Shift+R</kbd> gebunden.
 
-Beim Löschen werden die tmux-Sessions geschlossen und der Workspace wird aus `workspaces.json` entfernt. Es gibt kein Undo. Bereits abgestürzte oder geschlossene Tabs bleiben weg; aktive Tabs werden sauber beendet.
+Das Löschen eines Workspaces schließt seine tmux-Sessions und entfernt ihn aus `workspaces.json`. Es gibt kein Rückgängigmachen.
 
 ## Workspaces wechseln
 
-Klicke einen Workspace in der Seitenleiste an oder nutze die Zahlenreihe:
+Klicke auf einen beliebigen Workspace in der Seitenleiste oder nutze die Zahlenreihe:
 
 | Aktion | macOS | Linux / Windows |
 |---|---|---|
 | Zu Workspace 1–9 wechseln | <kbd>⌘1</kbd> – <kbd>⌘9</kbd> | <kbd>Ctrl+1</kbd> – <kbd>Ctrl+9</kbd> |
-| Seitenleiste umschalten | <kbd>⌘B</kbd> | <kbd>Ctrl+B</kbd> |
+| Seitenleiste ein-/ausblenden | <kbd>⌘B</kbd> | <kbd>Ctrl+B</kbd> |
 | Seitenleisten-Modus wechseln (Workspace ↔ Sessions) | <kbd>⌘⇧B</kbd> | <kbd>Ctrl+Shift+B</kbd> |
 
-Die Reihenfolge in der Seitenleiste bestimmt das Mapping der Zifferntasten. Zieh einen Workspace nach oben oder unten, um seinen Slot zu ändern.
+Die Reihenfolge in der Seitenleiste entspricht der Zuordnung zu den Zifferntasten. Ziehe einen Workspace nach oben oder unten, um seinen Slot zu ändern.
 
 ## Workspaces gruppieren
 
-Sobald du eine Handvoll Workspaces hast, schiebst du sie per Drag-and-Drop in der Seitenleiste in Gruppen. Eine Gruppe ist ein einklappbarer Header — nützlich, um „Kundenarbeit", „Side-Projekte" und „Ops" zu trennen, ohne sie in eine flache Liste zu zwingen.
+Sobald du eine Handvoll Workspaces hast, lege sie per Drag-and-Drop in der Seitenleiste in Gruppen ab:
 
-- **Gruppe erstellen** — zieh einen Workspace auf einen anderen, und die Seitenleiste bietet an, sie zu gruppieren.
-- **Umbenennen** — Rechtsklick auf den Gruppen-Header.
-- **Umsortieren** — zieh Gruppen nach oben/unten, zieh Workspaces rein und raus.
-- **Einklappen** — klick den Chevron im Gruppen-Header.
+- **Gruppe erstellen** — ziehe einen Workspace auf einen anderen; die Seitenleiste bietet an, sie zu gruppieren.
+- **Umbenennen** — Rechtsklick auf die Gruppenüberschrift.
+- **Neu anordnen** — ziehe Gruppen nach oben/unten oder ziehe Workspaces hinein und heraus.
+- **Einklappen** — klicke auf den Pfeil in der Gruppenüberschrift.
 
-Gruppen sind reine visuelle Organisation. Sie ändern weder die Persistenz noch das Verhalten der Shortcuts; <kbd>⌘1</kbd> – <kbd>⌘9</kbd> läuft nach wie vor die flache Reihenfolge von oben nach unten ab.
-
-## Wo es auf der Festplatte liegt
-
-Jede Änderung schreibt durch nach `~/.purplemux/workspaces.json`. Du kannst die Datei einsehen oder sichern — siehe [Daten-Verzeichnis](/agentmux/de/docs/data-directory/) für das vollständige Datei-Layout. Wenn du sie löschst, während der Server läuft, fällt agentmux auf einen leeren Workspace zurück und beginnt neu.
+Gruppen dienen rein der visuellen Organisation. <kbd>⌘1</kbd> – <kbd>⌘9</kbd> durchläuft weiterhin die flache Reihenfolge von oben nach unten.
 
 ## Wie es weitergeht
 
-- **[Tabs & Panels](/agentmux/de/docs/tabs-panes/)** — splitten, umsortieren, fokussieren innerhalb eines Workspaces.
-- **[Layouts speichern & wiederherstellen](/agentmux/de/docs/save-restore/)** — wie Workspaces das Browser-Schließen und Server-Reboots überleben.
-- **[Tastenkürzel](/agentmux/de/docs/keyboard-shortcuts/)** — die vollständige Bindungstabelle.
+- **[Tabs, Panels & Drag-and-Drop](/agentmux/de/docs/tabs-panes/)** — Tabs teilen, neu anordnen und ziehen.
+- **[tmux & verwaiste Sessions](/agentmux/de/docs/orphan-tmux-sessions/)** — nicht zugewiesene Sessions über den Seitenleisten-Tab **SESSIONS** wiederherstellen.
+- **[Layouts speichern & wiederherstellen](/agentmux/de/docs/save-restore/)** — wie Workspaces Browser-Schließen und Server-Neustarts überstehen.

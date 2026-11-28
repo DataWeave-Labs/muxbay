@@ -1,142 +1,93 @@
 ---
 title: CLI リファレンス
-description: agentmux と pmux バイナリのすべてのサブコマンドとフラグ。
+description: agentmux、purplemux、pmux バイナリのすべてのサブコマンド、パネルタイプ、フラグ。
 eyebrow: リファレンス
 permalink: /ja/docs/cli-reference/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-`agentmux` バイナリには 2 つの使い方があります: サーバスタータ (`agentmux` / `agentmux start`) として、そして実行中のサーバと話す HTTP API ラッパー (`agentmux <subcommand>`) として。短いエイリアス `pmux` は同一のものです。
+**`agentmux`** には `agentmux`、`purplemux`、`pmux` の 3 つの等価なバイナリ名があり（すべて `bin/purplemux.js` 経由でルーティングされます）、サーバの起動とローカル HTTP API を介したタブ/ブラウザのスクリプト制御の両方に使われます。
 
 ## 1 つのバイナリ、2 つの役割
 
 | 形式 | 動作 |
 |---|---|
-| `agentmux` | サーバを起動。`agentmux start` と同じ。 |
-| `agentmux <subcommand>` | 実行中のサーバの CLI HTTP API と話す。 |
-| `pmux ...` | `agentmux ...` のエイリアス。 |
-
-`bin/purplemux.js` のディスパッチャは最初の引数を取り出します: 既知のサブコマンドは `bin/cli.js` にルーティング、それ以外 (または引数なし) はサーバを起動します。
+| `agentmux` / `agentmux start` | `:8022` でサーバを起動 |
+| `agentmux <subcommand>` | 実行中のサーバの CLI HTTP API と通信 |
+| `purplemux ...` / `pmux ...` | `agentmux ...` への後方互換エイリアス |
 
 ## サーバを起動する
 
 ```bash
-agentmux              # デフォルト
-agentmux start        # 同じ、明示的に
+agentmux              # デフォルト 127.0.0.1:8022
+agentmux start        # 明示的な起動
 PORT=9000 agentmux    # カスタムポート
-HOST=all agentmux     # どこからでもバインド
+HOST=all agentmux     # 全インタフェースにバインド (0.0.0.0)
 ```
 
-完全な env サーフェスは [ポート & 環境変数](/agentmux/ja/docs/ports-env-vars/) を参照。
-
-サーバはバインドした URL、モード、認証ステータスを表示します:
-
-```
-  ⚡ agentmux  v0.x.x
-  ➜  Available on:
-       http://127.0.0.1:8022
-       http://192.168.1.42:8022
-  ➜  Mode:   production
-  ➜  Auth:   configured
-```
-
-`8022` がすでに使用中なら、サーバは警告を出してランダムな空きポートにバインドします。
+すべての環境変数は [ポートと環境変数](/agentmux/ja/docs/ports-env-vars/) を参照してください。
 
 ## サブコマンド
 
-すべてのサブコマンドは実行中のサーバを必要とします。ポートは `~/.purplemux/port` から、認証トークンは `~/.purplemux/cli-token` から読み、いずれもサーバ起動時に自動で書き込まれます。
+サブコマンドは `~/.purplemux/port` と `~/.purplemux/cli-token` を自動的に読み込みます:
 
 | コマンド | 目的 |
 |---|---|
-| `agentmux workspaces` | ワークスペース一覧 |
-| `agentmux tab list [-w WS]` | タブ一覧 (任意でワークスペーススコープ) |
+| `agentmux workspaces` | ワークスペース一覧を取得 |
+| `agentmux tab list [-w WS]` | タブ一覧を取得（任意でワークスペースに絞り込み） |
 | `agentmux tab create -w WS [-n NAME] [-t TYPE]` | 新しいタブを作成 |
-| `agentmux tab send -w WS TAB_ID CONTENT...` | タブに入力を送る |
-| `agentmux tab status -w WS TAB_ID` | タブのステータスを確認 |
+| `agentmux tab send -w WS TAB_ID CONTENT...` | タブに入力を送信 |
+| `agentmux tab status -w WS TAB_ID` | タブの状態を確認 |
 | `agentmux tab result -w WS TAB_ID` | タブペインの現在の内容をキャプチャ |
 | `agentmux tab close -w WS TAB_ID` | タブを閉じる |
-| `agentmux tab browser ...` | `web-browser` タブを操作 (Electron のみ) |
-| `agentmux api-guide` | 完全な HTTP API リファレンスを表示 |
+| `agentmux tab browser ...` | `web-browser` タブを操作（macOS Electron のみ） |
+| `agentmux api-guide` | 完全な `/api/cli/*` HTTP API リファレンスを表示 |
 | `agentmux help` | 使い方を表示 |
 
-特に明記がなければ出力は JSON です。`--workspace` と `-w` は同義です。
-
-### `tab create` のパネルタイプ
-
-`-t` / `--type` フラグでパネルタイプを選びます。有効な値:
+### `tab create` のパネルタイプ (`-t` / `--type`)
 
 | 値 | パネル |
 |---|---|
-| `terminal` | 素のシェル |
-| `claude-code` | `claude` がすでに動作しているシェル |
-| `web-browser` | 組み込みブラウザ (Electron のみ) |
-| `diff` | Git diff パネル |
-
-`-t` なしでは素のターミナルになります。
+| `terminal` | 素のシェル（`-t` 省略時のデフォルト） |
+| `claude-code` | Claude Code セッション |
+| `codex-cli` | OpenAI Codex CLI セッション |
+| `agy-cli` | Gemini (`agy`) CLI セッション |
+| `agent-sessions` | 統合された最近のセッションピッカー |
+| `web-browser` | 組み込みブラウザ（macOS Electron のみ） |
+| `diff` | Git diff & 同期パネル |
 
 ### `tab browser` のサブコマンド
 
-これらはタブのパネルタイプが `web-browser` のとき、しかも macOS Electron アプリ内でのみ動作します — そうでない場合ブリッジは 503 を返します。
+macOS Electron アプリ内でタブのタイプが `web-browser` のときに利用できます:
 
 | サブコマンド | 返り値 |
 |---|---|
 | `agentmux tab browser url -w WS TAB_ID` | 現在の URL + ページタイトル |
-| `agentmux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | PNG。`-o` でディスクに保存、なしなら base64 を返す。`--full` でフルページキャプチャ。 |
-| `agentmux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | 直近のコンソールエントリ (リングバッファ、500 件) |
-| `agentmux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | 直近のネットワークエントリ。`--request ID` で 1 つのボディを取得 |
-| `agentmux tab browser eval -w WS TAB_ID EXPR` | JS 式を評価し、結果をシリアライズ |
+| `agentmux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | PNG スクリーンショット（`--full` でページ全体をキャプチャ） |
+| `agentmux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | 直近のコンソールエントリ |
+| `agentmux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | 直近のネットワークリクエスト / ボディ |
+| `agentmux tab browser eval -w WS TAB_ID EXPR` | ページ上で JS 式を評価 |
 
 ## 例
 
 ```bash
-# ワークスペースを見つける
 agentmux workspaces
-
-# ワークスペース ws-MMKl07 に Claude タブを作成
 agentmux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
-
-# プロンプトを送る (TAB_ID は `tab list` から)
-agentmux tab send -w ws-MMKl07 tb-abc "Refactor src/lib/auth.ts to remove the cookie path"
-
-# 状態を確認
-agentmux tab status -w ws-MMKl07 tb-abc
-
-# ペインのスナップショット
-agentmux tab result -w ws-MMKl07 tb-abc
-
-# web-browser タブのフルページスクリーンショット
-agentmux tab browser screenshot -w ws-MMKl07 tb-xyz -o page.png --full
+agentmux tab create -w ws-MMKl07 -t codex-cli -n "fix tests"
+agentmux tab create -w ws-MMKl07 -t agy-cli -n "gemini review"
+agentmux tab send -w ws-MMKl07 tb-abc "Run the unit test suite"
 ```
 
-## 認証
+## 認証 (`x-pmux-token`)
 
-すべてのサブコマンドは `x-pmux-token: $(cat ~/.purplemux/cli-token)` を送り、サーバ側で `timingSafeEqual` で検証されます。`~/.purplemux/cli-token` ファイルは初回サーバ起動時に `randomBytes(32)` で生成され、モード `0600` で保存されます。
-
-`~/.purplemux/` を見られない別のシェルやスクリプトから CLI を駆動する必要がある場合、env で渡してください:
-
-| 変数 | デフォルト | 効果 |
-|---|---|---|
-| `PMUX_PORT` | `~/.purplemux/port` の内容 | CLI が話すポート |
-| `PMUX_TOKEN` | `~/.purplemux/cli-token` の内容 | `x-pmux-token` として送られる Bearer トークン |
-
-```bash
-PMUX_PORT=8022 PMUX_TOKEN=$(cat ~/.purplemux/cli-token) agentmux workspaces
-```
+すべての CLI リクエストは `timingSafeEqual` で検証される `x-pmux-token: $(cat ~/.purplemux/cli-token)` を送信します。`~` にアクセスできないスクリプトから呼び出す場合は `PMUX_PORT` と `PMUX_TOKEN` で上書きしてください。
 
 {% call callout('warning') %}
-CLI トークンはサーバへの完全なアクセスを与えます。パスワードのように扱ってください。チャットに貼ったり、コミットしたり、ビルドの env 変数に出したりしないでください。ローテートするには `~/.purplemux/cli-token` を削除してサーバを再起動します。
+CLI トークンは実行中のサーバへの完全な制御権限を与えます。決してコミットしたり共有したりしないでください。ローテートするには `~/.purplemux/cli-token` を削除して再起動してください。
 {% endcall %}
-
-## update-notifier
-
-`agentmux` は (起動のたびに) `update-notifier` で npm に新しいバージョンがないか確認し、あればバナーを表示します。`NO_UPDATE_NOTIFIER=1` または [標準的な `update-notifier` のオプトアウト](https://github.com/yeoman/update-notifier#user-settings) で無効化できます。
-
-## 完全な HTTP API
-
-`agentmux api-guide` はすべての `/api/cli/*` エンドポイントの完全な HTTP API リファレンスを (リクエストボディとレスポンスシェイプを含めて) 出力します。`curl` や別のランタイムから直接 agentmux を駆動したいときに便利です。
 
 ## 次のステップ
 
-- **[ポート & 環境変数](/agentmux/ja/docs/ports-env-vars/)** — 広い env サーフェスでの `PMUX_PORT` / `PMUX_TOKEN`。
-- **[アーキテクチャ](/agentmux/ja/docs/architecture/)** — CLI が実際に話している相手。
-- **[トラブルシューティング](/agentmux/ja/docs/troubleshooting/)** — CLI が「サーバは起動していますか?」と言うとき。
+- **[ポートと環境変数](/agentmux/ja/docs/ports-env-vars/)** — `PMUX_PORT`、`PMUX_TOKEN`、`LOG_LEVEL`、`HOST`。
+- **[tmux と孤立セッション管理](/agentmux/ja/docs/orphan-tmux-sessions/)** — `tmux -L purple` を直接確認。
+- **[アーキテクチャ](/agentmux/ja/docs/architecture/)** — CLI 呼び出しが `tmux` と `node-pty` に届く仕組み。

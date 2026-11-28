@@ -1,72 +1,59 @@
 ---
-title: Seitenleiste & Claude-Optionen
-description: Sidebar-Shortcuts umsortieren und ausblenden, die Quick-Prompts-Bibliothek verwalten und Claude-CLI-Flags umschalten.
+title: Seitenleiste & Agenten-Optionen
+description: Seitenleisten-Shortcuts per Drag-and-Drop sortieren oder ausblenden, Quick-Prompts verwalten sowie Standard-Flags und Provider unter Einstellungen → Agent konfigurieren.
 eyebrow: Anpassung
 permalink: /de/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Die Seitenleiste und die Eingabeleiste bestehen aus kleinen Listen, die du umformen kannst — Shortcut-Links unten in der Seitenleiste, Prompt-Buttons über der Eingabe. Der Claude-Tab in den Einstellungen hält CLI-Level-Toggles für Sessions, die du aus dem Dashboard startest.
+Du kannst sowohl die untere **Seitenleisten**-Shortcut-Leiste als auch die **Quick-Prompts**-Leiste über dem Chat-Eingabefeld per Drag-and-Drop neu anordnen und unter **Einstellungen (<kbd>⌘,</kbd>) → Agent** globale Standardwerte für KI-Agenten konfigurieren.
 
-## Sidebar-Items
+## Seitenleisten-Einträge
 
-Einstellungen (<kbd>⌘,</kbd>) → Tab **Seitenleiste**. Die Liste steuert die Shortcut-Reihe unten in der Seitenleiste — Links zu Dashboards, internen Tools, allem URL-Adressierbaren.
+Öffne **Einstellungen → Seitenleisten-Einträge**. Jeder Eintrag steuert einen Icon-Button am unteren Rand der Seitenleiste:
 
-Jede Zeile hat einen Greif-Anker, einen Namen, eine URL und einen Schalter. Du kannst:
-
-- **Ziehen** am Greif-Anker zum Umsortieren. Sowohl Built-in- als auch Custom-Items bewegen sich frei.
-- **Toggeln**, um ein Item ohne Löschen auszublenden.
-- **Bearbeiten** von Custom-Items (Stift-Icon) — Name, Icon oder URL ändern.
-- **Löschen** von Custom-Items (Mülltonnen-Icon).
-- **Auf Default zurücksetzen** — stellt die Built-in-Items wieder her, löscht alle Custom-, säubert die Reihenfolge.
-
-### Ein Custom-Item hinzufügen
-
-Klick **Item hinzufügen** unten. Du bekommst ein kleines Formular:
-
-- **Name** — erscheint als Tooltip und Label.
-- **Icon** — gewählt aus einer durchsuchbaren lucide-react-Galerie.
-- **URL** — alles `http(s)://...` funktioniert. Internes Grafana, Vercel-Dashboards, ein internes Admin-Tool.
-
-Klick Speichern, und die Zeile erscheint unten in der Liste. Zieh sie dorthin, wo du sie haben willst.
-
-{% call callout('note', 'Built-ins können versteckt, aber nicht gelöscht werden') %}
-Built-in-Items (die, die agentmux mitbringt) haben nur einen Schalter und einen Greif-Anker — kein Bearbeiten oder Löschen. Sie sind immer da, falls du es dir anders überlegst. Custom-Items bekommen das volle Set.
-{% endcall %}
+- **Ziehe** den Griffpunkt, um eingebaute und eigene Shortcuts neu zu sortieren.
+- **Schalte** den Switch um, um einen Link auszublenden, ohne ihn zu löschen.
+- **Eintrag hinzufügen** — vergib einen **Namen**, wähle ein durchsuchbares `lucide-react`-**Icon** und lege eine beliebige `http(s)://`-**URL** fest.
+- **Bearbeiten / Löschen** eigener Einträge oder **Auf Standard zurücksetzen**, um die eingebauten Links wiederherzustellen.
 
 ## Quick-Prompts
 
-Einstellungen → Tab **Quick-Prompts**. Das sind die Buttons über dem Claude-Eingabefeld — Ein-Klick-Senden einer vorgefertigten Nachricht.
+Öffne **Einstellungen → Quick-Prompts**, um die Ein-Klick-Chips über der Chat-/Timeline-Eingabeleiste anzupassen:
 
-Gleiches Muster wie Sidebar-Items:
+- Eingebaute Chips (**Commit** `/commit-commands:commit`, **Simplify** `/simplify`) lassen sich ein-/ausschalten und umsortieren.
+- Klicke auf **Prompt hinzufügen**, um mehrzeilige Prompts oder Slash-Commands zu speichern, ziehe an den Griffpunkten zum Sortieren und bearbeite oder lösche eigene Einträge jederzeit.
 
-- Ziehen zum Umsortieren.
-- Toggle zum Ausblenden.
-- Bearbeiten / Löschen von Custom-Prompts.
-- Auf Default zurücksetzen.
+## Agenten-Optionen (**Einstellungen → Agent**)
 
-Beim Hinzufügen eines Prompts werden ein **Name** (das Button-Label) und der **Prompt** selbst (mehrzeiliger Text) abgefragt. Nutz sie für Dinge, die du oft tippst: „Test-Suite ausführen", „Letzten Commit zusammenfassen", „Aktuellen Diff reviewen".
+Diese Einstellungen steuern neue Agenten-Sessions und KI-Helfer, die über das Dashboard gestartet werden:
 
-## Claude-CLI-Optionen
+### Berechtigungsprüfungen überspringen
 
-Einstellungen → Tab **Claude**. Diese Flags beeinflussen, *wie agentmux die Claude-CLI in neuen Tabs startet* — sie ändern nicht das Verhalten einer schon laufenden Session.
+Wenn aktiviert, übergibt agentmux automatisch das nicht-interaktive Flag des jeweiligen Providers an neue Sessions:
 
-### Berechtigungs-Checks überspringen
+| Agent | Übergebenes Flag |
+|---|---|
+| **Claude Code** | `--dangerously-skip-permissions` |
+| **Codex** | `--yolo` |
+| **Gemini (`agy`)** | `--dangerously-skip-permissions` |
 
-Fügt `--dangerously-skip-permissions` zum `claude`-Befehl hinzu. Claude führt Tools aus und editiert Dateien, ohne jedes Mal nach Approval zu fragen.
+{% call callout('warning', 'Nur für vertrauenswürdige Repositories') %}
+Wenn **Berechtigungsprüfungen überspringen** aktiv ist, führen Agenten Tools aus und bearbeiten Dateien ohne Rückfrage bei jedem Schritt. Aktiviere dies nur in vertrauenswürdigen Repositories oder in isolierten Git-Worktrees.
+{% endcall %}
 
-Das ist dasselbe Flag, das die offizielle CLI exponiert — agentmux lockert keine Sicherheit darüber hinaus. Lies [Anthropics Doku](https://docs.anthropic.com/en/docs/claude-code/cli-reference), bevor du es einschaltest. Behandle es als Opt-in nur für vertrauenswürdige Workspaces.
+### Terminal mit Agent anzeigen
 
-### Terminal mit Claude anzeigen
+- **Ein (Standard)** — öffnet neue Agenten-Tabs mit der **Chat-/Timeline**-Ansicht und dem **rohen Terminal** nebeneinander geteilt.
+- **Aus** — öffnet neue Agenten-Tabs mit eingeklapptem Terminal, sodass Chat/Timeline das Panel füllt (du kannst jederzeit mit <kbd>⌘⇧T</kbd> / <kbd>Ctrl+Shift+T</kbd> in den Terminal-Modus wechseln).
 
-**An** (Default): Ein Claude-Tab zeigt die Live-Session-Ansicht *und* das zugrundeliegende Terminal-Panel side-by-side, sodass du jederzeit in die Shell springen kannst.
+### Git-Hilfsagent & Tagesbericht-Agent
 
-**Aus**: Neue Claude-Tabs öffnen mit eingeklapptem Terminal. Die Session-Ansicht füllt das ganze Panel. Du kannst das Terminal pro Tab manuell ausklappen; das hier ändert nur den Default für neu erstellte Tabs.
-
-Nutz die Aus-Einstellung, wenn du Claude meist über die Timeline-Ansicht bedienst und einen saubereren Default willst.
+- **Git-Hilfsagent** — wähle **Claude**, **Codex** oder **Gemini (`agy`)** als Ziel, wenn du in einem Toast zu einem fehlgeschlagenen Git-Sync auf **Agent fragen** klickst.
+- **Tagesbericht-Agent** — wähle **Claude**, **Codex** oder **Gemini (`agy`)** zur Erstellung täglicher Markdown-Zusammenfassungen in **Notizen**.
 
 ## Wie es weitergeht
 
-- **[Themes & Schriften](/agentmux/de/docs/themes-fonts/)** — hell, dunkel, System; Schriftgrößen-Presets.
-- **[Editor-Integration](/agentmux/de/docs/editor-integration/)** — VS Code, Cursor, code-server verdrahten.
-- **[Erste Session](/agentmux/de/docs/first-session/)** — Auffrischer zum Dashboard-Layout.
+- **[Vollständige Einstellungsübersicht](/agentmux/de/docs/settings-reference/)** — Referenz aller 12 Einstellungs-Tabs.
+- **[Unterstützte Agenten & CLI-Profile](/agentmux/de/docs/agents-cli-profiles/)** — aufgabenspezifische Agenten-Flags und Standard-Worktrees speichern.
+- **[Themes & Schriften](/agentmux/de/docs/themes-fonts/)** — Erscheinungsbild, Schriftgrößen und individueller Zeilenabstand.

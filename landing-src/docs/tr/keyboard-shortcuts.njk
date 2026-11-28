@@ -1,16 +1,16 @@
 ---
 title: Klavye kısayolları
-description: Tüm bağlamalar — src/lib/keyboard-shortcuts.ts dosyasından otomatik üretilir.
+description: Tüm klavye kısayolları, terminal kopyalama/yapıştırma hareketleri ve bağlam menüsü tetikleyicileri — src/lib/keyboard-shortcuts.ts dosyasından otomatik senkronize edilir.
 eyebrow: Referans
 permalink: /tr/docs/keyboard-shortcuts/index.html
 ---
-<p>Aşağıdaki bağlamalar doğrudan <code>src/lib/keyboard-shortcuts.ts</code> dosyasından okunarak üretilir. Her dağıtımda yeniden derlendiği için uygulamayla daima senkronize kalır.</p>
+<p>Aşağıdaki eylem bağlamaları doğrudan <code>src/lib/keyboard-shortcuts.ts</code> dosyasından okunur ve her derlemede uygulamayla senkronize kalır.</p>
 
 <p>macOS'ta düzenleyici tuşlar <kbd>⌘</kbd> (Cmd), <kbd>⌃</kbd> (Ctrl), <kbd>⌥</kbd> (Option), <kbd>⇧</kbd> (Shift) olarak gösterilir. Linux / Windows'ta aynı eylemler <kbd>Ctrl</kbd> / <kbd>Alt</kbd> / <kbd>Shift</kbd> kullanır.</p>
 
 <div class="callout callout--tip">
   <div class="callout-title">Özelleştir</div>
-  <div class="callout-body"><strong>Ayarlar → Kısayollar</strong>'ı açarak düzenlenebilir tüm eylemleri yeniden atayın. Devre dışı bağlamalar kaynakta <code>editable: false</code> olarak görünür ve sayı satırı kısayolları için ayrılmıştır.</div>
+  <div class="callout-body">Düzenlenebilir tüm eylemleri yeniden atamak için <strong>Settings → General → Keyboard Shortcuts</strong>'ı açın. Sayı satırı bağlamaları (<code>editable: false</code>), hızlı çalışma alanı ve sekme geçişi için sabitlenmiştir.</div>
 </div>
 
 {%- set localizedLabels = {
@@ -43,3 +43,46 @@ permalink: /tr/docs/keyboard-shortcuts/index.html
   </tbody>
 </table>
 {%- endfor %}
+
+<h2 id="terminal-clipboard">Terminal kopyalama, yapıştırma &amp; bağlam menüleri</h2>
+<table class="shortcut-table">
+  <thead>
+    <tr>
+      <th>Eylem</th>
+      <th>macOS</th>
+      <th>Linux / Windows</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Terminal seçimini kopyala (veya boşsa SIGINT gönder)</td>
+      <td><kbd>⌘C</kbd></td>
+      <td><kbd>Ctrl+Shift+C</kbd></td>
+    </tr>
+    <tr>
+      <td>Terminale yapıştır (veya HTTP'de Yapıştır penceresini aç)</td>
+      <td><kbd>⌘V</kbd></td>
+      <td><kbd>Ctrl+Shift+V</kbd></td>
+    </tr>
+    <tr>
+      <td>Özel terminal bağlam menüsünü aç</td>
+      <td><kbd>Right-Click</kbd></td>
+      <td><kbd>Right-Click</kbd></td>
+    </tr>
+    <tr>
+      <td>Tarayıcının yerel bağlam menüsünü aç</td>
+      <td><kbd>Shift+Right-Click</kbd></td>
+      <td><kbd>Shift+Right-Click</kbd></td>
+    </tr>
+    <tr>
+      <td>Yapıştır penceresi / Launch Session penceresi içinde gönder</td>
+      <td><kbd>⌘Enter</kbd></td>
+      <td><kbd>Ctrl+Enter</kbd></td>
+    </tr>
+    <tr>
+      <td>Sohbet girdisinde yeni satır ekle</td>
+      <td><kbd>⇧Enter</kbd></td>
+      <td><kbd>Shift+Enter</kbd></td>
+    </tr>
+  </tbody>
+</table>

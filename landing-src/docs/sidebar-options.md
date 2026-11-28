@@ -1,72 +1,59 @@
 ---
-title: Sidebar & Claude options
-description: Reorder and hide sidebar shortcuts, manage the quick-prompts library, and toggle Claude CLI flags.
+title: Sidebar & agent options
+description: Reorder and hide sidebar shortcuts, manage quick prompts, and configure default flags and providers under Settings → Agent.
 eyebrow: Customization
 permalink: /docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-The sidebar and the input bar are made of small lists you can reshape — shortcut links at the bottom of the sidebar, prompt buttons above the input. The Claude tab in Settings holds CLI-level toggles for sessions you launch from the dashboard.
+You can reshape both the bottom **Sidebar** shortcut bar and the **Quick Prompts** bar above the chat input using drag-and-drop, and configure global defaults for AI agents under **Settings (<kbd>⌘,</kbd>) → Agent**.
 
 ## Sidebar items
 
-Settings (<kbd>⌘,</kbd>) → **Sidebar** tab. The list controls the shortcut row that lives at the bottom of the sidebar — links to dashboards, internal tools, anything URL-addressable.
+Open **Settings → Sidebar Items**. Each entry controls an icon button at the bottom of the sidebar:
 
-Each row has a grip handle, name, URL, and a switch. You can:
-
-- **Drag** the grip to reorder. Both built-in and custom items move freely.
-- **Toggle** the switch to hide an item without deleting it.
-- **Edit** custom items (pencil icon) — change name, icon, or URL.
-- **Delete** custom items (trash icon).
-- **Reset to Default** — restores the built-in items, deletes all custom ones, clears the order.
-
-### Adding a custom item
-
-Click **Add Item** at the bottom. You'll get a small form:
-
-- **Name** — appears as the tooltip and label.
-- **Icon** — picked from a searchable lucide-react gallery.
-- **URL** — anything `http(s)://...` works. Internal Grafana, Vercel dashboards, an internal admin tool.
-
-Click Save and the row appears at the bottom of the list. Drag it where you want it.
-
-{% call callout('note', 'Built-ins can be hidden, not deleted') %}
-Built-in items (the ones agentmux ships with) only have a switch and a grip — no edit or delete. They're always there in case you change your mind. Custom items get the full kit.
-{% endcall %}
+- **Drag** the grip handle to reorder both built-in and custom shortcuts.
+- **Toggle** the switch to hide a link without deleting it.
+- **Add Item** — give it a **Name**, pick a searchable `lucide-react` **Icon**, and set any `http(s)://` **URL**.
+- **Edit / Delete** custom items, or **Reset to Default** to restore built-ins.
 
 ## Quick prompts
 
-Settings → **Quick Prompts** tab. These are the buttons that sit above the Claude input field — single-click to send a pre-canned message.
+Open **Settings → Quick Prompts** to customize the one-click chips above the Chat/Timeline input bar:
 
-Same pattern as sidebar items:
+- Built-in chips (**Commit** `/commit-commands:commit`, **Simplify** `/simplify`) can be toggled on/off and reordered.
+- Click **Add prompt** to save multi-line prompts or slash commands, drag grips to reorder, and edit or delete custom entries anytime.
 
-- Drag to reorder.
-- Toggle to hide.
-- Edit / delete custom prompts.
-- Reset to Default.
+## Agent options (**Settings → Agent**)
 
-Adding a prompt asks for a **name** (the button label) and the **prompt** itself (multi-line text). Use them for things you type often: "Run the test suite", "Summarize the last commit", "Review the current diff".
-
-## Claude CLI options
-
-Settings → **Claude** tab. These flags affect *how agentmux launches the Claude CLI* in new tabs — they don't change behavior of an already-running session.
+These settings govern new agent sessions and AI helpers launched from the dashboard:
 
 ### Skip Permission Checks
 
-Adds `--dangerously-skip-permissions` to the `claude` command. Claude will run tools and edit files without asking for approval each time.
+When enabled, agentmux automatically passes the provider's non-interactive flag to new sessions:
 
-This is the same flag the official CLI exposes — agentmux doesn't loosen any safety on top of it. Read [Anthropic's documentation](https://docs.anthropic.com/en/docs/claude-code/cli-reference) before turning it on. Treat it as opt-in for trusted workspaces only.
+| Agent | Flag passed |
+|---|---|
+| **Claude Code** | `--dangerously-skip-permissions` |
+| **Codex** | `--yolo` |
+| **Gemini (`agy`)** | `--dangerously-skip-permissions` |
 
-### Show Terminal with Claude
+{% call callout('warning', 'Trusted repositories only') %}
+Enabling **Skip Permission Checks** lets agents run tools and edit files without asking confirmation on each step. Only enable it when working on trusted repositories or inside isolated Git worktrees.
+{% endcall %}
 
-When **on** (default): a Claude tab shows the live session view *and* the underlying terminal pane side-by-side, so you can drop into the shell whenever you want.
+### Show Terminal with Agent
 
-When **off**: new Claude tabs open with the terminal collapsed. The session view fills the whole pane. You can still expand the terminal manually per tab; this only changes the default for newly created tabs.
+- **On (default)** — opens new agent tabs with the **Chat/Timeline** view and the **raw Terminal** split side-by-side.
+- **Off** — opens new agent tabs with the Terminal collapsed so the Chat/Timeline fills the pane (you can still switch to Terminal mode anytime with <kbd>⌘⇧T</kbd> / <kbd>Ctrl+Shift+T</kbd>).
 
-Use the off setting if you mostly drive Claude through the timeline view and want a cleaner default.
+### Git Help Agent & Daily Report Agent
+
+- **Git Help Agent** — choose **Claude**, **Codex**, or **Gemini (`agy`)** as the target when clicking **Ask Agent** on a failed Git Sync toast.
+- **Daily Report Agent** — choose **Claude**, **Codex**, or **Gemini (`agy`)** to generate daily Markdown summaries in **Notes**.
 
 ## What's next
 
-- **[Themes & fonts](/agentmux/docs/themes-fonts/)** — light, dark, system; font-size presets.
-- **[Editor integration](/agentmux/docs/editor-integration/)** — wire up VS Code, Cursor, code-server.
-- **[First session](/agentmux/docs/first-session/)** — refresh on the dashboard layout.
+- **[Complete settings guide](/agentmux/docs/settings-reference/)** — reference for all 12 Settings tabs.
+- **[Supported agents & CLI profiles](/agentmux/docs/agents-cli-profiles/)** — save per-task agent flags and default worktrees.
+- **[Themes & fonts](/agentmux/docs/themes-fonts/)** — appearance, font sizes, and custom line spacing.

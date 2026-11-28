@@ -1,7 +1,7 @@
 ---
 title: Statut de session
 description: Comment agentmux transforme l'activité Claude Code en un badge à quatre états — et pourquoi il se met à jour quasi instantanément.
-eyebrow: Claude Code
+eyebrow: Agents IA & modes
 permalink: /fr/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

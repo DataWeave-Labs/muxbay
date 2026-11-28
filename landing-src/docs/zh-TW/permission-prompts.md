@@ -1,7 +1,7 @@
 ---
 title: 權限提示
 description: agentmux 如何攔截 Claude Code 的「我可以執行嗎？」對話，讓你在儀表板、鍵盤或手機上核可。
-eyebrow: Claude Code
+eyebrow: AI 代理與模式
 permalink: /zh-TW/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

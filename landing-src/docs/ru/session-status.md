@@ -1,7 +1,7 @@
 ---
 title: Статус сессии
 description: Как agentmux превращает активность Claude Code в бейдж из четырёх состояний — и почему он обновляется почти мгновенно.
-eyebrow: Claude Code
+eyebrow: AI-агенты и режимы
 permalink: /ru/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

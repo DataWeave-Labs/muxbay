@@ -1,7 +1,7 @@
 ---
 title: 권한 프롬프트
 description: purplemux가 Claude Code의 "이거 실행해도 됩니까?" 다이얼로그를 가로채서, 대시보드·키보드·휴대폰 어디서든 승인할 수 있게 합니다.
-eyebrow: Claude Code
+eyebrow: AI 에이전트 & 모드
 permalink: /ko/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

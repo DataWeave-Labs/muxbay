@@ -1,7 +1,7 @@
 ---
 title: Quick prompts & attachments
 description: A saved prompt library, drag-drop images, file attachments, and a reusable message history — all from the input bar at the bottom of the timeline.
-eyebrow: Claude Code
+eyebrow: AI Agents & Modes
 permalink: /docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

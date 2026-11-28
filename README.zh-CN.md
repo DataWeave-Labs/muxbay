@@ -4,7 +4,7 @@
 
 一屏纵览所有会话，在手机上也毫无中断。
 
-简体中文 | <a href="README.md">English</a> | <a href="README.fr.md">Français</a> | <a href="CHANGELOG.md">Changelog</a>
+简体中文 | <a href="README.md">English</a> | <a href="README.fr.md">Français</a> | <a href="CHANGELOG.md">Changelog</a> | <a href="https://byackee.github.io/agentmux/zh-CN/docs/">🌐 完整文档</a> | <a href="docs/README.md">docs/</a>
 
 > **提示**：Fork 之后的最新功能文档（Gemini `agy` 支持、Git Worktree 隔离、初始提示词、自定义 CLI 配置、跨工作区拖拽、孤立 tmux 清理以及远程剪贴板优化）请优先参阅英文版 [README.md](README.md) 与 [CHANGELOG.md](CHANGELOG.md)。本仓库主页：[`byackee/agentmux`](https://github.com/byackee/agentmux)。
 

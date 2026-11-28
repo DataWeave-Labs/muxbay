@@ -1,7 +1,7 @@
 ---
 title: Prompts de permissão
 description: Como o agentmux intercepta os diálogos "posso rodar isto?" do Claude Code e te deixa aprovar pelo painel, pelo teclado ou pelo celular.
-eyebrow: Claude Code
+eyebrow: Agentes IA e Modos
 permalink: /pt-BR/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

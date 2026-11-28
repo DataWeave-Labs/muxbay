@@ -1,66 +1,58 @@
 ---
 title: Git-Workflow-Panel
-description: Diff-Viewer, History-Browser und Sync-Steuerung direkt neben dem Terminal — mit Ein-Klick-Übergabe an Claude, wenn etwas bricht.
+description: Nebeneinander- oder Inline-Diff-Viewer, Commit-History, Fetch/Pull/Push-Sync, Ein-Klick-Wiederherstellung mit „Agent fragen“ und isolierte Git-Worktrees.
 eyebrow: Workspaces & Terminal
 permalink: /de/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Das Git-Panel ist ein Tab-Typ, genau wie ein Terminal. Öffne es neben einer Claude-Session, und du kannst Änderungen lesen, durch die History wandern und ohne das Dashboard zu verlassen pushen. Wenn Git selbst schiefgeht, übergibt „Frag Claude" das Problem mit einem Klick an eine Session.
+Das Git-Panel ist ein vollwertiger Tab-Typ direkt neben deinen Terminal- und Agenten-Sessions. Prüfe Änderungen im Arbeitsverzeichnis, durchstöbere die Commit-History, synchronisiere mit Remotes und übergib Sync-Fehler mit einem Klick direkt an deinen bevorzugten KI-Agenten.
 
 ## Das Panel öffnen
 
-Füge einen neuen Tab hinzu und wähle **Diff** als Panel-Typ, oder wechsle aus dem Tab-Typ-Menü eines bestehenden Tabs dorthin. Das Panel bindet sich an dasselbe Arbeitsverzeichnis wie seine Geschwister-Shells — wenn dein Tab in `~/code/api` ist, liest das Diff-Panel dieses Repo.
+Füge einen neuen Tab hinzu und wähle **Diff**, oder schalte ihn auf dem aktiven Tab um:
 
 | Aktion | macOS | Linux / Windows |
 |---|---|---|
-| Aktiven Tab in Diff-Modus wechseln | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
+| Git-Diff-Panel umschalten | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-Ist das Verzeichnis kein Git-Repo, sagt das Panel das und bleibt aus dem Weg.
+Das Panel bindet sich automatisch an das Arbeitsverzeichnis des aktuellen Tabs (auch wenn der Tab in einem isolierten Git-Worktree läuft).
 
 ## Der Diff-Viewer
 
-Der Tab Änderungen zeigt Working-Tree-Änderungen pro Datei.
+- **Nebeneinander oder Inline** — wechsle in der Panel-Kopfzeile zwischen geteilter und einheitlicher Diff-Ansicht.
+- **Syntax-Highlighting** — automatische Spracherkennung für Quellcodedateien.
+- **Inline-Hunk-Erweiterung** — klicke auf Kontextzeilen rund um einen Hunk, um umliegenden Code einzublenden.
+- **Dateiliste** — springe schnell zwischen geänderten Dateien.
 
-- **Side-by-side oder Inline** — umschalten im Panel-Header. Side-by-side spiegelt GitHubs Split-Ansicht; Inline ist GitHubs Unified-Ansicht.
-- **Syntax-Highlighting** — vollständige Spracherkennung für die Sprachen, die dein Editor highlighten würde.
-- **Inline-Hunk-Erweiterung** — klick auf Kontextzeilen rund um einen Hunk, um den umliegenden Code zu erweitern, ohne das Panel zu verlassen.
-- **Datei-Liste** — navigiere in der Seitenleiste des Panels zwischen geänderten Dateien.
-
-Änderungen aktualisieren sich alle 10 Sekunden, solange das Panel sichtbar ist, und sofort, wenn du in einem anderen Tool speicherst.
+Änderungen aktualisieren sich automatisch alle 10 Sekunden, solange das Panel sichtbar ist, sowie sofort nach externen Speicherungen.
 
 ## Commit-History
 
-Wechsel zum **History**-Tab für ein paginiertes Commit-Log auf dem aktuellen Branch. Jeder Eintrag zeigt Hash, Subject, Autor und Zeit; klick darauf, um den Diff zu sehen, der in diesem Commit gelandet ist. Praktisch, wenn du dich erinnern willst, warum eine Datei so aussieht, wie sie aussieht, ohne ins Terminal für `git log` zurückzukehren.
+Wechsle auf den Tab **History**, um paginierte Commits auf dem aktuellen Branch zu durchsuchen (Hash, Betreff, Autor, Zeitstempel) und klicke auf einen beliebigen Commit, um seinen Diff zu prüfen.
 
-## Sync-Panel
+## Sync-Steuerung
 
-Die Header-Leiste zeigt aktuellen Branch, Upstream und einen Ahead/Behind-Counter. Drei Aktionen:
+Die Kopfzeile zeigt den aktuellen Branch, den Upstream-Tracking-Branch und Ahead/Behind-Zähler mit drei Aktionen:
 
-- **Fetch** — `git fetch` gegen den Upstream alle 3 Minuten im Hintergrund, plus on-demand.
-- **Pull** — Fast-Forward, wenn möglich.
-- **Push** — auf den konfigurierten Upstream pushen.
+- **Fetch** — läuft automatisch alle 3 Minuten im Hintergrund sowie auf Abruf.
+- **Pull** — Fast-Forward-Pull, sofern sicher möglich.
+- **Push** — pusht Commits zum konfigurierten Upstream.
 
-Sync ist absichtlich schmal. Es weigert sich bei allem, das eine Entscheidung braucht — divergente Branches, schmutzige Worktrees, fehlender Upstream — und sagt dir warum.
-
-{% call callout('warning', 'Wenn Sync nicht durchgeht') %}
-Häufige Fehler, die das Panel klar meldet:
-
-- **Kein Upstream** — `git push -u` wurde noch nicht ausgeführt.
-- **Auth** — Credentials fehlen oder werden abgewiesen.
-- **Diverged** — lokal und remote haben jeweils eigene Commits; erst rebasen oder mergen.
-- **Lokale Änderungen** — uncommittete Arbeit blockiert den Pull.
-- **Rejected** — Push wegen Non-Fast-Forward abgewiesen.
+{% call callout('warning', 'Wenn Sync verweigert wird') %}
+Sync lehnt unsichere Aktionen bewusst ab — **Kein Upstream**, **Auth-Fehler**, **Divergierte Branches**, **Lokale uncommittete Änderungen** oder **Abgelehnter Non-Fast-Forward** — und erklärt warum.
 {% endcall %}
 
-## Frag Claude
+## Ein-Klick-Hilfe: Agent fragen
 
-Wenn Sync fehlschlägt, bietet der Fehler-Toast einen **Frag Claude**-Button. Ein Klick darauf pipet den Fehler-Kontext — Fehlerart, relevanter `git`-Output und der aktuelle Branch-Zustand — als Prompt in den Claude-Tab im selben Workspace. Claude geht dann die Recovery durch: rebasen, Konflikte lösen, Upstream konfigurieren — was der Fehler eben verlangt.
+Tritt ein Sync-Fehler auf, bietet der Fehler-Toast den Button **Agent fragen**. Ein Klick übergibt den genauen Fehlerkontext, die `git`-Ausgabe und den Branch-Status direkt an eine aktive Agenten-Session (konfigurierbar zwischen **Claude**, **Codex** und **Gemini (`agy`)** unter **Einstellungen → Agent → Git-Hilfsagent**).
 
-Das ist der Hauptansatz des Panels: Tooling für den Standardfall, ein LLM für den Long Tail. Du wechselst nicht den Kontext; der Prompt landet in der Session, die du sowieso nutzen wolltest.
+## Isolierte Git-Worktrees
+
+Du musst mehrere Aufgaben parallel im selben Repository ohne Dateikonflikte erledigen? Nutze **Session starten…**, um pro Tab einen eigenen **Git-Worktree** unter `~/.purplemux/worktrees/` anzulegen — samt Branch-Vorschlag und Dirty-Prüfung beim Schließen des Tabs. Siehe [Git-Worktrees & Startdialog](/agentmux/de/docs/worktrees-launch/).
 
 ## Wie es weitergeht
 
-- **[Tabs & Panels](/agentmux/de/docs/tabs-panes/)** — das Diff-Panel neben einer Claude-Session splitten.
-- **[Erste Session](/agentmux/de/docs/first-session/)** — wie Claudes Berechtigungs-Prompts im Dashboard auftauchen.
-- **[Web-Browser-Panel](/agentmux/de/docs/web-browser-panel/)** — der andere Panel-Typ, der sich neben einem Terminal lohnt.
+- **[Git-Worktrees & Startdialog](/agentmux/de/docs/worktrees-launch/)** — parallele isolierte Branches pro Tab.
+- **[Tabs, Panels & Drag-and-Drop](/agentmux/de/docs/tabs-panes/)** — das Diff-Panel neben einem Agenten platzieren.
+- **[Vollständige Einstellungsübersicht](/agentmux/de/docs/settings-reference/)** — deinen Git-Hilfsagent-Provider konfigurieren.

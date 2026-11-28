@@ -1,44 +1,47 @@
 ---
 title: Espaces de travail & groupes
-description: Organisez les onglets liés en espaces de travail, puis regroupez les espaces en groupes glisser-déposer dans la barre latérale.
+description: Organisez vos onglets par espaces de travail, regroupez-les dans la barre latérale et déplacez des onglets actifs d'un espace à l'autre sans interruption.
 eyebrow: Espaces de travail & terminal
 permalink: /fr/docs/workspaces-groups/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Un espace de travail est un dossier d'onglets liés — terminal, panneau de diff et session Claude d'un même projet vivent ensemble. Une fois que vous en avez plusieurs, les groupes dans la barre latérale gardent l'ensemble bien rangé.
+Un espace de travail regroupe les onglets d'un même projet — terminaux, panneau diff et sessions d'agents IA vivent ensemble. Vous pouvez organiser vos espaces en groupes dans la barre latérale et transférer des onglets actifs d'un espace à l'autre à tout moment.
 
 ## Ce qu'un espace contient
 
-Chaque espace de travail a son propre :
+Chaque espace dispose de :
 
-- **Répertoire par défaut** — où démarrent les shells des nouveaux onglets.
-- **Onglets et volets** — terminaux, sessions Claude, panneaux de diff, panneaux de navigateur web.
-- **Mise en page** — ratios de division, focus, onglet actif dans chaque volet.
+- **Répertoire principal** — point de départ des nouveaux shells standard (`directories[0]`). Ouvrir un onglet dans un worktree Git isolé n'écrase jamais ce répertoire racine.
+- **Onglets et volets** — terminaux, sessions Claude / Codex / Gemini (`agy`) / Pi / `omp`, profils CLI personnalisés, panneaux diff et navigateur web.
+- **Mise en page** — ratios de division, focus et onglet actif par volet.
 
-Tout est persisté dans `~/.purplemux/workspaces.json`, donc l'espace de travail est l'unité que agentmux sauvegarde et restaure. Fermer le navigateur ne dissout pas un espace ; tmux maintient les shells ouverts et la mise en page reste en place.
+Tout est persisté dans `~/.purplemux/workspaces.json` et `~/.purplemux/workspaces/{wsId}/layout.json`. Fermer le navigateur ne coupe pas vos shells.
 
 ## Créer un espace
 
-Le premier lancement vous donne un espace par défaut. Pour en ajouter un autre :
+1. Cliquez sur **+ Nouvel espace** en haut de la barre latérale, ou pressez <kbd>⌘N</kbd> / <kbd>Ctrl+N</kbd>.
+2. Nommez-le et choisissez son répertoire principal (la racine du dépôt Git).
+3. Validez : l'espace s'ouvre aussitôt.
 
-1. Cliquez sur **+ Nouvel espace** en haut de la barre latérale, ou pressez <kbd>⌘N</kbd>.
-2. Nommez-le et choisissez un répertoire par défaut — typiquement la racine du dépôt pour ce projet.
-3. Entrée. L'espace vide s'ouvre.
-
-{% call callout('tip', 'Choisissez le bon répertoire de départ') %}
-Le répertoire par défaut est le cwd de chaque nouveau shell dans cet espace. Si vous le pointez sur la racine du projet, chaque nouvel onglet est à une frappe de `pnpm dev`, `git status`, ou de démarrer une session Claude au bon endroit.
+{% call callout('tip', 'Choisissez le bon répertoire principal') %}
+Le répertoire principal sert de dossier courant à chaque nouveau shell et est inspecté pour proposer les branches lorsque vous activez un worktree Git isolé dans **Lancer une session**.
 {% endcall %}
+
+## Déplacer des onglets actifs entre espaces
+
+Besoin de réorganiser vos onglets sans stopper un build ou un agent en cours ? Deux méthodes existent :
+
+- **Glisser-déposer** — glissez n'importe quel onglet depuis sa barre d'onglets et déposez-le sur l'espace cible dans la barre latérale.
+- **Menu contextuel** — clic droit sur l'onglet → **Déplacer vers l'espace de travail** → choisissez la destination.
+
+En arrière-plan, agentmux appelle `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renomme la session tmux (`tmux rename-session`) et migre l'état `StatusManager` avant de mettre à jour les deux mises en page : le processus ne s'interrompt pas.
 
 ## Renommer et supprimer
 
-Dans la barre latérale, faites un clic droit sur un espace (ou utilisez le menu kebab) pour **Renommer** et **Supprimer**. Renommer est aussi associé à <kbd>⌘⇧R</kbd> pour l'espace actif.
-
-Supprimer un espace ferme ses sessions tmux et le retire de `workspaces.json`. Pas d'annulation. Les onglets déjà crashés ou fermés restent partis ; les onglets actifs sont tués proprement.
+Clic droit sur un espace dans la barre latérale pour **Renommer** (<kbd>⌘⇧R</kbd> / <kbd>Ctrl+Shift+R</kbd> sur l'espace actif) ou **Supprimer** (ferme ses sessions tmux sans annulation possible).
 
 ## Changer d'espace
-
-Cliquez sur n'importe quel espace dans la barre latérale, ou utilisez la rangée des chiffres :
 
 | Action | macOS | Linux / Windows |
 |---|---|---|
@@ -46,25 +49,15 @@ Cliquez sur n'importe quel espace dans la barre latérale, ou utilisez la rangé
 | Basculer la barre latérale | <kbd>⌘B</kbd> | <kbd>Ctrl+B</kbd> |
 | Mode barre latérale (Espace ↔ Sessions) | <kbd>⌘⇧B</kbd> | <kbd>Ctrl+Shift+B</kbd> |
 
-L'ordre dans la barre latérale est l'ordre auquel les touches numériques correspondent. Glissez un espace vers le haut ou le bas pour changer son emplacement.
+Glissez les espaces vers le haut ou le bas dans la barre latérale pour changer l'ordre des raccourcis <kbd>1–9</kbd>.
 
 ## Grouper des espaces
 
-Quand vous avez une poignée d'espaces, déposez-les dans des groupes par glisser-déposer dans la barre latérale. Un groupe est un en-tête repliable — utile pour séparer « travail client », « projets perso » et « ops » sans tout aplatir.
-
-- **Créer un groupe** — glissez un espace sur un autre et la barre latérale propose de les grouper.
-- **Renommer** — clic droit sur l'en-tête du groupe.
-- **Réordonner** — glissez les groupes vers le haut/bas, glissez les espaces dedans/dehors.
-- **Replier** — cliquez sur le chevron de l'en-tête du groupe.
-
-Les groupes sont une organisation visuelle. Ils ne changent ni la persistance des onglets ni le comportement des raccourcis ; <kbd>⌘1</kbd> – <kbd>⌘9</kbd> parcourt toujours l'ordre plat de haut en bas.
-
-## Où c'est stocké sur le disque
-
-Chaque modification est écrite dans `~/.purplemux/workspaces.json`. Vous pouvez l'inspecter ou le sauvegarder — voir [Répertoire de données](/agentmux/fr/docs/data-directory/) pour la structure complète. Si vous l'effacez pendant que le serveur tourne, agentmux retombe sur un espace vide et repart de zéro.
+- **Créer un groupe** — glissez un espace sur un autre pour les regrouper.
+- **Renommer / Réordonner / Replier** — clic droit sur l'en-tête de groupe, glisser-déposer ou clic sur le chevron.
 
 ## Pour aller plus loin
 
-- **[Onglets & volets](/agentmux/fr/docs/tabs-panes/)** — diviser, réordonner, focaliser à l'intérieur d'un espace.
-- **[Sauvegarder & restaurer les mises en page](/agentmux/fr/docs/save-restore/)** — comment les espaces survivent à la fermeture du navigateur et au redémarrage du serveur.
-- **[Raccourcis clavier](/agentmux/fr/docs/keyboard-shortcuts/)** — le tableau complet.
+- **[Onglets, volets & glisser-déposer](/agentmux/fr/docs/tabs-panes/)** — diviser, réordonner et glisser des onglets.
+- **[Sessions tmux & orphelines](/agentmux/fr/docs/orphan-tmux-sessions/)** — récupérer les sessions non attachées depuis l'onglet **SESSIONS**.
+- **[Sauvegarder & restaurer les mises en page](/agentmux/fr/docs/save-restore/)** — persistance après redémarrage.

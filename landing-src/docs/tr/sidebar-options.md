@@ -1,72 +1,59 @@
 ---
-title: Kenar çubuğu & Claude seçenekleri
-description: Kenar çubuğu kısayollarını yeniden sıralayın ve gizleyin, hızlı prompt kütüphanesini yönetin ve Claude CLI bayraklarını açıp kapatın.
+title: Kenar çubuğu & ajan seçenekleri
+description: Kenar çubuğu kısayollarını yeniden sıralayın ve gizleyin, hızlı promptları yönetin ve Settings → Agent altında varsayılan bayrakları ve sağlayıcıları yapılandırın.
 eyebrow: Özelleştirme
 permalink: /tr/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Kenar çubuğu ve girdi çubuğu, yeniden şekillendirebileceğiniz küçük listelerden oluşur — kenar çubuğunun altındaki kısayol bağlantıları, girdinin üstündeki prompt düğmeleri. Ayarlar'daki Claude sekmesi, panelden başlattığınız oturumlar için CLI seviyesi anahtarları barındırır.
+Sürükle-bırak kullanarak hem alttaki **Kenar çubuğu** kısayol çubuğunu hem de sohbet girdisinin üstündeki **Quick Prompts** çubuğunu yeniden şekillendirebilir ve **Settings (<kbd>⌘,</kbd>) → Agent** altında yapay zeka ajanları için genel varsayılanları yapılandırabilirsiniz.
 
 ## Kenar çubuğu öğeleri
 
-Ayarlar (<kbd>⌘,</kbd>) → **Kenar çubuğu** sekmesi. Liste, kenar çubuğunun altında oturan kısayol satırını kontrol eder — panellere, dahili araçlara, URL'lenebilir herhangi bir şeye bağlantılar.
+**Settings → Sidebar Items** bölümünü açın. Her giriş kenar çubuğunun altındaki bir simge düğmesini kontrol eder:
 
-Her satırda bir tutamaç, ad, URL ve anahtar vardır. Şunları yapabilirsiniz:
-
-- **Sürükle** — yeniden sıralamak için tutamacı sürükleyin. Hem yerleşik hem özel öğeler serbestçe hareket eder.
-- **Aç/kapat** — silmeden gizlemek için anahtarı çevirin.
-- **Düzenle** — özel öğeleri (kalem simgesi) — adı, simgeyi veya URL'yi değiştirin.
-- **Sil** — özel öğeleri (çöp simgesi).
-- **Varsayılana sıfırla** — yerleşik öğeleri geri yükler, tüm özelleri siler, sıralamayı temizler.
-
-### Özel bir öğe ekleme
-
-Altta **Öğe Ekle**'ye tıklayın. Küçük bir form alırsınız:
-
-- **Ad** — ipucu ve etiket olarak görünür.
-- **Simge** — aranabilir bir lucide-react galerisinden seçilir.
-- **URL** — `http(s)://...` herhangi bir şey çalışır. Dahili Grafana, Vercel panelleri, dahili bir admin aracı.
-
-Save'e tıklayın ve satır listenin altında belirir. İstediğiniz yere sürükleyin.
-
-{% call callout('note', 'Yerleşikler gizlenebilir, silinemez') %}
-Yerleşik öğeler (agentmux'ın getirdiği) yalnızca bir anahtar ve bir tutamaç içerir — düzenleme veya silme yoktur. Fikriniz değişirse diye her zaman oradadırlar. Özel öğeler tam seti alır.
-{% endcall %}
+- Hem yerleşik hem de özel kısayolları yeniden sıralamak için tutamacı **sürükleyin**.
+- Bir bağlantıyı silmeden gizlemek için anahtarı **kapatın**.
+- **Add Item** — bir **Name** verin, aranabilir `lucide-react` **Icon** seçin ve herhangi bir `http(s)://` **URL** belirleyin.
+- Özel öğeleri **düzenleyin / silin** veya yerleşikleri geri yüklemek için **Reset to Default**'a tıklayın.
 
 ## Hızlı promptlar
 
-Ayarlar → **Hızlı Promptlar** sekmesi. Bunlar Claude girdi alanının üstünde oturan düğmelerdir — önceden hazırlanmış bir mesaj göndermek için tek tıklama.
+Sohbet/Zaman Akışı girdi çubuğunun üstündeki tek tık çipleri özelleştirmek için **Settings → Quick Prompts** bölümünü açın:
 
-Kenar çubuğu öğeleriyle aynı desen:
+- Yerleşik çipler (**Commit** `/commit-commands:commit`, **Simplify** `/simplify`) açılıp kapatılabilir ve yeniden sıralanabilir.
+- Çok satırlı promptları veya slash komutlarını kaydetmek için **Add prompt**'a tıklayın, yeniden sıralamak için tutamaçları sürükleyin ve özel girişleri istediğiniz zaman düzenleyin veya silin.
 
-- Yeniden sıralamak için sürükleyin.
-- Gizlemek için açıp kapatın.
-- Özel promptları düzenleyin / silin.
-- Varsayılana sıfırla.
+## Ajan seçenekleri (**Settings → Agent**)
 
-Bir prompt eklemek bir **ad** (düğme etiketi) ve **prompt**'un kendisini (çok satırlı metin) ister. Sık yazdığınız şeyler için kullanın: "Test paketini çalıştır", "Son commit'i özetle", "Mevcut diff'i incele".
+Bu ayarlar panodan başlatılan yeni ajan oturumlarını ve yapay zeka yardımcılarını yönetir:
 
-## Claude CLI seçenekleri
+### Skip Permission Checks
 
-Ayarlar → **Claude** sekmesi. Bu bayraklar *agentmux'ın yeni sekmelerde Claude CLI'sını nasıl başlattığını* etkiler — zaten çalışan bir oturumun davranışını değiştirmezler.
+Etkinleştirildiğinde agentmux yeni oturumlara sağlayıcının etkileşimsiz bayrağını otomatik olarak geçirir:
 
-### İzin Kontrollerini Atla
+| Ajan | Geçirilen bayrak |
+|---|---|
+| **Claude Code** | `--dangerously-skip-permissions` |
+| **Codex** | `--yolo` |
+| **Gemini (`agy`)** | `--dangerously-skip-permissions` |
 
-`claude` komutuna `--dangerously-skip-permissions` ekler. Claude araçları çalıştırır ve dosyaları her seferinde onay istemeden düzenler.
+{% call callout('warning', 'Yalnızca güvenilen depolar') %}
+**Skip Permission Checks**'i etkinleştirmek, ajanların her adımda onay istemeden araçları çalıştırmasına ve dosyaları düzenlemesine izin verir. Yalnızca güvenilen depolarda veya yalıtılmış Git worktree'ler içinde çalışırken etkinleştirin.
+{% endcall %}
 
-Bu, resmi CLI'nın sunduğu aynı bayraktır — agentmux üstüne hiçbir güvenlik gevşetmez. Açmadan önce [Anthropic'in dokümantasyonunu](https://docs.anthropic.com/en/docs/claude-code/cli-reference) okuyun. Yalnızca güvenilir çalışma alanları için seçmeli olarak değerlendirin.
+### Show Terminal with Agent
 
-### Claude ile Terminali Göster
+- **On (varsayılan)** — yeni ajan sekmelerini **Sohbet/Zaman Akışı** görünümü ve **ham Terminal** yan yana bölünmüş olarak açar.
+- **Off** — yeni ajan sekmelerini Sohbet/Zaman Akışı paneli dolduracak şekilde Terminal daraltılmış olarak açar (<kbd>⌘⇧T</kbd> / <kbd>Ctrl+Shift+T</kbd> ile istediğiniz zaman Terminal moduna geçebilirsiniz).
 
-**Açıkken** (varsayılan): Bir Claude sekmesi canlı oturum görünümünü *ve* alttaki terminal panelini yan yana gösterir, böylece istediğinizde shell'e atlayabilirsiniz.
+### Git Help Agent & Daily Report Agent
 
-**Kapalıyken**: Yeni Claude sekmeleri terminal daraltılmış olarak açılır. Oturum görünümü tüm paneli doldurur. Sekme başına terminal'i yine de manuel olarak genişletebilirsiniz; bu yalnızca yeni oluşturulan sekmeler için varsayılanı değiştirir.
-
-Claude'u çoğunlukla zaman tüneli görünümünden sürerseniz ve daha temiz bir varsayılan istiyorsanız kapalı ayarını kullanın.
+- **Git Help Agent** — başarısız bir Git Sync bildiriminde **Ask Agent**'a tıklandığında hedef olarak **Claude**, **Codex** veya **Gemini (`agy`)** seçin.
+- **Daily Report Agent** — **Notlar** içinde günlük Markdown özetleri üretmek için **Claude**, **Codex** veya **Gemini (`agy`)** seçin.
 
 ## Sıradaki adımlar
 
-- **[Temalar & fontlar](/agentmux/tr/docs/themes-fonts/)** — açık, koyu, sistem; font boyutu ön ayarları.
-- **[Editör entegrasyonu](/agentmux/tr/docs/editor-integration/)** — VS Code, Cursor, code-server'ı bağlayın.
-- **[İlk oturum](/agentmux/tr/docs/first-session/)** — panel düzeni hatırlatıcı.
+- **[Tam ayarlar rehberi](/agentmux/tr/docs/settings-reference/)** — tüm 12 Settings sekmesi için referans.
+- **[Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profiles/)** — görev başına ajan bayrakları ve varsayılan worktree'ler kaydedin.
+- **[Temalar & fontlar](/agentmux/tr/docs/themes-fonts/)** — görünüm, yazı tipi boyutları ve özel satır aralığı.

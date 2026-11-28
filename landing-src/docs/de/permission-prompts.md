@@ -1,7 +1,7 @@
 ---
 title: Berechtigungs-Prompts
 description: Wie agentmux Claude Codes „Darf ich das ausführen?"-Dialoge abfängt und dich vom Dashboard, der Tastatur oder dem Handy aus genehmigen lässt.
-eyebrow: Claude Code
+eyebrow: KI-Agenten & Modi
 permalink: /de/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

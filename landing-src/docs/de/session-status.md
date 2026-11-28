@@ -1,7 +1,7 @@
 ---
 title: Session-Status
 description: Wie agentmux Claude-Code-Aktivität in ein Vier-Zustands-Badge übersetzt — und warum es nahezu in Echtzeit aktualisiert.
-eyebrow: Claude Code
+eyebrow: KI-Agenten & Modi
 permalink: /de/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

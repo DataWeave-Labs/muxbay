@@ -1,72 +1,59 @@
 ---
-title: 側邊欄與 Claude 選項
-description: 重新排序與隱藏側邊欄捷徑、管理快速 prompt 庫、切換 Claude CLI 旗標。
+title: 側邊欄與代理選項
+description: 重新排序與隱藏側邊欄捷徑、管理快速 prompts，並在 設定 → 代理 下設定預設旗標與提供商。
 eyebrow: 自訂
 permalink: /zh-TW/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-側邊欄與輸入列由幾個你可以重塑的小清單組成 — 側邊欄底部的捷徑連結、輸入列上方的 prompt 按鈕。設定中的 Claude 分頁則放著針對從儀表板啟動的工作階段的 CLI 級切換。
+你可以透過拖放重塑底部的 **側邊欄** 捷徑列與聊天輸入框上方的 **快速 Prompts** 列，並在 **設定 (<kbd>⌘,</kbd>) → 代理** 下設定 AI 代理的全域預設值。
 
 ## 側邊欄項目
 
-設定（<kbd>⌘,</kbd>）→ **側邊欄** 分頁。這份清單控制側邊欄底部的捷徑列 — 連到儀表板、內部工具，或任何可由 URL 定址的東西。
+開啟 **設定 → 側邊欄項目**。每個條目控制側邊欄底部的一個圖示按鈕：
 
-每一列都有抓取握把、名稱、URL 與切換鈕。你可以：
-
-- **拖曳** 抓取握把以重新排序。內建與自訂項目都能自由移動。
-- **切換** 開關以隱藏項目而不刪除。
-- **編輯** 自訂項目（鉛筆圖示） — 變更名稱、圖示或 URL。
-- **刪除** 自訂項目（垃圾桶圖示）。
-- **重設為預設** — 還原內建項目、刪除所有自訂項目、清除排序。
-
-### 加入自訂項目
-
-點選底部的 **新增項目**。會出現一個小表單：
-
-- **名稱** — 顯示為 tooltip 與標籤。
-- **圖示** — 從可搜尋的 lucide-react 圖示集中挑選。
-- **URL** — 任何 `http(s)://...` 都行。內部 Grafana、Vercel 儀表板、內部管理工具皆可。
-
-點選儲存後，項目會出現在清單底部。再拖到你想要的位置。
-
-{% call callout('note', '內建項目可隱藏，無法刪除') %}
-內建項目（agentmux 出廠就有的）只有切換鈕與抓取握把 — 沒有編輯或刪除。它們會一直在那兒以防你改變主意。自訂項目則有完整功能。
-{% endcall %}
+- **拖曳** 握把即可重新排序內建與自訂捷徑。
+- **切換** 開關即可隱藏連結而不刪除。
+- **新增項目** — 填入 **名稱**、從可搜尋的 `lucide-react` 圖示集中挑選 **圖示**，並設定任何 `http(s)://` **URL**。
+- **編輯 / 刪除** 自訂項目，或點選 **重設為預設** 還原內建項目。
 
 ## 快速 prompts
 
-設定 → **快速 Prompts** 分頁。這些是位於 Claude 輸入欄上方的按鈕 — 一鍵送出預先寫好的訊息。
+開啟 **設定 → 快速 Prompts** 來自訂聊天/時間軸輸入列上方的一鍵 prompt 晶片：
 
-模式與側邊欄項目相同：
+- 內建晶片（**Commit** `/commit-commands:commit`、**Simplify** `/simplify`）可個別開啟/關閉並重新排序。
+- 點選 **新增 prompt** 以儲存多行 prompts 或 slash commands，拖曳握把重新排序，並隨時編輯或刪除自訂條目。
 
-- 拖曳重新排序。
-- 切換以隱藏。
-- 編輯 / 刪除自訂 prompt。
-- 重設為預設。
+## 代理選項（**設定 → 代理**）
 
-新增 prompt 時會請你填 **名稱**（按鈕標籤）與 **prompt** 本身（多行文字）。把它用在你經常輸入的事情：「執行測試套件」、「總結最近一次 commit」、「檢視目前 diff」。
+這些設定控制從儀表板啟動的新代理工作階段與 AI 助手的行為：
 
-## Claude CLI 選項
+### 略過權限檢查
 
-設定 → **Claude** 分頁。這些旗標影響 *agentmux 在新分頁中啟動 Claude CLI 的方式* — 對已執行的工作階段沒有影響。
+啟用後，agentmux 會自動將提供商的非互動式旗標傳給新工作階段：
 
-### Skip Permission Checks
+| 代理 | 傳入旗標 |
+|---|---|
+| **Claude Code** | `--dangerously-skip-permissions` |
+| **Codex** | `--yolo` |
+| **Gemini (`agy`)** | `--dangerously-skip-permissions` |
 
-在 `claude` 指令中加入 `--dangerously-skip-permissions`。Claude 會執行工具與編輯檔案時不再每次詢問核可。
+{% call callout('warning', '僅限受信任的儲存庫') %}
+啟用 **略過權限檢查** 會讓代理不經每一步確認就執行工具與編輯檔案。請僅在受信任的儲存庫或隔離的 Git worktree 中工作時啟用。
+{% endcall %}
 
-這是官方 CLI 公開的同一旗標 — agentmux 不會在它之上放鬆任何安全性。打開前請先閱讀 [Anthropic 的文件](https://docs.anthropic.com/en/docs/claude-code/cli-reference)。把它當作只在受信任工作區才啟用的選項。
+### 與代理一同顯示終端機
 
-### Show Terminal with Claude
+- **開啟（預設）** — 開啟新代理分頁時，將 **聊天/時間軸** 檢視與 **原始終端機** 並排分割顯示。
+- **關閉** — 開啟新代理分頁時摺疊終端機，讓聊天/時間軸占滿窗格（隨時可按 <kbd>⌘⇧T</kbd> / <kbd>Ctrl+Shift+T</kbd> 切換回終端機模式）。
 
-當設為 **開**（預設）：Claude 分頁會在同一視窗中並排顯示即時工作階段檢視 *與* 底層終端機窗格，這樣你想跳進 shell 隨時都行。
+### Git 協助代理與每日報告代理
 
-當設為 **關**：新的 Claude 分頁會以摺疊終端機的形式打開。工作階段檢視會占滿整個窗格。你仍可逐分頁手動展開終端機；這只變更新建分頁的預設值。
-
-如果你大多透過時間軸檢視操作 Claude，並想要更乾淨的預設，就把它關掉。
+- **Git 協助代理** — 選擇在 Git 同步失敗 toast 上點選 **Ask Agent** 時的目標提供商（**Claude**、**Codex** 或 **Gemini (`agy`)**）。
+- **每日報告代理** — 選擇在 **筆記** 中產生每日 Markdown 摘要的提供商（**Claude**、**Codex** 或 **Gemini (`agy`)**）。
 
 ## 下一步
 
-- **[主題與字型](/agentmux/zh-TW/docs/themes-fonts/)** — 淺色、深色、跟隨系統；字級預設。
-- **[編輯器整合](/agentmux/zh-TW/docs/editor-integration/)** — 連接 VS Code、Cursor、code-server。
-- **[第一個工作階段](/agentmux/zh-TW/docs/first-session/)** — 重新熟悉儀表板版面。
+- **[完整設定指南](/agentmux/zh-TW/docs/settings-reference/)** — 所有 12 個設定分頁的完整參考。
+- **[支援的代理與 CLI 設定檔](/agentmux/zh-TW/docs/agents-cli-profiles/)** — 儲存依任務區分的代理旗標與預設 worktree。
+- **[主題與字型](/agentmux/zh-TW/docs/themes-fonts/)** — 外觀、字體大小與自訂行距。

@@ -1,7 +1,7 @@
 ---
 title: Avisos de permisos
 description: Cómo agentmux intercepta los diálogos "¿puedo ejecutar esto?" de Claude Code y te deja aprobar desde el panel, el teclado o el móvil.
-eyebrow: Claude Code
+eyebrow: Agentes IA y modos
 permalink: /es/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

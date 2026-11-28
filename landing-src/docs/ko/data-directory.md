@@ -1,151 +1,91 @@
 ---
 title: 데이터 디렉토리
-description: ~/.purplemux/ 안에 무엇이 있고, 무엇을 지워도 되며, 어떻게 백업하는지.
+description: ~/.purplemux/ 전체 구조 — 설정, 워크스페이스, CLI 프로필, 격리된 Git 워크트리, 에이전트 hook, 업로드, stats v4 캐시.
 eyebrow: 레퍼런스
 permalink: /ko/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux가 유지하는 모든 영구 상태 — 설정, 레이아웃, 세션 히스토리, 캐시 — 는 `~/.purplemux/` 한 곳에만 저장됩니다. `localStorage`, 시스템 키체인, 외부 서비스 모두 사용하지 않습니다.
+**agentmux**가 보관하는 모든 영구 상태 — 설정, 레이아웃, CLI 프로필, 격리된 Git 워크트리, 세션 히스토리, 캐시 — 는 **`~/.purplemux/`** 아래에 저장됩니다. 디렉토리 이름은 기존 `purplemux`에서 그대로 유지되어 별도 마이그레이션 없이 매끄럽게 업그레이드됩니다.
 
 ## 한눈에 보는 구조
 
-```
+```text
 ~/.purplemux/
-├── config.json              # 앱 설정 (인증, 테마, 로케일, …)
+├── config.json              # 앱 설정 (인증, 테마, 언어, 에이전트 옵션, 커스텀 CSS)
 ├── workspaces.json          # 워크스페이스 목록 + 사이드바 상태
 ├── workspaces/
 │   └── {wsId}/
-│       ├── layout.json           # pane/tab 트리
+│       ├── layout.json           # 재귀적 창/탭 트리 (worktree, profileId, agentState)
 │       ├── message-history.json  # 워크스페이스별 입력 히스토리
 │       └── claude-prompt.md      # --append-system-prompt-file 내용
-├── hooks.json               # Claude Code 훅 + statusline 설정 (자동 생성)
-├── status-hook.sh           # 훅 스크립트 (자동 생성, 0755)
-├── statusline.sh            # statusline 스크립트 (자동 생성, 0755)
-├── rate-limits.json         # 가장 최근 statusline JSON
-├── session-history.json     # 완료된 Claude 세션 로그 (워크스페이스 횡단)
-├── quick-prompts.json       # 커스텀 quick prompts + 비활성 빌트인
-├── sidebar-items.json       # 커스텀 사이드바 항목 + 비활성 빌트인
-├── vapid-keys.json          # Web Push VAPID 키페어 (자동 생성)
-├── push-subscriptions.json  # Web Push 구독 정보
+├── cli-profiles.json        # 커스텀 CLI 프로필 (설정 → CLI 프로필)
+├── worktrees/               # 탭별 관리형 격리 Git 워크트리
+│   └── {repo}-{hash}/
+│       └── {slug}-{id}/
+├── hooks.json               # Claude Code hook + statusline 설정 (자동 생성)
+├── status-hook.sh           # 에이전트 상태 hook → POST /api/status/hook (자동 생성, 0755)
+├── statusline.sh            # Claude statusline → POST /api/status/statusline (자동 생성, 0755)
+├── agy-hook.sh              # Gemini (agy) 상태 hook 스크립트 (자동 생성, 0755)
+├── rate-limits.json         # 최신 statusline JSON
+├── session-history.json     # 완료된 에이전트 세션 로그 (워크스페이스 통합)
+├── quick-prompts.json       # 커스텀 퀵 프롬프트 + 비활성화된 기본 항목
+├── sidebar-items.json       # 커스텀 사이드바 항목 + 비활성화된 기본 항목
+├── vapid-keys.json          # 웹 푸시 VAPID 키 쌍 (자동 생성)
+├── push-subscriptions.json  # 웹 푸시 엔드포인트 구독 정보
 ├── cli-token                # CLI 인증 토큰 (자동 생성)
 ├── port                     # 현재 서버 포트
-├── pmux.lock                # 단일 인스턴스 락 {pid, port, startedAt}
+├── pmux.lock                # 단일 인스턴스 잠금 {pid, port, startedAt}
 ├── logs/                    # pino-roll 로그 파일
-├── uploads/                 # 채팅 입력바로 첨부된 이미지
-└── stats/                   # Claude 사용량 통계 캐시
+├── uploads/                 # 채팅 입력 바로 첨부한 이미지 및 파일
+└── stats/                   # 멀티 프로바이더 /stats v4 캐시 및 AI 데일리 리포트
 ```
 
-비밀이 포함된 파일(설정, 토큰, 레이아웃, VAPID 키, 락)은 `0600` 모드로, `tmpFile → rename` 패턴으로 기록합니다.
+비밀 정보가 포함된 파일(config, 토큰, 레이아웃, VAPID 키, 잠금 파일)은 `0600` 권한으로 원자적(`tmpFile → rename`)으로 기록됩니다.
 
-## 최상위 파일
+## 주요 파일 및 디렉토리
 
-| 파일 | 저장 내용 | 삭제해도 되는가 |
+| 경로 | 저장 내용 | 삭제 가능 여부 |
 |---|---|---|
-| `config.json` | scrypt 해시 로그인 비밀번호, 세션 HMAC 시크릿, 테마, 로케일, 폰트 사이즈, 알림 토글, 에디터 URL, 네트워크 접근 정책, 커스텀 CSS | 가능 — 온보딩이 다시 진행됨 |
-| `workspaces.json` | 워크스페이스 인덱스, 사이드바 너비/접힘 상태, 활성 워크스페이스 ID | 가능 — 워크스페이스와 탭이 모두 사라짐 |
-| `hooks.json` | Claude Code `--settings` 매핑 (이벤트 → 스크립트) + `statusLine.command` | 가능 — 다음 시작 시 재생성 |
-| `status-hook.sh`, `statusline.sh` | `x-pmux-token` 헤더로 `/api/status/hook`·`/api/status/statusline`에 POST | 가능 — 다음 시작 시 재생성 |
-| `rate-limits.json` | 최신 Claude statusline JSON: `ts`, `model`, `five_hour`, `seven_day`, `context`, `cost` | 가능 — Claude 동작 시 다시 채워짐 |
-| `session-history.json` | 마지막 200개의 완료된 Claude 세션 (프롬프트, 결과, 시간, 도구, 파일) | 가능 — 히스토리 초기화 |
-| `quick-prompts.json`, `sidebar-items.json` | 빌트인 위에 얹는 `{ custom: […], disabledBuiltinIds: […], order: […] }` 오버레이 | 가능 — 기본값으로 복원 |
-| `vapid-keys.json` | 첫 실행 시 생성되는 Web Push VAPID 키페어 | 권장 안 함 — 함께 `push-subscriptions.json`도 지워야 함 (기존 구독 깨짐) |
-| `push-subscriptions.json` | 브라우저별 푸시 엔드포인트 | 가능 — 각 디바이스에서 다시 구독 필요 |
-| `cli-token` | `agentmux` CLI와 훅 스크립트가 사용하는 32바이트 hex 토큰 (`x-pmux-token` 헤더) | 가능 — 다음 시작 시 재생성. 이미 만들어진 훅 스크립트는 서버가 덮어쓸 때까지 옛 토큰 사용 |
-| `port` | 평문 현재 포트, 훅 스크립트와 CLI가 읽음 | 가능 — 다음 시작 시 재생성 |
-| `pmux.lock` | 단일 인스턴스 가드 `{ pid, port, startedAt }` | agentmux 프로세스가 살아있지 않을 때만 |
+| `config.json` | scrypt 해시된 비밀번호, HMAC 시크릿, 테마, 언어, 글꼴 크기, 줄 간격, 단축키 재정의, 에이전트 플래그/프로바이더, 에디터 URL, 네트워크 액세스, 커스텀 CSS | 가능 — 온보딩이 다시 실행됨 |
+| `workspaces.json` | 워크스페이스 인덱스, 사이드바 너비 / 접힘 상태, 활성 워크스페이스 ID | 가능 — 워크스페이스와 탭 초기화 |
+| `cli-profiles.json` | 커스텀 CLI 프로필 (`id`, `name`, `baseProvider`, `command`, `defaultPrompt`, `defaultWorktree`, `enabled`) | 가능 — 커스텀 프로필 초기화 |
+| `worktrees/` | 세션 실행 대화상자에서 생성된 관리형 격리 Git 워크트리 | `git worktree remove` 또는 워크트리 닫기 대화상자를 통해서만 삭제 권장 |
+| `hooks.json`, `status-hook.sh`, `statusline.sh`, `agy-hook.sh` | 자동 생성된 에이전트 hook 스크립트 및 Claude 설정 | 가능 — 다음 시작 시 재생성 |
+| `rate-limits.json` | 최신 Claude statusline JSON (`ts`, `model`, `five_hour`, `seven_day`, `context`, `cost`) | 가능 — Claude 실행 시 다시 채워짐 |
+| `session-history.json` | 워크스페이스 전반의 최근 완료된 에이전트 세션 200개 | 가능 — 히스토리 비우기 |
+| `quick-prompts.json`, `sidebar-items.json` | `{ custom: […], disabledBuiltinIds: […], order: […] }` 오버레이 | 가능 — 기본값 복원 |
+| `vapid-keys.json` / `push-subscriptions.json` | 웹 푸시 VAPID 키 및 브라우저 엔드포인트 | 푸시를 초기화하려면 두 파일을 함께 삭제 |
+| `cli-token` / `port` / `pmux.lock` | 32바이트 CLI 토큰 (`x-pmux-token`), 활성 포트, 단일 인스턴스 잠금 | `cli-token`/`port`는 재생성; `pmux.lock`은 실행 중인 프로세스가 없을 때만 삭제 |
 
-{% call callout('warning', '락 파일 주의사항') %}
-purplemux가 "already running"이라며 시작을 거부하지만 실제 프로세스가 없다면 `pmux.lock`이 stale 상태입니다. `rm ~/.purplemux/pmux.lock` 후 다시 시도하세요. 과거에 `sudo`로 실행한 적이 있다면 락 파일 소유자가 root일 수 있으니 `sudo rm`로 한 번 정리합니다.
+{% call callout('warning', '잠금 파일 주의사항') %}
+실행 중인 프로세스가 없는데도 agentmux가 "already running" 오류로 시작되지 않으면 오래된 `~/.purplemux/pmux.lock`을 삭제하고 다시 시도하세요.
 {% endcall %}
 
-## 워크스페이스별 디렉토리 (`workspaces/{wsId}/`)
+## `stats/` (`CACHE_VERSION = 4`)
 
-각 워크스페이스는 자동 생성된 ID를 이름으로 갖는 폴더 하나를 사용합니다.
+Claude (`~/.claude/projects/`), Codex (`~/.codex/sessions/`), Gemini (`agy`) 트랜스크립트에서 빌드되는 순수 로컬 캐시입니다:
 
-| 파일 | 내용 |
-|---|---|
-| `layout.json` | 재귀적 pane/tab 트리: leaf `pane`은 `tabs[]`, `split`은 `ratio`와 `children[]`. 각 탭은 tmux 세션 이름(`pt-{wsId}-{paneId}-{tabId}`), 캐시된 `cliState`, `claudeSessionId`, 마지막 resume 커맨드를 보관 |
-| `message-history.json` | 워크스페이스별 Claude 입력 히스토리. 최대 500건 |
-| `claude-prompt.md` | 해당 워크스페이스의 모든 Claude 탭에 전달되는 `--append-system-prompt-file` 내용. 워크스페이스 생성/이름변경/디렉토리 변경 시 재생성 |
+- `stats/cache.json` — 로컬 시간대 기준 중복 제거된 v4 일별 집계(`usageId` 중복 제거).
+- `stats/uptime-cache.json` — 활성 시간(분) 집계.
+- `stats/daily-reports/{YYYY-MM-DD}.json` — **노트**에서 생성된 AI 일일 브리핑.
 
-특정 워크스페이스의 레이아웃만 초기화하려면 다른 워크스페이스를 건드리지 않고 `workspaces/{wsId}/layout.json`만 삭제하면 됩니다 (기본 pane으로 복원).
+전체 재계산을 강제하려면 `stats/`를 언제든 삭제하면 됩니다.
 
-## `logs/`
+## `uploads/` & `logs/`
 
-pino-roll 출력. UTC 기준 하루에 한 파일, 크기 한도를 넘으면 숫자 접미사가 붙습니다.
+- **`uploads/{wsId}/{tabId}/`** — 첨부된 이미지/파일(`image/png`, `jpeg`, `gif`, `webp`, 최대 10 MB, 모드 `0600`). 24시간이 지난 파일은 시작 시 자동 정리되며, **설정 → 시스템 → 첨부된 이미지 → 지금 정리**로 언제든 삭제할 수 있습니다.
+- **`logs/`** — 일별 `pino-roll` 로그(7개 파일 보관). `LOG_LEVEL` / `LOG_LEVELS` 설정은 [포트 & 환경변수](/agentmux/ko/docs/ports-env-vars/)를 참고하세요.
 
-```
-logs/purplemux.2026-04-19.1.log
-```
-
-기본 레벨은 `info`. `LOG_LEVEL`로 전체를, `LOG_LEVELS`로 모듈별로 조정합니다 — 자세한 내용은 [포트 & 환경변수](/agentmux/ko/docs/ports-env-vars/) 참고.
-
-로그는 7일 분량까지 자동 로테이트됩니다. 언제든 지워도 괜찮습니다.
-
-## `uploads/`
-
-채팅 입력바에 첨부한 이미지(드래그/붙여넣기/클립 버튼):
-
-```
-uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
-```
-
-- 허용 MIME: `image/png`, `image/jpeg`, `image/gif`, `image/webp`
-- 최대 10 MB, 모드 `0600`
-- 서버 시작 시 자동 청소: 24시간 이상 된 파일은 삭제
-- 수동 청소: **설정 → 시스템 → 첨부 이미지 → 지금 정리**
-
-## `stats/`
-
-순수 캐시. `~/.claude/projects/**/*.jsonl`을 기반으로 계산하며, purplemux는 해당 디렉토리를 읽기만 합니다.
-
-| 파일 | 내용 |
-|---|---|
-| `cache.json` | 일별 집계: 메시지, 세션, 도구 호출, 시간대별 카운트, 모델별 토큰 사용량 |
-| `uptime-cache.json` | 일별 uptime/액티브 분 집계 |
-| `daily-reports/{YYYY-MM-DD}.json` | AI 생성 데일리 브리프 |
-
-폴더를 통째로 지우면 다음 통계 요청 시 재계산됩니다.
-
-## 리셋 매트릭스
-
-| 초기화 대상 | 삭제 |
-|---|---|
-| 로그인 비밀번호 (재온보딩) | `config.json` |
-| 모든 워크스페이스와 탭 | `workspaces.json` + `workspaces/` |
-| 한 워크스페이스의 레이아웃 | `workspaces/{wsId}/layout.json` |
-| 사용량 통계 | `stats/` |
-| 푸시 구독 | `push-subscriptions.json` |
-| "already running" 멈춤 | `pmux.lock` (프로세스가 없을 때만) |
-| 전체 (공장 초기화) | `~/.purplemux/` |
-
-`hooks.json`, `status-hook.sh`, `statusline.sh`, `port`, `cli-token`, `vapid-keys.json`은 모두 다음 시작 시 자동 재생성되므로 지워도 무해합니다.
-
-## 백업
-
-전체가 평문 JSON과 몇 개의 셸 스크립트입니다. 백업:
+## 백업 & 초기화
 
 ```bash
-tar czf purplemux-backup.tgz -C ~ .purplemux
+# 실행 중인 PID 잠금 파일을 제외한 전체 백업
+tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
-
-새 머신에서 복원하려면 untar 후 purplemux를 시작합니다. 훅 스크립트는 새 서버 포트로 재작성되고, 워크스페이스·히스토리·설정은 그대로 옮겨집니다.
-
-{% call callout('warning') %}
-`pmux.lock`은 복원하지 마세요 — 특정 PID에 묶여 있어서 시작을 막습니다. `--exclude pmux.lock`으로 제외하세요.
-{% endcall %}
-
-## 전체 삭제
-
-```bash
-rm -rf ~/.purplemux
-```
-
-먼저 purplemux가 실행 중이지 않은지 확인하세요. 다음 실행은 첫 실행 경험으로 다시 시작됩니다.
 
 ## 다음으로
 
-- **[포트 & 환경변수](/agentmux/ko/docs/ports-env-vars/)** — 이 디렉토리에 영향을 주는 모든 변수
-- **[아키텍처](/agentmux/ko/docs/architecture/)** — 파일들이 실행 중인 서버와 어떻게 연결되는지
-- **[문제 해결](/agentmux/ko/docs/troubleshooting/)** — 자주 마주치는 이슈와 해결법
+- **[포트 & 환경변수](/agentmux/ko/docs/ports-env-vars/)** — 포트, 바인딩, 로그를 제어하는 환경변수.
+- **[Git 워크트리 & 실행 대화상자](/agentmux/ko/docs/worktrees-launch/)** — `worktrees/`가 안전하게 관리되는 방식.
+- **[전체 설정 가이드](/agentmux/ko/docs/settings-reference/)** — `config.json`에 저장되는 모든 UI 옵션.

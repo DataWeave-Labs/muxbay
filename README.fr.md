@@ -5,6 +5,10 @@
 <h3>Exécutez Claude Code, Codex, Gemini (<code>agy</code>), Pi et vos CLI personnalisés côte à côte — persistants, diffusés en direct et accessibles depuis n'importe quel appareil.</h3>
 
 <p>
+  <a href="https://github.com/byackee/agentmux/actions/workflows/ci.yml"><img alt="Statut CI" src="https://img.shields.io/github/actions/workflow/status/byackee/agentmux/ci.yml?branch=main&style=flat-square&label=CI" /></a>
+  <a href="https://github.com/byackee/agentmux/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/byackee/agentmux?style=flat-square&color=7c3aed" /></a>
+  <a href="https://byackee.github.io/agentmux/fr/"><img alt="Site web" src="https://img.shields.io/badge/Site-byackee.github.io%2Fagentmux-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
+  <a href="https://github.com/byackee/agentmux/stargazers"><img alt="Étoiles GitHub" src="https://img.shields.io/github/stars/byackee/agentmux?style=flat-square&color=f59e0b" /></a>
   <img alt="Plateforme macOS | Linux" src="https://img.shields.io/badge/Plateforme-macOS%20%7C%20Linux-0f172a?style=flat-square&logo=apple&logoColor=white" />
   <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js-20%2B-3fb7a3?style=flat-square&logo=nodedotjs&logoColor=white" />
   <img alt="tmux -L purple" src="https://img.shields.io/badge/tmux--L-purple-1bb91f?style=flat-square&logo=tmux&logoColor=white" />
@@ -268,9 +272,11 @@ flowchart TB
 
 | Sujet | Guides |
 |---|---|
+| **Guide utilisateur (11 langues)** | [docs/README.md](docs/README.md) · [Documentation complète en ligne](https://byackee.github.io/agentmux/fr/docs/) — Copier-coller, glisser-déposer, modes Terminal/Chat, worktrees, profils CLI &amp; les 12 onglets des Paramètres |
 | **Notes de version** | [CHANGELOG.md](CHANGELOG.md) — Tout ce qui a été ajouté et amélioré depuis le fork de `purplemux` |
 | **Architecture centrale** | [Répertoire de données (`~/.purplemux/`)](docs/DATA-DIR.md) · [Backend tmux &amp; Orphelins](docs/TMUX.md) · [États de travail &amp; Hooks](docs/STATUS.md) |
 | **Exploitation &amp; Intégrations** | [Guide de déploiement (systemd &amp; LaunchAgent)](docs/DEPLOYMENT.md) · [Sessions Codex GPTWork partagées](docs/SHARED-CODEX.md) |
+| **Communauté &amp; Gouvernance** | [Contribuer](CONTRIBUTING.md) · [Politique de sécurité](SECURITY.md) · [Code de conduite](CODE_OF_CONDUCT.md) |
 
 ## 🛠️ Développement
 

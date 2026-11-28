@@ -1,50 +1,35 @@
 ---
 title: CLI reference
-description: Every subcommand and flag of the agentmux and pmux binaries.
+description: Every subcommand, panel type, and flag of the agentmux, purplemux, and pmux binaries.
 eyebrow: Reference
 permalink: /docs/cli-reference/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-`agentmux` ships with two ways to use the binary: as a server starter (`agentmux` / `agentmux start`) and as an HTTP API wrapper (`agentmux <subcommand>`) that talks to a running server. The short alias `pmux` is identical.
+**`agentmux`** ships with three equivalent binary names — `agentmux`, `purplemux`, and `pmux` (all routing through `bin/purplemux.js`) — used both to launch the server and to script tabs/browsers over the local HTTP API.
 
 ## Two roles, one binary
 
 | Form | What it does |
 |---|---|
-| `agentmux` | Start the server. Same as `agentmux start`. |
-| `agentmux <subcommand>` | Talk to a running server's CLI HTTP API. |
-| `pmux ...` | Alias for `agentmux ...`. |
-
-The dispatcher in `bin/purplemux.js` peels off the first argument: known subcommands route to `bin/cli.js`, anything else (or no argument) launches the server.
+| `agentmux` / `agentmux start` | Start the server on `:8022` |
+| `agentmux <subcommand>` | Talk to a running server's CLI HTTP API |
+| `purplemux ...` / `pmux ...` | Backward-compatible aliases for `agentmux ...` |
 
 ## Starting the server
 
 ```bash
-agentmux              # default
-agentmux start        # same thing, explicit
+agentmux              # default on 127.0.0.1:8022
+agentmux start        # explicit start
 PORT=9000 agentmux    # custom port
-HOST=all agentmux     # bind everywhere
+HOST=all agentmux     # bind all interfaces (0.0.0.0)
 ```
 
-See [Ports & env vars](/agentmux/docs/ports-env-vars/) for the full env surface.
-
-The server prints its bound URLs, mode, and auth status:
-
-```
-  ⚡ agentmux  v0.x.x
-  ➜  Available on:
-       http://127.0.0.1:8022
-       http://192.168.1.42:8022
-  ➜  Mode:   production
-  ➜  Auth:   configured
-```
-
-If `8022` is already in use the server warns and binds to a random free port instead.
+See [Ports & env vars](/agentmux/docs/ports-env-vars/) for all environment variables.
 
 ## Subcommands
 
-All subcommands require a running server. They read the port from `~/.purplemux/port` and the auth token from `~/.purplemux/cli-token`, both written automatically at server startup.
+Subcommands automatically read `~/.purplemux/port` and `~/.purplemux/cli-token`:
 
 | Command | Purpose |
 |---|---|
@@ -55,88 +40,54 @@ All subcommands require a running server. They read the port from `~/.purplemux/
 | `agentmux tab status -w WS TAB_ID` | Inspect a tab's status |
 | `agentmux tab result -w WS TAB_ID` | Capture the tab pane's current content |
 | `agentmux tab close -w WS TAB_ID` | Close a tab |
-| `agentmux tab browser ...` | Drive a `web-browser` tab (Electron only) |
-| `agentmux api-guide` | Print the full HTTP API reference |
+| `agentmux tab browser ...` | Drive a `web-browser` tab (macOS Electron only) |
+| `agentmux api-guide` | Print the full `/api/cli/*` HTTP API reference |
 | `agentmux help` | Show usage |
 
-Output is JSON unless noted. `--workspace` and `-w` are interchangeable.
-
-### `tab create` panel types
-
-The `-t` / `--type` flag picks the panel type. Valid values:
+### `tab create` panel types (`-t` / `--type`)
 
 | Value | Panel |
 |---|---|
-| `terminal` | Plain shell |
-| `claude-code` | Shell with `claude` already running |
-| `web-browser` | Embedded browser (Electron only) |
-| `diff` | Git diff panel |
-
-Without `-t`, you get a plain terminal.
+| `terminal` | Plain shell (default when `-t` is omitted) |
+| `claude-code` | Claude Code session |
+| `codex-cli` | OpenAI Codex CLI session |
+| `agy-cli` | Gemini (`agy`) CLI session |
+| `agent-sessions` | Unified recent sessions picker |
+| `web-browser` | Embedded browser (macOS Electron only) |
+| `diff` | Git diff & sync panel |
 
 ### `tab browser` subcommands
 
-These only work when the tab's panel type is `web-browser`, and only in the macOS Electron app — the bridge returns 503 otherwise.
+Available when a tab's type is `web-browser` inside the macOS Electron app:
 
 | Subcommand | What it returns |
 |---|---|
 | `agentmux tab browser url -w WS TAB_ID` | Current URL + page title |
-| `agentmux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | PNG. With `-o` saves to disk; without, returns base64. `--full` captures the full page. |
-| `agentmux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | Recent console entries (ring buffer, 500 entries) |
-| `agentmux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | Recent network entries; `--request ID` fetches one body |
-| `agentmux tab browser eval -w WS TAB_ID EXPR` | Evaluate a JS expression and serialize the result |
+| `agentmux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | PNG screenshot (`--full` captures full page) |
+| `agentmux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | Recent console entries |
+| `agentmux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | Recent network requests / bodies |
+| `agentmux tab browser eval -w WS TAB_ID EXPR` | Evaluate a JS expression in the page |
 
 ## Examples
 
 ```bash
-# Find your workspace
 agentmux workspaces
-
-# Create a Claude tab in workspace ws-MMKl07
 agentmux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
-
-# Send a prompt to it (TAB_ID comes from `tab list`)
-agentmux tab send -w ws-MMKl07 tb-abc "Refactor src/lib/auth.ts to remove the cookie path"
-
-# Watch its state
-agentmux tab status -w ws-MMKl07 tb-abc
-
-# Snapshot the pane
-agentmux tab result -w ws-MMKl07 tb-abc
-
-# Screenshot a web-browser tab full-page
-agentmux tab browser screenshot -w ws-MMKl07 tb-xyz -o page.png --full
+agentmux tab create -w ws-MMKl07 -t codex-cli -n "fix tests"
+agentmux tab create -w ws-MMKl07 -t agy-cli -n "gemini review"
+agentmux tab send -w ws-MMKl07 tb-abc "Run the unit test suite"
 ```
 
-## Authentication
+## Authentication (`x-pmux-token`)
 
-Every subcommand sends `x-pmux-token: $(cat ~/.purplemux/cli-token)` and is verified server-side via `timingSafeEqual`. The `~/.purplemux/cli-token` file is generated on first server start with `randomBytes(32)` and stored mode `0600`.
-
-If you need to drive the CLI from another shell or a script that can't see `~/.purplemux/`, set the env vars instead:
-
-| Variable | Default | Effect |
-|---|---|---|
-| `PMUX_PORT` | contents of `~/.purplemux/port` | Port the CLI talks to |
-| `PMUX_TOKEN` | contents of `~/.purplemux/cli-token` | Bearer token sent as `x-pmux-token` |
-
-```bash
-PMUX_PORT=8022 PMUX_TOKEN=$(cat ~/.purplemux/cli-token) agentmux workspaces
-```
+Every CLI request sends `x-pmux-token: $(cat ~/.purplemux/cli-token)` verified via `timingSafeEqual`. Override with `PMUX_PORT` and `PMUX_TOKEN` if calling from a script without access to `~`.
 
 {% call callout('warning') %}
-The CLI token grants full server access. Treat it like a password. Don't paste it into chat, commit it, or expose it as a build env var. Rotate by deleting `~/.purplemux/cli-token` and restarting the server.
+The CLI token grants full control over your running server. Never commit or share it. Rotate by deleting `~/.purplemux/cli-token` and restarting.
 {% endcall %}
-
-## update-notifier
-
-`agentmux` checks npm for a newer version on every launch (via `update-notifier`) and prints a banner if one exists. Disable with `NO_UPDATE_NOTIFIER=1` or any of the [standard `update-notifier` opt-outs](https://github.com/yeoman/update-notifier#user-settings).
-
-## Full HTTP API
-
-`agentmux api-guide` prints the complete HTTP API reference for every `/api/cli/*` endpoint, including request bodies and response shapes — useful when you want to drive agentmux directly from `curl` or another runtime.
 
 ## What's next
 
-- **[Ports & env vars](/agentmux/docs/ports-env-vars/)** — `PMUX_PORT` / `PMUX_TOKEN` in the broader env surface.
-- **[Architecture](/agentmux/docs/architecture/)** — what the CLI is actually talking to.
-- **[Troubleshooting](/agentmux/docs/troubleshooting/)** — when the CLI says "is the server running?".
+- **[Ports & env vars](/agentmux/docs/ports-env-vars/)** — `PMUX_PORT`, `PMUX_TOKEN`, `LOG_LEVEL`, and `HOST`.
+- **[Tmux & orphan sessions](/agentmux/docs/orphan-tmux-sessions/)** — inspect `tmux -L purple` directly.
+- **[Architecture](/agentmux/docs/architecture/)** — how CLI calls reach `tmux` and `node-pty`.

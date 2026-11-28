@@ -1,66 +1,58 @@
 ---
 title: Git 工作流面板
-description: 與終端機並排的 diff 檢視器、歷史瀏覽器與同步控制 — 出問題時可一鍵把問題交給 Claude。
+description: 並排或行內差異檢視器、提交歷史、fetch/pull/push 同步、一鍵 Ask Agent 復原與隔離的 Git worktree。
 eyebrow: 工作區與終端機
 permalink: /zh-TW/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Git 面板是一種分頁類型，就像終端機一樣。把它放在 Claude 工作階段旁邊，你就能讀取變更、瀏覽歷史並推送，全程不必離開儀表板。當 git 自己出狀況時，「詢問 Claude」會把問題一鍵交給某個工作階段處理。
+Git 面板是與你的終端機與代理工作階段並列的一等分頁類型。檢視工作目錄變更、瀏覽提交歷史、與遠端同步，並在發生同步錯誤時一鍵將問題交給偏好的 AI 代理處理。
 
 ## 開啟面板
 
-新增分頁並選擇 **Diff** 作為面板類型，或在現有分頁的面板類型選單切換到它。面板會綁定到與其同層級 shell 相同的工作目錄 — 如果分頁位於 `~/code/api`，diff 面板就會讀取那個 repo。
+新增分頁並選擇 **Diff**，或在目前作用中的分頁上切換：
 
 | 動作 | macOS | Linux / Windows |
 |---|---|---|
-| 把目前分頁切換到 Diff 模式 | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
+| 切換 Git Diff 面板 | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-如果該目錄不是 git repo，面板會明說，且不會擋路。
+面板會自動繫結到目前分頁的工作目錄（即使該分頁執行於隔離的 Git worktree 中也一樣）。
 
-## Diff 檢視器
+## 差異檢視器
 
-Changes 分頁會以檔案為單位顯示工作目錄的變更。
+- **並排或行內** — 在面板標頭切換分割（split）或統一（unified）差異檢視。
+- **語法高亮** — 自動偵測各種原始碼語言。
+- **行內 hunk 展開** — 點選 hunk 旁的 context lines 即可顯示周圍程式碼。
+- **檔案清單** — 在已修改的檔案之間快速跳轉。
 
-- **並排或行內** — 在面板標頭切換。並排視圖類似 GitHub 的 split view；行內視圖則類似 GitHub 的 unified view。
-- **語法高亮** — 你的編輯器會高亮的語言，這裡都會偵測到。
-- **行內 hunk 展開** — 點選 hunk 旁的 context lines 即可展開周圍程式碼，無須離開面板。
-- **檔案清單** — 在面板側邊欄裡瀏覽變更檔案。
-
-當面板可見時，每 10 秒會重新整理；在其他工具中存檔時則會立即更新。
+面板可見時每 10 秒自動重新整理變更，在外部工具存檔後也會立即更新。
 
 ## 提交歷史
 
-切換到 **History** 分頁可看到目前分支的分頁式 commit log。每筆條目顯示 hash、標題、作者與時間；點選即可看到該 commit 帶來的 diff。當你想想起某個檔案為何長這樣，又不想跳回終端機跑 `git log` 時非常實用。
+切換至 **History** 分頁可瀏覽目前分支的分頁式提交紀錄（hash、標題、作者、時間戳記），點選任一提交即可檢視其差異。
 
-## 同步面板
+## 同步控制
 
-標頭列顯示目前分支、上游與 ahead/behind 計數，提供三種動作：
+標頭列會顯示目前分支、上游追蹤分支以及領先/落後計數，並提供三個動作：
 
-- **Fetch** — 在背景每 3 分鐘對上游執行 `git fetch`，亦可手動觸發。
-- **Pull** — 條件允許時做 fast-forward。
-- **Push** — 推送到設定的上游。
-
-同步刻意設計得很狹窄。需要做決定的情況都會被拒絕 — 分支已分歧、工作目錄髒、缺少上游 — 並告訴你原因。
+- **Fetch** — 每 3 分鐘在背景自動執行一次，亦可手動觸發。
+- **Pull** — 在安全時執行 fast-forward 拉取。
+- **Push** — 將提交推送到設定好的上游。
 
 {% call callout('warning', '同步無法進行時') %}
-面板會清楚回報的常見失敗：
-
-- **沒有 upstream** — 還沒執行 `git push -u`。
-- **驗證問題** — 憑證遺失或被拒。
-- **分歧** — 本地與遠端各有獨立 commit；需先 rebase 或 merge。
-- **本地有變更** — 未提交的工作會擋住 pull。
-- **被拒絕** — push 因 non-fast-forward 被拒。
+同步會刻意拒絕不安全的動作 — **沒有上游**、**驗證失敗**、**分支分歧**、**本地有未提交變更** 或 **因非 fast-forward 被拒** — 並清楚說明原因。
 {% endcall %}
 
-## 詢問 Claude
+## 一鍵 Ask Agent
 
-當同步失敗時，錯誤的 toast 會提供 **詢問 Claude** 按鈕。點下去會把失敗的脈絡 — 錯誤類型、相關的 `git` 輸出、目前分支狀態 — 當作 prompt 送進同一工作區的 Claude 分頁。Claude 會接著走完恢復流程：rebase、解決衝突、設定 upstream，無論錯誤是什麼。
+當發生同步錯誤時，錯誤 toast 會提供 **Ask Agent** 按鈕。點選後會將精確的錯誤脈絡、`git` 輸出與分支狀態轉送至作用中的代理工作階段（可在 **設定 → 代理 → Git 協助代理** 中於 **Claude**、**Codex** 與 **Gemini (`agy`)** 之間指定）。
 
-這就是這個面板的核心賭注：常見情境靠工具，長尾交給 LLM。你不必切換脈絡；prompt 會直接出現在你本來就要用的工作階段裡。
+## 隔離的 Git Worktree
+
+需要在同一個儲存庫上並行處理多項任務而不互相衝突？使用 **啟動工作階段…** 在 `~/.purplemux/worktrees/` 下為每個分頁建立專屬的 **Git worktree**，並附帶分支建議與關閉分頁時的髒狀態檢查清理。詳見 [Git Worktree 與啟動對話框](/agentmux/zh-TW/docs/worktrees-launch/)。
 
 ## 下一步
 
-- **[分頁與窗格](/agentmux/zh-TW/docs/tabs-panes/)** — 把 diff 面板分割在 Claude 工作階段旁邊。
-- **[第一個工作階段](/agentmux/zh-TW/docs/first-session/)** — Claude 權限提示如何在儀表板上呈現。
-- **[網頁瀏覽器面板](/agentmux/zh-TW/docs/web-browser-panel/)** — 另一個值得與終端機並排執行的面板類型。
+- **[Git Worktree 與啟動對話框](/agentmux/zh-TW/docs/worktrees-launch/)** — 逐分頁隔離的並行分支。
+- **[分頁、窗格與拖放](/agentmux/zh-TW/docs/tabs-panes/)** — 將 Diff 面板與代理並排擺放。
+- **[完整設定指南](/agentmux/zh-TW/docs/settings-reference/)** — 設定你的 Git 協助代理提供商。

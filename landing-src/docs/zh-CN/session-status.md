@@ -1,7 +1,7 @@
 ---
 title: 会话状态
 description: agentmux 如何把 Claude Code 的活动转换成四态徽章 — 以及为什么它几乎是即时更新。
-eyebrow: Claude Code
+eyebrow: AI 智能体与模式
 permalink: /zh-CN/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

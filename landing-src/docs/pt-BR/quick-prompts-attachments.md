@@ -1,7 +1,7 @@
 ---
 title: Quick prompts e anexos
 description: Uma biblioteca de prompts salvos, drag-and-drop de imagens, anexos de arquivo e um histórico reutilizável de mensagens — tudo a partir da barra de input no final da timeline.
-eyebrow: Claude Code
+eyebrow: Agentes IA e Modos
 permalink: /pt-BR/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

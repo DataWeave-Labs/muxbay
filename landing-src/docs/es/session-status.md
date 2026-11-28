@@ -1,7 +1,7 @@
 ---
 title: Estado de la sesión
 description: Cómo agentmux convierte la actividad de Claude Code en una insignia de cuatro estados — y por qué se actualiza casi al instante.
-eyebrow: Claude Code
+eyebrow: Agentes IA y modos
 permalink: /es/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

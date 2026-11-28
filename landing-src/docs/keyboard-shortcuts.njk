@@ -1,17 +1,17 @@
 ---
 layout: layouts/doc.njk
 title: Keyboard shortcuts
-description: Every binding, auto-generated from src/lib/keyboard-shortcuts.ts.
+description: Every keyboard shortcut, terminal copy/paste gesture, and context menu trigger, auto-synced from src/lib/keyboard-shortcuts.ts.
 eyebrow: Reference
 permalink: /docs/keyboard-shortcuts/index.html
 ---
-<p>These bindings come straight from <code>src/lib/keyboard-shortcuts.ts</code>. The page is rebuilt on every deploy, so it's always in sync with the app.</p>
+<p>The action bindings below come straight from <code>src/lib/keyboard-shortcuts.ts</code> and stay synchronized with the app on every build.</p>
 
 <p>On macOS the modifiers show as <kbd>⌘</kbd> (Cmd), <kbd>⌃</kbd> (Ctrl), <kbd>⌥</kbd> (Option), <kbd>⇧</kbd> (Shift). On Linux / Windows the same actions use <kbd>Ctrl</kbd> / <kbd>Alt</kbd> / <kbd>Shift</kbd>.</p>
 
 <div class="callout callout--tip">
   <div class="callout-title">Customize</div>
-  <div class="callout-body">Open <strong>Settings → Shortcuts</strong> to rebind any editable action. Disabled bindings show <code>editable: false</code> in the source and are reserved for the number-row shortcuts.</div>
+  <div class="callout-body">Open <strong>Settings → General → Keyboard Shortcuts</strong> to rebind any editable action. Number-row bindings (<code>editable: false</code>) are fixed for quick workspace and tab switching.</div>
 </div>
 
 {%- for group in shortcuts %}
@@ -35,3 +35,46 @@ permalink: /docs/keyboard-shortcuts/index.html
   </tbody>
 </table>
 {%- endfor %}
+
+<h2 id="terminal-clipboard">Terminal copy, paste &amp; context menus</h2>
+<table class="shortcut-table">
+  <thead>
+    <tr>
+      <th>Action</th>
+      <th>macOS</th>
+      <th>Linux / Windows</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Copy terminal selection (or send SIGINT when empty)</td>
+      <td><kbd>⌘C</kbd></td>
+      <td><kbd>Ctrl+Shift+C</kbd></td>
+    </tr>
+    <tr>
+      <td>Paste into terminal (or open Paste dialog on HTTP)</td>
+      <td><kbd>⌘V</kbd></td>
+      <td><kbd>Ctrl+Shift+V</kbd></td>
+    </tr>
+    <tr>
+      <td>Open custom terminal context menu</td>
+      <td><kbd>Right-Click</kbd></td>
+      <td><kbd>Right-Click</kbd></td>
+    </tr>
+    <tr>
+      <td>Open native browser context menu</td>
+      <td><kbd>Shift+Right-Click</kbd></td>
+      <td><kbd>Shift+Right-Click</kbd></td>
+    </tr>
+    <tr>
+      <td>Submit inside Paste dialog / Launch Session dialog</td>
+      <td><kbd>⌘Enter</kbd></td>
+      <td><kbd>Ctrl+Enter</kbd></td>
+    </tr>
+    <tr>
+      <td>Insert newline in Chat input</td>
+      <td><kbd>⇧Enter</kbd></td>
+      <td><kbd>Shift+Enter</kbd></td>
+    </tr>
+  </tbody>
+</table>

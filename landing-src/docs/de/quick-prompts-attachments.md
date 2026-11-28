@@ -1,7 +1,7 @@
 ---
 title: Quick-Prompts & Anhänge
 description: Eine gespeicherte Prompt-Bibliothek, Drag-Drop-Bilder, Datei-Anhänge und eine wiederverwendbare Nachrichten-History — alles in der Eingabeleiste unter der Timeline.
-eyebrow: Claude Code
+eyebrow: KI-Agenten & Modi
 permalink: /de/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

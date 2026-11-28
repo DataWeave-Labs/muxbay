@@ -1,72 +1,59 @@
 ---
-title: Barre latérale & options Claude
-description: Réordonnez et masquez les raccourcis de la barre latérale, gérez la bibliothèque de prompts rapides, et basculez les flags de la CLI Claude.
+title: Barre latérale & options d'agents
+description: Réordonnez les raccourcis de la barre latérale, gérez les prompts rapides et configurez les options globales dans Paramètres → Agent.
 eyebrow: Personnalisation
 permalink: /fr/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-La barre latérale et la barre de saisie sont composées de petites listes que vous pouvez remodeler — liens raccourcis en bas de la barre latérale, boutons de prompt au-dessus de la saisie. L'onglet Claude dans Paramètres contient les bascules au niveau CLI pour les sessions que vous lancez depuis le tableau de bord.
+Personnalisez par glisser-déposer la barre de raccourcis en bas de la **barre latérale** ainsi que les **prompts rapides** au-dessus du champ de saisie, et réglez les options globales des agents IA dans **Paramètres (<kbd>⌘,</kbd>) → Agent**.
 
 ## Éléments de la barre latérale
 
-Paramètres (<kbd>⌘,</kbd>) → onglet **Barre latérale**. La liste contrôle la rangée de raccourcis qui vit en bas de la barre latérale — liens vers des dashboards, outils internes, n'importe quoi adressable par URL.
+Ouvrez **Paramètres → Éléments de barre latérale** :
 
-Chaque ligne a une poignée de glisser, un nom, une URL et un interrupteur. Vous pouvez :
-
-- **Glisser** la poignée pour réordonner. Les éléments intégrés et personnalisés bougent librement.
-- **Basculer** l'interrupteur pour masquer un élément sans le supprimer.
-- **Modifier** les éléments personnalisés (icône crayon) — changer nom, icône ou URL.
-- **Supprimer** les éléments personnalisés (icône poubelle).
-- **Réinitialiser aux défauts** — restaure les éléments intégrés, supprime tous les personnalisés, efface l'ordre.
-
-### Ajouter un élément personnalisé
-
-Cliquez **Ajouter un élément** en bas. Vous obtiendrez un petit formulaire :
-
-- **Nom** — apparaît comme tooltip et label.
-- **Icône** — choisie dans une galerie cherchable lucide-react.
-- **URL** — n'importe quoi en `http(s)://...` marche. Grafana interne, dashboards Vercel, un outil d'admin interne.
-
-Cliquez Enregistrer et la ligne apparaît en bas de la liste. Glissez-la où vous voulez.
-
-{% call callout('note', 'Les intégrés peuvent être masqués, pas supprimés') %}
-Les éléments intégrés (ceux que agentmux livre) n'ont qu'un interrupteur et une poignée — pas d'édition ni de suppression. Ils sont toujours là au cas où vous changiez d'avis. Les éléments personnalisés ont le kit complet.
-{% endcall %}
+- **Glisser** la poignée pour réordonner les liens intégrés et personnalisés.
+- **Basculer** l'interrupteur pour masquer un raccourci sans le supprimer.
+- **Ajouter un élément** — choisissez un **Nom**, une **Icône** dans la galerie `lucide-react` et n'importe quelle **URL** `http(s)://`.
+- **Modifier / Supprimer** vos liens personnalisés, ou **Réinitialiser par défaut**.
 
 ## Prompts rapides
 
-Paramètres → onglet **Prompts rapides**. Ce sont les boutons qui s'asseyent au-dessus du champ de saisie Claude — clic unique pour envoyer un message pré-écrit.
+Ouvrez **Paramètres → Prompts rapides** pour gérer les boutons affichés au-dessus du champ de saisie Chat/Timeline :
 
-Même schéma que les éléments de barre latérale :
+- Les entrées intégrées (**Commit** `/commit-commands:commit`, **Simplify** `/simplify`) peuvent être masquées ou réordonnées.
+- Cliquez sur **Ajouter un prompt** pour enregistrer des prompts multi-lignes ou des commandes slash, et réordonnez-les par glisser-déposer.
 
-- Glisser pour réordonner.
-- Basculer pour masquer.
-- Modifier / supprimer les prompts personnalisés.
-- Réinitialiser aux défauts.
+## Options d'agents (**Paramètres → Agent**)
 
-Ajouter un prompt demande un **nom** (le label du bouton) et le **prompt** lui-même (texte multi-lignes). Utilisez-les pour ce que vous tapez souvent : « Lance la suite de tests », « Résume le dernier commit », « Review le diff courant ».
+Ces réglages s'appliquent aux nouvelles sessions d'agents et aux assistants IA :
 
-## Options de la CLI Claude
+### Ignorer les vérifications de permission
 
-Paramètres → onglet **Claude**. Ces flags affectent *comment agentmux lance la CLI Claude* dans les nouveaux onglets — ils ne changent pas le comportement d'une session déjà lancée.
+Lorsqu'il est activé, agentmux passe automatiquement l'option non interactive adaptée à chaque fournisseur :
 
-### Skip Permission Checks
+| Agent | Option transmise |
+|---|---|
+| **Claude Code** | `--dangerously-skip-permissions` |
+| **Codex** | `--yolo` |
+| **Gemini (`agy`)** | `--dangerously-skip-permissions` |
 
-Ajoute `--dangerously-skip-permissions` à la commande `claude`. Claude exécutera les outils et modifiera les fichiers sans demander d'approbation à chaque fois.
+{% call callout('warning', 'Dépôts de confiance uniquement') %}
+Activer **Ignorer les vérifications de permission** autorise les agents à exécuter des outils et modifier des fichiers sans demande de confirmation. N'activez cette option que sur des dépôts de confiance ou dans des worktrees Git isolés.
+{% endcall %}
 
-C'est le même flag que la CLI officielle expose — agentmux n'allège aucune sécurité par-dessus. Lisez la [documentation d'Anthropic](https://docs.anthropic.com/en/docs/claude-code/cli-reference) avant de l'activer. À traiter comme opt-in pour des espaces de travail de confiance uniquement.
+### Afficher le terminal avec l'agent
 
-### Show Terminal with Claude
+- **Activé (par défaut)** — ouvre les nouveaux onglets d'agent avec le **Chat/Timeline** et le **Terminal brut** côte à côte.
+- **Désactivé** — replie le terminal par défaut pour que le Chat/Timeline occupe tout le volet (bascule vers Terminal possible à tout moment via <kbd>⌘⇧T</kbd> / <kbd>Ctrl+Shift+T</kbd>).
 
-Quand **on** (par défaut) : un onglet Claude affiche la vue de session en direct *et* le volet terminal sous-jacent côte à côte, donc vous pouvez plonger dans le shell quand vous voulez.
+### Agent d'aide Git & Agent de rapport quotidien
 
-Quand **off** : les nouveaux onglets Claude s'ouvrent avec le terminal replié. La vue de session remplit tout le volet. Vous pouvez toujours étendre le terminal manuellement par onglet ; ceci ne change que le défaut pour les onglets nouvellement créés.
-
-Utilisez le réglage off si vous pilotez surtout Claude via la timeline et voulez un défaut plus propre.
+- **Agent d'aide Git** — choisissez **Claude**, **Codex** ou **Gemini (`agy`)** comme destinataire du bouton **Ask Agent** lors d'une erreur de synchronisation Git.
+- **Agent de rapport quotidien** — choisissez **Claude**, **Codex** ou **Gemini (`agy`)** pour générer vos synthèses quotidiennes dans **Notes**.
 
 ## Pour aller plus loin
 
-- **[Thèmes & polices](/agentmux/fr/docs/themes-fonts/)** — clair, sombre, système ; préréglages de taille de police.
-- **[Intégration éditeur](/agentmux/fr/docs/editor-integration/)** — câbler VS Code, Cursor, code-server.
-- **[Première session](/agentmux/fr/docs/first-session/)** — rappel sur la mise en page du tableau de bord.
+- **[Guide complet des paramètres](/agentmux/fr/docs/settings-reference/)** — référence complète des 12 onglets des Paramètres.
+- **[Agents supportés & profils CLI](/agentmux/fr/docs/agents-cli-profiles/)** — sauvegarder des options et worktrees par défaut par tâche.
+- **[Thèmes & polices](/agentmux/fr/docs/themes-fonts/)** — apparence, taille du texte et interligne personnalisé.

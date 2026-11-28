@@ -1,7 +1,7 @@
 ---
 title: Permission prompts
 description: How agentmux intercepts Claude Code's "may I run this?" dialogs and lets you approve from the dashboard, the keyboard, or your phone.
-eyebrow: Claude Code
+eyebrow: AI Agents & Modes
 permalink: /docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

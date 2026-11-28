@@ -1,16 +1,16 @@
 ---
-title: Abas e painéis
-description: Como funcionam as abas dentro de um workspace, como dividir painéis e os atalhos para mover o foco entre eles.
+title: Abas, painéis e arrastar
+description: Como abas e painéis divididos funcionam dentro de um workspace, todos os templates de painel, menus de contexto de aba e todas as interações de arrastar e soltar.
 eyebrow: Workspaces e Terminal
 permalink: /pt-BR/docs/tabs-panes/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Um workspace é dividido em **painéis**, e cada painel guarda uma pilha de **abas**. As divisões dão visualizações paralelas; as abas permitem que um único painel hospede vários shells sem roubar espaço da tela.
+Um workspace é dividido em **painéis**, e cada painel contém uma pilha de **abas**. Divisões oferecem visualizações paralelas; abas permitem que um único painel hospede vários shells, agentes de IA, diffs e pré-visualizações de navegador sem roubar espaço na tela.
 
-## Abas
+## Abas e templates de painel
 
-Toda aba é um shell de verdade conectado a uma sessão tmux. O título da aba vem do processo em primeiro plano — digite `vim` e a aba renomeia sozinha; saia e ela volta a mostrar o nome do diretório.
+Cada aba de shell é anexada a uma sessão `tmux -L purple` isolada. O título da aba atualiza conforme o processo em primeiro plano (ou mantém seu nome personalizado / nome da branch em abas de worktree).
 
 | Ação | macOS | Linux / Windows |
 |---|---|---|
@@ -20,26 +20,50 @@ Toda aba é um shell de verdade conectado a uma sessão tmux. O título da aba v
 | Próxima aba | <kbd>⌘⇧]</kbd> | <kbd>Ctrl+Shift+]</kbd> |
 | Ir para aba 1–9 | <kbd>⌃1</kbd> – <kbd>⌃9</kbd> | <kbd>Alt+1</kbd> – <kbd>Alt+9</kbd> |
 
-Arraste uma aba na barra de abas para reordenar. O botão **+** ao final da barra abre o mesmo seletor de templates que <kbd>⌘T</kbd>.
+Clique em **+** no final da barra de abas (ou pressione <kbd>⌘T</kbd> / <kbd>Ctrl+T</kbd>) para iniciar:
 
-{% call callout('tip', 'Templates além do Terminal') %}
-O menu de nova aba permite escolher **Terminal**, **Claude**, **Diff** ou **Navegador web** como tipo de painel. Todos são abas — você pode misturá-los no mesmo painel e alternar com os atalhos acima.
-{% endcall %}
+- **Terminal** — shell simples
+- **Claude**, **Codex**, **Gemini (`agy`)**, **Pi / Oh My Pi (`omp`)** — sessões de agentes IA com timeline ao vivo + visualizações de terminal
+- **Perfis CLI** — qualquer preset personalizado salvo em **Configurações → Perfis CLI**
+- **Iniciar Sessão…** — lançador completo com Prompt Inicial opcional e worktree Git isolado
+- **Diff** — alterações Git, histórico de commits e controles de sincronização
+- **Navegador web** — pré-visualização embutida de navegador (app Electron macOS)
+
+## Interações de arrastar e soltar
+
+O **agentmux** suporta arrastar e soltar em quatro superfícies:
+
+1. **Reordenar abas em um painel** — arraste qualquer aba horizontalmente pela barra de abas.
+2. **Mover uma aba ao vivo para outro workspace** — arraste qualquer aba diretamente sobre outro workspace na barra lateral. O agentmux chama `tmux rename-session` e migra o estado do `StatusManager` para que o shell ou agente IA em execução permaneça ativo sem interrupção.
+3. **Redimensionar painéis divididos** — arraste a divisória entre quaisquer dois painéis.
+4. **Organizar workspaces e configurações** — arraste workspaces para grupos na barra lateral, arraste imagens/arquivos para a barra de input do Chat/Timeline para anexar e arraste alças em **Configurações → Quick Prompts** ou **Itens da Barra Lateral** para reordenar.
+
+## Menu de contexto de clique direito na aba
+
+Clicar com o botão direito em uma aba dá acesso rápido a:
+
+| Ação | Descrição |
+|---|---|
+| **Renomear** | Edita inline o rótulo da aba |
+| **Copiar saída do terminal…** | Abre a gaveta rolável de captura para o painel tmux da aba |
+| **Copiar caminho do worktree** | Copia o caminho isolado `~/.purplemux/worktrees/...` (apenas abas de worktree) |
+| **Mover para workspace** | Submenu para mover a aba ao vivo para qualquer outro workspace sem reiniciar |
+| **Fechar** / **Fechar outras abas** | Fecha a aba (verificando arquivos sujos em abas de worktree) ou fecha abas irmãs |
 
 ## Dividindo painéis
 
-As abas compartilham o mesmo espaço de tela. Para ver duas coisas ao mesmo tempo, divida o painel.
+Abas compartilham espaço na tela. Para ver duas coisas ao mesmo tempo, divida o painel.
 
 | Ação | macOS | Linux / Windows |
 |---|---|---|
 | Dividir à direita | <kbd>⌘D</kbd> | <kbd>Ctrl+D</kbd> |
-| Dividir para baixo | <kbd>⌘⇧D</kbd> | <kbd>Ctrl+Shift+D</kbd> |
+| Dividir abaixo | <kbd>⌘⇧D</kbd> | <kbd>Ctrl+Shift+D</kbd> |
 
-Uma nova divisão herda o diretório padrão do workspace e começa com uma aba de terminal vazia. Cada painel tem sua própria barra de abas, então o painel da direita pode hospedar o visualizador de diff enquanto o da esquerda roda `claude`.
+Uma nova divisão herda o diretório raiz principal do workspace e começa com uma aba de terminal vazia. Cada painel tem sua própria barra de abas, então um painel à direita pode hospedar o visualizador de diff enquanto o painel à esquerda roda um agente IA.
 
-## Mova o foco entre painéis
+## Mover o foco entre painéis
 
-Use os atalhos direcionais — eles percorrem a árvore de divisões, então <kbd>⌘⌥→</kbd> a partir de um painel profundamente aninhado ainda cai no painel visualmente adjacente.
+Use os atalhos direcionais — eles percorrem a árvore de divisões, de modo que <kbd>⌘⌥→</kbd> a partir de um painel profundamente aninhado ainda cai no painel visualmente adjacente.
 
 | Ação | macOS | Linux / Windows |
 |---|---|---|
@@ -48,9 +72,9 @@ Use os atalhos direcionais — eles percorrem a árvore de divisões, então <kb
 | Foco acima | <kbd>⌘⌥↑</kbd> | <kbd>Ctrl+Alt+↑</kbd> |
 | Foco abaixo | <kbd>⌘⌥↓</kbd> | <kbd>Ctrl+Alt+↓</kbd> |
 
-## Redimensionar e equalizar
+## Redimensionar e igualar
 
-Arraste o divisor entre painéis para controle fino, ou use o teclado.
+Arraste a divisória entre painéis para ajuste fino ou use o teclado.
 
 | Ação | macOS | Linux / Windows |
 |---|---|---|
@@ -58,26 +82,18 @@ Arraste o divisor entre painéis para controle fino, ou use o teclado.
 | Redimensionar à direita | <kbd>⌘⌃⇧→</kbd> | <kbd>Ctrl+Alt+Shift+→</kbd> |
 | Redimensionar acima | <kbd>⌘⌃⇧↑</kbd> | <kbd>Ctrl+Alt+Shift+↑</kbd> |
 | Redimensionar abaixo | <kbd>⌘⌃⇧↓</kbd> | <kbd>Ctrl+Alt+Shift+↓</kbd> |
-| Equalizar divisões | <kbd>⌘⌥=</kbd> | <kbd>Ctrl+Alt+=</kbd> |
-
-Equalizar é o jeito mais rápido de resetar um layout que tomou proporções extremas e ficou inutilizável.
+| Igualar divisões | <kbd>⌘⌥=</kbd> | <kbd>Ctrl+Alt+=</kbd> |
 
 ## Limpar a tela
-
-<kbd>⌘K</kbd> limpa o terminal do painel atual, do mesmo jeito que a maioria dos terminais nativos. O processo do shell continua rodando; só o buffer visível é apagado.
 
 | Ação | macOS | Linux / Windows |
 |---|---|---|
 | Limpar tela | <kbd>⌘K</kbd> | <kbd>Ctrl+K</kbd> |
 
-## Abas sobrevivem a tudo
-
-Fechar uma aba mata a sua sessão tmux. Fechar o *navegador*, atualizar a página ou perder a rede não — toda aba continua rodando no servidor. Volte e os mesmos painéis, divisões e abas ressurgem.
-
-Para a história de recuperação após reboots do servidor, veja [Salvar e restaurar layouts](/agentmux/pt-BR/docs/save-restore/).
+Apenas o buffer visível de scrollback é limpo; o shell subjacente continua rodando.
 
 ## Próximos passos
 
-- **[Salvar e restaurar layouts](/agentmux/pt-BR/docs/save-restore/)** — como esse layout fica preservado.
-- **[Atalhos de teclado](/agentmux/pt-BR/docs/keyboard-shortcuts/)** — todos os atalhos em uma tabela.
-- **[Painel de Git workflow](/agentmux/pt-BR/docs/git-workflow/)** — um tipo de aba útil para colocar em uma divisão.
+- **[Copiar, colar e menus de contexto](/agentmux/pt-BR/docs/clipboard-context-menus/)** — seleção no terminal, fallback HTTP da área de transferência, OSC 52 e Colar e Enviar.
+- **[Worktrees Git e diálogo de início](/agentmux/pt-BR/docs/worktrees-launch/)** — execute agentes paralelos em branches isoladas.
+- **[tmux e sessões órfãs](/agentmux/pt-BR/docs/orphan-tmux-sessions/)** — anexe ou limpe sessões não anexadas.

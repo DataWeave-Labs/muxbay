@@ -1,7 +1,7 @@
 ---
 title: 세션 상태
 description: purplemux가 Claude Code의 활동을 어떻게 4가지 상태로 변환하는지, 그리고 어떻게 거의 실시간으로 동기화되는지.
-eyebrow: Claude Code
+eyebrow: AI 에이전트 & 모드
 permalink: /ko/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

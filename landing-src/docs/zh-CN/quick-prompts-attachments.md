@@ -1,7 +1,7 @@
 ---
 title: 快捷提示与附件
 description: 已保存的提示库、拖放图片、文件附件,以及可重用的消息历史 — 全在时间线底部的输入栏。
-eyebrow: Claude Code
+eyebrow: AI 智能体与模式
 permalink: /zh-CN/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

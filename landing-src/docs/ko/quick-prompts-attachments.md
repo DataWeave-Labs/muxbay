@@ -1,7 +1,7 @@
 ---
 title: 퀵 프롬프트 & 첨부
 description: 저장된 프롬프트 라이브러리, 이미지 드래그 앤 드롭, 파일 첨부, 재사용 가능한 메시지 히스토리 — 모두 타임라인 하단의 입력 바에서.
-eyebrow: Claude Code
+eyebrow: AI 에이전트 & 모드
 permalink: /ko/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

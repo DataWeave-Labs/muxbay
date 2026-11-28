@@ -1,7 +1,7 @@
 ---
 title: Hızlı promptlar & ekler
 description: Kayıtlı bir prompt kütüphanesi, sürükle-bırak görüntüler, dosya ekleri ve yeniden kullanılabilir bir mesaj geçmişi — hepsi zaman tünelinin altındaki girdi çubuğundan.
-eyebrow: Claude Code
+eyebrow: Yapay Zeka Ajanları & Modlar
 permalink: /tr/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

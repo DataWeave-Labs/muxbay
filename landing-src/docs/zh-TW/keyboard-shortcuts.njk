@@ -1,16 +1,16 @@
 ---
 title: 鍵盤快速鍵
-description: 所有按鍵繫結 — 由 src/lib/keyboard-shortcuts.ts 自動產生。
+description: 所有按鍵繫結、終端機複製/貼上手勢與右鍵選單觸發方式 — 自動從 src/lib/keyboard-shortcuts.ts 同步。
 eyebrow: 參考資料
 permalink: /zh-TW/docs/keyboard-shortcuts/index.html
 ---
-<p>以下繫結直接從 <code>src/lib/keyboard-shortcuts.ts</code> 讀取產生。每次部署時都會重新建置，因此永遠與應用程式保持同步。</p>
+<p>以下繫結直接從 <code>src/lib/keyboard-shortcuts.ts</code> 讀取產生，並在每次建置時與應用程式保持同步。</p>
 
 <p>在 macOS 上，輔助鍵會顯示為 <kbd>⌘</kbd>（Cmd）、<kbd>⌃</kbd>（Ctrl）、<kbd>⌥</kbd>（Option）、<kbd>⇧</kbd>（Shift）。在 Linux / Windows 上，相同動作則使用 <kbd>Ctrl</kbd> / <kbd>Alt</kbd> / <kbd>Shift</kbd>。</p>
 
 <div class="callout callout--tip">
   <div class="callout-title">自訂</div>
-  <div class="callout-body">前往 <strong>設定 → 快速鍵</strong> 即可重新指派任何可編輯的動作。停用的繫結（在原始碼中標記為 <code>editable: false</code>）保留給數字列快速鍵專用。</div>
+  <div class="callout-body">前往 <strong>設定 → 一般 → 鍵盤快速鍵</strong> 即可重新指派任何可編輯的動作。數字列繫結（<code>editable: false</code>）已固定用於快速切換工作區與分頁。</div>
 </div>
 
 {%- set localizedLabels = {
@@ -43,3 +43,46 @@ permalink: /zh-TW/docs/keyboard-shortcuts/index.html
   </tbody>
 </table>
 {%- endfor %}
+
+<h2 id="terminal-clipboard">終端機複製、貼上與右鍵選單</h2>
+<table class="shortcut-table">
+  <thead>
+    <tr>
+      <th>動作</th>
+      <th>macOS</th>
+      <th>Linux / Windows</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>複製終端機選取內容（未選取時送出 SIGINT）</td>
+      <td><kbd>⌘C</kbd></td>
+      <td><kbd>Ctrl+Shift+C</kbd></td>
+    </tr>
+    <tr>
+      <td>貼上到終端機（HTTP 下開啟貼上對話框）</td>
+      <td><kbd>⌘V</kbd></td>
+      <td><kbd>Ctrl+Shift+V</kbd></td>
+    </tr>
+    <tr>
+      <td>開啟自訂終端機右鍵選單</td>
+      <td><kbd>Right-Click</kbd></td>
+      <td><kbd>Right-Click</kbd></td>
+    </tr>
+    <tr>
+      <td>開啟瀏覽器原生右鍵選單</td>
+      <td><kbd>Shift+Right-Click</kbd></td>
+      <td><kbd>Shift+Right-Click</kbd></td>
+    </tr>
+    <tr>
+      <td>在貼上對話框 / 啟動工作階段對話框內送出</td>
+      <td><kbd>⌘Enter</kbd></td>
+      <td><kbd>Ctrl+Enter</kbd></td>
+    </tr>
+    <tr>
+      <td>在聊天輸入框插入換行</td>
+      <td><kbd>⇧Enter</kbd></td>
+      <td><kbd>Shift+Enter</kbd></td>
+    </tr>
+  </tbody>
+</table>

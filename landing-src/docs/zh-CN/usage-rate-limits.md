@@ -1,84 +1,64 @@
 ---
-title: 用量与速率限制
-description: 侧边栏中实时的 5 小时和 7 天速率限制倒计时,加上一个用于 token、成本和按项目分解的统计仪表盘。
-eyebrow: Claude Code
+title: 用量、配额与 /stats
+description: Claude、Codex 与 Gemini (agy) 的实时 5 小时与 7 天配额条，加上带有预估 API 价值 KPI 的多提供商 /stats v4 分析面板。
+eyebrow: AI 智能体与模式
 permalink: /zh-CN/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-任务做到一半撞到速率限制是最糟糕的中断。agentmux 把 Claude Code 的配额数字拉进侧边栏,并加了一个统计仪表盘,让你一眼看清自己的使用节奏。
+做到一半撞到速率限制非常打断心流。**agentmux** 将 **Claude Code**、**Codex** 和 **Gemini (`agy`)** 的 **5 小时** 与 **7 天** 配额进度条直接放进侧边栏，并提供本地多提供商 **`/stats`** 分析仪表盘。
 
-## 侧边栏组件
+## 多提供商侧边栏配额条
 
-侧边栏底部坐着两条细条:**5h** 和 **7d**。每一条显示:
+在侧边栏底部，**5h** 和 **7d** 进度条会显示已消耗百分比、距离重置的剩余时间，以及一条淡淡的速率预测条：
 
-- 当前窗口已消耗的百分比
-- 距离重置的剩余时间
-- 一条淡淡的预测条 — 按当前节奏继续会落到哪里
+| 提供商 | 数据源 |
+|---|---|
+| **Claude Code** | `~/.purplemux/statusline.sh` 将 Claude 状态行 JSON POST 到 `/api/status/statusline` |
+| **Codex** | 内置 Codex 会话速率限制追踪 |
+| **Gemini (`agy`)** | `~/.cache/antigravity-quota-gauge/latest.json`（来自 `antigravity-quota-gauge`） |
 
-把鼠标悬停到任何一条上可看完整明细 — 已用百分比、预测百分比和重置时间(以相对时长表示)。
-
-数据来自 Claude Code 自己的状态行 JSON。agentmux 安装一个微型 `~/.purplemux/statusline.sh` 脚本,每次 Claude 刷新状态行时把数据 POST 给本地服务;`fs.watch` 让 UI 保持同步。
-
-## 颜色阈值
-
-两条都根据已用百分比变色:
+### 颜色阈值
 
 | 已用 | 颜色 |
 |---|---|
 | 0–49 % | 青绿色 — 宽松 |
 | 50–79 % | 琥珀色 — 注意节奏 |
-| 80–100 % | 红色 — 即将撞墙 |
+| 80–100 % | 红色 — 即将触及窗口上限 |
 
-阈值与落地页的速率限制组件一致。看过几次琥珀色之后,侧边栏就会成为一个外周的节奏工具 — 你不会再有意识地注意它,但会自动地把工作摊到不同窗口里。
-
-{% call callout('tip', '预测比百分比更重要') %}
-实心条背后的淡条是预测 — 如果按当前速率继续,到重置时间你会落在哪。预测值早早越过 80 % 而实际还低,是最干净的预警。
+{% call callout('tip', '预测比原始百分比更有用') %}
+每条实心条背后的淡淡背景条表示按当前消耗速度在窗口重置前预计会达到的位置 — 让你在真正触及 100 % 之前就能获得早期预警。
 {% endcall %}
 
-## 统计仪表盘
+## `/stats` 仪表盘（`⌘⇧U` / `Ctrl+Shift+U`）
 
-从侧边栏(或用 <kbd>⌘⇧U</kbd>)打开仪表盘。从上到下五个区块:
+从侧边栏或按 <kbd>⌘⇧U</kbd> / <kbd>Ctrl+Shift+U</kbd> 打开用量分析。你可以分别查看 **Claude**、**Codex**、**Gemini**，或 **聚合视图（`Claude + Codex + Gemini`）**：
 
-### 概览卡片
+### 概览卡片与 **预估 API 价值（Est. API Value）**
 
-四张卡:**总会话数**、**总成本**、**今日成本**、**本月成本**。每张卡显示与上一周期的环比变化,绿色或红色。
+四张 KPI 卡片 — **总会话数**、**预估 API 价值（总计）**、**预估 API 价值（今日）** 和 **预估 API 价值（本月）** — 并附带环比变化趋势。
 
-### 按模型的 Token 用量
+{% call callout('note', '“预估 API 价值”代表什么') %}
+Token 用量按公开 API 单价折算，以便你统一对比 Claude、Codex 和 Gemini 之间的使用强度。如果你使用的是包月订阅（Claude Pro/Max、ChatGPT Plus/Pro、Google AI 方案），**预估 API 价值** 代表等效的 API 消耗量 — 而非你的月账单费用。
+{% endcall %}
 
-按天的堆叠柱状图,按模型和 token 类型(input、output、cache reads、cache writes)分解。模型图例使用 Claude 的展示名(Opus / Sonnet / Haiku),配色与侧边栏的条相同。
+### 图表与明细拆解
 
-这是最容易看出 "意外的成本峰值是 Opus 用得多" 或 "缓存读取在做大部分工作" 这类规律的地方。
+- **按模型的 Token 用量** — 按日堆叠柱状图，按模型及 token 类型（input、output、cache reads、cache writes）拆解。
+- **按项目拆解** — 每个工作目录的会话数、消息数、token 数和预估 API 价值，支持点击下钻查看图表。
+- **活跃度与连续天数** — 30 天活跃曲线，显示最长连续天数、当前连续天数、活跃天数和日均会话数。
+- **每周时间线** — 日 × 小时热力图，直观展现一周内的并发使用模式。
 
-### 按项目分解
+## 准确性与缓存 v4
 
-一个表格列出你用过的每个 Claude Code 项目(工作目录),含会话数、消息数、token 和成本。点行可看仅该项目的按天图表。
+统计引擎（`~/.purplemux/stats/cache.json`，`CACHE_VERSION = 4`）完全离线读取本地 JSONL 转录文件（`~/.claude/projects/`、`~/.codex/sessions/` 以及 Gemini 转录），并应用三项准确性保障：
 
-适合共享机器或把客户工作和个人折腾分开。
-
-### 活跃度与连续天数
-
-30 天的每日活跃度面积图,以及四个连续天数指标:
-
-- **最长连续** — 你工作日的最长连续记录
-- **当前连续** — 现在已经连续工作了多少天
-- **总活跃天数** — 周期内的天数
-- **平均每天会话数**
-
-### 周时间线
-
-一个 日 × 小时 网格,显示你过去一周实际使用 Claude 的时间。并发会话视觉上堆叠,周二 "下午 3 点五个会话" 这样的事一眼就能看出来。
-
-## 数据从哪来
-
-仪表盘里的所有内容都从 `~/.claude/projects/` 下 Claude Code 自己的会话 JSONL 本地计算。agentmux 读取它们,把解析后的计数缓存到 `~/.purplemux/stats/`,从不向外发送一个字节。切换语言或重新生成缓存也不会向任何地方发请求。
-
-## 重置行为
-
-5 小时和 7 天窗口是滚动的,绑定到你的 Claude Code 账户。窗口重置时,条降到 0%,百分比和剩余时间从下一个重置时间戳重新计算。如果 agentmux 错过了重置(服务关着),组件会在下一次状态行刷新时自我修正。
+- **跨文件去重**：按 `usageId` 去重，确保恢复的会话或重叠的 JSONL 日志永远不会被重复计算。
+- **合成消息过滤**：过滤仅包含工具结果的 `user` 条目，避免人工提示词数量虚高。
+- **本地时区聚合**：按你的本地时钟而非 UTC 对每日和每小时图表进行分桶。
 
 ## 下一步
 
-- **[笔记(AI 每日报告)](/agentmux/zh-CN/docs/notes-daily-report/)** — 同样的数据,以每日简报形式书写。
-- **[会话状态](/agentmux/zh-CN/docs/session-status/)** — 侧边栏按标签追踪的另一个东西。
-- **[键盘快捷键](/agentmux/zh-CN/docs/keyboard-shortcuts/)** — 包括用于统计的 <kbd>⌘⇧U</kbd>。
+- **[笔记（AI 每日报告）](/agentmux/zh-CN/docs/notes-daily-report/)** — 基于这些会话生成的每日 Markdown 简报。
+- **[支持的智能体与 CLI 配置](/agentmux/zh-CN/docs/agents-cli-profiles/)** — Claude、Codex 和 Gemini (`agy`) 的配置详情。
+- **[数据目录](/agentmux/zh-CN/docs/data-directory/)** — `~/.purplemux/stats/` 缓存是如何存储的。

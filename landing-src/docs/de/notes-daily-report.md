@@ -1,79 +1,44 @@
 ---
 title: Notizen (AI-Tagesbericht)
-description: Eine End-of-Day-Zusammenfassung jeder Claude-Code-Session, von einem LLM geschrieben, lokal als Markdown gespeichert.
-eyebrow: Claude Code
+description: Abendliche Markdown-Zusammenfassungen deiner Claude-, Codex- und Gemini-Sessions, lokal erstellt von deinem gewählten KI-Provider.
+eyebrow: KI-Agenten & Modi
 permalink: /de/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Wenn der Tag vorbei ist, kann agentmux die Session-Logs des Tages lesen und dir ein einzeiliges Briefing plus eine pro-Projekt-Markdown-Zusammenfassung schreiben. Das Ganze lebt in der Seitenleiste als **Notizen** und existiert, damit Retros, Standups und 1:1s nicht mit „Was hab ich gestern gemacht?" anfangen.
+Am Ende des Tages kann **agentmux** deine Session-Transkripte über **Claude Code**, **Codex** und **Gemini (`agy`)** auslesen und eine einzeilige Kurzfassung sowie eine nach Projekten gegliederte Markdown-Zusammenfassung in **Notizen** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>) erstellen.
 
 ## Was du pro Tag bekommst
 
-Jeder Eintrag hat zwei Schichten:
+- **Einzeilige Kurzfassung** — prägnanter Überblick in der Notizen-Liste.
+- **Detailansicht** — aufklappbarer Markdown-Bericht, gruppiert nach Projekt mit H3-Themenabschnitten und Stichpunkt-Highlights sowie Session-Anzahl und Kopfzeile für den geschätzten API-Wert.
 
-- **Einzeiliges Briefing** — ein einzelner Satz, der die Form des Tages einfängt. Direkt in der Notizen-Liste sichtbar.
-- **Detail-Ansicht** — klapp das Briefing aus, um einen pro Projekt gruppierten Markdown-Bericht mit H3-Sektionen pro Thema und gepunkteten Highlights darunter zu sehen.
+## Berichte erstellen & KI-Provider wählen
 
-Das Briefing ist, was du scannst; die Detail-Ansicht ist, was du in ein Retro-Doc kopierst.
+Berichte werden bei Bedarf direkt in der Notizen-Ansicht erzeugt (**Erstellen**, **Neu erstellen** oder **Alle erstellen**, um fehlende Tage nacheinander nachzutragen).
 
-Ein kleiner Header pro Tag zeigt die Session-Anzahl und Gesamtkosten — dieselben Zahlen wie das [Statistik-Dashboard](/agentmux/de/docs/usage-rate-limits/), in Kurzform.
+Welches KI-CLI-Tool die Zusammenfassungen schreibt, legst du unter **Einstellungen (<kbd>⌘,</kbd>) → Agent → Tagesbericht-Agent** fest:
 
-## Bericht generieren
+- **Claude** (`claude`)
+- **Codex** (`codex`)
+- **Gemini (`agy`)** (`agy`)
 
-Berichte werden on-demand generiert, nicht automatisch. In der Notizen-Ansicht:
-
-- **Generieren** neben einem fehlenden Tag erstellt den Bericht des Tages aus den JSONL-Transkripten.
-- **Neu generieren** auf einem bestehenden Eintrag baut denselben Tag mit frischem Inhalt neu (nützlich, wenn du Kontext ergänzt oder die Sprache gewechselt hast).
-- **Alle generieren** geht jeden fehlenden Tag durch und füllt sie sequentiell. Du kannst die Batch-Aktion jederzeit stoppen.
-
-Das LLM verarbeitet jede Session einzeln, bevor sie pro Projekt gemergt werden, sodass an langen Tagen mit vielen Tabs kein Kontext verloren geht.
-
-{% call callout('note', 'Locale folgt der App') %}
-Berichte werden in der Sprache geschrieben, auf die agentmux gesetzt ist. Sprache wechseln und neu generieren liefert denselben Inhalt in der neuen Locale.
+{% call callout('note', 'Die Sprache folgt der App') %}
+Berichte werden in der aktuell für **agentmux** eingestellten Sprache erzeugt (über alle 11 unterstützten Sprachen hinweg). Wechsle die Sprache unter **Einstellungen → Allgemein** und klicke auf **Neu erstellen**, um einen Tag in dieser Sprache neu zu schreiben.
 {% endcall %}
 
-## Wo es lebt
+## Speicherung & Tastenkürzel
 
-| Oberfläche | Pfad |
+| Bereich | Pfad |
 |---|---|
-| Seitenleiste | **Notizen**-Eintrag öffnet die Listenansicht |
-| Shortcut | <kbd>⌘⇧E</kbd> auf macOS, <kbd>Ctrl⇧E</kbd> auf Linux |
-| Speicherung | `~/.purplemux/stats/daily-reports/<datum>.json` |
+| Seitenleiste | Eintrag **Notizen** |
+| Tastenkürzel | <kbd>⌘⇧E</kbd> (macOS) · <kbd>Ctrl+Shift+E</kbd> (Linux/Windows) |
+| Speicherung | `~/.purplemux/stats/daily-reports/<date>.json` |
 
-Jeder Tag ist eine JSON-Datei mit Briefing, detailliertem Markdown, Locale und den Session-Metadaten. Nichts verlässt deine Maschine außer dem LLM-Call selbst, der durch den Claude-Code-Account geht, der auf dem Host konfiguriert ist.
-
-## Pro-Projekt-Struktur
-
-In der Detail-Ansicht sieht ein typischer Tag so aus:
-
-```markdown
-**agentmux**
-
-### Landing-Page-Entwurf
-- Acht-Sektionen-Struktur mit Hero-/Why-/Mobile-/Stats-Layouts entworfen
-- Lila Marken-Farbe als OKLCH-Variable gemacht
-- Desktop-/Mobile-Screenshot-Mockup-Frames angewendet
-
-### Feature-Card-Mockups
-- Echte Spinner-/Pulse-Indikatoren auf dem Multi-Session-Dashboard reproduziert
-- Git-Diff-, Workspace- und Self-Hosted-Mockup-CSS verschärft
-```
-
-Sessions, die im selben Projekt gearbeitet haben, werden unter einer Projekt-Überschrift gemergt; Themen innerhalb eines Projekts werden zu H3-Sektionen. Du kannst das gerenderte Markdown direkt in ein Retro-Template kopieren.
-
-## Wenn Tage nicht zusammengefasst werden müssen
-
-Ein Tag ohne Claude-Sessions bekommt keinen Eintrag. Ein Tag mit einer winzigen Session erzeugt vielleicht ein sehr kurzes Briefing — das ist okay; beim nächsten Mal, an dem du wirklich arbeitest, generiert es länger.
-
-Der Batch-Generator überspringt Tage, die schon einen Bericht in der aktuellen Locale haben, und füllt nur echte Lücken.
-
-## Privatsphäre
-
-Der Text, der zum Bauen eines Berichts genutzt wird, sind dieselben JSONL-Transkripte, die du selbst in `~/.claude/projects/` lesen kannst. Die Summarization-Anfrage ist ein einzelner LLM-Call pro Tag; der gecachte Output bleibt unter `~/.purplemux/`. Es gibt keine Telemetrie, keinen Upload, keinen Shared-Cache.
+Alle Transkripte und erstellten Berichte bleiben lokal unter `~/.purplemux/`.
 
 ## Wie es weitergeht
 
-- **[Nutzung & Rate-Limits](/agentmux/de/docs/usage-rate-limits/)** — das Dashboard, aus dem die Session-Counts und -Kosten kommen.
-- **[Live-Session-Ansicht](/agentmux/de/docs/live-session-view/)** — die Quelldaten, in Echtzeit.
-- **[Tastenkürzel](/agentmux/de/docs/keyboard-shortcuts/)** — inklusive <kbd>⌘⇧E</kbd> für Notizen.
+- **[Nutzung, Quotas & /stats](/agentmux/de/docs/usage-rate-limits/)** — Multi-Provider-Token-Diagramme und KPIs zum geschätzten API-Wert.
+- **[Vollständige Einstellungsübersicht](/agentmux/de/docs/settings-reference/)** — den Provider für den Tagesbericht-Agenten wechseln.
+- **[Tastenkürzel](/agentmux/de/docs/keyboard-shortcuts/)** — einschließlich <kbd>⌘⇧E</kbd> für Notizen.

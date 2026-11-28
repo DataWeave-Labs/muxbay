@@ -1,151 +1,91 @@
 ---
 title: データディレクトリ
-description: ~/.purplemux/ の中身、安全に削除できるもの、バックアップの方法。
+description: ~/.purplemux/ の完全なレイアウト — 設定、ワークスペース、CLI プロファイル、分離された Git Worktree、エージェントフック、アップロード、stats v4 キャッシュ。
 eyebrow: リファレンス
 permalink: /ja/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-agentmux が保持する永続状態 — 設定、レイアウト、セッション履歴、キャッシュ — はすべて `~/.purplemux/` の下にあります。それ以外には何もありません。`localStorage` も、システムキーチェーンも、外部サービスもありません。
+**agentmux** が保持するすべての永続状態 — 設定、レイアウト、CLI プロファイル、分離された Git Worktree、セッション履歴、キャッシュ — は **`~/.purplemux/`** 配下に保存されます。ディレクトリ名は `purplemux` から引き継がれているため、既存の環境からも移行作業なしでクリーンにアップグレードできます。
 
-## 概観
+## レイアウト全体図
 
-```
+```text
 ~/.purplemux/
-├── config.json              # アプリ設定 (認証、テーマ、ロケール、…)
-├── workspaces.json          # ワークスペースリスト + サイドバー状態
+├── config.json              # アプリ設定 (認証, テーマ, ロケール, エージェント設定, カスタム CSS)
+├── workspaces.json          # ワークスペース一覧 + サイドバー状態
 ├── workspaces/
 │   └── {wsId}/
-│       ├── layout.json           # ペイン / タブツリー
-│       ├── message-history.json  # ワークスペース別の入力履歴
+│       ├── layout.json           # 再帰的ペイン/タブツリー (worktree, profileId, agentState)
+│       ├── message-history.json  # ワークスペースごとの入力履歴
 │       └── claude-prompt.md      # --append-system-prompt-file の内容
-├── hooks.json               # Claude Code フック + statusline 設定 (生成)
-├── status-hook.sh           # フックスクリプト (生成、0755)
-├── statusline.sh            # statusline スクリプト (生成、0755)
+├── cli-profiles.json        # カスタム CLI プロファイル (設定 → CLI プロファイル)
+├── worktrees/               # タブごとの管理対象・分離 Git Worktree
+│   └── {repo}-{hash}/
+│       └── {slug}-{id}/
+├── hooks.json               # Claude Code フック + statusline 設定 (自動生成)
+├── status-hook.sh           # エージェント状態フック → POST /api/status/hook (自動生成, 0755)
+├── statusline.sh            # Claude statusline → POST /api/status/statusline (自動生成, 0755)
+├── agy-hook.sh              # Gemini (agy) 状態フックスクリプト (自動生成, 0755)
 ├── rate-limits.json         # 最新の statusline JSON
-├── session-history.json     # 完了済み Claude セッションログ (ワークスペース横断)
-├── quick-prompts.json       # カスタムクイックプロンプト + 無効化されたビルトイン
-├── sidebar-items.json       # カスタムサイドバー項目 + 無効化されたビルトイン
-├── vapid-keys.json          # Web Push VAPID 鍵ペア (生成)
-├── push-subscriptions.json  # Web Push エンドポイントサブスクリプション
-├── cli-token                # CLI 認証トークン (生成)
+├── session-history.json     # 完了したエージェントセッションログ (ワークスペース横断)
+├── quick-prompts.json       # カスタムクイックプロンプト + 無効化された組み込み項目
+├── sidebar-items.json       # カスタムサイドバー項目 + 無効化された組み込み項目
+├── vapid-keys.json          # Web Push VAPID キーペア (自動生成)
+├── push-subscriptions.json  # Web Push エンドポイント購読情報
+├── cli-token                # CLI 認証トークン (自動生成)
 ├── port                     # 現在のサーバポート
 ├── pmux.lock                # 単一インスタンスロック {pid, port, startedAt}
 ├── logs/                    # pino-roll ログファイル
-├── uploads/                 # チャット入力バー経由で添付された画像
-└── stats/                   # Claude 使用量統計キャッシュ
+├── uploads/                 # チャット入力バーから添付された画像・ファイル
+└── stats/                   # マルチプロバイダ /stats v4 キャッシュ & AI 日次レポート
 ```
 
-機密を含むファイル (config、トークン、レイアウト、VAPID 鍵、ロック) は `tmpFile → rename` パターンでモード `0600` で書き込まれます。
+機密情報を含むファイル（config、トークン、レイアウト、VAPID キー、ロックファイル）はモード `0600` でアトミック（`tmpFile → rename`）に書き込まれます。
 
-## トップレベルファイル
+## 主なファイルとディレクトリ
 
-| ファイル | 内容 | 削除しても安全? |
+| パス | 保存内容 | 削除しても安全か？ |
 |---|---|---|
-| `config.json` | scrypt ハッシュ化されたログインパスワード、HMAC セッションシークレット、テーマ、ロケール、フォントサイズ、通知トグル、エディタ URL、ネットワークアクセス、カスタム CSS | はい — オンボーディング再実行 |
-| `workspaces.json` | ワークスペースインデックス、サイドバー幅 / 折り畳み状態、アクティブワークスペース ID | はい — 全ワークスペースとタブを消去 |
-| `hooks.json` | Claude Code `--settings` マッピング (イベント → スクリプト) + `statusLine.command` | はい — 次回起動時に再生成 |
-| `status-hook.sh`、`statusline.sh` | `/api/status/hook` と `/api/status/statusline` に `x-pmux-token` 付きで POST | はい — 次回起動時に再生成 |
-| `rate-limits.json` | 最新の Claude statusline JSON: `ts`、`model`、`five_hour`、`seven_day`、`context`、`cost` | はい — Claude 実行に伴い再構築 |
-| `session-history.json` | 完了済み Claude セッション直近 200 件 (プロンプト、結果、所要時間、ツール、ファイル) | はい — 履歴をクリア |
-| `quick-prompts.json`、`sidebar-items.json` | ビルトインリストへの `{ custom: […], disabledBuiltinIds: […], order: […] }` のオーバーレイ | はい — デフォルトに戻す |
-| `vapid-keys.json` | Web Push VAPID 鍵ペア、初回起動時に生成 | `push-subscriptions.json` も削除しない限りはやめておく (既存サブスクリプションが壊れる) |
-| `push-subscriptions.json` | ブラウザごとのプッシュエンドポイント | はい — 各デバイスで再サブスクライブ |
-| `cli-token` | `agentmux` CLI とフックスクリプト用 32 バイト hex トークン (`x-pmux-token` ヘッダ) | はい — 次回起動時に再生成。ただしすでに生成済みのフックスクリプトは、サーバが上書きするまで古いトークンを保持します |
-| `port` | 現在のポートをプレーンテキストで保持。フックスクリプトと CLI が読みます | はい — 次回起動時に再生成 |
-| `pmux.lock` | 単一インスタンスガード `{ pid, port, startedAt }` | agentmux プロセスが生きていない場合のみ |
+| `config.json` | scrypt ハッシュ化パスワード、HMAC シークレット、テーマ、ロケール、フォントサイズ、行間、キーバインド上書き、エージェントフラグ/プロバイダ、エディタ URL、ネットワークアクセス、カスタム CSS | はい — オンボーディングが再実行されます |
+| `workspaces.json` | ワークスペースインデックス、サイドバー幅 / 折りたたみ状態、アクティブなワークスペース ID | はい — ワークスペースとタブが消去されます |
+| `cli-profiles.json` | カスタム CLI プロファイル（`id`、`name`、`baseProvider`、`command`、`defaultPrompt`、`defaultWorktree`、`enabled`） | はい — カスタムプロファイルがクリアされます |
+| `worktrees/` | Launch Session ダイアログから作成された管理対象の分離 Git Worktree | `git worktree remove` または Worktree Close ダイアログ経由のみ推奨 |
+| `hooks.json`、`status-hook.sh`、`statusline.sh`、`agy-hook.sh` | 自動生成されたエージェントフックスクリプトと Claude 設定 | はい — 次回起動時に再生成されます |
+| `rate-limits.json` | 最新の Claude statusline JSON（`ts`、`model`、`five_hour`、`seven_day`、`context`、`cost`） | はい — Claude 実行時に再記録されます |
+| `session-history.json` | ワークスペースを横断した直近 200 件の完了エージェントセッション | はい — 履歴がクリアされます |
+| `quick-prompts.json`、`sidebar-items.json` | `{ custom: […], disabledBuiltinIds: […], order: […] }` オーバーレイ | はい — デフォルトに復元されます |
+| `vapid-keys.json` / `push-subscriptions.json` | Web Push VAPID キーとブラウザエンドポイント | Push をリセットするには両方を同時に削除 |
+| `cli-token` / `port` / `pmux.lock` | 32 バイト CLI トークン（`x-pmux-token`）、稼働ポート、単一インスタンスロック | `cli-token`/`port` は再生成。`pmux.lock` はプロセスが生きている場合は削除しないこと |
 
-{% call callout('warning', 'ロックファイルの落とし穴') %}
-agentmux が「すでに実行中」と言って起動を拒否するのにプロセスが生きていない場合、`pmux.lock` が古くなっています。`rm ~/.purplemux/pmux.lock` で再試行してください。一度でも `sudo` で agentmux を実行したことがある場合、ロックファイルが root 所有になっているかもしれません — 一度 `sudo rm` してください。
+{% call callout('warning', 'ロックファイルの注意点') %}
+プロセスが動いていないのに agentmux が「already running」で起動を拒否する場合は、古い `~/.purplemux/pmux.lock` を削除して再試行してください。
 {% endcall %}
 
-## ワークスペース別ディレクトリ (`workspaces/{wsId}/`)
+## `stats/` (`CACHE_VERSION = 4`)
 
-各ワークスペースは生成されたワークスペース ID を名前とする独自のフォルダを持ちます。
+Claude（`~/.claude/projects/`）、Codex（`~/.codex/sessions/`）、Gemini（`agy`）のトランスクリプトから構築される純粋なローカルキャッシュです:
 
-| ファイル | 内容 |
-|---|---|
-| `layout.json` | 再帰的なペイン / タブツリー: リーフ `pane` ノードは `tabs[]` を、`split` ノードは `children[]` と `ratio` を持ちます。各タブは tmux セッション名 (`pt-{wsId}-{paneId}-{tabId}`)、キャッシュされた `cliState`、`claudeSessionId`、最後の resume コマンドを保持。 |
-| `message-history.json` | ワークスペース別の Claude 入力履歴。500 件まで。 |
-| `claude-prompt.md` | このワークスペース内のすべての Claude タブに渡される `--append-system-prompt-file` の内容。ワークスペース作成 / 名前変更 / ディレクトリ変更時に再生成。 |
+- `stats/cache.json` — ローカルタイムゾーンで重複排除された v4 の日別集計（`usageId` による重複排除）。
+- `stats/uptime-cache.json` — アクティブ分数（active-minutes）の集計。
+- `stats/daily-reports/{YYYY-MM-DD}.json` — **ノート** で生成された AI 日次ブリーフ。
 
-単一の `workspaces/{wsId}/layout.json` を削除すると、他に影響を与えずにそのワークスペースのレイアウトをデフォルトのペインにリセットできます。
+完全な再計算を強制したい場合は、いつでも `stats/` を削除できます。
 
-## `logs/`
+## `uploads/` と `logs/`
 
-Pino-roll の出力。UTC 1 日に 1 ファイル、サイズ制限を超えると数値サフィックスが付きます:
+- **`uploads/{wsId}/{tabId}/`** — 添付された画像/ファイル（`image/png`、`jpeg`、`gif`、`webp`、最大 10 MB、モード `0600`）。24 時間以上経過したファイルは起動時に自動削除されるほか、**設定 → システム → Attached Images → Clean now** からいつでも削除できます。
+- **`logs/`** — 日別の `pino-roll` ログ（7 ファイル保持）。`LOG_LEVEL` / `LOG_LEVELS` の設定は [ポートと環境変数](/agentmux/ja/docs/ports-env-vars/) を参照してください。
 
-```
-logs/purplemux.2026-04-19.1.log
-```
-
-デフォルトレベルは `info`。`LOG_LEVEL` で上書き、または `LOG_LEVELS` でモジュール単位 — [ポート & 環境変数](/agentmux/ja/docs/ports-env-vars/) 参照。
-
-ログは週次ローテーション (7 ファイルまで)。いつでも削除して構いません。
-
-## `uploads/`
-
-チャット入力バー (ドラッグ、ペースト、クリップ) 経由で添付された画像:
-
-```
-uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
-```
-
-- 許可: `image/png`、`image/jpeg`、`image/gif`、`image/webp`
-- 1 ファイル最大 10 MB、モード `0600`
-- サーバ起動時に自動クリーンアップ: 24 時間以上前のものは削除
-- 手動クリーンアップ: **設定 → システム → 添付画像 → 今すぐクリーン**
-
-## `stats/`
-
-純粋なキャッシュ。`~/.claude/projects/**/*.jsonl` から派生 — agentmux はそのディレクトリを読むだけです。
-
-| ファイル | 内容 |
-|---|---|
-| `cache.json` | 日ごとの集計: メッセージ、セッション、ツール呼び出し、時間別カウント、モデル別トークン使用量 |
-| `uptime-cache.json` | 日ごとのアップタイム / アクティブ分の集計 |
-| `daily-reports/{YYYY-MM-DD}.json` | AI 生成の日次ブリーフ |
-
-フォルダ全体を削除すると、次の統計リクエスト時に再計算が走ります。
-
-## リセット表
-
-| リセット対象 | 削除するもの |
-|---|---|
-| ログインパスワード (オンボーディング再実行) | `config.json` |
-| すべてのワークスペースとタブ | `workspaces.json` + `workspaces/` |
-| 単一ワークスペースのレイアウト | `workspaces/{wsId}/layout.json` |
-| 使用量統計 | `stats/` |
-| プッシュサブスクリプション | `push-subscriptions.json` |
-| 「すでに実行中」で詰まった | `pmux.lock` (プロセスが生きていない場合のみ) |
-| すべて (ファクトリリセット) | `~/.purplemux/` |
-
-`hooks.json`、`status-hook.sh`、`statusline.sh`、`port`、`cli-token`、`vapid-keys.json` はすべて次回起動時に自動再生成されるので、削除しても無害です。
-
-## バックアップ
-
-ディレクトリ全体は素の JSON といくつかのシェルスクリプトです。バックアップ:
+## バックアップとリセット
 
 ```bash
-tar czf purplemux-backup.tgz -C ~ .purplemux
+# 稼働中の PID ロックファイルを除いてすべてをバックアップ
+tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
-
-新しいマシンに復元するには展開して agentmux を起動するだけです。フックスクリプトは新しいサーバのポートで書き換えられ、それ以外 (ワークスペース、履歴、設定) はそのまま引き継がれます。
-
-{% call callout('warning') %}
-`pmux.lock` を復元しないでください — 特定の PID に紐付いており、起動をブロックします。除外してください: `--exclude pmux.lock`。
-{% endcall %}
-
-## すべて消去
-
-```bash
-rm -rf ~/.purplemux
-```
-
-先に agentmux が動いていないことを確認してください。次回起動時には初回実行体験が再開します。
 
 ## 次のステップ
 
-- **[ポート & 環境変数](/agentmux/ja/docs/ports-env-vars/)** — このディレクトリに影響するすべての変数。
-- **[アーキテクチャ](/agentmux/ja/docs/architecture/)** — これらのファイルが動作中のサーバとどうつながるか。
-- **[トラブルシューティング](/agentmux/ja/docs/troubleshooting/)** — よくある問題と対処。
+- **[ポートと環境変数](/agentmux/ja/docs/ports-env-vars/)** — ポート、バインド、ログを制御する環境変数。
+- **[Git Worktree と起動ダイアログ](/agentmux/ja/docs/worktrees-launch/)** — `worktrees/` が安全に管理される仕組み。
+- **[設定完全ガイド](/agentmux/ja/docs/settings-reference/)** — `config.json` に支えられたすべての UI オプション。

@@ -1,84 +1,64 @@
 ---
-title: Usage & rate limits
-description: Real-time 5-hour and 7-day rate-limit countdowns in the sidebar, plus a stats dashboard for tokens, cost, and project breakdowns.
-eyebrow: Claude Code
+title: Usage, quotas & /stats
+description: Real-time 5-hour and 7-day quota bars for Claude, Codex, and Gemini (agy), plus multi-provider /stats v4 analytics with Est. API Value KPIs.
+eyebrow: AI Agents & Modes
 permalink: /docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Hitting a rate limit mid-task is the worst kind of interruption. agentmux pulls Claude Code's quota numbers into the sidebar and adds a stats dashboard so you can see your usage rhythm at a glance.
+Hitting a rate limit mid-task interrupts flow. **agentmux** pulls **5-hour** and **7-day** quota gauges for **Claude Code**, **Codex**, and **Gemini (`agy`)** straight into the sidebar and provides a local multi-provider **`/stats`** analytics dashboard.
 
-## The sidebar widget
+## Multi-provider sidebar quota gauges
 
-Two thin bars sit at the bottom of the sidebar: **5h** and **7d**. Each shows:
+At the bottom of the sidebar, **5h** and **7d** bars show consumed percentage, remaining time until reset, and a faint pace projection bar:
 
-- The percentage of the window you've consumed
-- The time remaining until reset
-- A faint projection bar for where you'll land if you keep your current pace
+| Provider | Data source |
+|---|---|
+| **Claude Code** | `~/.purplemux/statusline.sh` posting Claude statusline JSON to `/api/status/statusline` |
+| **Codex** | Built-in Codex session rate-limit tracking |
+| **Gemini (`agy`)** | `~/.cache/antigravity-quota-gauge/latest.json` (from `antigravity-quota-gauge`) |
 
-Hover any bar for the full breakdown — used percentage, projected percentage, and reset time as a relative duration.
-
-The numbers come from Claude Code's own statusline JSON. agentmux installs a tiny `~/.purplemux/statusline.sh` script that posts the data to the local server every time Claude refreshes its statusline; an `fs.watch` keeps the UI in sync.
-
-## Color thresholds
-
-Both bars shift color based on the percentage used:
+### Color thresholds
 
 | Used | Color |
 |---|---|
-| 0–49 % | teal — comfortable |
-| 50–79 % | amber — pace yourself |
-| 80–100 % | red — about to hit the wall |
+| 0–49 % | Teal — comfortable |
+| 50–79 % | Amber — pace yourself |
+| 80–100 % | Red — nearing window limit |
 
-The thresholds match the landing-page rate-limit widget. Once you've seen amber a few times, the sidebar becomes a peripheral pacing tool — you stop noticing it consciously, but you start spreading work across windows.
-
-{% call callout('tip', 'Projection beats percentage') %}
-The faint bar behind the solid one is a projection — if you keep going at the current rate, this is where you'll be at reset time. Watching the projection cross 80 % long before the actual usage does is the cleanest early warning.
+{% call callout('tip', 'Projection beats raw percentage') %}
+The faint bar behind each solid bar shows where your current burn rate will land before the window resets — giving early warning well before hitting 100 %.
 {% endcall %}
 
-## The stats dashboard
+## The `/stats` dashboard (`⌘⇧U` / `Ctrl+Shift+U`)
 
-Open the dashboard from the sidebar (or with <kbd>⌘⇧U</kbd>). Five sections, top to bottom:
+Open usage analytics from the sidebar or with <kbd>⌘⇧U</kbd> / <kbd>Ctrl+Shift+U</kbd>. You can inspect **Claude**, **Codex**, **Gemini**, or the **aggregated (`Claude + Codex + Gemini`)** view:
 
-### Overview cards
+### Overview cards & **Est. API Value**
 
-Four cards: **Total sessions**, **Total cost**, **Today's cost**, **This month's cost**. Each card shows the change vs. the previous period in green or red.
+Four KPI cards — **Total sessions**, **Est. API Value (Total)**, **Est. API Value (Today)**, and **Est. API Value (This month)** — with period-over-period trends.
 
-### Token usage by model
+{% call callout('note', 'What "Est. API Value" means') %}
+Token usage is priced at public API rates so you can compare activity uniformly across Claude, Codex, and Gemini. If you run on a flat-rate subscription (Claude Pro/Max, ChatGPT Plus/Pro, Google AI plan), **Est. API Value** represents equivalent API consumption — not your monthly bill.
+{% endcall %}
 
-A stacked bar chart per day, broken down by model and by token type — input, output, cache reads, cache writes. The model legend uses Claude's display names (Opus / Sonnet / Haiku) and the same color treatment as the sidebar bars.
+### Charts & breakdowns
 
-This is the easiest place to see, for example, that an unexpected cost spike was an Opus-heavy day, or that cache reads are doing most of the work.
+- **Token usage by model** — stacked daily bars split by model and token type (input, output, cache reads, cache writes).
+- **Per-project breakdown** — sessions, messages, tokens, and Est. API Value per working directory, with drill-down charts.
+- **Activity & streaks** — 30-day activity curve with longest streak, current streak, active days, and average sessions per day.
+- **Weekly timeline** — day × hour heatmap showing concurrency patterns across the week.
 
-### Per-project breakdown
+## Accuracy & cache v4
 
-A table of every Claude Code project (working directory) you've used, with sessions, messages, tokens, and cost. Click a row to see a per-day chart for that project alone.
+The stats engine (`~/.purplemux/stats/cache.json`, `CACHE_VERSION = 4`) reads local JSONL transcripts (`~/.claude/projects/`, `~/.codex/sessions/`, and Gemini transcripts) completely offline and applies three accuracy guards:
 
-Useful for shared machines or for separating client work from personal hacks.
-
-### Activity & streaks
-
-A 30-day daily activity area chart, plus four streak metrics:
-
-- **Longest streak** — your record run of consecutive working days
-- **Current streak** — how many days you've worked in a row right now
-- **Total active days** — count over the period
-- **Average sessions per day**
-
-### Weekly timeline
-
-A day × hour grid showing when you actually used Claude in the last week. Concurrent sessions stack visually, so a "five sessions at 3pm" Tuesday is easy to spot.
-
-## Where the data comes from
-
-Everything in the dashboard is computed locally from Claude Code's own session JSONLs under `~/.claude/projects/`. agentmux reads them, caches the parsed counts in `~/.purplemux/stats/`, and never sends a byte off-machine. Switching languages or regenerating the cache won't reach out anywhere.
-
-## Reset behavior
-
-The 5-hour and 7-day windows are rolling and tied to your Claude Code account. When a window resets, the bar drops to 0 % and the percentage and remaining time recompute from the next reset timestamp. If agentmux missed the reset (server was off), the widget self-corrects on the next statusline tick.
+- **Cross-file deduplication** by `usageId` so resumed or overlapping JSONL logs are never double-counted.
+- **Synthetic message filtering** so tool-result-only `user` entries aren't inflated as human prompts.
+- **Local timezone bucketing** so daily and hourly charts align with your local clock instead of UTC.
 
 ## What's next
 
-- **[Notes (AI daily report)](/agentmux/docs/notes-daily-report/)** — same data, written up as a per-day brief.
-- **[Session status](/agentmux/docs/session-status/)** — the other thing the sidebar tracks per tab.
-- **[Keyboard shortcuts](/agentmux/docs/keyboard-shortcuts/)** — including <kbd>⌘⇧U</kbd> for stats.
+- **[Notes (AI daily report)](/agentmux/docs/notes-daily-report/)** — end-of-day Markdown briefs generated from these sessions.
+- **[Supported agents & CLI profiles](/agentmux/docs/agents-cli-profiles/)** — setup details for Claude, Codex, and Gemini (`agy`).
+- **[Data directory](/agentmux/docs/data-directory/)** — how `~/.purplemux/stats/` caches are stored.

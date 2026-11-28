@@ -1,83 +1,60 @@
 ---
-title: Vista de sesión en directo
-description: Qué muestra realmente el panel de línea de tiempo — mensajes, llamadas a herramientas, tareas y prompts presentados como eventos en lugar del scrollback del CLI.
-eyebrow: Claude Code
+title: Modo terminal y chat (línea temporal)
+description: Alterna libremente entre el modo Chat/Línea temporal, modo Terminal crudo, vista dividida lado a lado y Git Diff en cualquier sesión de agente IA.
+eyebrow: Agentes IA y modos
 permalink: /es/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Cuando una pestaña ejecuta Claude Code, agentmux sustituye la vista de terminal cruda por una línea de tiempo estructurada. La misma sesión, el mismo transcript JSONL — pero presentado como eventos discretos que puedes escanear, recorrer y enlazar.
+Cada pestaña de agente IA en **agentmux** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) está respaldada por un shell real dentro de `tmux -L purple`. Según cómo prefieras trabajar, puedes controlar exactamente la misma sesión viva en **modo Chat / Línea temporal**, **modo Terminal crudo** o **Lado a lado**.
 
-## Por qué una línea de tiempo gana al scrollback
+## Tres formas de ver la misma sesión
 
-El CLI de Claude es interactivo. Mirar lo que hizo hace quince minutos en una terminal significa desplazar a través de todo lo ocurrido desde entonces, leer líneas envueltas, y adivinar dónde acaba una llamada a herramienta y empieza la siguiente.
+1. **Modo Chat / Línea temporal** — analiza el transcript JSONL del agente en tiempo real y muestra prompts del usuario, respuestas Markdown, llamadas a herramientas, sub-agentes, tareas y avisos de permisos en línea como tarjetas estructuradas.
+2. **Modo Terminal (`xterm.js`)** — vista de terminal interactiva cruda conectada directamente al PTY de tmux. Ideal para slash commands, selectores TUI (`/resume`) o ejecutar comandos shell junto a tu agente.
+3. **División lado a lado** — cuando **Configuración → Agente → Mostrar terminal con agente** está habilitado (por defecto), el Chat/Línea temporal estructurado y la Terminal cruda se muestran lado a lado en la misma pestaña para tener ambos sin cambiar de vista.
 
-La línea de tiempo conserva los mismos datos y añade estructura:
+Cambiar de vista nunca reinicia ni interrumpe al agente — la sesión tmux sigue viva por debajo.
 
-- Una fila por mensaje, llamada a herramienta, tarea o prompt
-- Entradas y salidas de herramientas agrupadas
-- Anclas permanentes — los eventos no se deslizan por arriba cuando el buffer se llena
-- El paso actual queda siempre fijado abajo con un contador de tiempo transcurrido
+## Atajos de modo de vista
 
-Aún puedes saltar a la terminal en cualquier momento con el alternador de modo de la barra superior. La línea de tiempo es una vista sobre la misma sesión, no una sesión separada.
+| Modo de vista | macOS | Linux / Windows |
+|---|---|---|
+| **Terminal** | <kbd>⌘⇧T</kbd> | <kbd>Ctrl+Shift+T</kbd> |
+| Línea temporal **Claude** | <kbd>⌘⇧C</kbd> | <kbd>Ctrl+Shift+C</kbd> |
+| Línea temporal **Codex** | <kbd>⌘⇧X</kbd> | <kbd>Ctrl+Shift+X</kbd> |
+| Línea temporal **Gemini (`agy`)** | <kbd>⌘⇧G</kbd> | <kbd>Ctrl+Shift+G</kbd> |
+| Panel **Git Diff** | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-## Qué verás
+## Qué muestra el Chat / Línea temporal
 
-Cada fila de la línea de tiempo se corresponde con una entrada del transcript JSONL de Claude Code:
+Cada fila corresponde a una entrada en el transcript JSONL del agente activo:
 
-| Tipo | Lo que muestra |
+| Tipo | Qué muestra |
 |---|---|
-| **Mensaje del usuario** | Tu prompt como burbuja de chat. |
-| **Mensaje del asistente** | La respuesta de Claude, renderizada como Markdown. |
-| **Llamada a herramienta** | El nombre de la herramienta, los argumentos clave y la respuesta — `read`, `edit`, `bash`, etc. |
-| **Grupo de herramientas** | Llamadas consecutivas colapsadas en una tarjeta. |
-| **Tarea / plan** | Planes multi-paso con progreso por casillas. |
-| **Sub-agente** | Invocaciones de agentes agrupadas con su propio progreso. |
-| **Aviso de permisos** | El aviso interceptado con las mismas opciones que ofrece Claude. |
-| **Compactación** | Un indicador sutil cuando Claude auto-compacta el contexto. |
+| **Mensaje de usuario** | Tu prompt como burbuja de chat |
+| **Mensaje del asistente** | Respuesta renderizada en Markdown con botones **Copiar** de un clic en mensajes y bloques de código |
+| **Llamada / grupo de herramientas** | Nombre de herramienta, argumentos y salida (con llamadas consecutivas plegadas limpiamente) |
+| **Tarea / plan** | Planes multipaso con progreso de casillas |
+| **Sub-agente** | Invocaciones de sub-agentes agrupadas con su propio progreso |
+| **Aviso de permiso** | Aprobación en línea que coincide con las opciones del CLI |
+| **Compactando** | Indicador sutil mientras se ejecuta la compactación de contexto |
 
-Los mensajes largos del asistente se colapsan en un fragmento con opción de expandir; las salidas largas de herramientas se truncan con un alternador "mostrar más".
+Mientras un agente está `busy`, la barra de estado inferior muestra un spinner de tiempo transcurrido, la acción actual (p. ej., `Reading src/lib/auth.ts`) y un fragmento de texto en vivo.
 
-## Cómo se mantiene en vivo
+## Sesión sigue a pestaña y seguimiento TUI de Pi/`omp`
 
-La línea de tiempo se alimenta por un WebSocket en `/api/timeline`. El servidor ejecuta un `fs.watch` sobre el archivo JSONL activo, parsea las entradas añadidas y las empuja al navegador a medida que ocurren. No hay polling ni re-fetch completo — la carga inicial envía las entradas existentes, y todo lo posterior es incremental.
+- Cambiar de pestaña muestra inmediatamente la conversación vinculada a esa pestaña en la línea temporal.
+- En **Pi** y **`omp`**, ejecutar `/resume` dentro de la TUI sin argumentos CLI se rastrea en vivo mediante el hook `session_before_switch` para que la línea temporal siga automáticamente la sesión recién seleccionada.
 
-Mientras Claude está `ocupado`, también ves:
+## Desplazamiento, anclas y control de teclado
 
-- Un spinner con el tiempo transcurrido en directo del paso actual
-- La llamada a herramienta actual (p. ej. "Leyendo src/lib/auth.ts")
-- Un breve fragmento del último texto del asistente
-
-Estos vienen del paso de metadatos del watcher de JSONL y se actualizan sin cambiar el estado de la sesión.
-
-## Desplazamiento, anclas e historial
-
-La línea de tiempo se autodesplaza cuando ya estás abajo, y se queda quieta cuando subes para leer algo. Aparece un botón flotante **Ir abajo** cuando estás más de una pantalla por encima de la última entrada.
-
-En sesiones largas, las entradas antiguas se cargan bajo demanda al subir. El ID de sesión de Claude se preserva entre reanudaciones, así que retomar una sesión de ayer te lleva donde la dejaste.
-
-{% call callout('tip', 'Saltar al input') %}
-Pulsa <kbd>⌘I</kbd> desde cualquier lugar de la línea de tiempo para enfocar la barra de entrada de abajo. <kbd>Esc</kbd> envía una interrupción al proceso de Claude en marcha.
-{% endcall %}
-
-## Avisos de permisos en línea
-
-Cuando Claude pide ejecutar una herramienta o editar un archivo, el aviso aparece en línea dentro de la línea de tiempo en lugar de como modal. Puedes hacer clic en la opción, pulsar la tecla numérica correspondiente, o ignorarlo y responder desde el móvil vía Web Push. Consulta [Avisos de permisos](/agentmux/es/docs/permission-prompts/) para el flujo completo.
-
-## Modos en una sola pestaña
-
-La barra superior te deja cambiar lo que muestra el panel derecho para la misma sesión:
-
-- **Claude** — la línea de tiempo (por defecto)
-- **Terminal** — la vista cruda de xterm.js
-- **Diff** — los cambios de Git para el directorio de trabajo
-
-Cambiar de modo no reinicia nada. La sesión sigue corriendo en tmux detrás de las tres vistas.
-
-Atajos: <kbd>⌘⇧C</kbd> · <kbd>⌘⇧T</kbd> · <kbd>⌘⇧F</kbd>.
+- Se desplaza automáticamente cuando estás abajo; se congela en su sitio cuando subes a leer historial, con un botón flotante **Ir al final**.
+- Pulsa <kbd>⌘I</kbd> / <kbd>Ctrl+I</kbd> desde cualquier lugar para enfocar la barra de entrada del Chat.
+- Pulsa <kbd>Esc</kbd> mientras un agente está ocupado para enviar una interrupción.
 
 ## Siguientes pasos
 
-- **[Avisos de permisos](/agentmux/es/docs/permission-prompts/)** — el flujo de aprobación en línea.
-- **[Estado de la sesión](/agentmux/es/docs/session-status/)** — las insignias que dirigen los indicadores de la línea de tiempo.
-- **[Prompts rápidos y adjuntos](/agentmux/es/docs/quick-prompts-attachments/)** — qué puede hacer la barra de entrada de abajo.
+- **[Agentes compatibles y perfiles CLI](/agentmux/es/docs/agents-cli-profiles/)** — matriz completa de funciones para Claude, Codex, Gemini (`agy`), Pi y `omp`.
+- **[Copiar, pegar y menús contextuales](/agentmux/es/docs/clipboard-context-menus/)** — menús contextuales de terminal, respaldo HTTP del portapapeles y botones de copia en chat.
+- **[Avisos de permisos](/agentmux/es/docs/permission-prompts/)** — aprueba o deniega llamadas a herramientas desde escritorio o Web Push móvil.

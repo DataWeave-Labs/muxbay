@@ -1,151 +1,91 @@
 ---
 title: Répertoire de données
-description: Ce qui vit sous ~/.purplemux/, ce qui est sûr à supprimer et comment le sauvegarder.
+description: Structure complète de ~/.purplemux/ — réglages, espaces, profils CLI, worktrees Git isolés, hooks d'agents, uploads et cache stats v4.
 eyebrow: Référence
 permalink: /fr/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Chaque morceau d'état persistant que agentmux garde — paramètres, mises en page, historique de sessions, caches — vit sous `~/.purplemux/`. Rien d'autre. Pas de `localStorage`, pas de keychain système, pas de service externe.
+Tout l'état persistant conservé par **agentmux** — paramètres, mises en page, profils CLI, worktrees Git isolés, historique de sessions et caches — se trouve sous **`~/.purplemux/`**. Ce nom est conservé depuis `purplemux` pour assurer des mises à jour sans aucune migration.
 
 ## Vue d'ensemble
 
-```
+```text
 ~/.purplemux/
-├── config.json              # config app (auth, thème, locale, …)
-├── workspaces.json          # liste d'espaces + état barre latérale
+├── config.json              # config app (auth, thème, langue, options agent, CSS perso)
+├── workspaces.json          # liste des espaces + état de la barre latérale
 ├── workspaces/
 │   └── {wsId}/
-│       ├── layout.json           # arbre volets/onglets
+│       ├── layout.json           # arbre récursif volets/onglets (worktree, profileId, agentState)
 │       ├── message-history.json  # historique de saisie par espace
 │       └── claude-prompt.md      # contenu --append-system-prompt-file
-├── hooks.json               # config hook + statusline Claude Code (généré)
-├── status-hook.sh           # script hook (généré, 0755)
-├── statusline.sh            # script statusline (généré, 0755)
+├── cli-profiles.json        # profils CLI personnalisés (Paramètres → Profils CLI)
+├── worktrees/               # worktrees Git isolés gérés par onglet
+│   └── {repo}-{hash}/
+│       └── {slug}-{id}/
+├── hooks.json               # configuration hooks + statusline Claude Code (généré)
+├── status-hook.sh           # script hook d'état → POST /api/status/hook (généré, 0755)
+├── statusline.sh            # script statusline Claude → POST /api/status/statusline (généré, 0755)
+├── agy-hook.sh              # script hook de statut Gemini (agy) (généré, 0755)
 ├── rate-limits.json         # dernier JSON de statusline
-├── session-history.json     # log de sessions Claude terminées (cross-workspace)
-├── quick-prompts.json       # prompts rapides personnalisés + intégrés désactivés
-├── sidebar-items.json       # éléments de barre latérale personnalisés + intégrés désactivés
+├── session-history.json     # journal des sessions d'agents terminées
+├── quick-prompts.json       # prompts rapides personnalisés + intégrés masqués
+├── sidebar-items.json       # liens de barre latérale personnalisés + intégrés masqués
 ├── vapid-keys.json          # paire de clés VAPID Web Push (générée)
-├── push-subscriptions.json  # souscriptions endpoint Web Push
-├── cli-token                # token d'auth CLI (généré)
-├── port                     # port serveur courant
-├── pmux.lock                # lock instance unique {pid, port, startedAt}
-├── logs/                    # fichiers de log pino-roll
-├── uploads/                 # images attachées via la barre de chat
-└── stats/                   # cache de statistiques d'usage Claude
+├── push-subscriptions.json  # abonnements push des navigateurs
+├── cli-token                # jeton d'authentification CLI (généré)
+├── port                     # port HTTP actif
+├── pmux.lock                # verrou d'instance unique {pid, port, startedAt}
+├── logs/                    # journaux pino-roll
+├── uploads/                 # images & fichiers joints via la barre de chat
+└── stats/                   # cache /stats v4 multi-fournisseurs & rapports quotidiens IA
 ```
 
-Les fichiers contenant des secrets (config, tokens, mises en page, clés VAPID, lock) sont écrits en mode `0600` via un schéma `tmpFile → rename`.
+Les fichiers sensibles (config, jetons, mises en page, clés VAPID, verrou) sont écrits atomiquement (`tmpFile → rename`) en mode `0600`.
 
-## Fichiers de niveau racine
+## Fichiers & répertoires principaux
 
-| Fichier | Ce qu'il stocke | Sûr à supprimer ? |
+| Chemin | Contenu | Sûr à supprimer ? |
 |---|---|---|
-| `config.json` | mot de passe haché en scrypt, secret de session HMAC, thème, locale, taille de police, toggle notifications, URL d'éditeur, accès réseau, CSS personnalisé | Oui — relance l'onboarding |
-| `workspaces.json` | Index d'espaces, largeur / état replié de la barre latérale, ID d'espace actif | Oui — efface tous les espaces et onglets |
-| `hooks.json` | Mapping `--settings` Claude Code (event → script) + `statusLine.command` | Oui — régénéré au prochain démarrage |
-| `status-hook.sh`, `statusline.sh` | POST vers `/api/status/hook` et `/api/status/statusline` avec `x-pmux-token` | Oui — régénérés au prochain démarrage |
-| `rate-limits.json` | Dernier JSON de statusline Claude : `ts`, `model`, `five_hour`, `seven_day`, `context`, `cost` | Oui — repeuplé pendant que Claude tourne |
-| `session-history.json` | Dernières 200 sessions Claude terminées (prompts, résultats, durées, outils, fichiers) | Oui — efface l'historique |
-| `quick-prompts.json`, `sidebar-items.json` | `{ custom: […], disabledBuiltinIds: […], order: […] }` overlays sur les listes intégrées | Oui — restaure les défauts |
-| `vapid-keys.json` | Paire de clés VAPID Web Push, générée au premier lancement | Pas sauf si vous supprimez aussi `push-subscriptions.json` (les souscriptions existantes cassent) |
-| `push-subscriptions.json` | Endpoints push par navigateur | Oui — réabonner sur chaque appareil |
-| `cli-token` | Token hex 32 octets pour la CLI `agentmux` et les scripts hook (en-tête `x-pmux-token`) | Oui — régénéré au prochain démarrage, mais tout script hook déjà généré garde l'ancien token jusqu'à ce que le serveur l'écrase |
-| `port` | Port courant en clair, lu par les scripts hook et la CLI | Oui — régénéré au prochain démarrage |
-| `pmux.lock` | Garde-instance unique `{ pid, port, startedAt }` | Seulement si aucun processus agentmux n'est vivant |
+| `config.json` | Mot de passe scrypt, secret HMAC, thème, langue, police, interligne, raccourcis personnalisés, options/fournisseurs agents, URL éditeur, accès réseau, CSS personnalisé | Oui — relance l'accueil initial |
+| `workspaces.json` | Index des espaces, largeur/état de la barre latérale, espace actif | Oui — efface espaces et onglets |
+| `cli-profiles.json` | Profils CLI (`id`, `name`, `baseProvider`, `command`, `defaultPrompt`, `defaultWorktree`, `enabled`) | Oui — efface les profils |
+| `worktrees/` | Worktrees Git isolés créés depuis Lancer une session | Uniquement via `git worktree remove` ou le dialogue de fermeture |
+| `hooks.json`, `status-hook.sh`, `statusline.sh`, `agy-hook.sh` | Scripts et réglages de hooks générés pour les agents | Oui — régénérés au démarrage |
+| `rate-limits.json` | Dernier JSON statusline Claude (`ts`, `model`, `five_hour`, `seven_day`, `context`, `cost`) | Oui — se repeuple à l'usage |
+| `session-history.json` | 200 dernières sessions d'agents terminées tous espaces confondus | Oui — efface l'historique |
+| `quick-prompts.json`, `sidebar-items.json` | Surcouches `{ custom: […], disabledBuiltinIds: […], order: […] }` | Oui — restaure les valeurs par défaut |
+| `vapid-keys.json` / `push-subscriptions.json` | Clés VAPID Web Push et abonnements navigateurs | Supprimer les deux ensemble pour réinitialiser |
+| `cli-token` / `port` / `pmux.lock` | Jeton CLI 32 octets (`x-pmux-token`), port actif, verrou PID | `cli-token`/`port` se régénèrent ; supprimer `pmux.lock` uniquement si aucun processus ne tourne |
 
-{% call callout('warning', 'Pièges du fichier de lock') %}
-Si agentmux refuse de démarrer avec « already running » mais qu'aucun processus n'est vivant, `pmux.lock` est obsolète. `rm ~/.purplemux/pmux.lock` et réessayez. Si vous avez déjà lancé agentmux avec `sudo`, le fichier de lock peut appartenir à root — `sudo rm` une fois.
+{% call callout('warning', 'Pièges du fichier verrou') %}
+Si agentmux refuse de démarrer avec « already running » alors qu'aucun processus n'est actif, supprimez `~/.purplemux/pmux.lock` et relancez.
 {% endcall %}
 
-## Répertoire par espace (`workspaces/{wsId}/`)
+## `stats/` (`CACHE_VERSION = 4`)
 
-Chaque espace a son propre dossier, nommé d'après l'ID d'espace généré.
+Cache local calculé depuis les transcripts Claude (`~/.claude/projects/`), Codex (`~/.codex/sessions/`) et Gemini (`agy`) :
 
-| Fichier | Contenu |
-|---|---|
-| `layout.json` | Arbre récursif volet/onglet : nœuds feuille `pane` avec `tabs[]`, nœuds `split` avec `children[]` et un `ratio`. Chaque onglet porte son nom de session tmux (`pt-{wsId}-{paneId}-{tabId}`), un `cliState` en cache, un `claudeSessionId`, la dernière commande de reprise. |
-| `message-history.json` | Historique de saisie Claude par espace. Plafonné à 500 entrées. |
-| `claude-prompt.md` | Le contenu `--append-system-prompt-file` passé à chaque onglet Claude dans cet espace. Régénéré à création / renommage / changement de répertoire d'espace. |
+- `stats/cache.json` — agrégats quotidiens v4 dédupliqués par `usageId` en fuseau horaire local.
+- `stats/uptime-cache.json` — cumul des minutes actives.
+- `stats/daily-reports/{YYYY-MM-DD}.json` — synthèses quotidiennes IA générées dans **Notes**.
 
-Supprimez un seul `workspaces/{wsId}/layout.json` pour réinitialiser la mise en page de cet espace à un volet par défaut sans toucher aux autres.
+Supprimez `stats/` à tout moment pour forcer un recalcul complet.
 
-## `logs/`
+## `uploads/` & `logs/`
 
-Sortie pino-roll, un fichier par jour UTC, avec un suffixe numérique quand les limites de taille sont dépassées :
+- **`uploads/{wsId}/{tabId}/`** — images jointes (`image/png`, `jpeg`, `gif`, `webp`, max 10 Mo, mode `0600`). Nettoyage auto > 24h au démarrage, ou manuel via **Paramètres → Système → Images attachées → Nettoyer maintenant**.
+- **`logs/`** — journaux quotidiens `pino-roll` (rotation sur 7 fichiers). Configurables via `LOG_LEVEL` / `LOG_LEVELS` — voir [Ports & variables d'environnement](/agentmux/fr/docs/ports-env-vars/).
 
-```
-logs/purplemux.2026-04-19.1.log
-```
-
-Niveau par défaut `info`. Surcharge avec `LOG_LEVEL` ou par module avec `LOG_LEVELS` — voir [Ports & variables d'environnement](/agentmux/fr/docs/ports-env-vars/).
-
-Les logs tournent chaque semaine (limite de 7 fichiers). Sûrs à supprimer à tout moment.
-
-## `uploads/`
-
-Images attachées via la barre de chat (glisser, coller, trombone) :
-
-```
-uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
-```
-
-- Autorisés : `image/png`, `image/jpeg`, `image/gif`, `image/webp`
-- Max 10 Mo par fichier, mode `0600`
-- Auto-nettoyé au démarrage du serveur : tout ce qui dépasse 24 heures est retiré
-- Nettoyage manuel dans **Paramètres → Système → Images attachées → Nettoyer maintenant**
-
-## `stats/`
-
-Cache pur. Dérivé de `~/.claude/projects/**/*.jsonl` — agentmux ne lit que ce répertoire.
-
-| Fichier | Contenu |
-|---|---|
-| `cache.json` | Agrégats par jour : messages, sessions, appels d'outils, comptes horaires, usage de tokens par modèle |
-| `uptime-cache.json` | Roll-up uptime / minutes actives par jour |
-| `daily-reports/{YYYY-MM-DD}.json` | Brief quotidien généré par IA |
-
-Supprimez tout le dossier pour forcer un recalcul au prochain appel stats.
-
-## Matrice de réinitialisation
-
-| Pour réinitialiser… | Supprimer |
-|---|---|
-| Mot de passe de login (re-onboarding) | `config.json` |
-| Tous les espaces et onglets | `workspaces.json` + `workspaces/` |
-| Mise en page d'un espace | `workspaces/{wsId}/layout.json` |
-| Statistiques d'usage | `stats/` |
-| Souscriptions push | `push-subscriptions.json` |
-| « Already running » coincé | `pmux.lock` (seulement si aucun processus vivant) |
-| Tout (factory reset) | `~/.purplemux/` |
-
-`hooks.json`, `status-hook.sh`, `statusline.sh`, `port`, `cli-token` et `vapid-keys.json` sont tous auto-régénérés au prochain démarrage, donc les supprimer est inoffensif.
-
-## Sauvegardes
-
-Tout le répertoire est du JSON simple plus quelques scripts shell. Pour sauvegarder :
+## Sauvegarde
 
 ```bash
-tar czf purplemux-backup.tgz -C ~ .purplemux
+# Sauvegarder tout en excluant le verrou PID actif
+tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
-
-Pour restaurer sur une machine fraîche, désarchivez et démarrez purplemux. Les scripts hook seront réécrits avec le port du nouveau serveur ; tout le reste (espaces, historique, paramètres) se transfère tel quel.
-
-{% call callout('warning') %}
-Ne restaurez pas `pmux.lock` — il est lié à un PID spécifique et bloquera le démarrage. Excluez-le : `--exclude pmux.lock`.
-{% endcall %}
-
-## Tout effacer
-
-```bash
-rm -rf ~/.purplemux
-```
-
-Vérifiez qu'aucun agentmux ne tourne d'abord. Le prochain lancement sera l'expérience de premier lancement à nouveau.
 
 ## Pour aller plus loin
 
-- **[Ports & variables d'environnement](/agentmux/fr/docs/ports-env-vars/)** — chaque variable qui influence ce répertoire.
-- **[Architecture](/agentmux/fr/docs/architecture/)** — comment les fichiers se connectent au serveur en cours.
-- **[Dépannage](/agentmux/fr/docs/troubleshooting/)** — problèmes courants et corrections.
+- **[Ports & variables d'environnement](/agentmux/fr/docs/ports-env-vars/)** — variables contrôlant ports, écoute réseau et journaux.
+- **[Worktrees Git & lancement](/agentmux/fr/docs/worktrees-launch/)** — gestion sécurisée de `worktrees/`.
+- **[Guide complet des paramètres](/agentmux/fr/docs/settings-reference/)** — chaque option d'interface stockée dans `config.json`.

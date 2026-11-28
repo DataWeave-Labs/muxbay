@@ -1,7 +1,7 @@
 ---
 title: 工作階段狀態
 description: agentmux 如何把 Claude Code 的活動轉成四種狀態徽章 — 以及為何能近乎即時更新。
-eyebrow: Claude Code
+eyebrow: AI 代理與模式
 permalink: /zh-TW/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

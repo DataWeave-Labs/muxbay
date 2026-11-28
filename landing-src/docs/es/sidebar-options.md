@@ -1,72 +1,59 @@
 ---
-title: Barra lateral y opciones de Claude
-description: Reordena y oculta atajos de la barra lateral, gestiona la biblioteca de prompts rápidos y alterna los flags del CLI de Claude.
+title: Barra lateral y opciones de agentes
+description: Reordena y oculta accesos directos de la barra lateral, gestiona prompts rápidos y configura flags y proveedores predeterminados en Configuración → Agente.
 eyebrow: Personalización
 permalink: /es/docs/sidebar-options/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-La barra lateral y la barra de entrada están hechas de pequeñas listas que puedes reformar — enlaces de atajos en el pie de la barra lateral, botones de prompt encima del input. La pestaña Claude en Configuración tiene los interruptores a nivel de CLI para las sesiones que lances desde el panel.
+Puedes reordenar tanto la barra inferior de accesos directos de la **Barra lateral** como la barra de **Prompts rápidos** encima de la entrada del chat arrastrando y soltando, y configurar valores globales predeterminados para agentes IA en **Configuración (<kbd>⌘,</kbd>) → Agente**.
 
 ## Elementos de la barra lateral
 
-Configuración (<kbd>⌘,</kbd>) → pestaña **Barra lateral**. La lista controla la fila de atajos que vive en el pie de la barra lateral — enlaces a dashboards, herramientas internas, cualquier cosa direccionable por URL.
+Abre **Configuración → Elementos de barra lateral**. Cada entrada controla un botón de icono al final de la barra lateral:
 
-Cada fila tiene un asa, nombre, URL y un interruptor. Puedes:
-
-- **Arrastrar** el asa para reordenar. Tanto los integrados como los personalizados se mueven libremente.
-- **Alternar** el interruptor para ocultar un elemento sin borrarlo.
-- **Editar** elementos personalizados (icono de lápiz) — cambia nombre, icono o URL.
-- **Borrar** elementos personalizados (icono de papelera).
-- **Restablecer por defecto** — restaura los integrados, borra los personalizados, limpia el orden.
-
-### Añadir un elemento personalizado
-
-Haz clic en **Añadir elemento** abajo. Verás un pequeño formulario:
-
-- **Nombre** — aparece como tooltip y etiqueta.
-- **Icono** — elegido de una galería buscable de lucide-react.
-- **URL** — cualquier `http(s)://...` funciona. Grafana interno, dashboards de Vercel, una herramienta de admin.
-
-Haz clic en Guardar y la fila aparece al final de la lista. Arrástrala donde quieras.
-
-{% call callout('note', 'Los integrados se ocultan, no se borran') %}
-Los elementos integrados (los que trae agentmux) solo tienen interruptor y asa — sin editar ni borrar. Siempre están ahí por si cambias de opinión. Los personalizados llevan el kit completo.
-{% endcall %}
+- **Arrastra** el asa para reordenar tanto accesos integrados como personalizados.
+- **Alterna** el interruptor para ocultar un enlace sin borrarlo.
+- **Añadir elemento** — dale un **Nombre**, elige un **Icono** de `lucide-react` mediante búsqueda y fija cualquier **URL** `http(s)://`.
+- **Editar / Eliminar** elementos personalizados, o **Restablecer valores predeterminados** para restaurar los integrados.
 
 ## Prompts rápidos
 
-Configuración → pestaña **Prompts rápidos**. Son los botones que viven encima del campo de input de Claude — un solo clic envía un mensaje pre-armado.
+Abre **Configuración → Prompts rápidos** para personalizar los chips de un clic encima de la barra de entrada de Chat/Línea temporal:
 
-Mismo patrón que los elementos de la barra lateral:
+- Los chips integrados (**Commit** `/commit-commands:commit`, **Simplify** `/simplify`) pueden activarse/desactivarse y reordenarse.
+- Haz clic en **Añadir prompt** para guardar prompts multilínea o slash commands, arrastra las asas para reordenar y edita o elimina entradas personalizadas en cualquier momento.
 
-- Arrastra para reordenar.
-- Alterna para ocultar.
-- Edita / borra prompts personalizados.
-- Restablecer por defecto.
+## Opciones de agente (**Configuración → Agente**)
 
-Al añadir un prompt te pide un **nombre** (la etiqueta del botón) y el **prompt** en sí (texto multilínea). Úsalos para cosas que escribes a menudo: "Ejecuta el suite de tests", "Resume el último commit", "Revisa el diff actual".
+Estos ajustes gobiernan las nuevas sesiones de agentes y ayudantes de IA lanzados desde el panel:
 
-## Opciones del CLI de Claude
+### Omitir comprobaciones de permisos
 
-Configuración → pestaña **Claude**. Estos flags afectan *cómo lanza agentmux el CLI de Claude* en pestañas nuevas — no cambian el comportamiento de una sesión ya en marcha.
+Cuando está habilitado, agentmux pasa automáticamente el flag no interactivo del proveedor a las nuevas sesiones:
 
-### Saltar verificación de permisos
+| Agente | Flag pasado |
+|---|---|
+| **Claude Code** | `--dangerously-skip-permissions` |
+| **Codex** | `--yolo` |
+| **Gemini (`agy`)** | `--dangerously-skip-permissions` |
 
-Añade `--dangerously-skip-permissions` al comando `claude`. Claude ejecutará herramientas y editará archivos sin pedir aprobación cada vez.
+{% call callout('warning', 'Solo en repositorios de confianza') %}
+Habilitar **Omitir comprobaciones de permisos** permite a los agentes ejecutar herramientas y editar archivos sin pedir confirmación en cada paso. Actívalo únicamente al trabajar en repositorios de confianza o dentro de worktrees Git aislados.
+{% endcall %}
 
-Es el mismo flag que expone el CLI oficial — agentmux no relaja ninguna seguridad sobre él. Lee la [documentación de Anthropic](https://docs.anthropic.com/en/docs/claude-code/cli-reference) antes de activarlo. Trátalo como opt-in solo para espacios de trabajo de confianza.
+### Mostrar terminal con agente
 
-### Mostrar terminal con Claude
+- **Activado (por defecto)** — abre las nuevas pestañas de agente con la vista **Chat/Línea temporal** y la **Terminal cruda** divididas lado a lado.
+- **Desactivado** — abre las nuevas pestañas de agente con la Terminal contraída para que el Chat/Línea temporal llene el panel (siempre puedes cambiar al modo Terminal en cualquier momento con <kbd>⌘⇧T</kbd> / <kbd>Ctrl+Shift+T</kbd>).
 
-Cuando está **on** (por defecto): una pestaña de Claude muestra la vista de sesión en directo *y* el panel de terminal subyacente lado a lado, así puedes saltar al shell cuando quieras.
+### Agente de ayuda Git y Agente de informe diario
 
-Cuando está **off**: las pestañas nuevas de Claude se abren con la terminal colapsada. La vista de sesión llena todo el panel. Aún puedes expandir la terminal manualmente por pestaña; esto solo cambia el por defecto para pestañas recién creadas.
-
-Usa el ajuste off si manejas Claude principalmente por la línea de tiempo y quieres un por defecto más limpio.
+- **Agente de ayuda Git** — elige **Claude**, **Codex** o **Gemini (`agy`)** como destino al hacer clic en **Preguntar al agente** en un toast de fallo de Git Sync.
+- **Agente de informe diario** — elige **Claude**, **Codex** o **Gemini (`agy`)** para generar resúmenes diarios en Markdown en **Notas**.
 
 ## Siguientes pasos
 
-- **[Temas y fuentes](/agentmux/es/docs/themes-fonts/)** — claro, oscuro, sistema; presets de tamaño de fuente.
-- **[Integración con el editor](/agentmux/es/docs/editor-integration/)** — conecta VS Code, Cursor, code-server.
-- **[Primera sesión](/agentmux/es/docs/first-session/)** — repaso de la disposición del panel.
+- **[Guía completa de configuración](/agentmux/es/docs/settings-reference/)** — referencia de las 12 pestañas de Configuración.
+- **[Agentes compatibles y perfiles CLI](/agentmux/es/docs/agents-cli-profiles/)** — guarda flags por tarea y worktrees predeterminados.
+- **[Temas y fuentes](/agentmux/es/docs/themes-fonts/)** — apariencia, tamaños de fuente e interlineado personalizado.

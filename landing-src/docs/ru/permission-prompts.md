@@ -1,7 +1,7 @@
 ---
 title: Запросы разрешений
 description: Как agentmux перехватывает диалоги Claude Code «можно это запустить?» и позволяет одобрять их с панели, с клавиатуры или с телефона.
-eyebrow: Claude Code
+eyebrow: AI-агенты и режимы
 permalink: /ru/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

@@ -1,7 +1,7 @@
 ---
 title: クイックプロンプト & 添付
 description: 保存されたプロンプトライブラリ、画像のドラッグ&ドロップ、ファイル添付、再利用可能なメッセージ履歴 — すべてタイムライン下部の入力バーから。
-eyebrow: Claude Code
+eyebrow: AI エージェント & モード
 permalink: /ja/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

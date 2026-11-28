@@ -1,7 +1,7 @@
 ---
 title: Prompts rápidos y adjuntos
 description: Una biblioteca de prompts guardados, drag-and-drop de imágenes, adjuntos de archivos y un historial de mensajes reutilizable — todo desde la barra de entrada bajo la línea de tiempo.
-eyebrow: Claude Code
+eyebrow: Agentes IA y modos
 permalink: /es/docs/quick-prompts-attachments/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

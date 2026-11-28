@@ -1,7 +1,7 @@
 ---
 title: セッションステータス
 description: agentmux が Claude Code の活動を 4 状態のバッジに変換する仕組みと、ほぼ瞬時に更新される理由。
-eyebrow: Claude Code
+eyebrow: AI エージェント & モード
 permalink: /ja/docs/session-status/index.html
 ---
 {% from "docs/callouts.njk" import callout %}

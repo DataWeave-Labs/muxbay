@@ -1,66 +1,58 @@
 ---
 title: Painel de Git workflow
-description: Um visualizador de diff, navegador de histórico e controles de sync que ficam ao lado do seu terminal — com um repasse em um clique para o Claude quando algo dá errado.
+description: Visualizador de diff lado a lado ou inline, histórico de commits, sincronização fetch/pull/push, recuperação em um clique com Perguntar ao agente e worktrees Git isolados.
 eyebrow: Workspaces e Terminal
 permalink: /pt-BR/docs/git-workflow/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-O painel de Git é um tipo de aba, igual a um terminal. Abra ao lado de uma sessão Claude e você consegue ler mudanças, percorrer o histórico e dar push sem sair do painel. Quando o próprio git complica, o "Pergunte ao Claude" entrega o problema a uma sessão em um clique.
+O painel Git é um tipo de aba de primeira classe bem ao lado do seu terminal e das sessões de agente. Inspecione alterações na árvore de trabalho, navegue pelo histórico de commits, sincronize com remotos e entregue erros de sincronização diretamente ao seu agente IA preferido com um clique.
 
-## Abrindo o painel
+## Abrir o painel
 
-Adicione uma nova aba e escolha **Diff** como tipo de painel, ou troque para ele pelo menu de tipo de aba em uma aba existente. O painel é vinculado ao mesmo diretório de trabalho dos shells irmãos — se sua aba está em `~/code/api`, o painel de diff lê esse repositório.
+Adicione uma nova aba e escolha **Diff**, ou alterne na aba ativa:
 
 | Ação | macOS | Linux / Windows |
 |---|---|---|
-| Trocar a aba ativa para o modo Diff | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
+| Alternar painel Git Diff | <kbd>⌘⇧F</kbd> | <kbd>Ctrl+Shift+F</kbd> |
 
-Se o diretório não for um repositório git, o painel avisa e fica fora do caminho.
+O painel se vincula automaticamente ao diretório de trabalho da aba atual (inclusive quando a aba está rodando dentro de um worktree Git isolado).
 
 ## O visualizador de diff
 
-A aba Mudanças mostra as alterações da working tree por arquivo.
+- **Lado a lado ou inline** — alterne entre visualizações de diff dividida e unificada no cabeçalho do painel.
+- **Destaque de sintaxe** — detecção automática de linguagem em arquivos de código-fonte.
+- **Expansão de hunks inline** — clique nas linhas de contexto ao redor de um hunk para revelar o código ao redor.
+- **Lista de arquivos** — navegue rapidamente entre arquivos modificados.
 
-- **Lado a lado ou inline** — alterne no cabeçalho do painel. Lado a lado replica a visualização split do GitHub; inline replica a visualização unificada.
-- **Realce de sintaxe** — detecção completa para as linguagens que seu editor destacaria.
-- **Expansão inline de hunks** — clique em linhas de contexto ao redor de um hunk para expandir o código vizinho sem sair do painel.
-- **Lista de arquivos** — navegue entre os arquivos modificados pela barra lateral do painel.
-
-As mudanças se atualizam a cada 10 segundos enquanto o painel está visível, e imediatamente quando você salva em outra ferramenta.
+As alterações atualizam automaticamente a cada 10 segundos enquanto visível e imediatamente após salvamentos externos.
 
 ## Histórico de commits
 
-Vá para a aba **Histórico** para um log paginado de commits no branch atual. Cada entrada mostra hash, assunto, autor e horário; clique para ver o diff que entrou nesse commit. Útil quando você quer relembrar por que um arquivo está do jeito que está, sem precisar voltar ao terminal para `git log`.
+Alterne para a aba **Histórico** para navegar por commits paginados na branch atual (hash, assunto, autor, carimbo de data/hora) e clique em qualquer commit para inspecionar seu diff.
 
-## Painel de sync
+## Controles de sincronização
 
-A faixa do cabeçalho mostra o branch atual, o upstream e um contador de ahead/behind. Três ações:
+A barra de cabeçalho mostra a branch atual, a branch de rastreamento upstream e as contagens de ahead/behind com três ações:
 
-- **Fetch** — `git fetch` contra o upstream a cada 3 minutos em background, mais o sob demanda.
-- **Pull** — fast-forward quando possível.
-- **Push** — empurra para o upstream configurado.
+- **Fetch** — roda automaticamente a cada 3 minutos em segundo plano, além de sob demanda.
+- **Pull** — pull fast-forward quando seguro.
+- **Push** — envia commits para o upstream configurado.
 
-O sync é intencionalmente restrito. Ele recusa qualquer coisa que precise de uma decisão — branches divergentes, working tree suja, upstream ausente — e te diz por quê.
-
-{% call callout('warning', 'Quando o sync não vai') %}
-Falhas comuns que o painel reporta com clareza:
-
-- **Sem upstream** — `git push -u` ainda não foi executado.
-- **Auth** — credenciais ausentes ou rejeitadas.
-- **Diverged** — local e remoto têm commits únicos; rebase ou merge primeiro.
-- **Mudanças locais** — trabalho não commitado bloqueia o pull.
-- **Rejeitado** — push rejeitado por não ser fast-forward.
+{% call callout('warning', 'Quando a sincronização trava') %}
+A sincronização recusa intencionalmente ações inseguras — **Sem upstream**, **Falha de autenticação**, **Branches divergentes**, **Alterações locais não commitadas** ou **Non-fast-forward rejeitado** — e explica o motivo.
 {% endcall %}
 
-## Pergunte ao Claude
+## Perguntar ao agente em um clique
 
-Quando o sync falha, o toast de erro oferece um botão **Pergunte ao Claude**. Ao clicar, ele encaminha o contexto da falha — o tipo de erro, o output relevante do `git` e o estado atual do branch — para a aba Claude do mesmo workspace, como prompt. O Claude então conduz a recuperação: rebase, resolução de conflitos, configuração do upstream, o que o erro pediu.
+Quando ocorre um erro de sincronização, o toast de erro oferece o botão **Perguntar ao agente**. Clicar nele encaminha o contexto exato do erro, a saída do `git` e o estado da branch para uma sessão de agente ativa (configurável entre **Claude**, **Codex** e **Gemini (`agy`)** em **Configurações → Agente → Agente de ajuda Git**).
 
-Essa é a aposta principal do painel: ferramentas para o caso comum, um LLM para a cauda longa. Você não troca de contexto; o prompt chega exatamente na sessão que você ia usar de qualquer forma.
+## Worktrees Git isolados
+
+Precisa executar várias tarefas em paralelo no mesmo repositório sem conflitos de arquivos? Use **Iniciar Sessão…** para subir um **worktree Git** dedicado por aba em `~/.purplemux/worktrees/`, completo com sugestão de branch e limpeza verificada ao fechar a aba. Veja [Worktrees Git e diálogo de início](/agentmux/pt-BR/docs/worktrees-launch/).
 
 ## Próximos passos
 
-- **[Abas e painéis](/agentmux/pt-BR/docs/tabs-panes/)** — dividindo o painel de diff ao lado de uma sessão Claude.
-- **[Primeira sessão](/agentmux/pt-BR/docs/first-session/)** — como os prompts de permissão do Claude aparecem no painel.
-- **[Painel de navegador web](/agentmux/pt-BR/docs/web-browser-panel/)** — o outro tipo de painel que vale rodar lado a lado com um terminal.
+- **[Worktrees Git e diálogo de início](/agentmux/pt-BR/docs/worktrees-launch/)** — branches isoladas em paralelo por aba.
+- **[Abas, painéis e arrastar](/agentmux/pt-BR/docs/tabs-panes/)** — coloque o painel Diff lado a lado com um agente.
+- **[Guia completo de configurações](/agentmux/pt-BR/docs/settings-reference/)** — configure seu provedor do Agente de ajuda Git.
