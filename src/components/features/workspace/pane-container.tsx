@@ -46,6 +46,7 @@ import WebBrowserPanel from '@/components/features/workspace/web-browser-panel';
 import DiffPanel from '@/components/features/workspace/diff-panel';
 import PaneDisconnectedOverlay from '@/components/features/workspace/pane-disconnected-overlay';
 import PaneAgentModePrompt from '@/components/features/workspace/pane-agent-mode-prompt';
+import { isAgentModePromptSuppressed, suppressAgentModePrompt } from '@/lib/agent-mode-prompt-storage';
 import PanePathInputOverlay from '@/components/features/workspace/pane-path-input-overlay';
 import useTrustPromptDetector from '@/hooks/use-trust-prompt-detector';
 import useCodexUpdatePromptDetector from '@/hooks/use-codex-update-prompt-detector';
@@ -322,7 +323,6 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
   const { prompts: quickPrompts } = useQuickPrompts();
 
-  const agentModeShownTabsRef = useRef<Set<string>>(new Set());
   const [agentModePrompt, setAgentModePrompt] = useState<IAgentModePrompt | null>(null);
 
   const handleAgentCheckResult = useCallback((tabId: string, data: IAgentCheckResponse) => {
@@ -334,9 +334,8 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     const providerId = typeof data.providerId === 'string' && data.providerId
       ? data.providerId
       : data.providerPanelType;
-    const promptKey = `${tabId}:${providerId}`;
-    if (agentModeShownTabsRef.current.has(promptKey)) return;
-    agentModeShownTabsRef.current.add(promptKey);
+    if (isAgentModePromptSuppressed(tabId, providerId)) return;
+    suppressAgentModePrompt(tabId, providerId, false);
 
     const displayName = typeof data.providerDisplayName === 'string' && data.providerDisplayName
       ? data.providerDisplayName
@@ -919,12 +918,11 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       setAgentModePrompt(null);
       return;
     }
-    if (agentModePrompt?.tabId !== activeTabId) return;
-  }, [activeTabId, agentProcess, activePanelType, agentModePrompt]);
+    setAgentModePrompt((prev) => (prev && prev.tabId !== activeTabId ? null : prev));
+  }, [activeTabId, agentProcess, activePanelType]);
 
   useEffect(() => {
     if (!activeTabId || agentProcess !== true || activePanelType !== 'terminal') return;
-    if (agentModePrompt?.tabId === activeTabId) return;
     const sessionName = activeTab?.sessionName;
     if (!sessionName) return;
 
@@ -938,7 +936,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     return () => {
       cancelled = true;
     };
-  }, [activeTabId, activePanelType, activeTab?.sessionName, agentProcess, agentModePrompt?.tabId, handleAgentCheckResult]);
+  }, [activeTabId, activePanelType, activeTab?.sessionName, agentProcess, handleAgentCheckResult]);
 
   const {
     showPathInput,
@@ -1273,6 +1271,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const handleSwitchToAgentMode = useCallback(async () => {
     const prompt = agentModePrompt;
     if (!activeTabId || !prompt || prompt.tabId !== activeTabId) return;
+    suppressAgentModePrompt(prompt.tabId, prompt.providerId, true);
     setAgentModePrompt(null);
     handleSwitchPanelType(prompt.panelType);
     if (status !== 'connected') return;
@@ -1761,7 +1760,12 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
           <PaneAgentModePrompt
             modeName={agentModePrompt.displayName}
             onSwitch={handleSwitchToAgentMode}
-            onDismiss={() => setAgentModePrompt(null)}
+            onDismiss={() => {
+              if (agentModePrompt) {
+                suppressAgentModePrompt(agentModePrompt.tabId, agentModePrompt.providerId, true);
+              }
+              setAgentModePrompt(null);
+            }}
           />
         )}
 

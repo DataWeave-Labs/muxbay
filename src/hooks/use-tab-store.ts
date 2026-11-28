@@ -5,6 +5,7 @@ import type { ITab, TPanelType } from '@/types/terminal';
 import type { IPermissionRequest } from '@/types/codex-permission';
 import type { ISessionMetaData } from '@/hooks/use-session-meta';
 import { deriveAgentCliState } from '@/lib/agent-state-transition';
+import { clearAgentModePromptForTab } from '@/lib/agent-mode-prompt-storage';
 
 export type TSessionView = 'session-list' | 'check' | 'timeline';
 
@@ -138,11 +139,13 @@ const useTabStore = create<ITabStore>((set) => ({
       return { tabs: { ...state.tabs, [tabId]: merged } };
     }),
 
-  removeTab: (tabId) =>
+  removeTab: (tabId) => {
+    clearAgentModePromptForTab(tabId);
     set((state) => {
       const { [tabId]: _removed, ...rest } = state.tabs;
       return { tabs: rest };
-    }),
+    });
+  },
 
   setTerminalConnected: (tabId, connected) =>
     set((state) => {

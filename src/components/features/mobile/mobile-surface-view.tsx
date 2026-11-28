@@ -23,6 +23,7 @@ import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-p
 import MobileTerminalToolbar from '@/components/features/mobile/mobile-terminal-toolbar';
 import TerminalKeyBar from '@/components/features/workspace/terminal-key-bar';
 import PaneAgentModePrompt from '@/components/features/workspace/pane-agent-mode-prompt';
+import { isAgentModePromptSuppressed, suppressAgentModePrompt } from '@/lib/agent-mode-prompt-storage';
 import { formatTabTitle, isShellProcess } from '@/lib/tab-title';
 import { isAppShortcut, isClearShortcut, isFocusInputShortcut, isShiftEnter } from '@/lib/keyboard-shortcuts';
 import type { TCliState } from '@/types/timeline';
@@ -189,7 +190,6 @@ const MobileSurfaceView = ({
   const claudeSessionId = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.agentSessionId ?? null : null);
   const sessionView = useTabStore((s) => activeTabId ? selectSessionView(s.tabs, activeTabId) : null);
   const claudeCliState = useTabStore((s) => activeTabId ? s.tabs[activeTabId]?.cliState ?? 'inactive' : 'inactive');
-  const agentModeShownTabsRef = useRef<Set<string>>(new Set());
   const [agentModePrompt, setAgentModePrompt] = useState<IAgentModePrompt | null>(null);
 
   const handleAgentCheckResult = useCallback((tabId: string, data: IAgentCheckResponse) => {
@@ -201,9 +201,8 @@ const MobileSurfaceView = ({
     const providerId = typeof data.providerId === 'string' && data.providerId
       ? data.providerId
       : data.providerPanelType;
-    const promptKey = `${tabId}:${providerId}`;
-    if (agentModeShownTabsRef.current.has(promptKey)) return;
-    agentModeShownTabsRef.current.add(promptKey);
+    if (isAgentModePromptSuppressed(tabId, providerId)) return;
+    suppressAgentModePrompt(tabId, providerId, false);
 
     const displayName = typeof data.providerDisplayName === 'string' && data.providerDisplayName
       ? data.providerDisplayName
@@ -777,12 +776,11 @@ const MobileSurfaceView = ({
       setAgentModePrompt(null);
       return;
     }
-    if (agentModePrompt?.tabId !== activeTabId) return;
-  }, [activeTabId, agentProcess, panelType, agentModePrompt]);
+    setAgentModePrompt((prev) => (prev && prev.tabId !== activeTabId ? null : prev));
+  }, [activeTabId, agentProcess, panelType]);
 
   useEffect(() => {
     if (!activeTabId || agentProcess !== true || panelType !== 'terminal') return;
-    if (agentModePrompt?.tabId === activeTabId) return;
     const sessionName = activeTab?.sessionName;
     if (!sessionName) return;
 
@@ -796,11 +794,12 @@ const MobileSurfaceView = ({
     return () => {
       cancelled = true;
     };
-  }, [activeTabId, activeTab?.sessionName, agentProcess, panelType, agentModePrompt?.tabId, handleAgentCheckResult]);
+  }, [activeTabId, activeTab?.sessionName, agentProcess, panelType, handleAgentCheckResult]);
 
   const handleSwitchToAgentMode = useCallback(async () => {
     const prompt = agentModePrompt;
     if (!activeTabId || !prompt || prompt.tabId !== activeTabId) return;
+    suppressAgentModePrompt(prompt.tabId, prompt.providerId, true);
     setAgentModePrompt(null);
     onUpdateTabPanelType(paneId, activeTabId, prompt.panelType);
     if (status !== 'connected') return;
@@ -1078,7 +1077,12 @@ const MobileSurfaceView = ({
         <PaneAgentModePrompt
           modeName={agentModePrompt.displayName}
           onSwitch={handleSwitchToAgentMode}
-          onDismiss={() => setAgentModePrompt(null)}
+          onDismiss={() => {
+            if (agentModePrompt) {
+              suppressAgentModePrompt(agentModePrompt.tabId, agentModePrompt.providerId, true);
+            }
+            setAgentModePrompt(null);
+          }}
           className="bottom-28"
         />
       )}
