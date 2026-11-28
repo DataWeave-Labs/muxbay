@@ -1,6 +1,6 @@
 # tmux-based Terminal Management and Process Detection
 
-PT uses tmux as its terminal backend. It runs on a dedicated socket (`purple`) and config (`src/config/tmux.conf`) isolated from the user's `~/.tmux.conf`.
+`agentmux` uses tmux as its terminal backend. It runs on a dedicated socket (`purple`) and config (`src/config/tmux.conf`) isolated from the user's `~/.tmux.conf`.
 
 ---
 
@@ -53,8 +53,11 @@ All tmux invocations go through `tmux.ts`. Do not call tmux directly via `child_
 | Function | tmux command | Purpose |
 | --- | --- | --- |
 | `listSessions()` | `tmux -L purple ls -F '#{session_name}'` | List sessions with the `pt-` prefix |
+| `listDetailedSessions()` | `tmux -L purple list-sessions -F ...` | List sessions with metadata (`created`, `activity`, `attached`, `windows`) |
 | `createSession(name, cols, rows, cwd)` | `tmux -L purple new-session -d -s {name} -x {cols} -y {rows}` | Create a background session |
+| `renameSession(oldName, newName)` | `tmux -L purple rename-session -t {oldName} {newName}` | Rename a live session (used by cross-workspace tab move) |
 | `killSession(name)` | SIGTERM → `kill-session` → recheck → SIGKILL fallback | End a session (process group level) |
+| `killServer()` | `tmux -L purple kill-server` | Shut down the isolated `purple` tmux server |
 | `hasSession(name)` | `tmux -L purple has-session -t {name}` | Check whether a session exists |
 | `cleanDeadSessions()` | `listSessions` + `hasSession` loop | Clean up dead sessions |
 | `scanSessions()` | Called at server start | Scan and clean existing sessions |
@@ -67,13 +70,22 @@ All tmux invocations go through `tmux.ts`. Do not call tmux directly via `child_
 | `getSessionPanePid(session)` | `display-message -p '#{pane_pid}'` | The pane's shell PID |
 | `getPaneCurrentCommand(session)` | `list-panes -F '#{pane_current_command}'` | Foreground process name |
 | `getAllPanesInfo()` | `list-panes -a -F '#{session_name}\t#{pane_current_command}\t#{pane_pid}'` | All sessions' processes/PIDs at once |
+| `getPaneDetailInfo(session)` | `display-message` + `list-panes` | Detailed pane PID, dimensions, command, and CWD |
+| `capturePaneContent(session)` | `capture-pane -p` | Visible pane buffer text |
+| `capturePaneContentWithHistory(session, ...)` | `capture-pane -p -S -N` | Pane scrollback output |
+| `getListeningPorts(shellPid)` | Process/socket inspection | Listening TCP ports under shell PID |
+| `getLastCommand(session)` | Pane history inspection | Most recent command executed in pane |
 | `checkTerminalProcess(session)` | `getPaneCurrentCommand` + SAFE_SHELLS check | Determine whether the foreground is a shell (safe pre-resume check) |
 
 ### Input Sending
 
 | Function | tmux command | Purpose |
 | --- | --- | --- |
+| `sendPromptText(session, text)` | `copy-mode -q` → `send-keys -l` / bracketed paste → `Enter` | Deliver initial or queued multi-line prompts cleanly |
 | `sendKeys(session, command)` | `copy-mode -q` → `send-keys {command} Enter` | Send a command to the session (resume, etc.) |
+| `sendKeysSeparated(session, keys)` | Sequential `send-keys` tokens | Send command arguments separately |
+| `sendRawKeys(session, keys)` | `send-keys` without auto-`Enter` | Forward raw key sequences |
+| `sendBracketedPaste(session, text)` | Paste buffer + bracketed sequence | Safely paste multi-line text |
 | `exitCopyMode(session)` | `copy-mode -q` | Leave copy-mode |
 
 ---
@@ -237,12 +249,37 @@ All WebSocket connections are authenticated via NextAuth JWT in `server.ts` befo
 
 ---
 
+## Cross-Workspace Tab Move
+
+Tabs can be moved live between workspaces via sidebar drag-and-drop (`use-tab-drag.ts`, `sidebar.tsx`, `workspace-item.tsx`) or the tab right-click **Move to workspace** submenu (`pane-tab-item.tsx`):
+
+1. Client calls `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` with the destination workspace ID.
+2. `moveTabBetweenWorkspaces()` in `src/lib/layout-store.ts` computes the target `pt-{targetWsId}-{targetPaneId}-{tabId}` session name.
+3. For non-browser tabs, `renameSession(oldName, newName)` renames the live tmux session in place without interrupting the running shell or agent process.
+4. `StatusManager` migrates the active status entry to the new session/tab coordinates **before** the source workspace layout reconciles.
+
+---
+
+## Orphan Session Detection & Cleanup
+
+`src/lib/tmux-orphans.ts` compares live sessions on the `purple` socket (`listDetailedSessions()`) against all tabs stored across `workspaces/{wsId}/layout.json`:
+
+- `findOrphanTmuxSessions(sessions, attachedNames)` / `getTmuxSessionsInventory()` return `{ total, attachedCount, orphans, allSessions }`, tagging `pt-*` sessions with `isManaged: true`.
+- `GET /api/system/tmux-sessions` preserves legacy `{ count }` while exposing `attachedCount` and `orphans`.
+- `POST /api/system/tmux-sessions` attaches a selected orphan session directly as a tab in a workspace.
+- `DELETE /api/system/tmux-sessions` kills a specific orphan session or cleans all unattached orphans (enforcing a `409` safety guard if the session is currently attached to a tab).
+- On the client, `src/hooks/use-orphan-tmux-sessions.ts` drives an amber badge on the sidebar `SESSIONS` tab trigger and the **Orphan tmux** controls (**Attach**, **Kill**, **Clean all**) in `src/components/features/workspace/notification-sheet.tsx`.
+
+---
+
 ## Related Files
 
 | File | Description |
 | --- | --- |
 | `src/config/tmux.conf` | tmux config (purple socket only) |
 | `src/lib/tmux.ts` | tmux command wrapper |
+| `src/lib/tmux-orphans.ts` | Orphan tmux inventory detection & classification |
+| `src/lib/initial-prompt-delivery.ts` | Server-side initial prompt queue & idle wait loop |
 | `src/lib/terminal-server.ts` | Terminal WebSocket handler (node-pty) |
 | `src/lib/terminal-protocol.ts` | Terminal binary protocol constants and encoders |
 | `src/lib/session-detection.ts` | Claude session detection (`detectActiveSession`, `watchSessionsDir`) |

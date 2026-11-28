@@ -501,6 +501,20 @@ With `hooks=debug` you see, for example:
 
 ---
 
+## Multi-Provider Status & Initial Prompt Delivery
+
+`StatusManager` tracks deterministic `cliState` across **Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, and **`omp`** through `IAgentProvider.attachWorkStateObserver`, unified hook payloads (`/api/status/hook`), and provider snapshots.
+
+### Initial Prompt Delivery (`src/lib/initial-prompt-delivery.ts`)
+
+When launching a tab with an optional initial prompt from `LaunchSessionDialog` or a CLI profile (`defaultPrompt`), the server avoids racing prompt input against CLI boot banners or trust confirmations:
+
+- `scheduleInitialPromptDelivery({ tabId, sessionName, panelType, hasCommand, prompt })` polls up to 60s (`POLL_INTERVAL_MS = 500`) until the session is active and `cliState === 'idle'` (waiting cleanly through startup and any `needs-input` folder trust prompt).
+- Once ready, `sendPromptText()` delivers the text via `tmux send-keys -l` / bracketed paste and updates `lastUserMessage` via `StatusManager.notifyLastUserMessage()`.
+- `cancelInitialPromptDelivery(tabId)` clears pending timers if the tab closes before delivery.
+
+---
+
 ## Related Files
 
 ### Types
@@ -550,7 +564,7 @@ With `hooks=debug` you see, for example:
 
 ### Notification Sheet (`NotificationSheet`)
 
-Shown as a Sheet when the Bell icon is clicked. Four sections: in-progress (`busy`), awaiting input (`needs-input`), review (`ready-for-review`), done (`done`).
+Shown in the sidebar `SESSIONS` tab (or when the Bell icon is clicked). Tracks active sections for in-progress (`busy`), awaiting input (`needs-input`), review (`ready-for-review`), and done (`done`), plus an **Orphan tmux** section (`src/hooks/use-orphan-tmux-sessions.ts`) displaying an amber badge on the `SESSIONS` trigger when detached `tmux -L purple` sessions exist, with **Attach**, **Kill**, and **Clean all** controls backed by `/api/system/tmux-sessions`.
 
 The done section shows tabs that were acknowledged via `dismissTab` (have a `dismissedAt` value and `cliState` is `idle`/`inactive`), excluding the currently active tab, sorted by recency. When new work starts on such a tab, `dismissedAt` is reset and the tab leaves the list.
 

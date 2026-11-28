@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes in **`agentmux`** since the fork from [`9018/purplemux`](https://github.com/9018/purplemux) (`4053449a`).
+
+## Post-Fork Additions (`v0.4.5`)
+
+### Workspace Orchestration, Worktrees & Stats Accuracy (`d6f0c4d4`)
+
+- **Isolated Git worktrees per tab**
+  - Added [`src/lib/git-worktree.ts`](src/lib/git-worktree.ts), [`src/lib/git-worktree-utils.ts`](src/lib/git-worktree-utils.ts), and `GET /api/git/worktrees` for repository detection, local/remote branch listing, and existing worktree discovery.
+  - Managed worktrees are provisioned under `~/.purplemux/worktrees/<repo>-<hash>/<slug>-<id>` with a path-containment safety guard (`isManagedWorktreePath`) before any filesystem removal.
+  - Tabs display a `GitBranch` badge and a **Copy worktree path** action; closing a worktree tab opens [`WorktreeCloseDialog`](src/components/features/workspace/worktree-close-dialog.tsx) with live dirty-state checks, keep-on-disk vs. remove options, force removal, and optional branch deletion.
+  - Fixed `syncWorkspaceDirectories` in [`src/lib/layout-store.ts`](src/lib/layout-store.ts) so temporary worktree paths never overwrite a workspace's primary root directory (`directories[0]`).
+- **Unified Launch Session dialog & server-side Initial Prompt delivery**
+  - Added [`LaunchSessionDialog`](src/components/features/workspace/launch-session-dialog.tsx) in the desktop `+` menu and mobile new-tab dialog while keeping all existing 1-click launches intact.
+  - Added [`src/lib/initial-prompt-delivery.ts`](src/lib/initial-prompt-delivery.ts) and `sendPromptText` in [`src/lib/tmux.ts`](src/lib/tmux.ts) (`tmux send-keys -l` / bracketed paste) to queue initial prompts server-side until `cliState === 'idle'` (automatically waiting through startup and `needs-input` folder trust prompts).
+- **Configurable CLI Profiles**
+  - Added persistent custom profiles in `~/.purplemux/cli-profiles.json` ([`src/lib/cli-profiles-store.ts`](src/lib/cli-profiles-store.ts), [`src/lib/cli-profiles-utils.ts`](src/lib/cli-profiles-utils.ts)), `GET` / `PUT` `/api/cli-profiles`, [`useCliProfiles`](src/hooks/use-cli-profiles.ts), and the **Settings → CLI Profiles** editor ([`cli-profiles-settings.tsx`](src/components/features/settings/cli-profiles-settings.tsx)).
+  - Profiles launch directly in one click from the `+` menu and mobile dialog.
+- **Cross-Workspace Tab Drag-and-Drop**
+  - Added drag-and-drop from any tab onto sidebar workspaces ([`use-tab-drag.ts`](src/hooks/use-tab-drag.ts), [`sidebar.tsx`](src/components/layout/sidebar.tsx), [`workspace-item.tsx`](src/components/features/workspace/workspace-item.tsx)) plus a tab right-click **Move to workspace** submenu.
+  - Added `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` and `moveTabBetweenWorkspaces` in [`src/lib/layout-store.ts`](src/lib/layout-store.ts), preserving live sessions via `tmux rename-session` and migrating `StatusManager` state before source layout cleanup.
+- **Orphan Tmux Session Detection & Cleanup**
+  - Added `listDetailedSessions()` in [`src/lib/tmux.ts`](src/lib/tmux.ts) and [`src/lib/tmux-orphans.ts`](src/lib/tmux-orphans.ts), extending `GET` / `POST` / `DELETE` `/api/system/tmux-sessions` with `attachedCount` and `orphans` inventory, workspace attachment, and single/bulk kill with a `409` guard if a session is attached to a tab.
+  - Added [`useOrphanTmuxSessions`](src/hooks/use-orphan-tmux-sessions.ts), an amber count badge on the sidebar `SESSIONS` tab trigger, and an **Orphan tmux** management section (**Attach**, **Kill**, **Clean all**) in [`notification-sheet.tsx`](src/components/features/workspace/notification-sheet.tsx).
+- **`/stats` Deduplication, Timezone & Labeling Accuracy**
+  - Upgraded the stats cache to `CACHE_VERSION = 4` in [`src/lib/stats/stats-cache.ts`](src/lib/stats/stats-cache.ts) and added [`src/lib/stats/entry-utils.ts`](src/lib/stats/entry-utils.ts) to deduplicate JSONL entries across overlapping logs by `usageId`, filter out tool-result-only synthetic `user` messages, and bucket timestamps in the local timezone rather than UTC.
+  - Updated Overview KPI labels across all 11 locales to **Est. API Value** and added a clear disclaimer distinguishing API-equivalent token pricing from flat-rate subscriptions.
+
+### Rebrand & MIT Attribution (`102ec73e`)
+
+- Rebranded package metadata, UI copy, manifest, and `/api/health` (`{"app":"agentmux","version":"0.4.5"}`) to **`agentmux`**.
+- Updated [`LICENSE`](LICENSE) with attribution to both `subicura` (`2025`) and `byackee` (`2026`).
+- Added the `agentmux` CLI binary alongside `purplemux` and `pmux` while preserving `~/.purplemux/`, `com.purplemux.server`, and `tmux -L purple` for zero-downtime upgrades.
+
+### Remote Browser Copy/Paste & Context Menus (`8dce0d05`)
+
+- Added synchronous `execCommand('copy')` clipboard fallback in [`src/lib/clipboard.ts`](src/lib/clipboard.ts) for non-secure HTTP origins (LAN / Tailscale IPs) preserving terminal focus, plus OSC 52 toast copy fallback and cross-OS `⌘C` / `Ctrl+Shift+C` / `Ctrl+Shift+V` shortcuts in [`src/hooks/use-terminal.ts`](src/hooks/use-terminal.ts).
+- Added [`TerminalContextMenu`](src/components/features/workspace/terminal-context-menu.tsx) (`Shift+Right-Click` preserved for native browser menus), [`TerminalPasteDialog`](src/components/features/workspace/terminal-paste-button.tsx) (**Paste** / **Paste & Send**), tab right-click context menu actions in [`pane-tab-item.tsx`](src/components/features/workspace/pane-tab-item.tsx), and accessible [`CopyButton`](src/components/ui/copy-button.tsx) controls on timeline code blocks and messages.
+
+### Gemini (`agy`) Analytics, Quota & UI Support (`3694ac94`)
+
+- Added sidebar 5h/7d Gemini quota gauges reading `~/.cache/antigravity-quota-gauge/latest.json`.
+- Integrated Gemini token metrics into `/stats` and the aggregated (`Claude + Codex + Gemini`) section.
+- Added `agy` as a selectable provider in Git Help Agent and Daily Reports settings, plus the `⌘⇧G` / `Ctrl+Shift+G` quick switch shortcut.
+
+### Gemini (`agy`) Native Provider (`d2a709b6`)
+
+- Added native `agy-cli` panels, workspace session listing (`/api/agy/sessions`), preflight/launch command resolution (`/api/agy/launch-command`), status hooks (`/api/status/hook`), and live transcript timeline parsing ([`src/lib/session-parser-agy.ts`](src/lib/session-parser-agy.ts)).
+- Wired Gemini (`agy`) into **Settings → Agent → Skip Permission Checks** (`--dangerously-skip-permissions`), onboarding, and all 11 locales alongside Claude Code and Codex.

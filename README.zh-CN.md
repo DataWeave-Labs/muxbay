@@ -1,10 +1,12 @@
-# purplemux
+# agentmux
 
-**Claude Code 与 Codex,多任务同时进行。更快。**
+**Claude Code、Codex、Gemini (`agy`) 与 Pi，多智能体并发协作。更快。**
 
-一屏纵览所有会话,在手机上也毫无中断。
+一屏纵览所有会话，在手机上也毫无中断。
 
-简体中文 | <a href="README.md">English</a>
+简体中文 | <a href="README.md">English</a> | <a href="CHANGELOG.md">Changelog</a>
+
+> **提示**：Fork 之后的最新功能文档（Gemini `agy` 支持、Git Worktree 隔离、初始提示词、自定义 CLI 配置、跨工作区拖拽、孤立 tmux 清理以及远程剪贴板优化）请优先参阅英文版 [README.md](README.md) 与 [CHANGELOG.md](CHANGELOG.md)。本仓库主页：[`byackee/agentmux`](https://github.com/byackee/agentmux)。
 
 ![purplemux](docs/images/screenshot.png)
 

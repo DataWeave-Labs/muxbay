@@ -1,6 +1,6 @@
 # `~/.purplemux/` Settings Directory
 
-All persistent state (settings, layouts, session history, caches) lives under `~/.purplemux/`. See [CLAUDE.md §15](../CLAUDE.md) — memory/variables and `localStorage` are not used.
+All persistent state (settings, layouts, session history, caches, managed worktrees) lives under `~/.purplemux/`. **`agentmux`** keeps this directory name for zero-downtime backward compatibility with existing setups. See [CLAUDE.md §15](../CLAUDE.md) — memory/variables and `localStorage` are not used.
 
 File permissions are `0600` for anything containing a secret (config, tokens, layouts, VAPID keys, lock file). Writes go through a `tmpFile → rename` pattern plus a `withLock` promise queue (in-process) to avoid interleaved writes.
 
@@ -21,9 +21,13 @@ File permissions are `0600` for anything containing a secret (config, tokens, la
 ├── status-hook.sh           # hook → POST /api/status/hook (generated, 0755)
 ├── statusline.sh            # statusline → POST /api/status/statusline (generated, 0755)
 ├── rate-limits.json         # latest statusline JSON written by statusline.sh
-├── session-history.json     # completed Claude session log (cross-workspace)
+├── session-history.json     # completed agent session log (cross-workspace)
+├── cli-profiles.json        # custom CLI profiles configured in Settings
 ├── quick-prompts.json       # custom quick prompts + disabled builtins
 ├── sidebar-items.json       # custom sidebar items + disabled builtins
+├── worktrees/               # isolated git worktrees managed per tab
+│   └── {repo}-{hash}/
+│       └── {slug}-{id}/
 ├── vapid-keys.json          # Web Push VAPID keypair (generated)
 ├── push-subscriptions.json  # Web Push endpoint subscriptions
 ├── cli-token                # CLI auth token (generated)
@@ -58,7 +62,7 @@ App-wide settings. `authPassword` is scrypt-hashed (`scrypt:{salt}:{hash}`); del
 | `locale` | `en` / `ko` / `ja` / … |
 | `fontSize` | `small` / `normal` / `large` |
 | `notificationsEnabled` | System/web-push notification toggle |
-| `dangerouslySkipPermissions` | Pass `--dangerously-skip-permissions` to Claude |
+| `dangerouslySkipPermissions` | Pass `--dangerously-skip-permissions` (Claude, Gemini) / `--yolo` (Codex) |
 | `editorUrl` / `editorPreset` | External editor (e.g. code-server, VS Code) |
 | `networkAccess` | `localhost` / `network` — server bind scope |
 | `systemResourcesEnabled` | CPU/memory stats display toggle |
@@ -119,7 +123,29 @@ Claude CLI writes its statusline JSON via stdin → `statusline.sh` → `POST /a
 
 ### `session-history.json` — `src/lib/session-history.ts`
 
-Cross-workspace log of completed Claude sessions (max 200 entries, version 1). Keyed by `IHistoryEntry` (prompt, result, duration, tool usage, touched files).
+Cross-workspace log of completed agent sessions (max 200 entries, version 1). Keyed by `IHistoryEntry` (prompt, result, duration, tool usage, touched files).
+
+### `cli-profiles.json` — `src/lib/cli-profiles-store.ts`
+
+Custom CLI profile presets managed via **Settings → CLI Profiles** (`GET` / `PUT /api/cli-profiles`). Written atomically via `tmp → rename` with `0600` permissions:
+
+```json
+{
+  "profiles": [
+    {
+      "id": "prof-abc",
+      "name": "Claude Review",
+      "baseProvider": "claude",
+      "command": "claude --model sonnet",
+      "defaultPrompt": "Review uncommitted changes.",
+      "defaultWorktree": true,
+      "enabled": true
+    }
+  ]
+}
+```
+
+Valid `baseProvider` values: `'claude' | 'codex' | 'agy' | 'pi' | 'omp' | 'custom'`.
 
 ### `quick-prompts.json`, `sidebar-items.json` — `src/lib/{quick-prompts,sidebar-items}-store.ts`
 
@@ -147,7 +173,7 @@ Shared handshake between the server and any CLI/hook that needs to reach it:
 Single-instance guard. Contains `{pid, port, startedAt}`. On startup:
 
 1. Attempt `open(LOCK_FILE, 'wx')` — if successful, we own it.
-2. If it exists, read the PID. Dead PID → reclaim. Alive but `GET /api/health` does not reply `{ app: 'purplemux' }` → reclaim.
+2. If it exists, read the PID. Dead PID → reclaim. Alive but `GET /api/health` does not confirm a live server (note `/api/health` returns `{ app: 'agentmux', version }`; `lock.ts` retains legacy compatibility checks) → reclaim.
 3. Alive + healthy → abort with "already running".
 
 Released on `process.on('exit')`.
@@ -158,7 +184,7 @@ Released on `process.on('exit')`.
 
 ### `layout.json` — `src/lib/layout-store.ts`
 
-Recursive pane/tab tree. Leaf `pane` nodes hold `tabs[]`; `split` nodes hold `children[]` with `ratio`. Each tab carries its `sessionName` (`pt-{wsId}-{paneId}-{tabId}`), cached `cliState`, `claudeSessionId`, and the last resume command.
+Recursive pane/tab tree. Leaf `pane` nodes hold `tabs[]`; `split` nodes hold `children[]` with `ratio`. Each tab carries its `sessionName` (`pt-{wsId}-{paneId}-{tabId}`), cached `cliState`, `agentState` / `claudeSessionId`, optional `worktree` (`ITabWorktree`: `repoRoot`, `path`, `branch`, `baseBranch`), optional `profileId`, and the last resume command.
 
 See [TMUX.md](./TMUX.md) for how tabs map to tmux sessions and [STATUS.md](./STATUS.md) for the state fields.
 
@@ -196,15 +222,23 @@ Images attached via the chat input bar (drag/drop, paste, paperclip). Saved as `
 
 ---
 
+## `worktrees/` — `src/lib/git-worktree.ts`
+
+Isolated Git worktrees created per tab via the unified Launch Session dialog or CLI profiles. Rooted under `~/.purplemux/worktrees/{repo}-{hash}/{slug}-{id}/`. `isManagedWorktreePath()` enforces containment inside `MANAGED_WORKTREES_ROOT` before any removal on disk; closing a tab with a managed worktree opens `WorktreeCloseDialog` to inspect dirty state, optionally force-remove the worktree, or delete its branch.
+
+---
+
 ## `stats/`
 
-Claude usage statistics cache. Derived from `~/.claude/projects/**/*.jsonl` — purplemux only reads that directory.
+Multi-provider usage statistics cache covering **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Codex**, and **Gemini (`agy`)** — `agentmux` only reads upstream session directories.
 
 | File | Contents |
 | --- | --- |
-| `cache.json` | `IStatsFileCache` — per-day aggregates (messages, sessions, tool calls, hourly counts, per-model token usage). Cache version `1`. |
+| `cache.json` | `IStatsFileCache` — per-day aggregates (messages, sessions, tool calls, hourly counts, per-model token usage). Cache version `4`: deduplicates overlapping JSONL entries across files by `usageId`, buckets timestamps in local timezone, and excludes tool-result-only user entries. |
 | `uptime-cache.json` | Per-day uptime/active-minutes roll-up. |
 | `daily-reports/{date}.json` | AI-generated daily brief (`IDailyReportDay`) keyed by `YYYY-MM-DD`. |
+
+> Overview cost KPIs display **Est. API Value** (token usage valued at public API rates, not actual flat-rate subscription spend).
 
 All files here are regeneratable — deleting them just triggers a recompute on the next stats request.
 
@@ -217,8 +251,10 @@ All files here are regeneratable — deleting them just triggers a recompute on 
 | Login password (onboarding again) | `config.json` |
 | All workspaces and tabs | `workspaces.json` + `workspaces/` |
 | A single workspace's layout | `workspaces/{wsId}/layout.json` (it will be recreated as a default pane) |
+| Custom CLI profiles | `cli-profiles.json` |
+| Managed Git worktrees | `worktrees/` (or clean individual branches via `git worktree prune`) |
 | Usage statistics | `stats/` |
 | Push subscriptions | `push-subscriptions.json` |
-| Stuck "already running" | `pmux.lock` (only if no purplemux process is alive) |
+| Stuck "already running" | `pmux.lock` (only if no `agentmux` / `purplemux` process is alive) |
 
 `hooks.json`, `status-hook.sh`, `statusline.sh`, `port`, `cli-token`, `vapid-keys.json` are auto-regenerated on the next startup.
