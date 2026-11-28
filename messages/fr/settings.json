@@ -311,6 +311,8 @@
       "nameTooLong": "Le nom du profil ne doit pas dépasser 60 caractères.",
       "commandRequired": "Saisissez la commande à exécuter pour un profil personnalisé.",
       "commandNewline": "La commande doit tenir sur une seule ligne."
-    }
+    },
+    "presetsTitle": "Modèles de départ",
+    "presetsHint": "Pré-remplissez le formulaire depuis un modèle prêt à l’emploi avant de l’enregistrer."
   }
 }

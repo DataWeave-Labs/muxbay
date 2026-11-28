@@ -23,6 +23,54 @@ export interface ICliProfileValidationErrors {
   command?: string;
 }
 
+export interface ICliProfilePreset {
+  key: string;
+  name: string;
+  baseProvider: TCliProfileBaseProvider;
+  command: string;
+  defaultPrompt?: string;
+  defaultWorktree?: boolean;
+}
+
+export const CLI_PROFILE_PRESETS: readonly ICliProfilePreset[] = [
+  {
+    key: 'claude-plan',
+    name: 'Claude Plan',
+    baseProvider: 'claude',
+    command: '--permission-mode plan',
+    defaultWorktree: false,
+  },
+  {
+    key: 'gemini-fast',
+    name: 'Gemini Fast (Worktree)',
+    baseProvider: 'agy',
+    command: '--effort low',
+    defaultWorktree: true,
+  },
+  {
+    key: 'codex-review',
+    name: 'Codex Review',
+    baseProvider: 'codex',
+    command: '',
+    defaultPrompt: 'Review uncommitted changes and summarize bugs, edge cases, and missing tests.',
+    defaultWorktree: false,
+  },
+  {
+    key: 'opencode',
+    name: 'OpenCode',
+    baseProvider: 'custom',
+    command: 'opencode',
+    defaultWorktree: false,
+  },
+  {
+    key: 'aider',
+    name: 'Aider (Worktree)',
+    baseProvider: 'custom',
+    command: 'aider',
+    defaultWorktree: true,
+  },
+];
+
 export const isCliProfileBaseProvider = (value: unknown): value is TCliProfileBaseProvider =>
   typeof value === 'string' && (CLI_PROFILE_BASE_PROVIDERS as readonly string[]).includes(value);
 

@@ -51,6 +51,22 @@ Managed worktrees are created at:
 In **Settings → CLI Profiles**, toggle **Use Git worktree by default** on a profile (such as a code-review or refactor preset) so the Launch Session dialog enables worktree isolation automatically whenever you select that profile.
 {% endcall %}
 
+## Multi-Agent Compare (Fan-out)
+
+Switch **Launch Session…** to **Compare agents** to benchmark or race multiple agents on the exact same task:
+
+1. Select two or more providers (**Claude**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**).
+2. Enter your **Initial Prompt** once — every selected agent receives it as soon as its session becomes idle.
+3. With **Isolated Git worktree** enabled, each agent gets its own suffixed branch (`<branch>-claude`, `<branch>-agy`, `<branch>-codex`) so diffs never collide and can be compared side by side.
+
+## Push branch & Create PR (`gh pr create`)
+
+Right-click any worktree tab and choose **Push / Create PR…** (`WorktreePrDialog`, backed by `/api/git/worktree-pr`) to complete the branch lifecycle from the browser:
+
+- Inspect ahead commit count, live `diff --stat` against the base branch, and uncommitted file warnings.
+- Detect any existing pull request via GitHub CLI (`gh pr view`) or fill in a PR title, description, and optional **Draft PR** flag.
+- Choose **Push branch** (`git push -u origin <branch>`) or **Push & Create PR** (`gh pr create`).
+
 ## Safe cleanup on tab close
 
 When you close a tab backed by a worktree, agentmux opens the **Worktree Close Dialog** (`WorktreeCloseDialog`) instead of silently deleting files:

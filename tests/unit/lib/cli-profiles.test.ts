@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CLI_PROFILE_PRESETS,
   panelTypeForBaseProvider,
   resolveProfileLaunchCommand,
   sanitizeCliProfiles,
@@ -54,5 +55,16 @@ describe('cli-profiles-utils', () => {
       { id: 'p1', name: 'Valid', baseProvider: 'claude', command: '--model sonnet', defaultWorktree: false, enabled: true },
       { id: 'p3', name: 'Aider', baseProvider: 'custom', command: 'aider', defaultPrompt: 'Fix bug', defaultWorktree: true, enabled: true },
     ]);
+  });
+
+  it('validates all built-in starter CLI profile presets without errors', () => {
+    expect(CLI_PROFILE_PRESETS.length).toBeGreaterThanOrEqual(4);
+    for (const preset of CLI_PROFILE_PRESETS) {
+      expect(validateCliProfileInput({
+        name: preset.name,
+        baseProvider: preset.baseProvider,
+        command: preset.command,
+      })).toEqual({});
+    }
   });
 });

@@ -30,6 +30,7 @@ import TerminalContextMenu from '@/components/features/workspace/terminal-contex
 import { TerminalPasteDialog } from '@/components/features/workspace/terminal-paste-button';
 import CopyPaneDrawer from '@/components/features/workspace/copy-pane-drawer';
 import WorktreeCloseDialog from '@/components/features/workspace/worktree-close-dialog';
+import WorktreePrDialog from '@/components/features/workspace/worktree-pr-dialog';
 import { readFromClipboard } from '@/lib/clipboard';
 import { pasteTerminalText } from '@/lib/terminal-input';
 import ClaudeCodePanel from '@/components/features/workspace/claude-code-panel';
@@ -455,6 +456,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
   const [pasteDialogOpen, setPasteDialogOpen] = useState(false);
   const [copyDrawerSession, setCopyDrawerSession] = useState<string | null>(null);
   const [worktreeCloseTab, setWorktreeCloseTab] = useState<ITab | null>(null);
+  const [worktreePrTab, setWorktreePrTab] = useState<ITab | null>(null);
   const terminalConnectedRef = useRef(false);
 
   const handleRequestTerminalPaste = useCallback(async () => {
@@ -1452,6 +1454,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
         onDeleteTab={handleDeleteTab}
         onCloseOtherTabs={handleCloseOtherTabs}
         onCopyOutput={(sessionName) => setCopyDrawerSession(sessionName)}
+        onOpenWorktreePr={(tab) => setWorktreePrTab(tab)}
         onMoveTabToWorkspace={(tabId, targetWsId) => {
           void useLayoutStore.getState().moveTabToWorkspace(tabId, paneId, targetWsId);
         }}
@@ -1799,6 +1802,12 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
             if (!open) setWorktreeCloseTab(null);
           }}
           onConfirmClose={handleConfirmWorktreeClose}
+        />
+        <WorktreePrDialog
+          tab={worktreePrTab}
+          onOpenChange={(open) => {
+            if (!open) setWorktreePrTab(null);
+          }}
         />
       </div>
     </div>

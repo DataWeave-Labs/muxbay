@@ -311,6 +311,8 @@
       "nameTooLong": "Profile name must be 60 characters or fewer.",
       "commandRequired": "Enter a command for a custom CLI profile.",
       "commandNewline": "Command must fit on a single line."
-    }
+    },
+    "presetsTitle": "Startvorlagen",
+    "presetsHint": "Formular mit einer Vorlage vorausfüllen und vor dem Speichern anpassen."
   }
 }

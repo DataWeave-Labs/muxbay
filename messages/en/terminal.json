@@ -201,7 +201,15 @@
       "branchRequired": "Enter a Git branch name.",
       "branchInvalid": "Invalid Git branch name (no spaces, .., or ~).",
       "launchFailed": "Failed to launch session."
-    }
+    },
+    "modeSingle": "Single session",
+    "modeCompare": "Compare agents",
+    "compareAgentsLabel": "Agents to run in parallel",
+    "compareAgentsHint": "Launches one tab per selected agent with the same initial prompt.",
+    "compareMinError": "Select at least 2 agents to compare.",
+    "compareWorktreeHint": "Each agent gets its own branch suffix (e.g. feat/auth-claude, feat/auth-agy).",
+    "fanOutLaunchButton": "Launch {count} agents",
+    "fanOutSuccess": "Launched {count} parallel agent tabs."
   },
   "worktree": {
     "copyPath": "Copy worktree path",
@@ -214,10 +222,34 @@
     "deleteBranch": "Also delete branch \"{branch}\"",
     "keepWorktree": "Close tab (keep)",
     "removeWorktree": "Close & remove worktree",
-    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it."
+    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it.",
+    "pushAndPr": "Push / Create PR…",
+    "prTitle": "Push Branch & Create Pull Request",
+    "prDescription": "Push isolated worktree branch \"{branch}\" and open a pull request targeting \"{base}\".",
+    "prChecking": "Inspecting branch diff…",
+    "prAheadCount": "{count} commit(s) ahead of base",
+    "prNoCommits": "0 commits ahead of base",
+    "prDirtyNotice": "{count} uncommitted file(s) will not be pushed until committed.",
+    "prExisting": "Pull request already open",
+    "prOpenExisting": "Open PR",
+    "prTitleLabel": "Pull request title",
+    "prTitlePlaceholder": "Summarize your changes…",
+    "prBodyLabel": "Description (optional)",
+    "prBodyPlaceholder": "Details, testing notes, or checklist…",
+    "prDraftLabel": "Create as draft pull request",
+    "prGhMissing": "GitHub CLI (gh) was not detected — you can still push the branch.",
+    "pushOnlyButton": "Push branch",
+    "pushAndCreatePrButton": "Push & Create PR",
+    "pushing": "Working…",
+    "pushedToast": "Pushed branch \"{branch}\" to origin.",
+    "prCreatedToast": "Pull request created!",
+    "prFailedToast": "Failed to push branch or create pull request."
   },
   "moveToWorkspace": "Move to workspace",
   "tabMovedToWorkspace": "Tab moved to \"{workspace}\"",
   "tabMoveFailed": "Failed to move tab",
-  "switchAction": "Switch"
+  "switchAction": "Switch",
+  "sessionSearchPlaceholder": "Search sessions, IDs, agents…",
+  "noMatchingSessions": "No sessions match this search.",
+  "clearFilter": "Clear search"
 }

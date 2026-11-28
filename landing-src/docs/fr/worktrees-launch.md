@@ -51,6 +51,22 @@ Les worktrees gérés sont créés sous :
 Dans **Paramètres → Profils CLI**, activez **Utiliser un worktree Git par défaut** sur un profil (par exemple pour la revue de code ou un refactoring) afin que le dialogue active l'isolation automatiquement dès que vous sélectionnez ce profil.
 {% endcall %}
 
+## Mode Comparaison multi-agents (Fan-out)
+
+Basculez **Lancer une session…** sur **Comparer des agents** pour lancer plusieurs agents en parallèle sur la même tâche :
+
+1. Sélectionnez deux fournisseurs ou plus (**Claude**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**).
+2. Saisissez votre **Prompt initial** une seule fois — chaque agent sélectionné le reçoit automatiquement dès qu'il est prêt.
+3. Avec **Worktree Git isolé** activé, chaque agent obtient sa branche suffixée (`<branche>-claude`, `<branche>-agy`, `<branche>-codex`) sans jamais créer de conflit de fichiers.
+
+## Pousser la branche & créer une PR (`gh pr create`)
+
+Faites un clic droit sur un onglet worktree → **Push / Créer une PR…** (`WorktreePrDialog`, `/api/git/worktree-pr`) pour finaliser la branche sans quitter l'interface :
+
+- Visualisez le nombre de commits d'avance, le `diff --stat` par rapport à la branche de base et l'alerte en cas de fichiers non commités.
+- Détectez une Pull Request déjà ouverte (`gh pr view`) ou saisissez titre, description et mode **Draft PR**.
+- Lancez **Pousser la branche** (`git push -u origin <branch>`) ou **Pousser & créer la PR** (`gh pr create`).
+
 ## Nettoyage sécurisé à la fermeture
 
 Lorsque vous fermez un onglet doté d'un worktree, agentmux affiche le dialogue **Fermer le worktree** (`WorktreeCloseDialog`) au lieu de supprimer des fichiers à l'aveugle :

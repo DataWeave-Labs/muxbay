@@ -1,9 +1,10 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2, Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dayjs from 'dayjs';
 import Spinner from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import PiIcon from '@/components/icons/pi-icon';
@@ -11,7 +12,30 @@ import GeminiIcon from '@/components/icons/gemini-icon';
 import { cn } from '@/lib/utils';
 import type { IAgentSessionEntry } from '@/hooks/use-agent-sessions';
 
-type TSessionFilter = 'all' | 'claude' | 'codex' | 'pi' | 'agy';
+export type TSessionFilter = 'all' | 'claude' | 'codex' | 'pi' | 'agy';
+
+const PROVIDER_SEARCH_LABEL: Record<IAgentSessionEntry['provider'], string> = {
+  claude: 'claude',
+  codex: 'codex',
+  pi: 'pi',
+  agy: 'gemini agy',
+};
+
+export const filterAgentSessions = (
+  sessions: IAgentSessionEntry[],
+  providerFilter: TSessionFilter,
+  query: string,
+): IAgentSessionEntry[] => {
+  const q = query.trim().toLowerCase();
+  return sessions.filter((session) => {
+    if (providerFilter !== 'all' && session.provider !== providerFilter) return false;
+    if (!q) return true;
+    const msg = (session.firstMessage ?? '').toLowerCase();
+    const id = session.sessionId.toLowerCase();
+    const provider = PROVIDER_SEARCH_LABEL[session.provider];
+    return msg.includes(q) || id.includes(q) || provider.includes(q);
+  });
+};
 
 interface IAgentSessionListViewProps {
   sessions: IAgentSessionEntry[];
@@ -186,6 +210,7 @@ const AgentSessionListView = ({
   const tSession = useTranslations('session');
   const scrollRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<TSessionFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleRefresh = useCallback(async () => {
     await onRefresh();
@@ -211,8 +236,8 @@ const AgentSessionListView = ({
         ? 'Failed to load Gemini sessions'
         : error;
   const filteredSessions = useMemo(
-    () => sessions.filter((session) => filter === 'all' || session.provider === filter),
-    [filter, sessions],
+    () => filterAgentSessions(sessions, filter, searchQuery),
+    [filter, searchQuery, sessions],
   );
   const filterItems: Array<{ key: TSessionFilter; label: string }> = [
     { key: 'all', label: t('sessions') },
@@ -225,11 +250,14 @@ const AgentSessionListView = ({
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="text-sm font-medium">
             {t('sessions')}
-            {sessions.length > 0 &&
-              `(${sessions.length}${hasMore ? '+' : ''})`}
+            {sessions.length > 0 && (
+              searchQuery.trim()
+                ? `(${filteredSessions.length}/${sessions.length}${hasMore ? '+' : ''})`
+                : `(${sessions.length}${hasMore ? '+' : ''})`
+            )}
           </span>
           <div className="flex h-7 items-center rounded-md border border-border p-0.5">
             {filterItems.map((item) => (
@@ -245,6 +273,27 @@ const AgentSessionListView = ({
                 {item.label}
               </button>
             ))}
+          </div>
+          <div className="relative min-w-[180px] flex-1 sm:w-52 sm:flex-initial">
+            <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('sessionSearchPlaceholder')}
+              aria-label={t('sessionSearchPlaceholder')}
+              className="h-7 pr-6 pl-7 text-xs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={t('clearFilter')}
+                className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -298,7 +347,7 @@ const AgentSessionListView = ({
         >
           {filteredSessions.length === 0 ? (
             <div className="flex h-full items-center justify-center px-6 text-center text-sm text-muted-foreground">
-              {tSession('empty.noSession')}
+              {searchQuery.trim() ? t('noMatchingSessions') : tSession('empty.noSession')}
             </div>
           ) : filteredSessions.map((session) => (
             <AgentSessionItem

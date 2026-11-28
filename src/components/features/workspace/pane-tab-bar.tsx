@@ -28,6 +28,7 @@ interface IPaneTabBarProps {
   onDeleteTab: (tabId: string) => void;
   onCloseOtherTabs?: (tabId: string) => void;
   onCopyOutput?: (sessionName: string) => void;
+  onOpenWorktreePr?: (tab: ITab) => void;
   onMoveTabToWorkspace?: (tabId: string, targetWorkspaceId: string) => void;
   onRenameTab: (tabId: string, name: string) => void;
   onSwitchPanelType: (panelType: TPanelType) => void;
@@ -54,6 +55,7 @@ const PaneTabBar = ({
   onDeleteTab,
   onCloseOtherTabs,
   onCopyOutput,
+  onOpenWorktreePr,
   onMoveTabToWorkspace,
   onRenameTab,
   onSwitchPanelType,
@@ -222,6 +224,7 @@ const PaneTabBar = ({
             onDelete={() => onDeleteTab(tab.id)}
             onCloseOtherTabs={onCloseOtherTabs ? () => onCloseOtherTabs(tab.id) : undefined}
             onCopyOutput={onCopyOutput ? () => onCopyOutput(tab.sessionName) : undefined}
+            onOpenWorktreePr={tab.worktree && onOpenWorktreePr ? () => onOpenWorktreePr(tab) : undefined}
             otherWorkspaces={otherWorkspaces}
             onMoveToWorkspace={onMoveTabToWorkspace ? (targetWsId) => onMoveTabToWorkspace(tab.id, targetWsId) : undefined}
             onRename={(name) => handleRenameTab(tab.id, name)}

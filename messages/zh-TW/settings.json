@@ -311,6 +311,8 @@
       "nameTooLong": "Profile name must be 60 characters or fewer.",
       "commandRequired": "Enter a command for a custom CLI profile.",
       "commandNewline": "Command must fit on a single line."
-    }
+    },
+    "presetsTitle": "快速範本",
+    "presetsHint": "使用預設範本預填表單，儲存前可自由調整。"
   }
 }

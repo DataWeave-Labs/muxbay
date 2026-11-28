@@ -31,8 +31,10 @@ import {
 import useCliProfiles from '@/hooks/use-cli-profiles';
 import {
   CLI_PROFILE_BASE_PROVIDERS,
+  CLI_PROFILE_PRESETS,
   validateCliProfileInput,
   type ICliProfile,
+  type ICliProfilePreset,
   type TCliProfileBaseProvider,
 } from '@/lib/cli-profiles-utils';
 
@@ -119,6 +121,21 @@ const CliProfilesSettings = () => {
 
   const openAddForm = () => {
     setForm({ ...EMPTY_FORM });
+    setTouched({ name: false, command: false });
+    setSubmitted(false);
+    requestAnimationFrame(() => nameInputRef.current?.focus());
+  };
+
+  const openPresetForm = (preset: ICliProfilePreset) => {
+    setForm({
+      mode: 'add',
+      name: preset.name,
+      baseProvider: preset.baseProvider,
+      command: preset.command,
+      defaultPrompt: preset.defaultPrompt ?? '',
+      defaultWorktree: Boolean(preset.defaultWorktree),
+      enabled: true,
+    });
     setTouched({ name: false, command: false });
     setSubmitted(false);
     requestAnimationFrame(() => nameInputRef.current?.focus());
@@ -397,10 +414,31 @@ const CliProfilesSettings = () => {
       )}
 
       {!form && (
-        <Button type="button" variant="outline" size="sm" onClick={openAddForm}>
-          <Plus className="mr-1.5 h-3.5 w-3.5" />
-          {t('addButton')}
-        </Button>
+        <div className="space-y-3">
+          <Button type="button" variant="outline" size="sm" onClick={openAddForm}>
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            {t('addButton')}
+          </Button>
+          <div className="space-y-1.5 rounded-lg border bg-muted/20 p-3">
+            <p className="text-xs font-medium text-foreground">{t('presetsTitle')}</p>
+            <p className="text-[11px] text-muted-foreground">{t('presetsHint')}</p>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {CLI_PROFILE_PRESETS.map((preset) => (
+                <Button
+                  key={preset.key}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 gap-1.5 px-2.5 text-xs font-normal"
+                  onClick={() => openPresetForm(preset)}
+                >
+                  {renderProfileProviderIcon(preset.baseProvider, 'h-3.5 w-3.5 shrink-0')}
+                  <span>{preset.name}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
 
       <AlertDialog open={!!deleteTargetId} onOpenChange={(open) => !open && setDeleteTargetId(null)}>

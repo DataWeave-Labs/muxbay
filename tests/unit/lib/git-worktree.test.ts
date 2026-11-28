@@ -5,14 +5,17 @@ import os from 'os';
 import path from 'path';
 import { promisify } from 'util';
 import {
+  buildFanOutBranchName,
   createGitWorktree,
   getGitRepoInfo,
+  getWorktreePrSummary,
   getWorktreeStatus,
   isManagedWorktreePath,
   isValidGitBranchName,
   parseWorktreeListPorcelain,
   removeGitWorktree,
   sanitizeBranchSlug,
+  stripRemotePrefix,
   suggestBranchNameFromPrompt,
 } from '@/lib/git-worktree';
 
@@ -59,6 +62,14 @@ describe('git-worktree helpers', () => {
       { path: '/repo/main', head: '1111111111111111111111111111111111111111', branch: 'main' },
       { path: '/tmp/wt/feat', head: '2222222222222222222222222222222222222222', branch: 'feat/test' },
     ]);
+  });
+
+  it('strips remote prefix and builds deterministic fan-out branch names', () => {
+    expect(stripRemotePrefix('origin/main')).toBe('main');
+    expect(stripRemotePrefix('main')).toBe('main');
+    expect(buildFanOutBranchName('feat/auth', 'claude')).toBe('feat/auth-claude');
+    expect(buildFanOutBranchName('feat/auth', 'agy')).toBe('feat/auth-agy');
+    expect(buildFanOutBranchName('invalid branch!', 'codex')).toBe('compare/codex');
   });
 });
 
@@ -107,6 +118,16 @@ describe('git-worktree integration with temporary git repo', () => {
     await fs.writeFile(path.join(wt.path, 'dirty.txt'), 'uncommitted');
     const dirtyStatus = await getWorktreeStatus(wt.path);
     expect(dirtyStatus).toEqual({ exists: true, dirty: true, changedCount: 1 });
+
+    const prSummary = await getWorktreePrSummary(wt, { managedRoot });
+    expect(prSummary.exists).toBe(true);
+    expect(prSummary.dirty).toBe(true);
+    expect(prSummary.changedCount).toBe(1);
+    expect(prSummary.aheadCount).toBe(0);
+
+    await expect(
+      getWorktreePrSummary({ ...wt, path: repoDir }, { managedRoot }),
+    ).rejects.toThrow('Refusing to inspect unmanaged worktree path');
 
     await expect(
       removeGitWorktree(wt, { force: false, managedRoot }),

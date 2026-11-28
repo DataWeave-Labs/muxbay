@@ -201,7 +201,15 @@
       "branchRequired": "Enter a Git branch name.",
       "branchInvalid": "Invalid Git branch name (no spaces, .., or ~).",
       "launchFailed": "Failed to launch session."
-    }
+    },
+    "modeSingle": "単一セッション",
+    "modeCompare": "エージェント比較",
+    "compareAgentsLabel": "並列実行するエージェント",
+    "compareAgentsHint": "選択した各エージェントを同じ初期プロンプトで個別タブに起動します。",
+    "compareMinError": "比較するには2つ以上のエージェントを選択してください。",
+    "compareWorktreeHint": "各エージェントに固有のブランチ接尾辞（例: feat/auth-claude, feat/auth-agy）が付きます。",
+    "fanOutLaunchButton": "{count} エージェントを起動",
+    "fanOutSuccess": "{count} 個のエージェントタブを並列起動しました。"
   },
   "worktree": {
     "copyPath": "Copy worktree path",
@@ -214,10 +222,34 @@
     "deleteBranch": "Also delete branch \"{branch}\"",
     "keepWorktree": "Close tab (keep)",
     "removeWorktree": "Close & remove worktree",
-    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it."
+    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it.",
+    "pushAndPr": "Push / PR を作成…",
+    "prTitle": "Push Branch & Create Pull Request",
+    "prDescription": "Push isolated worktree branch \"{branch}\" and open a pull request targeting \"{base}\".",
+    "prChecking": "Inspecting branch diff…",
+    "prAheadCount": "{count} commit(s) ahead of base",
+    "prNoCommits": "0 commits ahead of base",
+    "prDirtyNotice": "{count} uncommitted file(s) will not be pushed until committed.",
+    "prExisting": "Pull request already open",
+    "prOpenExisting": "Open PR",
+    "prTitleLabel": "Pull request title",
+    "prTitlePlaceholder": "Summarize your changes…",
+    "prBodyLabel": "Description (optional)",
+    "prBodyPlaceholder": "Details, testing notes, or checklist…",
+    "prDraftLabel": "Create as draft pull request",
+    "prGhMissing": "GitHub CLI (gh) was not detected — you can still push the branch.",
+    "pushOnlyButton": "ブランチを Push",
+    "pushAndCreatePrButton": "Push して PR を作成",
+    "pushing": "Working…",
+    "pushedToast": "Pushed branch \"{branch}\" to origin.",
+    "prCreatedToast": "Pull Request を作成しました！",
+    "prFailedToast": "Failed to push branch or create pull request."
   },
   "moveToWorkspace": "Move to workspace",
   "tabMovedToWorkspace": "Tab moved to \"{workspace}\"",
   "tabMoveFailed": "Failed to move tab",
-  "switchAction": "Switch"
+  "switchAction": "Switch",
+  "sessionSearchPlaceholder": "セッション・ID・エージェントを検索…",
+  "noMatchingSessions": "一致するセッションがありません。",
+  "clearFilter": "検索をクリア"
 }

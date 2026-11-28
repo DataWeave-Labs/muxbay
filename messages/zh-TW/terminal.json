@@ -201,7 +201,15 @@
       "branchRequired": "Enter a Git branch name.",
       "branchInvalid": "Invalid Git branch name (no spaces, .., or ~).",
       "launchFailed": "Failed to launch session."
-    }
+    },
+    "modeSingle": "單一工作階段",
+    "modeCompare": "多代理對比",
+    "compareAgentsLabel": "並行執行的代理",
+    "compareAgentsHint": "使用相同的初始提示詞為每個選定代理開啟獨立分頁。",
+    "compareMinError": "請至少選擇 2 個代理進行對比。",
+    "compareWorktreeHint": "每個代理自動建立帶後綴的分支（如 feat/auth-claude、feat/auth-agy）。",
+    "fanOutLaunchButton": "並行啟動 {count} 個代理",
+    "fanOutSuccess": "已並行啟動 {count} 個代理分頁。"
   },
   "worktree": {
     "copyPath": "Copy worktree path",
@@ -214,10 +222,34 @@
     "deleteBranch": "Also delete branch \"{branch}\"",
     "keepWorktree": "Close tab (keep)",
     "removeWorktree": "Close & remove worktree",
-    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it."
+    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it.",
+    "pushAndPr": "推送 / 建立 PR…",
+    "prTitle": "Push Branch & Create Pull Request",
+    "prDescription": "Push isolated worktree branch \"{branch}\" and open a pull request targeting \"{base}\".",
+    "prChecking": "Inspecting branch diff…",
+    "prAheadCount": "{count} commit(s) ahead of base",
+    "prNoCommits": "0 commits ahead of base",
+    "prDirtyNotice": "{count} uncommitted file(s) will not be pushed until committed.",
+    "prExisting": "Pull request already open",
+    "prOpenExisting": "Open PR",
+    "prTitleLabel": "Pull request title",
+    "prTitlePlaceholder": "Summarize your changes…",
+    "prBodyLabel": "Description (optional)",
+    "prBodyPlaceholder": "Details, testing notes, or checklist…",
+    "prDraftLabel": "Create as draft pull request",
+    "prGhMissing": "GitHub CLI (gh) was not detected — you can still push the branch.",
+    "pushOnlyButton": "推送分支",
+    "pushAndCreatePrButton": "推送並建立 PR",
+    "pushing": "Working…",
+    "pushedToast": "Pushed branch \"{branch}\" to origin.",
+    "prCreatedToast": "已建立 Pull Request！",
+    "prFailedToast": "Failed to push branch or create pull request."
   },
   "moveToWorkspace": "Move to workspace",
   "tabMovedToWorkspace": "Tab moved to \"{workspace}\"",
   "tabMoveFailed": "Failed to move tab",
-  "switchAction": "Switch"
+  "switchAction": "Switch",
+  "sessionSearchPlaceholder": "搜尋工作階段、ID 或代理…",
+  "noMatchingSessions": "沒有符合的搜尋結果。",
+  "clearFilter": "清除搜尋"
 }

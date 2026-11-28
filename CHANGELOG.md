@@ -4,6 +4,20 @@ All notable changes in **`agentmux`** since the fork from [`9018/purplemux`](htt
 
 ## Post-Fork Additions (`v0.4.5`)
 
+### Worktree → PR Workflow, Multi-Agent Compare (Fan-out), Starter Presets & Session Search
+
+- **Worktree Push & Pull Request workflow (`WorktreePrDialog`, `/api/git/worktree-pr`)**:
+  - Right-click any worktree tab → **Push / Create PR…** to inspect commits ahead, live `diff --stat`, dirty-file warnings, and existing open PRs, then push (`git push -u origin <branch>`) and open a GitHub PR (`gh pr create` with optional Draft toggle).
+- **Multi-Agent Compare (Fan-out) mode in `LaunchSessionDialog`**:
+  - Select 2+ agents (`Claude`, `Codex`, `Gemini`, `Pi`, `omp`) and launch them in parallel with the same initial prompt and automatically suffixed isolated worktree branches (`<branch>-claude`, `<branch>-agy`, etc.).
+- **Starter CLI Profile Presets**:
+  - Added 1-click starter template buttons in **Settings → CLI Profiles** (*Claude Plan*, *Gemini Fast (Worktree)*, *Codex Review*, *OpenCode*, *Aider (Worktree)*).
+- **Global Multi-Agent Session Search**:
+  - Added live search across Claude, Codex, Gemini (`agy`), and Pi sessions by initial message, session ID, or provider name (`filterAgentSessions`).
+- **Fixes**:
+  - Fixed single-instance lock health check in [`src/lib/lock.ts`](src/lib/lock.ts) to accept `app === 'agentmux'` alongside `'purplemux'`.
+  - Updated Settings releases link in [`settings-dialog.tsx`](src/components/features/workspace/settings-dialog.tsx) to `byackee/agentmux/releases`.
+
 ### Workspace Orchestration, Worktrees & Stats Accuracy (`d6f0c4d4`)
 
 - **Isolated Git worktrees per tab**

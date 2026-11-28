@@ -201,7 +201,15 @@
       "branchRequired": "Enter a Git branch name.",
       "branchInvalid": "Invalid Git branch name (no spaces, .., or ~).",
       "launchFailed": "Failed to launch session."
-    }
+    },
+    "modeSingle": "단일 세션",
+    "modeCompare": "에이전트 비교",
+    "compareAgentsLabel": "병렬로 실행할 에이전트",
+    "compareAgentsHint": "선택한 에이전트마다 동일한 초기 프롬프트로 탭을 엽니다.",
+    "compareMinError": "비교하려면 최소 2개 이상의 에이전트를 선택하세요.",
+    "compareWorktreeHint": "각 에이전트에 전용 브랜치 접미사가 생성됩니다 (예: feat/auth-claude, feat/auth-agy).",
+    "fanOutLaunchButton": "에이전트 {count}개 실행",
+    "fanOutSuccess": "병렬 에이전트 탭 {count}개를 실행했습니다."
   },
   "worktree": {
     "copyPath": "Copy worktree path",
@@ -214,10 +222,34 @@
     "deleteBranch": "Also delete branch \"{branch}\"",
     "keepWorktree": "Close tab (keep)",
     "removeWorktree": "Close & remove worktree",
-    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it."
+    "dirtyRemoveFailed": "Worktree has uncommitted changes. Check force remove to delete it.",
+    "pushAndPr": "Push / PR 생성…",
+    "prTitle": "Push Branch & Create Pull Request",
+    "prDescription": "Push isolated worktree branch \"{branch}\" and open a pull request targeting \"{base}\".",
+    "prChecking": "Inspecting branch diff…",
+    "prAheadCount": "{count} commit(s) ahead of base",
+    "prNoCommits": "0 commits ahead of base",
+    "prDirtyNotice": "{count} uncommitted file(s) will not be pushed until committed.",
+    "prExisting": "Pull request already open",
+    "prOpenExisting": "Open PR",
+    "prTitleLabel": "Pull request title",
+    "prTitlePlaceholder": "Summarize your changes…",
+    "prBodyLabel": "Description (optional)",
+    "prBodyPlaceholder": "Details, testing notes, or checklist…",
+    "prDraftLabel": "Create as draft pull request",
+    "prGhMissing": "GitHub CLI (gh) was not detected — you can still push the branch.",
+    "pushOnlyButton": "브랜치 푸시",
+    "pushAndCreatePrButton": "푸시 및 PR 생성",
+    "pushing": "Working…",
+    "pushedToast": "Pushed branch \"{branch}\" to origin.",
+    "prCreatedToast": "Pull Request를 생성했습니다!",
+    "prFailedToast": "Failed to push branch or create pull request."
   },
   "moveToWorkspace": "Move to workspace",
   "tabMovedToWorkspace": "Tab moved to \"{workspace}\"",
   "tabMoveFailed": "Failed to move tab",
-  "switchAction": "Switch"
+  "switchAction": "Switch",
+  "sessionSearchPlaceholder": "세션, ID, 에이전트 검색…",
+  "noMatchingSessions": "검색 결과와 일치하는 세션이 없습니다.",
+  "clearFilter": "검색 지우기"
 }

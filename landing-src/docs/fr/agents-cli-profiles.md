@@ -56,11 +56,13 @@ Les profils sont stockés dans `~/.purplemux/cli-profiles.json`.
 | **Worktree Git par défaut** | Active automatiquement l'isolation sur worktree Git lors de la sélection du profil |
 | **Interrupteur Actif** | Masque ou affiche le profil dans les menus de lancement sans le supprimer |
 
-### Exemples de profils
+### Modèles de départ & exemples
 
-- **Claude Opus Review** : Base `claude` · Options `--model opus` · Worktree par défaut `Activé` · Prompt par défaut `"Relis le diff de la branche courante pour repérer régressions et tests manquants."`
-- **Gemini Fast Fix** : Base `agy` · Worktree par défaut `Activé`
-- **Custom Aider / Script** : Base `custom` · Commande `aider --watch-files` · Exécuté dans un onglet terminal dédié
+Dans **Paramètres → Profils CLI**, cliquez sur l'un des **Modèles de départ** (**Claude Plan**, **Gemini Fast (Worktree)**, **Codex Review**, **OpenCode**, **Aider (Worktree)**) pour pré-remplir le formulaire et l'ajuster avant enregistrement.
+
+## Recherche globale multi-agents dans les sessions
+
+Dans la vue combinée **Sessions d'agents** (`AgentSessionListView`), filtrez par fournisseur (**Claude**, **Codex**, **Pi**, **Gemini**) et utilisez le champ de recherche pour filtrer en temps réel par message initial, identifiant de session ou nom d'agent.
 
 {% call callout('tip', 'Lancement en 1 clic ou via Lancer une session') %}
 Les profils activés apparaissent directement dans le menu **+** pour démarrer en 1 clic, ainsi que dans la liste cible de **Lancer une session…** pour ajuster le prompt ou la branche avant lancement.

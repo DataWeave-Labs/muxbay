@@ -56,11 +56,13 @@ Profiles are stored persistently in `~/.purplemux/cli-profiles.json`.
 | **Use Git worktree by default** | Automatically toggles isolated worktree creation on when this profile is selected in Launch Session |
 | **Enabled switch** | Toggle visibility in launch menus without deleting the profile |
 
-### Example presets
+### Starter templates & examples
 
-- **Claude Opus Reviewer**: Base `claude` · Extra flags `--model opus` · Default worktree `On` · Default prompt `"Review the current branch diff for regressions and missing tests."`
-- **Gemini Fast Fix**: Base `agy` · Extra flags *(any custom CLI flags)* · Default worktree `On`
-- **Custom Aider / Script**: Base `custom` · Command `aider --watch-files` · Runs in a dedicated terminal tab
+In **Settings → CLI Profiles**, click any **Starter template** pill (**Claude Plan**, **Gemini Fast (Worktree)**, **Codex Review**, **OpenCode**, **Aider (Worktree)**) to pre-fill the form and adjust flags or default prompts before saving.
+
+## Global Multi-Agent Session Search
+
+Inside the combined **Agent Sessions** view (`AgentSessionListView`), filter by provider (**Claude**, **Codex**, **Pi**, **Gemini**) and type in the search bar to filter across initial prompts, session IDs, and provider names in real time.
 
 {% call callout('tip', '1-click or Launch Session') %}
 Enabled CLI Profiles appear directly in the **+** tab menu for 1-click launch, and in the target dropdown inside **Launch Session…** where you can override the prompt, branch, or worktree before starting.

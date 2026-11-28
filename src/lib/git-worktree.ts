@@ -8,21 +8,27 @@ import { nanoid } from 'nanoid';
 import { createLogger } from '@/lib/logger';
 import type { ITabWorktree } from '@/types/terminal';
 import {
+  buildFanOutBranchName,
   isValidGitBranchName,
   parseWorktreeListPorcelain,
   sanitizeBranchSlug,
+  stripRemotePrefix,
   suggestBranchNameFromPrompt,
   type IGitRepoInfo,
   type IParsedWorktreeEntry,
+  type IWorktreeExistingPr,
 } from '@/lib/git-worktree-utils';
 
 export {
+  buildFanOutBranchName,
   isValidGitBranchName,
   parseWorktreeListPorcelain,
   sanitizeBranchSlug,
+  stripRemotePrefix,
   suggestBranchNameFromPrompt,
   type IGitRepoInfo,
   type IParsedWorktreeEntry,
+  type IWorktreeExistingPr,
 };
 
 const execFile = promisify(execFileCb);
@@ -267,4 +273,143 @@ export const removeGitWorktree = async (
   }
 
   log.info(`Removed git worktree ${worktree.path}`);
+};
+
+export interface IWorktreePrSummary {
+  exists: boolean;
+  dirty: boolean;
+  changedCount: number;
+  aheadCount: number;
+  diffStat: string;
+  ghAvailable: boolean;
+  existingPr: IWorktreeExistingPr | null;
+}
+
+const REMOTE_CMD_TIMEOUT = 30_000;
+
+export const getWorktreePrSummary = async (
+  worktree: ITabWorktree,
+  options?: { managedRoot?: string },
+): Promise<IWorktreePrSummary> => {
+  if (!isManagedWorktreePath(worktree.path, options?.managedRoot ?? MANAGED_WORKTREES_ROOT)) {
+    throw new Error(`Refusing to inspect unmanaged worktree path: ${worktree.path}`);
+  }
+
+  const status = await getWorktreeStatus(worktree.path);
+  if (!status.exists) {
+    return {
+      exists: false,
+      dirty: false,
+      changedCount: 0,
+      aheadCount: 0,
+      diffStat: '',
+      ghAvailable: false,
+      existingPr: null,
+    };
+  }
+
+  const baseRef = worktree.baseBranch && !worktree.baseBranch.startsWith('-')
+    ? worktree.baseBranch
+    : 'HEAD';
+
+  const [aheadRes, diffRes, ghRes] = await Promise.allSettled([
+    execFile('git', ['-C', worktree.path, 'rev-list', '--count', `${baseRef}..HEAD`], { timeout: CMD_TIMEOUT }),
+    execFile('git', ['-C', worktree.path, 'diff', '--stat', `${baseRef}...HEAD`], { timeout: CMD_TIMEOUT }),
+    execFile('gh', ['--version'], { timeout: 5_000 }),
+  ]);
+
+  const aheadCount = aheadRes.status === 'fulfilled'
+    ? Math.max(0, Number.parseInt(aheadRes.value.stdout.trim(), 10) || 0)
+    : 0;
+  const diffStat = diffRes.status === 'fulfilled' ? diffRes.value.stdout.trim() : '';
+  const ghAvailable = ghRes.status === 'fulfilled';
+
+  let existingPr: IWorktreeExistingPr | null = null;
+  if (ghAvailable && isValidGitBranchName(worktree.branch)) {
+    try {
+      const { stdout } = await execFile(
+        'gh',
+        ['pr', 'view', worktree.branch, '--json', 'url,state,title'],
+        { cwd: worktree.path, timeout: 10_000 },
+      );
+      const parsed = JSON.parse(stdout) as Partial<IWorktreeExistingPr>;
+      if (typeof parsed.url === 'string' && parsed.url) {
+        existingPr = {
+          url: parsed.url,
+          state: typeof parsed.state === 'string' ? parsed.state : 'OPEN',
+          title: typeof parsed.title === 'string' ? parsed.title : worktree.branch,
+        };
+      }
+    } catch {
+      // No open/closed PR exists for this branch yet
+    }
+  }
+
+  return {
+    exists: true,
+    dirty: status.dirty,
+    changedCount: status.changedCount,
+    aheadCount,
+    diffStat,
+    ghAvailable,
+    existingPr,
+  };
+};
+
+export const pushAndCreateWorktreePr = async (
+  worktree: ITabWorktree,
+  options: {
+    createPr: boolean;
+    title?: string;
+    body?: string;
+    draft?: boolean;
+    managedRoot?: string;
+  },
+): Promise<{ pushed: boolean; prUrl: string | null }> => {
+  if (!isManagedWorktreePath(worktree.path, options.managedRoot ?? MANAGED_WORKTREES_ROOT)) {
+    throw new Error(`Refusing to push unmanaged worktree path: ${worktree.path}`);
+  }
+  if (!isValidGitBranchName(worktree.branch)) {
+    throw new Error(`Invalid worktree branch name: ${worktree.branch}`);
+  }
+
+  await execFile(
+    'git',
+    ['-C', worktree.path, 'push', '-u', 'origin', worktree.branch],
+    { timeout: REMOTE_CMD_TIMEOUT },
+  );
+
+  if (!options.createPr) {
+    return { pushed: true, prUrl: null };
+  }
+
+  const baseName = stripRemotePrefix(worktree.baseBranch || 'main');
+  if (!isValidGitBranchName(baseName)) {
+    throw new Error(`Invalid PR base branch name: ${worktree.baseBranch}`);
+  }
+
+  const prTitle = (options.title ?? '').trim() || worktree.branch;
+  const args = [
+    'pr',
+    'create',
+    '--base',
+    baseName,
+    '--head',
+    worktree.branch,
+    '--title',
+    prTitle,
+    '--body',
+    (options.body ?? '').trim(),
+  ];
+  if (options.draft) args.push('--draft');
+
+  const { stdout } = await execFile('gh', args, {
+    cwd: worktree.path,
+    timeout: REMOTE_CMD_TIMEOUT,
+  });
+  const match = stdout.match(/https?:\/\/\S+/);
+  return {
+    pushed: true,
+    prUrl: match ? match[0] : (stdout.trim() || null),
+  };
 };

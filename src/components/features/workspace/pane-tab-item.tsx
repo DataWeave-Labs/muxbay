@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { X, Globe, GitCompareArrows, History, Pencil, FileText, GitBranch, FolderInput, Copy } from 'lucide-react';
+import { X, Globe, GitCompareArrows, History, Pencil, FileText, GitBranch, GitPullRequest, FolderInput, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
@@ -37,6 +37,7 @@ interface IPaneTabItemProps {
   onDelete: () => void;
   onCloseOtherTabs?: () => void;
   onCopyOutput?: () => void;
+  onOpenWorktreePr?: () => void;
   onMoveToWorkspace?: (targetWorkspaceId: string) => void;
   onRename: (name: string) => void;
   onFocusPane: () => void;
@@ -60,6 +61,7 @@ const PaneTabItem = ({
   onDelete,
   onCloseOtherTabs,
   onCopyOutput,
+  onOpenWorktreePr,
   onMoveToWorkspace,
   onRename,
   onFocusPane,
@@ -227,6 +229,12 @@ const PaneTabItem = ({
           >
             <Copy />
             <span>{t('worktree.copyPath')}</span>
+          </ContextMenuItem>
+        )}
+        {tab.worktree && onOpenWorktreePr && (
+          <ContextMenuItem onClick={onOpenWorktreePr}>
+            <GitPullRequest />
+            <span>{t('worktree.pushAndPr')}</span>
           </ContextMenuItem>
         )}
         {otherWorkspaces && otherWorkspaces.length > 0 && onMoveToWorkspace && (

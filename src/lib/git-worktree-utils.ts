@@ -1,3 +1,9 @@
+export interface IWorktreeExistingPr {
+  url: string;
+  state: string;
+  title: string;
+}
+
 export interface IParsedWorktreeEntry {
   path: string;
   head: string;
@@ -42,6 +48,27 @@ export const suggestBranchNameFromPrompt = (prompt: string): string => {
     .join(' ');
   const slug = sanitizeBranchSlug(words);
   return `task/${slug}`;
+};
+
+export const stripRemotePrefix = (branch: string): string => {
+  const trimmed = branch.trim();
+  if (trimmed.startsWith('origin/')) return trimmed.slice('origin/'.length);
+  return trimmed;
+};
+
+export const buildFanOutBranchName = (baseBranchName: string, provider: string): string => {
+  const cleanProvider = sanitizeBranchSlug(provider);
+  const trimmed = baseBranchName.trim();
+  if (trimmed && isValidGitBranchName(trimmed)) {
+    const slashIdx = trimmed.lastIndexOf('/');
+    const prefix = slashIdx > 0 ? trimmed.slice(0, slashIdx) : '';
+    const leaf = slashIdx > 0 ? trimmed.slice(slashIdx + 1) : trimmed;
+    const candidate = prefix
+      ? `${prefix}/${sanitizeBranchSlug(leaf)}-${cleanProvider}`
+      : `${sanitizeBranchSlug(leaf)}-${cleanProvider}`;
+    if (isValidGitBranchName(candidate)) return candidate;
+  }
+  return `compare/${cleanProvider}`;
 };
 
 export const parseWorktreeListPorcelain = (stdout: string): IParsedWorktreeEntry[] => {

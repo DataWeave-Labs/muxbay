@@ -311,6 +311,8 @@
       "nameTooLong": "Profile name must be 60 characters or fewer.",
       "commandRequired": "Enter a command for a custom CLI profile.",
       "commandNewline": "Command must fit on a single line."
-    }
+    },
+    "presetsTitle": "시작 템플릿",
+    "presetsHint": "추천 프리셋으로 폼을 미리 채운 뒤 저장 전에 수정할 수 있습니다."
   }
 }

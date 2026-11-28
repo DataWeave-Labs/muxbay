@@ -67,18 +67,18 @@
   </tr>
   <tr>
     <td valign="top">
-      <h4>🌿 Isolated Git worktrees per tab</h4>
-      Launch agent tabs in isolated branches under <code>~/.purplemux/worktrees/</code> with a base-branch picker, <code>GitBranch</code> badge, one-click path copy, and a dirty-checked cleanup dialog on tab close.
+      <h4>🌿 Isolated Git worktrees &amp; PR flow</h4>
+      Launch agent tabs in isolated branches under <code>~/.purplemux/worktrees/</code>, compare diff stats, push or open a GitHub PR in 1 click (<code>gh pr create</code>), and clean up safely via a dirty-checked close dialog.
     </td>
     <td valign="top">
-      <h4>🚀 Launch dialog &amp; initial prompts</h4>
-      Keep every 1-click quick launch or open the unified Launch Session dialog with an optional initial prompt — delivered cleanly server-side once <code>cliState === 'idle'</code> (waiting past trust prompts).
+      <h4>🚀 Fan-out Compare &amp; initial prompts</h4>
+      Launch a single session or fan out one initial prompt to multiple agents in parallel (each on its own worktree branch), delivered cleanly server-side once <code>cliState === 'idle'</code>.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <h4>🧩 Configurable CLI profiles</h4>
-      Save reusable command presets (<code>baseProvider</code>, <code>command</code>, <code>defaultPrompt</code>, <code>defaultWorktree</code>) in <code>~/.purplemux/cli-profiles.json</code>, edit in <strong>Settings → CLI Profiles</strong>, and launch in one click.
+      <h4>🧩 Configurable CLI profiles &amp; presets</h4>
+      Save reusable presets in <code>~/.purplemux/cli-profiles.json</code> or start from 1-click templates (<em>Claude Plan</em>, <em>Gemini Fast</em>, <em>Codex Review</em>, <em>OpenCode</em>, <em>Aider</em>) in <strong>Settings → CLI Profiles</strong>.
     </td>
     <td valign="top">
       <h4>🔀 Cross-workspace drag &amp; drop</h4>

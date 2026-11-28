@@ -201,7 +201,15 @@
       "branchRequired": "Saisissez un nom de branche Git.",
       "branchInvalid": "Nom de branche Git invalide (pas d’espace ni .. ou ~).",
       "launchFailed": "Impossible de lancer la session."
-    }
+    },
+    "modeSingle": "Session unique",
+    "modeCompare": "Comparer des agents",
+    "compareAgentsLabel": "Agents à lancer en parallèle",
+    "compareAgentsHint": "Ouvre un onglet par agent sélectionné avec le même prompt initial.",
+    "compareMinError": "Sélectionnez au moins 2 agents à comparer.",
+    "compareWorktreeHint": "Chaque agent reçoit son propre suffixe de branche (ex. feat/auth-claude, feat/auth-agy).",
+    "fanOutLaunchButton": "Lancer {count} agents",
+    "fanOutSuccess": "{count} onglets d’agents lancés en parallèle."
   },
   "worktree": {
     "copyPath": "Copier le chemin du worktree",
@@ -214,10 +222,34 @@
     "deleteBranch": "Supprimer aussi la branche « {branch} »",
     "keepWorktree": "Fermer l’onglet (garder)",
     "removeWorktree": "Fermer et supprimer le worktree",
-    "dirtyRemoveFailed": "Worktree sale : cochez la suppression forcée pour supprimer les modifications locales."
+    "dirtyRemoveFailed": "Worktree sale : cochez la suppression forcée pour supprimer les modifications locales.",
+    "pushAndPr": "Push / Créer une PR…",
+    "prTitle": "Pousser la branche & créer une Pull Request",
+    "prDescription": "Poussez la branche isolée « {branch} » et ouvrez une Pull Request vers « {base} ».",
+    "prChecking": "Inspection du diff de la branche…",
+    "prAheadCount": "{count} commit(s) d’avance sur la base",
+    "prNoCommits": "0 commit d’avance sur la base",
+    "prDirtyNotice": "{count} fichier(s) non commité(s) ne seront pas envoyés tant qu’ils ne sont pas commités.",
+    "prExisting": "Pull Request déjà ouverte",
+    "prOpenExisting": "Ouvrir la PR",
+    "prTitleLabel": "Titre de la Pull Request",
+    "prTitlePlaceholder": "Résumez vos changements…",
+    "prBodyLabel": "Description (optionnel)",
+    "prBodyPlaceholder": "Détails, vérifications effectuées…",
+    "prDraftLabel": "Créer en tant que brouillon (Draft PR)",
+    "prGhMissing": "GitHub CLI (gh) non détecté — vous pouvez quand même pousser la branche.",
+    "pushOnlyButton": "Pousser la branche",
+    "pushAndCreatePrButton": "Pousser & créer la PR",
+    "pushing": "En cours…",
+    "pushedToast": "Branche « {branch} » poussée sur origin.",
+    "prCreatedToast": "Pull Request créée !",
+    "prFailedToast": "Échec du push ou de la création de la PR."
   },
   "moveToWorkspace": "Déplacer vers l’espace",
   "tabMovedToWorkspace": "Onglet déplacé vers « {workspace} »",
   "tabMoveFailed": "Impossible de déplacer l’onglet",
-  "switchAction": "Basculer"
+  "switchAction": "Basculer",
+  "sessionSearchPlaceholder": "Rechercher sessions, ID, agents…",
+  "noMatchingSessions": "Aucune session ne correspond à cette recherche.",
+  "clearFilter": "Effacer la recherche"
 }
