@@ -1,20 +1,31 @@
 ---
 layout: layouts/base.njk
 lang: fr
-title: "purplemux — Un multiplexeur de terminal web-natif pour Claude Code"
-description: "Gérez plusieurs sessions Claude Code dans un seul tableau de bord. Basé sur tmux, web-natif, prêt pour le mobile. Open source MIT."
-canonical: https://subicura.com/purplemux/fr/
-ogUrl: https://subicura.com/purplemux/fr/
+title: "agentmux — Multiplexeur multi-agents pour Claude Code, Codex, Gemini & Pi"
+description: "Pilotez Claude Code, Codex, Gemini (agy), Pi et vos profils CLI en parallèle sur tmux avec Git worktrees isolés, timeline temps réel et PWA mobile. Open source MIT."
+canonical: https://byackee.github.io/agentmux/fr/
+ogUrl: https://byackee.github.io/agentmux/fr/
 ogLocale: fr_FR
 ogLocaleAlternate: en_US
 permalink: /fr/index.html
 assetPrefix: "../"
 isRoot: false
+faqSchema:
+  - q: "Est-ce que ça permet de suivre mes dépenses ?"
+    a: "Oui. /stats consolide Claude, Codex et Gemini sur un seul écran : Valeur API estimée du jour, du mois et par projet, répartition par modèle et jauges de quota 5h/7j."
+  - q: "Puis-je approuver les demandes de permissions depuis mon téléphone ?"
+    a: "Oui. agentmux intercepte les demandes de permissions et envoie des alertes Web Push pour répondre ou valider à distance."
+  - q: "Quels agents IA sont pris en charge ?"
+    a: "Claude Code, OpenAI Codex CLI, Gemini (agy), Pi, Oh My Pi (omp), ainsi que tout CLI personnalisé via ~/.purplemux/cli-profiles.json."
+  - q: "Chaque onglet peut-il travailler sur une branche Git isolée ?"
+    a: "Oui. Créez un Git worktree isolé sous ~/.purplemux/worktrees/ depuis la branche de base de votre choix, avec vérification de propreté à la fermeture."
+  - q: "Si je ferme le navigateur ou redémarre le Mac/serveur, je perds mes sessions ?"
+    a: "Non. Chaque terminal tourne sur un socket tmux isolé (-L purple), survit aux déconnexions et restaure les sessions au redémarrage."
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
       <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-      <span class="wordmark"><strong>purple</strong>mux</span>
+      <span class="wordmark"><strong>agent</strong>mux</span>
     </a>
     <div class="nav-links">
       <a href="#mobile">Mobile</a>
@@ -26,7 +37,7 @@ isRoot: false
       <a href="#faq">FAQ</a>
     </div>
     <div class="nav-spacer"></div>
-    <a href="/purplemux/fr/docs/" class="nav-docs">Docs</a>
+    <a href="/agentmux/fr/docs/" class="nav-docs">Docs</a>
     <details class="nav-lang">
       <summary aria-label="Choisir la langue">
         <span class="lang-current">FR</span>
@@ -46,7 +57,7 @@ isRoot: false
         <a href="../tr/" class="lang-opt" lang="tr" hreflang="tr">Türkçe</a>
       </div>
     </details>
-    <a href="https://github.com/subicura/purplemux" class="nav-github" data-ph-capture-attribute-cta="github" target="_blank" rel="noopener" aria-label="GitHub">
+    <a href="https://github.com/byackee/agentmux" class="nav-github" data-ph-capture-attribute-cta="github" target="_blank" rel="noopener" aria-label="GitHub">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
         <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.4-5.26 5.68.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
       </svg>
@@ -62,40 +73,37 @@ isRoot: false
         <div class="hero-text">
           <div class="hero-eyebrow">
             <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-            <span class="eyebrow-mark"><strong>purple</strong>mux</span>
+            <span class="eyebrow-mark"><strong>agent</strong>mux</span>
             <span class="eyebrow-sep">/</span>
-            <span class="eyebrow-sub">for Claude Code</span>
+            <span class="eyebrow-sub">Claude · Codex · Gemini · Pi</span>
           </div>
 
           <h1 class="hero-title">
-            <span class="line">Claude Code<span class="punct">,</span></span>
-            <span class="line">plusieurs sessions<span class="punct">,</span></span>
-            <span class="line line--brand">tout depuis votre mobile<span class="punct">.</span></span>
+            <span class="line">Claude, Codex, Gemini<span class="punct">,</span></span>
+            <span class="line">worktrees isolés<span class="punct">,</span></span>
+            <span class="line line--brand">dans un seul cockpit<span class="punct">.</span></span>
           </h1>
 
           <p class="hero-sub">
-            Chaque session tourne sur tmux — rien ne s'arrête quand vous fermez l'onglet.<br class="br-desktop" />
-            Rouvrez sur votre mobile et reprenez en plein milieu.
+            Chaque agent tourne sur tmux avec timeline en direct, profils CLI et gestion des sessions orphelines.<br class="br-desktop" />
+            Fermez l'onglet, rouvrez sur mobile et reprenez exactement là où vous étiez.
           </p>
 
           <div class="install-block">
             <div class="install-cmd">
               <span class="prompt">$</span>
-              <span>npx purplemux@latest</span>
-              <button class="copy-btn" type="button" data-ph-capture-attribute-cta="copy_install" aria-label="Copier" onclick="(function(b){navigator.clipboard.writeText('npx purplemux@latest');b.classList.add('copied');b.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('copied');b.textContent='⧉';},1800);})(this)">⧉</button>
+              <span>git clone https://github.com/byackee/agentmux.git</span>
+              <button class="copy-btn" type="button" data-ph-capture-attribute-cta="copy_install" aria-label="Copier" onclick="(function(b){navigator.clipboard.writeText('git clone https://github.com/byackee/agentmux.git');b.classList.add('copied');b.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('copied');b.textContent='⧉';},1800);})(this)">⧉</button>
             </div>
-            <a href="https://github.com/subicura/purplemux/releases/latest" class="btn-primary" target="_blank" rel="noopener" data-ph-capture-attribute-cta="download" data-download-mac>
-              <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                <path d="M17.05 20.28c-.98.95-2.05.88-3.08.41-1.09-.47-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.41C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
-              </svg>
-              Télécharger pour macOS
+            <a href="#install" class="btn-primary" data-ph-capture-attribute-cta="install_cta">
+              Démarrer →
             </a>
           </div>
 
           <div class="hero-caps">
-            <span><span class="check">✓</span> Tableau de bord web</span>
-            <span><span class="check">✓</span> Compatible mobile</span>
-            <span><span class="check">✓</span> Terminal intégré</span>
+            <span><span class="check">✓</span> Multi-agents en parallèle</span>
+            <span><span class="check">✓</span> Git worktrees isolés</span>
+            <span><span class="check">✓</span> PWA mobile &amp; push</span>
           </div>
 
           <div class="hero-meta">
@@ -110,14 +118,14 @@ isRoot: false
             <div class="stack-card-inner">
               <header class="card-head">
                 <span class="card-dot busy"></span>
-                <span class="card-name">purplemux</span>
+                <span class="card-name">claude · agentmux</span>
                 <span class="card-time">02:14</span>
               </header>
               <div class="card-body">
-                <div class="card-row"><span class="k">read</span><span class="p">src/lib/auth.ts</span></div>
-                <div class="card-row"><span class="k">edit</span><span class="p">src/lib/auth.ts</span></div>
-                <div class="card-row"><span class="k">bash</span><span class="p">pnpm tsc --noEmit</span></div>
-                <div class="card-row running"><span class="k">→</span><span class="p">Refactor du middleware</span></div>
+                <div class="card-row"><span class="k">read</span><span class="p">src/lib/git-worktree.ts</span></div>
+                <div class="card-row"><span class="k">edit</span><span class="p">src/lib/cli-profiles-store.ts</span></div>
+                <div class="card-row"><span class="k">bash</span><span class="p">pnpm test</span></div>
+                <div class="card-row running"><span class="k">→</span><span class="p">Exécution de Vitest</span></div>
               </div>
             </div>
           </article>
@@ -126,17 +134,17 @@ isRoot: false
             <div class="stack-card-inner">
               <header class="card-head">
                 <span class="card-dot input"></span>
-                <span class="card-name">docs-site</span>
+                <span class="card-name">gemini (agy) · feat/auth</span>
                 <span class="card-badge amber">needs input</span>
               </header>
               <div class="card-body">
                 <div class="card-prompt">
-                  Allow write to <code>docs/api.md</code>?
+                  Autoriser l'écriture dans <code>feat/auth</code> ?
                 </div>
                 <div class="card-actions">
-                  <span class="ca"><kbd>1</kbd> Yes</span>
-                  <span class="ca"><kbd>2</kbd> Yes, always</span>
-                  <span class="ca"><kbd>3</kbd> No</span>
+                  <span class="ca"><kbd>1</kbd> Oui</span>
+                  <span class="ca"><kbd>2</kbd> Toujours</span>
+                  <span class="ca"><kbd>3</kbd> Non</span>
                 </div>
               </div>
             </div>
@@ -146,13 +154,13 @@ isRoot: false
             <div class="stack-card-inner">
               <header class="card-head">
                 <span class="card-dot review"></span>
-                <span class="card-name">landing-copy</span>
+                <span class="card-name">codex · api-tests</span>
                 <span class="card-badge brand">review</span>
               </header>
               <div class="card-body">
-                <div class="card-row done"><span class="k">✓</span><span class="p">Redesign du Hero</span></div>
-                <div class="card-row done"><span class="k">✓</span><span class="p">Tagline du footer</span></div>
-                <div class="card-row done"><span class="k">✓</span><span class="p">Passe sur le ton</span></div>
+                <div class="card-row done"><span class="k">✓</span><span class="p">Nettoyage worktree</span></div>
+                <div class="card-row done"><span class="k">✓</span><span class="p">Détection tmux orphelins</span></div>
+                <div class="card-row done"><span class="k">✓</span><span class="p">pnpm tsc --noEmit</span></div>
                 <div class="card-row waiting"><span class="k">❯</span><span class="p"><span class="caret"></span></span></div>
               </div>
             </div>
@@ -167,9 +175,9 @@ isRoot: false
         <div class="shot shot--desktop preview-desktop">
           <div class="swiper">
             <div class="swiper-wrapper">
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-busy.webp" type="image/webp" /><img src="../images/screenshot-desktop-busy.png" alt="tableau de bord purplemux sur desktop" width="2832" height="1552" loading="lazy" decoding="async" /></picture></div>
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-diff.webp" type="image/webp" /><img src="../images/screenshot-desktop-diff.png" alt="" width="2832" height="1552" loading="lazy" decoding="async" /></picture></div>
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-claude.webp" type="image/webp" /><img src="../images/screenshot-desktop-claude.png" alt="" width="2832" height="1552" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-busy.webp" type="image/webp" /><img src="../images/screenshot-desktop-busy.png" alt="tableau de bord agentmux sur desktop" width="2832" height="1552" fetchpriority="high" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-diff.webp" type="image/webp" /><img src="../images/screenshot-desktop-diff.png" alt="" width="2832" height="1552" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-claude.webp" type="image/webp" /><img src="../images/screenshot-desktop-claude.png" alt="" width="2832" height="1552" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
             </div>
             <div class="swiper-pagination"></div>
           </div>
@@ -177,12 +185,12 @@ isRoot: false
         <div class="shot shot--mobile preview-mobile">
           <div class="swiper">
             <div class="swiper-wrapper">
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-push.webp" type="image/webp" /><img src="../images/screenshot-mobile-push.png" alt="purplemux sur mobile" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-done.webp" type="image/webp" /><img src="../images/screenshot-mobile-done.png" alt="" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-new-tab.webp" type="image/webp" /><img src="../images/screenshot-mobile-new-tab.png" alt="" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-input.webp" type="image/webp" /><img src="../images/screenshot-mobile-input.png" alt="" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-busy.webp" type="image/webp" /><img src="../images/screenshot-mobile-busy.png" alt="" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-terminal.webp" type="image/webp" /><img src="../images/screenshot-mobile-terminal.png" alt="" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-push.webp" type="image/webp" /><img src="../images/screenshot-mobile-push.png" alt="agentmux sur mobile" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-done.webp" type="image/webp" /><img src="../images/screenshot-mobile-done.png" alt="" width="1206" height="2622" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-new-tab.webp" type="image/webp" /><img src="../images/screenshot-mobile-new-tab.png" alt="" width="1206" height="2622" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-input.webp" type="image/webp" /><img src="../images/screenshot-mobile-input.png" alt="" width="1206" height="2622" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-busy.webp" type="image/webp" /><img src="../images/screenshot-mobile-busy.png" alt="" width="1206" height="2622" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-terminal.webp" type="image/webp" /><img src="../images/screenshot-mobile-terminal.png" alt="" width="1206" height="2622" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
             </div>
           </div>
         </div>
@@ -191,11 +199,11 @@ isRoot: false
 
     <!-- ── Why ── -->
     <section id="why">
-      <div class="eyebrow">Pourquoi purplemux</div>
+      <div class="eyebrow">Pourquoi agentmux</div>
       <h2>Chaque session, dans un tableau de bord.</h2>
       <p class="lead">
         Plus les sessions s'accumulent, plus leur état devient difficile à suivre.<br />
-        purplemux les réunit sur un seul écran pour voir <strong>ce qui tourne et là où ton input est attendu</strong> d'un coup d'œil.
+        agentmux les réunit sur un seul écran pour voir <strong>ce qui tourne et là où ton input est attendu</strong> d'un coup d'œil.
       </p>
 
       <div class="pain-highlight">
@@ -234,7 +242,7 @@ isRoot: false
             En attendant le prochain reset, le travail reste bloqué.
           </p>
           <p>
-            purplemux affiche en permanence les quotas 5 heures et 7 jours dans la sidebar.
+            agentmux affiche en permanence les quotas 5 heures et 7 jours dans la sidebar.
             Les couleurs changent à <span class="hl amber">50%</span> et <span class="hl red">80%</span>, tu ajustes ton rythme avant d'atteindre le mur.
           </p>
         </div>
@@ -246,7 +254,7 @@ isRoot: false
             <div class="mockup mockup-dashboard">
               <div class="tile">
                 <span class="indicator busy"></span>
-                <div class="meta"><span class="name">purplemux</span><span class="sub">in progress</span></div>
+                <div class="meta"><span class="name">agentmux</span><span class="sub">in progress</span></div>
               </div>
               <div class="tile">
                 <span class="indicator input"></span>
@@ -384,7 +392,7 @@ isRoot: false
         <div class="mobile-showcase">
           <picture class="shot shot--mobile">
             <source srcset="../images/mobile-push.webp" type="image/webp" />
-            <img src="../images/mobile-push.png" alt="notification push purplemux sur mobile" width="1206" height="2622" loading="lazy" decoding="async" />
+            <img src="../images/mobile-push.png" alt="notification push agentmux sur mobile" width="1206" height="2622" loading="lazy" decoding="async" />
           </picture>
         </div>
 
@@ -493,7 +501,7 @@ isRoot: false
       <div class="stats-showcase">
         <picture class="stats-screen">
           <source srcset="../images/stat.webp" type="image/webp" />
-          <img src="../images/stat.png" alt="tableau de bord d'usage purplemux" width="2068" height="1682" loading="lazy" decoding="async" />
+          <img src="../images/stat.png" alt="tableau de bord d'usage agentmux" width="2068" height="1682" loading="lazy" decoding="async" />
         </picture>
 
         <div class="stats-callout" style="--x:22%; --y:20%">
@@ -551,7 +559,7 @@ isRoot: false
             </div>
             <div class="md-collapse">∧ Collapse</div>
 
-            <div class="md-project">purplemux</div>
+            <div class="md-project">agentmux</div>
 
             <div class="md-h3">Premier jet de la landing</div>
             <ul class="md-ul">
@@ -618,21 +626,22 @@ isRoot: false
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Intégration Claude Code</span>
-          <span class="category-count">11</span>
+          <span class="category-name">Multi-Agents &amp; Sessions</span>
+          <span class="category-count">12</span>
         </div>
         <ul class="category-list">
-          <li><strong>Statut en temps réel</strong><span class="sub">In progress / needs input, transitions instantanées</span></li>
-          <li><strong>Mode sessions sidebar</strong><span class="sub">Bascule Workspace ↔ Sessions, vues par statut</span></li>
-          <li><strong>Vue live de session</strong><span class="sub">Messages · appels d'outils · tasks · permission prompts</span></li>
-          <li><strong>Reprise en un clic</strong><span class="sub">Reprendre une session interrompue depuis le navigateur</span></li>
-          <li><strong>Restore automatique</strong><span class="sub">Récupère les sessions précédentes au redémarrage</span></li>
-          <li><strong>Quick prompts</strong><span class="sub">Enregistre tes favoris et lance-les en un clic</span></li>
-          <li><strong>Pièces jointes</strong><span class="sub">Déposez des images · attachez des fichiers · compatible mobile</span></li>
-          <li><strong>Historique de messages</strong><span class="sub">Réutilise les messages précédents</span></li>
-          <li><strong>Analyses d'usage</strong><span class="sub">Tokens · coût · par projet · rapports quotidiens</span></li>
-          <li><strong>Compte à rebours rate limit</strong><span class="sub">Reste 5h / 7j · temps jusqu'au reset</span></li>
-          <li><strong>Alertes d'usage</strong><span class="sub">La barre passe en amber · red à 50% · 80%</span></li>
+          <li><strong>Claude, Codex, Gemini, Pi &amp; omp</strong><span class="sub">Panneaux natifs · timelines unifiées · raccourci ⌘⇧G Gemini</span></li>
+          <li><strong>Git worktrees isolés</strong><span class="sub">Branche dédiée par onglet · copie du chemin · fermeture contrôlée</span></li>
+          <li><strong>Lancement &amp; prompt initial</strong><span class="sub">File d'envoi serveur délivrée dès que cliState est prêt</span></li>
+          <li><strong>Profils CLI configurables</strong><span class="sub">Préréglages dans cli-profiles.json · lancement en un clic</span></li>
+          <li><strong>Glisser-déposer inter-workspaces</strong><span class="sub">Déplacez un onglet à chaud via tmux rename-session</span></li>
+          <li><strong>Détection des tmux orphelins</strong><span class="sub">Badge ambre dans l'onglet SESSIONS · Rattacher, Tuer ou Tout nettoyer</span></li>
+          <li><strong>Presse-papiers HTTP &amp; menus</strong><span class="sub">Copie fiable en LAN/Tailscale · OSC 52 · Coller / Coller &amp; Envoyer</span></li>
+          <li><strong>Statistiques multi-fournisseurs (/stats)</strong><span class="sub">Claude + Codex + Gemini dédupliqués · Valeur API estimée</span></li>
+          <li><strong>Jauges de quotas 5h / 7j</strong><span class="sub">Barres temps réel &amp; comptes à rebours multi-fournisseurs</span></li>
+          <li><strong>Quick prompts &amp; pièces jointes</strong><span class="sub">Glissez images ou fichiers directement dans le chat (desktop &amp; mobile)</span></li>
+          <li><strong>Reprise en un clic &amp; auto-restore</strong><span class="sub">Récupération au redémarrage + suivi /resume dans le terminal</span></li>
+          <li><strong>Sessions Codex partagées GPTWork</strong><span class="sub">Rattachement aux onglets pt-gptwork-* avec bail d'écriture</span></li>
         </ul>
       </div>
 
@@ -783,7 +792,7 @@ isRoot: false
       <h2>Au-delà du contrôle à distance — un workspace unifié.</h2>
       <p class="lead">
         Le Remote Control officiel est un outil d'accès distant pour <em>continuer une session Claude Code depuis un autre appareil</em>.
-        purplemux y ajoute <em>un tableau de bord multi-session, des extensions de terminal et des analyses d'usage</em> — un environnement d'exploitation self-hosted.
+        agentmux y ajoute <em>un tableau de bord multi-session, des extensions de terminal et des analyses d'usage</em> — un environnement d'exploitation self-hosted.
       </p>
 
       <table class="compare">
@@ -791,7 +800,7 @@ isRoot: false
           <tr>
             <th>Critère</th>
             <th>Remote Control officiel</th>
-            <th>purplemux</th>
+            <th>agentmux</th>
           </tr>
         </thead>
         <tbody>
@@ -816,19 +825,29 @@ isRoot: false
             <td class="check">Basé sur tmux · récupération automatique après restart</td>
           </tr>
           <tr>
+            <td>Agents supportés</td>
+            <td class="cross">Claude Code uniquement</td>
+            <td class="check">Claude Code · Codex · Gemini (agy) · Pi · CLI custom</td>
+          </tr>
+          <tr>
+            <td>Isolation Git</td>
+            <td class="cross">Un seul répertoire partagé</td>
+            <td class="check">Git worktree dédié par onglet + vérification à la fermeture</td>
+          </tr>
+          <tr>
             <td>Outils inclus</td>
-            <td class="cross">Session Claude Code uniquement</td>
-            <td class="check">Terminal split · Git diff · sauvegarde workspace</td>
+            <td class="cross">Session de chat uniquement</td>
+            <td class="check">Terminal split · Git diff · profils CLI · gestion tmux orphelins</td>
           </tr>
           <tr>
             <td>Analyses d'usage</td>
             <td class="cross">—</td>
-            <td class="check">Tokens · coût · par projet · rapport quotidien IA</td>
+            <td class="check">Tokens Claude + Codex + Gemini · Valeur API estimée · rapport IA</td>
           </tr>
           <tr class="tradeoff">
             <td>Points forts</td>
             <td>Officiel Anthropic · intégration app mobile Claude · auto-update</td>
-            <td>OSS tiers · installation & maintenance manuelles</td>
+            <td>Open source MIT · multi-fournisseurs · worktrees parallèles &amp; self-hosted</td>
           </tr>
         </tbody>
       </table>
@@ -837,18 +856,19 @@ isRoot: false
     <!-- ── Install ── -->
     <section id="install" data-ph-capture-attribute-location="install">
       <div class="eyebrow">Installer</div>
-      <h2>30 secondes, du début à la fin.</h2>
+      <h2>Déployé depuis les sources en 1 minute.</h2>
       <p class="lead">
-        Il te faut juste Node.js 20+ et tmux. Une ligne pour installer, puis ouvre le navigateur.
+        Il suffit de Node.js 20+, tmux et pnpm. Compilez une fois et accédez à tous vos agents depuis le navigateur.
       </p>
 
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
           <div class="step-body">
-            <h3>Exécuter</h3>
-            <p>Démarre tout de suite avec npx. Une installation globale marche aussi.</p>
-<pre class="code"><span class="c">$</span> npx purplemux@latest</pre>
+            <h3>Cloner &amp; compiler</h3>
+            <p>Récupérez <code>byackee/agentmux</code>, installez les dépendances et lancez le serveur.</p>
+<pre class="code"><span class="c">$</span> git clone https://github.com/byackee/agentmux.git &amp;&amp; cd agentmux
+<span class="c">$</span> pnpm install --frozen-lockfile &amp;&amp; pnpm build &amp;&amp; pnpm start</pre>
           </div>
         </div>
 
@@ -875,7 +895,7 @@ isRoot: false
           <div class="step-body">
             <h3>App native (optionnel)</h3>
             <p>Sur macOS tu peux aussi utiliser le build Electron. Apple Silicon et Intel supportés.</p>
-            <a href="https://github.com/subicura/purplemux/releases/latest" class="btn-primary" target="_blank" rel="noopener" style="margin-top:0.5rem" data-ph-capture-attribute-cta="download">
+            <a href="https://github.com/byackee/agentmux/releases/latest" class="btn-primary" target="_blank" rel="noopener" style="margin-top:0.5rem" data-ph-capture-attribute-cta="download">
               Télécharger la dernière release →
             </a>
           </div>
@@ -897,14 +917,14 @@ isRoot: false
 
         <details>
           <summary>Je peux approuver les permission prompts depuis mon téléphone ?</summary>
-          <p>Oui. purplemux intercepte les dialogues de permission Claude Code depuis le terminal et les envoie au dashboard et aux notifications mobiles.
+          <p>Oui. agentmux intercepte les dialogues de permission Claude Code depuis le terminal et les envoie au dashboard et aux notifications mobiles.
             À approuver depuis n'importe où — fini les tâches en pause.</p>
         </details>
 
         <details>
           <summary>Si mon système plante, je perds mes sessions ?</summary>
           <p>Fermer le navigateur ou perdre le réseau, ce n'est pas grave — tmux garde les sessions vivantes.
-            Même après un reboot complet, purplemux scanne le layout du workspace et <strong>restaure les sessions Claude précédentes en parallèle</strong>.
+            Même après un reboot complet, agentmux scanne le layout du workspace et <strong>restaure les sessions Claude précédentes en parallèle</strong>.
             Aucune restauration manuelle.</p>
         </details>
 
@@ -922,7 +942,7 @@ isRoot: false
 
         <details>
           <summary>Ça entre en conflit avec mes sessions tmux existantes ?</summary>
-          <p>purplemux lance une instance tmux isolée sur un socket <code>purple</code> dédié.
+          <p>agentmux lance une instance tmux isolée sur un socket <code>purple</code> dédié.
             Totalement indépendant de tes sessions tmux et de <code>~/.tmux.conf</code>.</p>
         </details>
 
@@ -934,7 +954,7 @@ isRoot: false
 
         <details>
           <summary>Y a-t-il un coût ?</summary>
-          <p>purplemux lui-même est open source sous licence MIT et gratuit. L'usage de Claude Code est facturé séparément.</p>
+          <p>agentmux lui-même est open source sous licence MIT et gratuit. L'usage de Claude Code est facturé séparément.</p>
         </details>
 
         <details>
@@ -961,10 +981,10 @@ isRoot: false
         <div class="install-block cta-install">
           <div class="install-cmd">
             <span class="prompt">$</span>
-            <span>npx purplemux@latest</span>
-            <button class="copy-btn" type="button" data-ph-capture-attribute-cta="copy_install" aria-label="Copier" onclick="(function(b){navigator.clipboard.writeText('npx purplemux@latest');b.classList.add('copied');b.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('copied');b.textContent='⧉';},1800);})(this)">⧉</button>
+            <span>git clone https://github.com/byackee/agentmux.git</span>
+            <button class="copy-btn" type="button" data-ph-capture-attribute-cta="copy_install" aria-label="Copier" onclick="(function(b){navigator.clipboard.writeText('git clone https://github.com/byackee/agentmux.git');b.classList.add('copied');b.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('copied');b.textContent='⧉';},1800);})(this)">⧉</button>
           </div>
-          <a href="https://github.com/subicura/purplemux/releases/latest" class="btn-primary" target="_blank" rel="noopener" data-ph-capture-attribute-cta="download" data-download-mac>
+          <a href="https://github.com/byackee/agentmux/releases/latest" class="btn-primary" target="_blank" rel="noopener" data-ph-capture-attribute-cta="download" data-download-mac>
             <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
               <path d="M17.05 20.28c-.98.95-2.05.88-3.08.41-1.09-.47-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.41C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
             </svg>
@@ -981,7 +1001,7 @@ isRoot: false
           <div class="eyebrow amber">Self-hosted · open source</div>
           <h2>Sur ta machine, à toi.</h2>
           <p class="lead">
-            purplemux est un outil self-hosted qui tourne en local.
+            agentmux est un outil self-hosted qui tourne en local.
             Les données de session, réglages et historique vivent uniquement dans <code>~/.purplemux/</code> et ne quittent jamais ta machine.
             La source complète est sous licence MIT — à lire, modifier, contribuer.
           </p>

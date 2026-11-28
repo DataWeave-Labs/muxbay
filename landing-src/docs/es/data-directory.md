@@ -6,7 +6,7 @@ permalink: /es/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Cada pieza persistente de estado que purplemux guarda — ajustes, disposiciones, historial de sesiones, cachés — vive bajo `~/.purplemux/`. Nada más. Sin `localStorage`, sin keychain del sistema, sin servicio externo.
+Cada pieza persistente de estado que agentmux guarda — ajustes, disposiciones, historial de sesiones, cachés — vive bajo `~/.purplemux/`. Nada más. Sin `localStorage`, sin keychain del sistema, sin servicio externo.
 
 ## Disposición de un vistazo
 
@@ -51,12 +51,12 @@ Los archivos que contienen secretos (config, tokens, disposiciones, claves VAPID
 | `quick-prompts.json`, `sidebar-items.json` | `{ custom: […], disabledBuiltinIds: […], order: […] }` superpuestos sobre las listas integradas | Sí — restaura por defecto |
 | `vapid-keys.json` | keypair VAPID de Web Push, generado al primer arranque | No, salvo que también borres `push-subscriptions.json` (las suscripciones existentes se rompen) |
 | `push-subscriptions.json` | endpoints de push por navegador | Sí — vuelve a suscribirte en cada dispositivo |
-| `cli-token` | token hex de 32 bytes para el CLI `purplemux` y los scripts de hook (cabecera `x-pmux-token`) | Sí — se regenera al siguiente arranque, pero cualquier script de hook ya generado mantiene el token viejo hasta que el servidor lo sobrescriba |
+| `cli-token` | token hex de 32 bytes para el CLI `agentmux` y los scripts de hook (cabecera `x-pmux-token`) | Sí — se regenera al siguiente arranque, pero cualquier script de hook ya generado mantiene el token viejo hasta que el servidor lo sobrescriba |
 | `port` | puerto actual en texto plano, leído por scripts de hook y el CLI | Sí — se regenera al siguiente arranque |
-| `pmux.lock` | guarda de instancia única `{ pid, port, startedAt }` | Solo si no hay un proceso purplemux vivo |
+| `pmux.lock` | guarda de instancia única `{ pid, port, startedAt }` | Solo si no hay un proceso agentmux vivo |
 
 {% call callout('warning', 'Detalles del archivo lock') %}
-Si purplemux rehúsa arrancar con "ya en marcha" pero no hay proceso vivo, `pmux.lock` está obsoleto. `rm ~/.purplemux/pmux.lock` y vuelve a intentar. Si alguna vez ejecutaste purplemux con `sudo`, el archivo lock puede pertenecer a root — `sudo rm` una vez.
+Si agentmux rehúsa arrancar con "ya en marcha" pero no hay proceso vivo, `pmux.lock` está obsoleto. `rm ~/.purplemux/pmux.lock` y vuelve a intentar. Si alguna vez ejecutaste agentmux con `sudo`, el archivo lock puede pertenecer a root — `sudo rm` una vez.
 {% endcall %}
 
 ## Directorio por espacio (`workspaces/{wsId}/`)
@@ -79,7 +79,7 @@ Salida de pino-roll, un archivo por día UTC, con un sufijo numérico cuando se 
 logs/purplemux.2026-04-19.1.log
 ```
 
-Nivel por defecto `info`. Sobrescribe con `LOG_LEVEL` o por módulo con `LOG_LEVELS` — consulta [Puertos y variables de entorno](/purplemux/es/docs/ports-env-vars/).
+Nivel por defecto `info`. Sobrescribe con `LOG_LEVEL` o por módulo con `LOG_LEVELS` — consulta [Puertos y variables de entorno](/agentmux/es/docs/ports-env-vars/).
 
 Los logs rotan semanalmente (límite de 7 archivos). Seguro borrar en cualquier momento.
 
@@ -98,7 +98,7 @@ uploads/{wsId}/{tabId}/{timestamp}-{rand}-{name}.{ext}
 
 ## `stats/`
 
-Caché pura. Derivada de `~/.claude/projects/**/*.jsonl` — purplemux solo lee ese directorio.
+Caché pura. Derivada de `~/.claude/projects/**/*.jsonl` — agentmux solo lee ese directorio.
 
 | Archivo | Contenido |
 |---|---|
@@ -142,10 +142,10 @@ No restaures `pmux.lock` — está atado a un PID concreto y bloqueará el arran
 rm -rf ~/.purplemux
 ```
 
-Asegúrate de que ningún purplemux esté corriendo primero. El siguiente arranque será la experiencia de primer uso de nuevo.
+Asegúrate de que ningún agentmux esté corriendo primero. El siguiente arranque será la experiencia de primer uso de nuevo.
 
 ## Siguientes pasos
 
-- **[Puertos y variables de entorno](/purplemux/es/docs/ports-env-vars/)** — cada variable que influye en este directorio.
-- **[Arquitectura](/purplemux/es/docs/architecture/)** — cómo se conectan los archivos al servidor en marcha.
-- **[Solución de problemas](/purplemux/es/docs/troubleshooting/)** — problemas comunes y soluciones.
+- **[Puertos y variables de entorno](/agentmux/es/docs/ports-env-vars/)** — cada variable que influye en este directorio.
+- **[Arquitectura](/agentmux/es/docs/architecture/)** — cómo se conectan los archivos al servidor en marcha.
+- **[Solución de problemas](/agentmux/es/docs/troubleshooting/)** — problemas comunes y soluciones.

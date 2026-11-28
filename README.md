@@ -25,7 +25,7 @@
 </p>
 
 <p>
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://byackee.github.io/agentmux/">🌐 Live Showcase &amp; Docs</a>
 </p>
 
 </div>

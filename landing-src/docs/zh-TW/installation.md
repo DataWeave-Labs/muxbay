@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-如果你已經透過 [快速開始](/purplemux/zh-TW/docs/quickstart/) 執行了 `npx purplemux@latest` 並且足夠用了，那就到此為止。本頁是給想要永久安裝、桌面應用程式，或是從原始碼執行的人。
+如果你已經透過 [快速開始](/agentmux/zh-TW/docs/quickstart/) 執行了 `git clone https://github.com/byackee/agentmux.git` 並且足夠用了，那就到此為止。本頁是給想要永久安裝、桌面應用程式，或是從原始碼執行的人。
 
 ## 系統需求
 
@@ -19,27 +19,27 @@ permalink: /zh-TW/docs/installation/index.html
 ### npx（免安裝）
 
 ```bash
-npx purplemux@latest
+git clone https://github.com/byackee/agentmux.git
 ```
 
-第一次執行時會下載 purplemux 並快取到 `~/.npm/_npx/`。最適合用來嘗試或在遠端機器上臨時執行，每次執行都會使用最新發行版。
+第一次執行時會下載 agentmux 並快取到 `~/.npm/_npx/`。最適合用來嘗試或在遠端機器上臨時執行，每次執行都會使用最新發行版。
 
 ### 全域安裝
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g agentmux
+agentmux
 ```
 
-pnpm 與 yarn 同樣可用（`pnpm add -g purplemux` / `yarn global add purplemux`）。後續啟動會更快，因為不需要再解析。升級指令是 `npm update -g purplemux`。
+pnpm 與 yarn 同樣可用（`pnpm add -g agentmux` / `yarn global add agentmux`）。後續啟動會更快，因為不需要再解析。升級指令是 `npm update -g agentmux`。
 
 執行檔也可用 `pmux` 這個簡短別名。
 
 ### macOS 原生 App
 
-從 [Releases](https://github.com/subicura/purplemux/releases/latest) 下載最新的 `.dmg` — 同時提供 Apple Silicon 與 Intel 版本，內建自動更新。
+從 [Releases](https://github.com/byackee/agentmux/releases/latest) 下載最新的 `.dmg` — 同時提供 Apple Silicon 與 Intel 版本，內建自動更新。
 
-這個 App 內建了 Node、tmux 和 purplemux 伺服器，並另外提供：
+這個 App 內建了 Node、tmux 和 agentmux 伺服器，並另外提供：
 
 - 顯示伺服器狀態的選單列圖示
 - 原生通知（與 Web Push 是分開的）
@@ -48,8 +48,8 @@ pnpm 與 yarn 同樣可用（`pnpm add -g purplemux` / `yarn global add purplemu
 ### 從原始碼執行
 
 ```bash
-git clone https://github.com/subicura/purplemux.git
-cd purplemux
+git clone https://github.com/byackee/agentmux.git
+cd agentmux
 pnpm install
 pnpm start
 ```
@@ -62,25 +62,25 @@ pnpm dev
 
 ## 連接埠與環境變數
 
-purplemux 監聽 **8022**（取自 web + ssh，純屬玩笑）。可透過 `PORT` 覆寫：
+agentmux 監聽 **8022**（取自 web + ssh，純屬玩笑）。可透過 `PORT` 覆寫：
 
 ```bash
-PORT=9000 purplemux
+PORT=9000 agentmux
 ```
 
 日誌等級由 `LOG_LEVEL`（預設 `info`）控制，並可透過 `LOG_LEVELS` 對個別模組覆寫：
 
 ```bash
-LOG_LEVEL=debug purplemux
+LOG_LEVEL=debug agentmux
 # 只對 Claude hook 模組除錯
-LOG_LEVELS=hooks=debug purplemux
+LOG_LEVELS=hooks=debug agentmux
 # 一次調整多個模組
-LOG_LEVELS=hooks=debug,status=warn purplemux
+LOG_LEVELS=hooks=debug,status=warn agentmux
 ```
 
 可用等級：`trace` · `debug` · `info` · `warn` · `error` · `fatal`。未在 `LOG_LEVELS` 列出的模組會回退到 `LOG_LEVEL`。
 
-完整清單請見 [連接埠與環境變數](/purplemux/zh-TW/docs/ports-env-vars/)。
+完整清單請見 [連接埠與環境變數](/agentmux/zh-TW/docs/ports-env-vars/)。
 
 ## 開機自動啟動
 
@@ -93,7 +93,7 @@ LOG_LEVELS=hooks=debug,status=warn purplemux
 ```ini
 # ~/.config/systemd/user/purplemux.service
 [Unit]
-Description=purplemux
+Description=agentmux
 
 [Service]
 ExecStart=/usr/local/bin/purplemux
@@ -104,7 +104,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now purplemux
+systemctl --user enable --now agentmux
 ```
 
 ## 更新
@@ -112,15 +112,15 @@ systemctl --user enable --now purplemux
 | 安裝方式 | 指令 |
 |---|---|
 | npx | 自動（每次執行都是最新版） |
-| 全域 npm | `npm update -g purplemux` |
+| 全域 npm | `npm update -g agentmux` |
 | macOS App | 自動（啟動時更新） |
 | 從原始碼 | `git pull && pnpm install && pnpm start` |
 
 ## 解除安裝
 
 ```bash
-npm uninstall -g purplemux          # 或 pnpm remove -g / yarn global remove
+npm uninstall -g agentmux          # 或 pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # 清除設定與工作階段資料
 ```
 
-原生 App 直接拖到垃圾桶即可。`~/.purplemux/` 內到底儲存了什麼，請見 [資料目錄](/purplemux/zh-TW/docs/data-directory/)。
+原生 App 直接拖到垃圾桶即可。`~/.purplemux/` 內到底儲存了什麼，請見 [資料目錄](/agentmux/zh-TW/docs/data-directory/)。

@@ -6,7 +6,7 @@ permalink: /ko/docs/first-session/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux가 이미 실행 중입니다 (아니라면 [빠른 시작](/purplemux/ko/docs/quickstart/) 참고). 이 페이지는 UI가 실제로 무엇을 하는지 훑어서 처음 몇 분이 덜 낯설게 하는 것이 목표입니다.
+purplemux가 이미 실행 중입니다 (아니라면 [빠른 시작](/agentmux/ko/docs/quickstart/) 참고). 이 페이지는 UI가 실제로 무엇을 하는지 훑어서 처음 몇 분이 덜 낯설게 하는 것이 목표입니다.
 
 ## 대시보드
 
@@ -54,7 +54,7 @@ purplemux가 이미 실행 중입니다 (아니라면 [빠른 시작](/purplemux
 | **Needs input** (호박색) | 권한 프롬프트나 질문을 기다림 |
 | **Review** (파란색) | 작업 완료, 확인할 것이 있음 |
 
-전환은 거의 실시간입니다. 탐지 원리는 [세션 상태](/purplemux/ko/docs/session-status/) 참고.
+전환은 거의 실시간입니다. 탐지 원리는 [세션 상태](/agentmux/ko/docs/session-status/) 참고.
 
 ## 권한 프롬프트 응답
 
@@ -75,7 +75,7 @@ Claude CLI는 실제로는 프롬프트에서 멈추지 않습니다. purplemux�
 - <kbd>⌘⌥←/→/↑/↓</kbd> — 분할된 pane 간 포커스 이동
 - <kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd> — 이전/다음 탭
 
-전체 목록은 [키보드 단축키](/purplemux/ko/docs/keyboard-shortcuts/)에서.
+전체 목록은 [키보드 단축키](/agentmux/ko/docs/keyboard-shortcuts/)에서.
 
 ## 저장과 복원
 
@@ -93,10 +93,10 @@ tailscale serve --bg 8022
 
 휴대폰에서 `https://<machine>.<tailnet>.ts.net`를 열고 **공유 → 홈 화면에 추가**, 알림 권한 허용. 이제 탭이 닫힌 상태에서도 **needs-input**과 **review** 상태에 대한 푸시 알림이 옵니다.
 
-자세한 안내: [PWA 설정](/purplemux/ko/docs/pwa-setup/) · [Web Push](/purplemux/ko/docs/web-push/) · [Tailscale](/purplemux/ko/docs/tailscale/).
+자세한 안내: [PWA 설정](/agentmux/ko/docs/pwa-setup/) · [Web Push](/agentmux/ko/docs/web-push/) · [Tailscale](/agentmux/ko/docs/tailscale/).
 
 ## 다음으로
 
-- **[키보드 단축키](/purplemux/ko/docs/keyboard-shortcuts/)** — 전체 바인딩 한눈에
-- **[브라우저 지원](/purplemux/ko/docs/browser-support/)** — 특히 iOS Safari 16.4+ 요구사항
+- **[키보드 단축키](/agentmux/ko/docs/keyboard-shortcuts/)** — 전체 바인딩 한눈에
+- **[브라우저 지원](/agentmux/ko/docs/browser-support/)** — 특히 iOS Safari 16.4+ 요구사항
 - 사이드바 탐험: **노트** (<kbd>⌘⇧E</kbd>) — AI 데일리 리포트, **통계** (<kbd>⌘⇧U</kbd>) — 사용량 분석

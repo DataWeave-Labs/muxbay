@@ -61,6 +61,6 @@ Bu, panelin temel bahsi: yaygın durum için aletler, uzun kuyruk için bir LLM.
 
 ## Sıradaki adımlar
 
-- **[Sekmeler & paneller](/purplemux/tr/docs/tabs-panes/)** — diff panelini Claude oturumunun yanına bölme.
-- **[İlk oturum](/purplemux/tr/docs/first-session/)** — Claude izin istemlerinin panelde nasıl yüzeye çıktığı.
-- **[Web tarayıcı paneli](/purplemux/tr/docs/web-browser-panel/)** — terminalle yan yana çalıştırılmaya değer diğer panel türü.
+- **[Sekmeler & paneller](/agentmux/tr/docs/tabs-panes/)** — diff panelini Claude oturumunun yanına bölme.
+- **[İlk oturum](/agentmux/tr/docs/first-session/)** — Claude izin istemlerinin panelde nasıl yüzeye çıktığı.
+- **[Web tarayıcı paneli](/agentmux/tr/docs/web-browser-panel/)** — terminalle yan yana çalıştırılmaya değer diğer panel türü.

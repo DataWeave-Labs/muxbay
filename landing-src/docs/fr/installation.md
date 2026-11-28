@@ -6,7 +6,7 @@ permalink: /fr/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Si vous avez exécuté `npx purplemux@latest` dans le [Démarrage rapide](/purplemux/fr/docs/quickstart/) et que cela vous suffit, c'est terminé. Cette page est destinée à celles et ceux qui veulent une installation persistante, une application desktop ou exécuter depuis les sources.
+Si vous avez exécuté `git clone https://github.com/byackee/agentmux.git` dans le [Démarrage rapide](/agentmux/fr/docs/quickstart/) et que cela vous suffit, c'est terminé. Cette page est destinée à celles et ceux qui veulent une installation persistante, une application desktop ou exécuter depuis les sources.
 
 ## Prérequis
 
@@ -19,27 +19,27 @@ Si vous avez exécuté `npx purplemux@latest` dans le [Démarrage rapide](/purpl
 ### npx (sans installation)
 
 ```bash
-npx purplemux@latest
+git clone https://github.com/byackee/agentmux.git
 ```
 
-Télécharge purplemux au premier lancement et le met en cache dans `~/.npm/_npx/`. Idéal pour essayer ou pour un usage ponctuel sur une machine distante. Chaque exécution utilise la dernière version publiée.
+Télécharge agentmux au premier lancement et le met en cache dans `~/.npm/_npx/`. Idéal pour essayer ou pour un usage ponctuel sur une machine distante. Chaque exécution utilise la dernière version publiée.
 
 ### Installation globale
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g agentmux
+agentmux
 ```
 
-pnpm et yarn fonctionnent de la même façon (`pnpm add -g purplemux` / `yarn global add purplemux`). Démarre plus vite ensuite parce qu'il n'y a plus rien à résoudre. Mise à jour avec `npm update -g purplemux`.
+pnpm et yarn fonctionnent de la même façon (`pnpm add -g agentmux` / `yarn global add agentmux`). Démarre plus vite ensuite parce qu'il n'y a plus rien à résoudre. Mise à jour avec `npm update -g agentmux`.
 
 Le binaire est aussi disponible sous le nom plus court `pmux`.
 
 ### Application native macOS
 
-Téléchargez le dernier `.dmg` depuis [Releases](https://github.com/subicura/purplemux/releases/latest) — des builds Apple Silicon et Intel sont fournis. La mise à jour automatique est intégrée.
+Téléchargez le dernier `.dmg` depuis [Releases](https://github.com/byackee/agentmux/releases/latest) — des builds Apple Silicon et Intel sont fournis. La mise à jour automatique est intégrée.
 
-L'application embarque Node, tmux et le serveur purplemux, et ajoute :
+L'application embarque Node, tmux et le serveur agentmux, et ajoute :
 
 - Une icône dans la barre de menu indiquant l'état du serveur
 - Des notifications natives (distinctes des Web Push)
@@ -48,8 +48,8 @@ L'application embarque Node, tmux et le serveur purplemux, et ajoute :
 ### Exécuter depuis les sources
 
 ```bash
-git clone https://github.com/subicura/purplemux.git
-cd purplemux
+git clone https://github.com/byackee/agentmux.git
+cd agentmux
 pnpm install
 pnpm start
 ```
@@ -62,25 +62,25 @@ pnpm dev
 
 ## Port et variables d'environnement
 
-purplemux écoute sur **8022** (web + ssh, pour la blague). Vous pouvez le changer avec `PORT` :
+agentmux écoute sur **8022** (web + ssh, pour la blague). Vous pouvez le changer avec `PORT` :
 
 ```bash
-PORT=9000 purplemux
+PORT=9000 agentmux
 ```
 
 Le logging se contrôle avec `LOG_LEVEL` (par défaut `info`) et `LOG_LEVELS` pour des surcharges par module :
 
 ```bash
-LOG_LEVEL=debug purplemux
+LOG_LEVEL=debug agentmux
 # debug uniquement le module de hook Claude
-LOG_LEVELS=hooks=debug purplemux
+LOG_LEVELS=hooks=debug agentmux
 # plusieurs modules à la fois
-LOG_LEVELS=hooks=debug,status=warn purplemux
+LOG_LEVELS=hooks=debug,status=warn agentmux
 ```
 
 Niveaux disponibles : `trace` · `debug` · `info` · `warn` · `error` · `fatal`. Les modules absents de `LOG_LEVELS` retombent sur `LOG_LEVEL`.
 
-Voir [Ports & variables d'environnement](/purplemux/fr/docs/ports-env-vars/) pour la liste complète.
+Voir [Ports & variables d'environnement](/agentmux/fr/docs/ports-env-vars/) pour la liste complète.
 
 ## Démarrage automatique
 
@@ -93,7 +93,7 @@ Pour une installation CLI, encapsulez-la dans launchd (macOS) ou systemd (Linux)
 ```ini
 # ~/.config/systemd/user/purplemux.service
 [Unit]
-Description=purplemux
+Description=agentmux
 
 [Service]
 ExecStart=/usr/local/bin/purplemux
@@ -104,7 +104,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now purplemux
+systemctl --user enable --now agentmux
 ```
 
 ## Mise à jour
@@ -112,15 +112,15 @@ systemctl --user enable --now purplemux
 | Méthode | Commande |
 |---|---|
 | npx | automatique (dernière version à chaque exécution) |
-| npm global | `npm update -g purplemux` |
+| npm global | `npm update -g agentmux` |
 | App macOS | automatique (mise à jour au lancement) |
 | Depuis les sources | `git pull && pnpm install && pnpm start` |
 
 ## Désinstallation
 
 ```bash
-npm uninstall -g purplemux          # ou pnpm remove -g / yarn global remove
+npm uninstall -g agentmux          # ou pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # efface paramètres et données de session
 ```
 
-L'application native se glisse dans la Corbeille comme d'habitude. Voir [Répertoire de données](/purplemux/fr/docs/data-directory/) pour le détail de ce qui est stocké dans `~/.purplemux/`.
+L'application native se glisse dans la Corbeille comme d'habitude. Voir [Répertoire de données](/agentmux/fr/docs/data-directory/) pour le détail de ce qui est stocké dans `~/.purplemux/`.

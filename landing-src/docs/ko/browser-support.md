@@ -38,7 +38,7 @@ purplemux는 몇 가지 최신 브라우저 API에 의존합니다. 빠진 API�
 | API | 사용 목적 | 폴백 |
 |---|---|---|
 | WebSocket | 터미널 I/O, 상태 동기화, 타임라인 | 필수 — 폴백 없음 |
-| Clipboard API | `npx purplemux@latest` 복사, 코드블록 복사 | 사용 불가 시 버튼 숨김 |
+| Clipboard API | `git clone https://github.com/byackee/agentmux.git` 복사, 코드블록 복사 | 사용 불가 시 버튼 숨김 |
 | Notifications API | 데스크탑/모바일 푸시 | 건너뜀 — 앱 내 상태는 그대로 표시 |
 | Service Workers | PWA + Web Push | 일반 웹 앱으로만 서빙 |
 | IntersectionObserver | 라이브 타임라인, nav reveal | 애니메이션 없이 렌더링 |
@@ -47,7 +47,7 @@ purplemux는 몇 가지 최신 브라우저 API에 의존합니다. 빠진 API�
 
 ## 내 브라우저 괜찮나요?
 
-purplemux 앱 안에 **설정 → 브라우저 체크** 자체 진단기가 있습니다. 위에 나열된 것과 동일한 API를 검사하고 기능별로 녹색/황색/빨간색 배지를 보여주니 스펙 시트를 읽지 않아도 됩니다.
+agentmux 앱 안에 **설정 → 브라우저 체크** 자체 진단기가 있습니다. 위에 나열된 것과 동일한 API를 검사하고 기능별로 녹색/황색/빨간색 배지를 보여주니 스펙 시트를 읽지 않아도 됩니다.
 
 ## 알려진 quirk
 
@@ -62,4 +62,4 @@ purplemux 앱 안에 **설정 → 브라우저 체크** 자체 진단기가 있�
 - **UC Browser, Opera Mini, Puffin** — 프록시 기반 브라우저는 WebSocket이 끊깁니다. 동작 안 합니다.
 - **3년 이상 된 브라우저** — OKLCH 컬러와 컨테이너 쿼리를 써서 2023년 이후 엔진이 필요합니다.
 
-특이한 환경에서 문제가 발생하면 유저 에이전트와 자체 진단 결과를 첨부해 [이슈를 열어주세요](https://github.com/subicura/purplemux/issues).
+특이한 환경에서 문제가 발생하면 유저 에이전트와 자체 진단 결과를 첨부해 [이슈를 열어주세요](https://github.com/byackee/agentmux/issues).

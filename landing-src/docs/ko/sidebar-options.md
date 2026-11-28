@@ -67,6 +67,6 @@ purplemux가 기본 제공하는 빌트인 항목에는 스위치와 그립만 �
 
 ## 다음으로
 
-- **[테마 & 폰트](/purplemux/ko/docs/themes-fonts/)** — 라이트/다크/시스템, 폰트 크기 프리셋
-- **[에디터 연동](/purplemux/ko/docs/editor-integration/)** — VS Code · Cursor · code-server 연결
-- **[첫 세션](/purplemux/ko/docs/first-session/)** — 대시보드 레이아웃 복습
+- **[테마 & 폰트](/agentmux/ko/docs/themes-fonts/)** — 라이트/다크/시스템, 폰트 크기 프리셋
+- **[에디터 연동](/agentmux/ko/docs/editor-integration/)** — VS Code · Cursor · code-server 연결
+- **[첫 세션](/agentmux/ko/docs/first-session/)** — 대시보드 레이아웃 복습

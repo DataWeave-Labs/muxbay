@@ -36,7 +36,7 @@ module.exports = function (eleventyConfig) {
   };
 
   const docsUrlFor = (locale, tail) => {
-    const prefix = locale === 'en' ? '/purplemux/docs/' : `/purplemux/${locale}/docs/`;
+    const prefix = locale === 'en' ? '/agentmux/docs/' : `/agentmux/${locale}/docs/`;
     return prefix + tail;
   };
 
@@ -78,7 +78,7 @@ module.exports = function (eleventyConfig) {
       includes: '_includes',
       data: '_data',
     },
-    pathPrefix: '/purplemux/',
+    pathPrefix: '/agentmux/',
     markdownTemplateEngine: 'njk',
     htmlTemplateEngine: 'njk',
     templateFormats: ['njk', 'html', 'md'],

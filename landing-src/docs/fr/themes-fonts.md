@@ -6,7 +6,7 @@ permalink: /fr/docs/themes-fonts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-purplemux est livré avec un look unique cohérent et un petit jeu de bascules : thème de l'app, taille de police, et une palette de terminal séparée. Cette page couvre les deux premiers — les couleurs de terminal ont leur propre page.
+agentmux est livré avec un look unique cohérent et un petit jeu de bascules : thème de l'app, taille de police, et une palette de terminal séparée. Cette page couvre les deux premiers — les couleurs de terminal ont leur propre page.
 
 ## Ouvrir Paramètres
 
@@ -48,7 +48,7 @@ La taille de police met à l'échelle le **chrome de l'UI et le texte du termina
 - Espacement — les proportions sont préservées
 - Style de coloration syntaxique des blocs de code
 
-Si vous voulez ajuster des éléments individuels (par ex. seulement le terminal, ou seulement la barre latérale), voir [CSS personnalisé](/purplemux/fr/docs/custom-css/).
+Si vous voulez ajuster des éléments individuels (par ex. seulement le terminal, ou seulement la barre latérale), voir [CSS personnalisé](/agentmux/fr/docs/custom-css/).
 
 ## Par appareil, pas par navigateur
 
@@ -58,6 +58,6 @@ Si vous préférez garder mobile et desktop différents, ce n'est actuellement p
 
 ## Pour aller plus loin
 
-- **[CSS personnalisé](/purplemux/fr/docs/custom-css/)** — surcharger des couleurs et espacements individuels.
-- **[Thèmes terminal](/purplemux/fr/docs/terminal-themes/)** — palette séparée pour xterm.js.
-- **[Raccourcis clavier](/purplemux/fr/docs/keyboard-shortcuts/)** — tous les raccourcis dans un seul tableau.
+- **[CSS personnalisé](/agentmux/fr/docs/custom-css/)** — surcharger des couleurs et espacements individuels.
+- **[Thèmes terminal](/agentmux/fr/docs/terminal-themes/)** — palette séparée pour xterm.js.
+- **[Raccourcis clavier](/agentmux/fr/docs/keyboard-shortcuts/)** — tous les raccourcis dans un seul tableau.

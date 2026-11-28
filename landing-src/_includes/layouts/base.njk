@@ -8,21 +8,9 @@
   (function(){try{
     if(location.search.indexOf('nr')!==-1)return;
     var S=['en','ko','ja','zh-CN','zh-TW','de','es','fr','pt-BR','ru','tr'];
-    function match(l){
-      if(!l)return null;
-      if(S.indexOf(l)!==-1)return l;
-      if(/^zh/i.test(l))return /Hant|TW|HK|MO/i.test(l)?'zh-TW':'zh-CN';
-      if(/^pt/i.test(l))return 'pt-BR';
-      var b=l.split('-')[0];
-      return S.indexOf(b)!==-1?b:null;
-    }
     var target=null;
     try{target=localStorage.getItem('pmx-locale');}catch(_){}
-    if(!target){
-      var langs=navigator.languages||[navigator.language||'en'];
-      for(var i=0;i<langs.length;i++){var m=match(langs[i]);if(m){target=m;break;}}
-    }
-    if(target&&target!=='en')location.replace('./'+target+'/');
+    if(target&&target!=='en'&&S.indexOf(target)!==-1)location.replace('./'+target+'/');
   }catch(_){}})();
   </script>
 {%- else -%}
@@ -30,6 +18,10 @@
 {%- endif %}
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}" />
+  <meta name="keywords" content="agentmux, Claude Code, Codex, Gemini CLI, agy, Pi agent, tmux, terminal multiplexer, git worktree, AI coding agents, web terminal, PWA, self-hosted" />
+  <meta name="author" content="byackee" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta property="og:site_name" content="agentmux" />
   <meta property="og:title" content="{{ title }}" />
   <meta property="og:description" content="{{ description }}" />
   <meta property="og:type" content="website" />
@@ -39,11 +31,12 @@
   <meta property="og:image" content="{{ site.baseUrl }}/images/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="purplemux" />
+  <meta property="og:image:alt" content="agentmux — Multi-agent tmux workspace for Claude Code, Codex, Gemini, and Pi" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{{ title }}" />
   <meta name="twitter:description" content="{{ description }}" />
   <meta name="twitter:image" content="{{ site.baseUrl }}/images/og-image.png" />
+  <meta name="twitter:image:alt" content="agentmux — Multi-agent tmux workspace" />
   <link rel="canonical" href="{{ canonical }}" />
 {%- for loc in site.locales %}
   <link rel="alternate" hreflang="{{ loc.hreflang }}" href="{{ site.baseUrl }}{{ loc.path }}" />
@@ -61,12 +54,67 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css" />
   <link rel="stylesheet" href="{{ assetPrefix }}style.css?v={{ site.assetVersion.css }}" />
-  <script>
-    !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init os ds Ie us vs ss ls capture calculateEventProperties register register_once register_for_session unregister unregister_for_session ws getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty bs ps createPersonProfile setInternalOrTestUser ys es $s opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing cs debug M gs getPageViewId captureTraceFeedback captureTraceMetric Qr".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-    posthog.init('phc_qBeyLuYqK33QZTT39cJnGnzG7DrByc3eP9c9wUuDdBeP', {
-      api_host: 'https://us.i.posthog.com',
-      defaults: '2026-01-30',
-    });
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "{{ site.baseUrl }}/#website",
+        "name": "agentmux",
+        "url": "{{ site.baseUrl }}/",
+        "inLanguage": {{ lang | dump | safe }}
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "{{ site.baseUrl }}/#software",
+        "name": "agentmux",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Linux",
+        "softwareVersion": {{ site.version | dump | safe }},
+        "license": "https://opensource.org/licenses/MIT",
+        "url": {{ ogUrl | dump | safe }},
+        "downloadUrl": "{{ site.repoUrl }}",
+        "codeRepository": "{{ site.repoUrl }}",
+        "image": "{{ site.baseUrl }}/images/og-image.png",
+        "description": {{ description | dump | safe }},
+        "author": {
+          "@type": "Person",
+          "name": "byackee",
+          "url": "https://github.com/byackee"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Multi-agent orchestration for Claude Code, Codex, Gemini (agy), Pi, and omp",
+          "Isolated Git worktrees per session tab",
+          "Configurable custom CLI profiles",
+          "Persistent tmux sessions with orphan detection and cross-workspace drag-and-drop",
+          "Real-time structured conversation timeline and 5h/7d rate limit gauges",
+          "Mobile PWA, Web Push notifications, and Tailscale Serve HTTPS access"
+        ]
+      }{% if faqSchema %},
+      {
+        "@type": "FAQPage",
+        "@id": {{ (ogUrl + "#faq") | dump | safe }},
+        "mainEntity": [
+{%- for item in faqSchema %}
+          {
+            "@type": "Question",
+            "name": {{ item.q | dump | safe }},
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": {{ item.a | dump | safe }}
+            }
+          }{% if not loop.last %},{% endif %}
+{%- endfor %}
+        ]
+      }{% endif %}
+    ]
+  }
   </script>
 </head>
 <body>
@@ -74,16 +122,16 @@
   <footer>
     <div class="foot-brand">
       <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-      <span class="wordmark"><strong>purple</strong>mux</span>
+      <span class="wordmark"><strong>agent</strong>mux</span>
       <span class="muted" style="font-weight:400; margin-left:0.4rem">MIT License</span>
-      <span class="foot-tagline"><span class="pct">100%</span> Claude Code · <span class="pct">0%</span> keyboard</span>
+      <span class="foot-tagline">Multi-agent tmux workspace · Claude · Codex · Gemini · Pi</span>
     </div>
     <div class="foot-links">
-      <a href="{% if lang and lang != 'en' %}/purplemux/{{ lang }}/docs/{% else %}/purplemux/docs/{% endif %}">Docs</a>
-      <a href="https://github.com/subicura/purplemux" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/subicura/purplemux/releases" target="_blank" rel="noopener">Releases</a>
-      <a href="https://github.com/subicura/purplemux/blob/main/README.md" target="_blank" rel="noopener">README</a>
-      <a href="https://github.com/subicura/purplemux/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="{% if lang and lang != 'en' %}/agentmux/{{ lang }}/docs/{% else %}/agentmux/docs/{% endif %}">Docs</a>
+      <a href="https://github.com/byackee/agentmux" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/byackee/agentmux/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/byackee/agentmux/blob/main/README.md" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/byackee/agentmux/issues" target="_blank" rel="noopener">Issues</a>
     </div>
   </footer>
 
@@ -141,9 +189,9 @@
     })();
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js" defer></script>
   <script>
-    (function () {
+    document.addEventListener('DOMContentLoaded', function () {
       if (!window.Swiper) return;
       new Swiper('.preview-desktop .swiper', {
         effect: 'fade',
@@ -174,7 +222,7 @@
           disableOnInteraction: false,
         },
       });
-    })();
+    });
   </script>
 
   <script src="{{ assetPrefix }}download.js?v={{ site.assetVersion.downloadJs }}" defer></script>

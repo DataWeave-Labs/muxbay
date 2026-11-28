@@ -17,7 +17,7 @@ permalink: /ko/docs/notes-daily-report/index.html
 
 브리프는 스캔용, 상세 뷰는 회고 문서에 붙여넣는 용도입니다.
 
-각 날짜의 작은 헤더는 세션 수와 총 비용을 보여줍니다 — [통계 대시보드](/purplemux/ko/docs/usage-rate-limits/)와 같은 수치를 요약 형태로.
+각 날짜의 작은 헤더는 세션 수와 총 비용을 보여줍니다 — [통계 대시보드](/agentmux/ko/docs/usage-rate-limits/)와 같은 수치를 요약 형태로.
 
 ## 리포트 생성
 
@@ -48,7 +48,7 @@ LLM은 각 세션을 개별적으로 처리한 뒤 프로젝트별로 병합하�
 상세 뷰 안에서 일반적인 하루는 이런 모양입니다:
 
 ```markdown
-**purplemux**
+**agentmux**
 
 ### 랜딩 페이지 초안
 - Hero / Why / Mobile / Stats 레이아웃의 8섹션 구조 설계
@@ -74,6 +74,6 @@ Claude 세션이 없는 날은 항목이 만들어지지 않습니다. 작은 �
 
 ## 다음으로
 
-- **[사용량 & 요금 제한](/purplemux/ko/docs/usage-rate-limits/)** — 세션 수와 비용이 오는 대시보드
-- **[라이브 세션 뷰](/purplemux/ko/docs/live-session-view/)** — 원본 데이터, 실시간으로
-- **[키보드 단축키](/purplemux/ko/docs/keyboard-shortcuts/)** — 노트용 <kbd>⌘⇧E</kbd> 포함
+- **[사용량 & 요금 제한](/agentmux/ko/docs/usage-rate-limits/)** — 세션 수와 비용이 오는 대시보드
+- **[라이브 세션 뷰](/agentmux/ko/docs/live-session-view/)** — 원본 데이터, 실시간으로
+- **[키보드 단축키](/agentmux/ko/docs/keyboard-shortcuts/)** — 노트용 <kbd>⌘⇧E</kbd> 포함

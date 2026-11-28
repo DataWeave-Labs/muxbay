@@ -79,6 +79,6 @@ solid 바 뒤의 옅은 바가 projection입니다 — 현재 페이스를 유�
 
 ## 다음으로
 
-- **[노트 (AI 데일리 리포트)](/purplemux/ko/docs/notes-daily-report/)** — 같은 데이터를 일자별 브리프로
-- **[세션 상태](/purplemux/ko/docs/session-status/)** — 사이드바가 탭별로 추적하는 또 하나의 정보
-- **[키보드 단축키](/purplemux/ko/docs/keyboard-shortcuts/)** — 통계용 <kbd>⌘⇧U</kbd> 포함
+- **[노트 (AI 데일리 리포트)](/agentmux/ko/docs/notes-daily-report/)** — 같은 데이터를 일자별 브리프로
+- **[세션 상태](/agentmux/ko/docs/session-status/)** — 사이드바가 탭별로 추적하는 또 하나의 정보
+- **[키보드 단축키](/agentmux/ko/docs/keyboard-shortcuts/)** — 통계용 <kbd>⌘⇧U</kbd> 포함

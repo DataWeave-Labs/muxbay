@@ -74,6 +74,6 @@ permalink: /ko/docs/quick-prompts-attachments/index.html
 
 ## 다음으로
 
-- **[라이브 세션 뷰](/purplemux/ko/docs/live-session-view/)** — 프롬프트와 Claude의 답변이 표시되는 곳
-- **[키보드 단축키](/purplemux/ko/docs/keyboard-shortcuts/)** — 전체 바인딩 표
-- **[권한 프롬프트](/purplemux/ko/docs/permission-prompts/)** — 승인이 필요한 요청을 보낸 뒤 일어나는 일
+- **[라이브 세션 뷰](/agentmux/ko/docs/live-session-view/)** — 프롬프트와 Claude의 답변이 표시되는 곳
+- **[키보드 단축키](/agentmux/ko/docs/keyboard-shortcuts/)** — 전체 바인딩 표
+- **[권한 프롬프트](/agentmux/ko/docs/permission-prompts/)** — 승인이 필요한 요청을 보낸 뒤 일어나는 일

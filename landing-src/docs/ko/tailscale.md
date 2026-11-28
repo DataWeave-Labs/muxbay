@@ -13,11 +13,11 @@ permalink: /ko/docs/tailscale/index.html
 - **WireGuard** — 모든 연결이 기기 대 기기로 암호화됩니다.
 - **자동 HTTPS** — Tailscale이 `*.<tailnet>.ts.net`에 대한 실제 인증서를 발급해줍니다.
 - **포트 포워딩 불필요** — 머신이 공개 인터넷에 포트를 열지 않습니다.
-- **iOS는 HTTPS 필수** — PWA 설치와 Web Push 모두 HTTPS 없이는 거부됩니다. [PWA 설정](/purplemux/ko/docs/pwa-setup/), [웹 푸시](/purplemux/ko/docs/web-push/) 참고.
+- **iOS는 HTTPS 필수** — PWA 설치와 Web Push 모두 HTTPS 없이는 거부됩니다. [PWA 설정](/agentmux/ko/docs/pwa-setup/), [웹 푸시](/agentmux/ko/docs/web-push/) 참고.
 
 ## 사전 준비
 
-- Tailscale 계정과, purplemux 실행 머신에 설치/로그인된 `tailscale` 데몬
+- Tailscale 계정과, agentmux 실행 머신에 설치/로그인된 `tailscale` 데몬
 - 테일넷 HTTPS 활성화 (Admin console → DNS → HTTPS Certificates, 이미 켜져 있으면 패스)
 - purplemux가 기본 포트 `8022` (또는 `PORT`로 지정한 포트)에서 실행 중
 
@@ -45,8 +45,8 @@ tailscale serve --bg off 8022
 
 ## 동작 후 할 일
 
-- 휴대폰에서 URL을 열고 **공유 → 홈 화면에 추가** — [PWA 설정](/purplemux/ko/docs/pwa-setup/) 참고
-- Standalone PWA 창 안에서 푸시 활성화 — [웹 푸시](/purplemux/ko/docs/web-push/)
+- 휴대폰에서 URL을 열고 **공유 → 홈 화면에 추가** — [PWA 설정](/agentmux/ko/docs/pwa-setup/) 참고
+- Standalone PWA 창 안에서 푸시 활성화 — [웹 푸시](/agentmux/ko/docs/web-push/)
 - 태블릿, 노트북, 다른 데스크탑에서도 같은 대시보드에 접속 — 워크스페이스 상태가 실시간으로 동기화됩니다
 
 {% call callout('tip', 'Funnel vs Serve') %}
@@ -83,6 +83,6 @@ Caddy는 더 간단합니다 — `reverse_proxy 127.0.0.1:8022`만 써도 업그
 
 ## 다음으로
 
-- **[PWA 설정](/purplemux/ko/docs/pwa-setup/)** — HTTPS 확보 후 홈 화면에 설치
-- **[웹 푸시 알림](/purplemux/ko/docs/web-push/)** — 백그라운드 알림 켜기
-- **[보안과 인증](/purplemux/ko/docs/security-auth/)** — 비밀번호, 해싱, 그리고 테일넷 노출이 의미하는 것
+- **[PWA 설정](/agentmux/ko/docs/pwa-setup/)** — HTTPS 확보 후 홈 화면에 설치
+- **[웹 푸시 알림](/agentmux/ko/docs/web-push/)** — 백그라운드 알림 켜기
+- **[보안과 인증](/agentmux/ko/docs/security-auth/)** — 비밀번호, 해싱, 그리고 테일넷 노출이 의미하는 것

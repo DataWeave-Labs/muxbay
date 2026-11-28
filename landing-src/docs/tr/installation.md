@@ -6,7 +6,7 @@ permalink: /tr/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[Hızlı başlangıç](/purplemux/tr/docs/quickstart/)'ta `npx purplemux@latest` çalıştırdıysanız ve bu yeterli olduysa işiniz bitti. Bu sayfa kalıcı bir kurulum, masaüstü uygulaması veya kaynaktan çalıştırma isteyenler için.
+[Hızlı başlangıç](/agentmux/tr/docs/quickstart/)'ta `git clone https://github.com/byackee/agentmux.git` çalıştırdıysanız ve bu yeterli olduysa işiniz bitti. Bu sayfa kalıcı bir kurulum, masaüstü uygulaması veya kaynaktan çalıştırma isteyenler için.
 
 ## Gereksinimler
 
@@ -19,27 +19,27 @@ permalink: /tr/docs/installation/index.html
 ### npx (kurulumsuz)
 
 ```bash
-npx purplemux@latest
+git clone https://github.com/byackee/agentmux.git
 ```
 
-İlk çalıştırmada purplemux'ı indirir ve `~/.npm/_npx/` altına önbelleğe alır. Hızlıca denemek veya uzak bir makinede ad-hoc çalıştırmak için en uygunu. Her çalıştırmada en güncel sürüm kullanılır.
+İlk çalıştırmada agentmux'ı indirir ve `~/.npm/_npx/` altına önbelleğe alır. Hızlıca denemek veya uzak bir makinede ad-hoc çalıştırmak için en uygunu. Her çalıştırmada en güncel sürüm kullanılır.
 
 ### Global kurulum
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g agentmux
+agentmux
 ```
 
-pnpm ve yarn da aynı şekilde çalışır (`pnpm add -g purplemux` / `yarn global add purplemux`). Sonraki çalıştırmalar daha hızlı başlar çünkü çözümlemeye gerek kalmaz. Güncelleme: `npm update -g purplemux`.
+pnpm ve yarn da aynı şekilde çalışır (`pnpm add -g agentmux` / `yarn global add agentmux`). Sonraki çalıştırmalar daha hızlı başlar çünkü çözümlemeye gerek kalmaz. Güncelleme: `npm update -g agentmux`.
 
 İkili dosya kısa olsun diye `pmux` adıyla da kullanılabilir.
 
 ### macOS yerel uygulaması
 
-[Releases](https://github.com/subicura/purplemux/releases/latest) sayfasından en son `.dmg`'yi indirin — Apple Silicon ve Intel yapıları sağlanır. Otomatik güncelleme yerleşik.
+[Releases](https://github.com/byackee/agentmux/releases/latest) sayfasından en son `.dmg`'yi indirin — Apple Silicon ve Intel yapıları sağlanır. Otomatik güncelleme yerleşik.
 
-Uygulama Node, tmux ve purplemux sunucusunu içerir; ayrıca şunları sağlar:
+Uygulama Node, tmux ve agentmux sunucusunu içerir; ayrıca şunları sağlar:
 
 - Sunucu durumunu gösteren menü çubuğu simgesi
 - Yerel bildirimler (Web Push'tan ayrı)
@@ -48,8 +48,8 @@ Uygulama Node, tmux ve purplemux sunucusunu içerir; ayrıca şunları sağlar:
 ### Kaynaktan çalıştırma
 
 ```bash
-git clone https://github.com/subicura/purplemux.git
-cd purplemux
+git clone https://github.com/byackee/agentmux.git
+cd agentmux
 pnpm install
 pnpm start
 ```
@@ -62,25 +62,25 @@ pnpm dev
 
 ## Port ve ortam değişkenleri
 
-purplemux **8022** portunda dinler (mizah olsun diye web + ssh). `PORT` ile değiştirin:
+agentmux **8022** portunda dinler (mizah olsun diye web + ssh). `PORT` ile değiştirin:
 
 ```bash
-PORT=9000 purplemux
+PORT=9000 agentmux
 ```
 
 Loglama `LOG_LEVEL` (varsayılan `info`) ve modül başına geçersiz kılma için `LOG_LEVELS` ile kontrol edilir:
 
 ```bash
-LOG_LEVEL=debug purplemux
+LOG_LEVEL=debug agentmux
 # yalnızca Claude hook modülünü debug et
-LOG_LEVELS=hooks=debug purplemux
+LOG_LEVELS=hooks=debug agentmux
 # birden fazla modülü aynı anda
-LOG_LEVELS=hooks=debug,status=warn purplemux
+LOG_LEVELS=hooks=debug,status=warn agentmux
 ```
 
 Mevcut seviyeler: `trace` · `debug` · `info` · `warn` · `error` · `fatal`. `LOG_LEVELS`'ta listelenmeyen modüller `LOG_LEVEL`'a düşer.
 
-Tam liste için [Portlar & ortam değişkenleri](/purplemux/tr/docs/ports-env-vars/) sayfasına bakın.
+Tam liste için [Portlar & ortam değişkenleri](/agentmux/tr/docs/ports-env-vars/) sayfasına bakın.
 
 ## Açılışta başlatma
 
@@ -93,7 +93,7 @@ CLI kurulumu için launchd (macOS) veya systemd (Linux) ile sarmalayın. Asgari 
 ```ini
 # ~/.config/systemd/user/purplemux.service
 [Unit]
-Description=purplemux
+Description=agentmux
 
 [Service]
 ExecStart=/usr/local/bin/purplemux
@@ -104,7 +104,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now purplemux
+systemctl --user enable --now agentmux
 ```
 
 ## Güncelleme
@@ -112,15 +112,15 @@ systemctl --user enable --now purplemux
 | Yöntem | Komut |
 |---|---|
 | npx | otomatik (her çalıştırmada en güncel) |
-| Global npm | `npm update -g purplemux` |
+| Global npm | `npm update -g agentmux` |
 | macOS uygulaması | otomatik (açılışta günceller) |
 | Kaynaktan | `git pull && pnpm install && pnpm start` |
 
 ## Kaldırma
 
 ```bash
-npm uninstall -g purplemux          # veya pnpm remove -g / yarn global remove
+npm uninstall -g agentmux          # veya pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # ayarları ve oturum verisini siler
 ```
 
-Yerel uygulama olağan şekilde Çöp Kutusu'na sürüklenir. `~/.purplemux/` altında tam olarak ne saklandığı için [Veri dizini](/purplemux/tr/docs/data-directory/) sayfasına bakın.
+Yerel uygulama olağan şekilde Çöp Kutusu'na sürüklenir. `~/.purplemux/` altında tam olarak ne saklandığı için [Veri dizini](/agentmux/tr/docs/data-directory/) sayfasına bakın.

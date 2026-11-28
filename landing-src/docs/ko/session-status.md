@@ -83,6 +83,6 @@ Claude Code는 `~/.claude/projects/` 아래에 세션별 트랜스크립트 JSON
 
 ## 다음으로
 
-- **[권한 프롬프트](/purplemux/ko/docs/permission-prompts/)** — **needs-input** 상태 뒤의 워크플로
-- **[라이브 세션 뷰](/purplemux/ko/docs/live-session-view/)** — 탭이 `busy`일 때 타임라인이 보여주는 것
-- **[첫 세션](/purplemux/ko/docs/first-session/)** — 맥락 안에서의 대시보드 투어
+- **[권한 프롬프트](/agentmux/ko/docs/permission-prompts/)** — **needs-input** 상태 뒤의 워크플로
+- **[라이브 세션 뷰](/agentmux/ko/docs/live-session-view/)** — 탭이 `busy`일 때 타임라인이 보여주는 것
+- **[첫 세션](/agentmux/ko/docs/first-session/)** — 맥락 안에서의 대시보드 투어

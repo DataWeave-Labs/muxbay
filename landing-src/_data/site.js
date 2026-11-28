@@ -1,8 +1,12 @@
 module.exports = {
-  baseUrl: 'https://subicura.com/purplemux',
+  baseUrl: 'https://byackee.github.io/agentmux',
+  repoUrl: 'https://github.com/byackee/agentmux',
+  appName: 'agentmux',
+  version: '0.4.5',
+  buildDate: new Date().toISOString().slice(0, 10),
   assetVersion: {
-    css: '71',
-    downloadJs: '1',
+    css: '72',
+    downloadJs: '2',
   },
   locales: [
     { code: 'en', hreflang: 'en', path: '/', isRoot: true },
