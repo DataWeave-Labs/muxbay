@@ -37,7 +37,7 @@ http://localhost:8022
 First launch walks you through creating a password and your first workspace.
 
 {% call callout('tip') %}
-Prefer a persistent install? `pnpm add -g agentmux && agentmux` works the same way. Upgrades are one `pnpm up -g agentmux` away.
+Prefer a persistent install? `pnpm add -g @byackee/agentmux && agentmux` works the same way. Upgrades are one `pnpm up -g @byackee/agentmux` away.
 {% endcall %}
 
 ## Open a Claude session

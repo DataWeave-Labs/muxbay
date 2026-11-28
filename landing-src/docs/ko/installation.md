@@ -19,7 +19,7 @@ permalink: /ko/docs/installation/index.html
 ### npx (설치 없이)
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
+npx @byackee/agentmux@latest
 ```
 
 첫 실행 시 `~/.npm/_npx/`에 캐시됩니다. 잠깐 써보거나 원격 서버에서 일회성으로 돌릴 때 좋습니다. 매 실행마다 최신 버전을 사용합니다.
@@ -27,11 +27,11 @@ git clone https://github.com/byackee/agentmux.git
 ### 글로벌 설치
 
 ```bash
-npm install -g agentmux
+npm install -g @byackee/agentmux
 agentmux
 ```
 
-pnpm과 yarn도 같은 방식입니다 (`pnpm add -g agentmux` / `yarn global add agentmux`). 이후 실행이 더 빠르고, 업데이트는 `npm update -g agentmux`로 합니다.
+pnpm과 yarn도 같은 방식입니다 (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`). 이후 실행이 더 빠르고, 업데이트는 `npm update -g @byackee/agentmux`로 합니다.
 
 짧은 별칭 `pmux`로도 실행할 수 있습니다.
 
@@ -112,14 +112,14 @@ systemctl --user enable --now agentmux
 | 방법 | 명령 |
 |---|---|
 | npx | 자동 (매 실행 최신) |
-| 글로벌 npm | `npm update -g agentmux` |
+| 글로벌 npm | `npm update -g @byackee/agentmux` |
 | macOS 앱 | 자동 (실행 시 업데이트) |
 | 소스에서 | `git pull && pnpm install && pnpm start` |
 
 ## 제거
 
 ```bash
-npm uninstall -g agentmux          # pnpm remove -g / yarn global remove 도 가능
+npm uninstall -g @byackee/agentmux          # pnpm remove -g / yarn global remove 도 가능
 rm -rf ~/.purplemux                 # 설정과 세션 데이터 전체 삭제
 ```
 

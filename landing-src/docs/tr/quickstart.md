@@ -36,7 +36,7 @@ http://localhost:8022
 İlk açılış, parola oluşturma ve ilk çalışma alanı kurma adımlarını size yönlendirir.
 
 {% call callout('tip') %}
-Kalıcı kurulum mu istiyorsunuz? `pnpm add -g agentmux && agentmux` aynı şekilde çalışır. Güncellemek için tek komut yeter: `pnpm up -g agentmux`.
+Kalıcı kurulum mu istiyorsunuz? `pnpm add -g @byackee/agentmux && agentmux` aynı şekilde çalışır. Güncellemek için tek komut yeter: `pnpm up -g @byackee/agentmux`.
 {% endcall %}
 
 ## Bir Claude oturumu açın

@@ -19,7 +19,7 @@ permalink: /tr/docs/installation/index.html
 ### npx (kurulumsuz)
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
+npx @byackee/agentmux@latest
 ```
 
 İlk çalıştırmada agentmux'ı indirir ve `~/.npm/_npx/` altına önbelleğe alır. Hızlıca denemek veya uzak bir makinede ad-hoc çalıştırmak için en uygunu. Her çalıştırmada en güncel sürüm kullanılır.
@@ -27,11 +27,11 @@ git clone https://github.com/byackee/agentmux.git
 ### Global kurulum
 
 ```bash
-npm install -g agentmux
+npm install -g @byackee/agentmux
 agentmux
 ```
 
-pnpm ve yarn da aynı şekilde çalışır (`pnpm add -g agentmux` / `yarn global add agentmux`). Sonraki çalıştırmalar daha hızlı başlar çünkü çözümlemeye gerek kalmaz. Güncelleme: `npm update -g agentmux`.
+pnpm ve yarn da aynı şekilde çalışır (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`). Sonraki çalıştırmalar daha hızlı başlar çünkü çözümlemeye gerek kalmaz. Güncelleme: `npm update -g @byackee/agentmux`.
 
 İkili dosya kısa olsun diye `pmux` adıyla da kullanılabilir.
 
@@ -112,14 +112,14 @@ systemctl --user enable --now agentmux
 | Yöntem | Komut |
 |---|---|
 | npx | otomatik (her çalıştırmada en güncel) |
-| Global npm | `npm update -g agentmux` |
+| Global npm | `npm update -g @byackee/agentmux` |
 | macOS uygulaması | otomatik (açılışta günceller) |
 | Kaynaktan | `git pull && pnpm install && pnpm start` |
 
 ## Kaldırma
 
 ```bash
-npm uninstall -g agentmux          # veya pnpm remove -g / yarn global remove
+npm uninstall -g @byackee/agentmux          # veya pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # ayarları ve oturum verisini siler
 ```
 

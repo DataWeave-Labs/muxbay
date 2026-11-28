@@ -19,7 +19,7 @@ permalink: /zh-TW/docs/installation/index.html
 ### npx（免安裝）
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
+npx @byackee/agentmux@latest
 ```
 
 第一次執行時會下載 agentmux 並快取到 `~/.npm/_npx/`。最適合用來嘗試或在遠端機器上臨時執行，每次執行都會使用最新發行版。
@@ -27,11 +27,11 @@ git clone https://github.com/byackee/agentmux.git
 ### 全域安裝
 
 ```bash
-npm install -g agentmux
+npm install -g @byackee/agentmux
 agentmux
 ```
 
-pnpm 與 yarn 同樣可用（`pnpm add -g agentmux` / `yarn global add agentmux`）。後續啟動會更快，因為不需要再解析。升級指令是 `npm update -g agentmux`。
+pnpm 與 yarn 同樣可用（`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`）。後續啟動會更快，因為不需要再解析。升級指令是 `npm update -g @byackee/agentmux`。
 
 執行檔也可用 `pmux` 這個簡短別名。
 
@@ -112,14 +112,14 @@ systemctl --user enable --now agentmux
 | 安裝方式 | 指令 |
 |---|---|
 | npx | 自動（每次執行都是最新版） |
-| 全域 npm | `npm update -g agentmux` |
+| 全域 npm | `npm update -g @byackee/agentmux` |
 | macOS App | 自動（啟動時更新） |
 | 從原始碼 | `git pull && pnpm install && pnpm start` |
 
 ## 解除安裝
 
 ```bash
-npm uninstall -g agentmux          # 或 pnpm remove -g / yarn global remove
+npm uninstall -g @byackee/agentmux          # 或 pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # 清除設定與工作階段資料
 ```
 

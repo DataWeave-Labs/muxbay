@@ -36,7 +36,7 @@ http://localhost:8022
 第一次啟動時會引導你建立密碼以及第一個工作區。
 
 {% call callout('tip') %}
-想要永久安裝？`pnpm add -g agentmux && agentmux` 一樣可用。升級也只需要 `pnpm up -g agentmux` 一次。
+想要永久安裝？`pnpm add -g @byackee/agentmux && agentmux` 一樣可用。升級也只需要 `pnpm up -g @byackee/agentmux` 一次。
 {% endcall %}
 
 ## 開啟一個 Claude 工作階段

@@ -36,7 +36,7 @@ http://localhost:8022
 El primer arranque te guía para crear una contraseña y tu primer espacio de trabajo.
 
 {% call callout('tip') %}
-¿Prefieres una instalación persistente? `pnpm add -g agentmux && agentmux` funciona igual. Las actualizaciones son un `pnpm up -g agentmux` de distancia.
+¿Prefieres una instalación persistente? `pnpm add -g @byackee/agentmux && agentmux` funciona igual. Las actualizaciones son un `pnpm up -g @byackee/agentmux` de distancia.
 {% endcall %}
 
 ## Abre una sesión de Claude

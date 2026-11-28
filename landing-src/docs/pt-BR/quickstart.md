@@ -36,7 +36,7 @@ http://localhost:8022
 Na primeira execução, um guia leva você pela criação de uma senha e do seu primeiro workspace.
 
 {% call callout('tip') %}
-Prefere uma instalação persistente? `pnpm add -g agentmux && agentmux` funciona da mesma forma. Atualizar é só rodar `pnpm up -g agentmux`.
+Prefere uma instalação persistente? `pnpm add -g @byackee/agentmux && agentmux` funciona da mesma forma. Atualizar é só rodar `pnpm up -g @byackee/agentmux`.
 {% endcall %}
 
 ## Abra uma sessão Claude

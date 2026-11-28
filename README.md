@@ -151,6 +151,20 @@ pnpm start
 > [!TIP]
 > Running in development? Use `pnpm dev` for Next.js + WebSocket hot reload on port `8022`.
 
+<details>
+<summary>📦 npm scoped package (<code>@byackee/agentmux</code>)</summary>
+
+Once published to npm under the `@byackee/agentmux` scope, you can also run it without cloning or install the CLI aliases (`agentmux`, `purplemux`, `pmux`) globally:
+
+```bash
+npx @byackee/agentmux@latest
+# or install globally
+npm install -g @byackee/agentmux
+agentmux
+```
+
+</details>
+
 ### 2. Open the dashboard
 
 | Interface | URL | Notes |

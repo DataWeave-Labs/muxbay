@@ -1,8 +1,11 @@
 {
-  "name": "agentmux",
+  "name": "@byackee/agentmux",
   "version": "0.4.5",
   "description": "Manage multiple AI coding agent sessions (Claude Code, Codex, Gemini, Pi) from your browser",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "byackee",
   "repository": {
     "type": "git",

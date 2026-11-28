@@ -19,7 +19,7 @@ Si ejecutaste `git clone https://github.com/byackee/agentmux.git` en [Inicio rá
 ### npx (sin instalar)
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
+npx @byackee/agentmux@latest
 ```
 
 Descarga agentmux en la primera ejecución y lo cachea bajo `~/.npm/_npx/`. Ideal para probarlo o para ejecutarlo de forma puntual en una máquina remota. Cada ejecución usa la última versión publicada.
@@ -27,11 +27,11 @@ Descarga agentmux en la primera ejecución y lo cachea bajo `~/.npm/_npx/`. Idea
 ### Instalación global
 
 ```bash
-npm install -g agentmux
+npm install -g @byackee/agentmux
 agentmux
 ```
 
-pnpm y yarn funcionan igual (`pnpm add -g agentmux` / `yarn global add agentmux`). Arranca más rápido en ejecuciones posteriores porque no hay que resolver nada. Actualiza con `npm update -g agentmux`.
+pnpm y yarn funcionan igual (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`). Arranca más rápido en ejecuciones posteriores porque no hay que resolver nada. Actualiza con `npm update -g @byackee/agentmux`.
 
 El binario también está disponible como `pmux` para abreviar.
 
@@ -112,14 +112,14 @@ systemctl --user enable --now agentmux
 | Método | Comando |
 |---|---|
 | npx | automático (última versión en cada ejecución) |
-| npm global | `npm update -g agentmux` |
+| npm global | `npm update -g @byackee/agentmux` |
 | App de macOS | automático (la app se actualiza al arrancar) |
 | Desde el código fuente | `git pull && pnpm install && pnpm start` |
 
 ## Desinstalar
 
 ```bash
-npm uninstall -g agentmux          # o pnpm remove -g / yarn global remove
+npm uninstall -g @byackee/agentmux          # o pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # borra ajustes y datos de sesión
 ```
 

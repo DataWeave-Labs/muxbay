@@ -15,14 +15,14 @@
 ## 安装
 
 ```bash
-npx purplemux@latest
+npx @byackee/agentmux@latest
 ```
 
 在浏览器中打开 [http://localhost:8022](http://localhost:8022)。完成。
 
 > 需要 Node.js 20+ 和 tmux。macOS 或 Linux。
 
-想用原生应用?可从[最新发布](https://github.com/9018/purplemux/releases/latest)下载 macOS Electron 版(适用于 Apple Silicon 与 Intel 的 `.dmg`)。
+想用原生应用?可从[最新发布](https://github.com/byackee/agentmux/releases/latest)下载 macOS Electron 版(适用于 Apple Silicon 与 Intel 的 `.dmg`)。
 
 ## 为什么选择 purplemux
 
@@ -116,28 +116,28 @@ brew install --cask codex
 ### npx (最快)
 
 ```bash
-npx purplemux@latest
+npx @byackee/agentmux@latest
 ```
 
 ### 全局安装
 
 ```bash
-npm install -g purplemux
-purplemux
+npm install -g @byackee/agentmux
+agentmux
 ```
 
 ### CLI 示例
 
 ```bash
-purplemux tab create -w WS -t codex-cli -n "fix auth"
-purplemux tab create -w WS -t agent-sessions
+agentmux tab create -w WS -t codex-cli -n "fix auth"
+agentmux tab create -w WS -t agent-sessions
 ```
 
 ### 从源码运行
 
 ```bash
-git clone git@github.com:9018/purplemux.git
-cd purplemux
+git clone https://github.com/byackee/agentmux.git
+cd agentmux
 pnpm install
 pnpm start
 ```

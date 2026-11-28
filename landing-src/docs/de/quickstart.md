@@ -36,7 +36,7 @@ http://localhost:8022
 Beim ersten Start wirst du durchs Anlegen eines Passworts und deines ersten Workspaces geführt.
 
 {% call callout('tip') %}
-Lieber persistent installieren? `pnpm add -g agentmux && agentmux` funktioniert genauso. Updates sind ein `pnpm up -g agentmux` entfernt.
+Lieber persistent installieren? `pnpm add -g @byackee/agentmux && agentmux` funktioniert genauso. Updates sind ein `pnpm up -g @byackee/agentmux` entfernt.
 {% endcall %}
 
 ## Eine Claude-Session öffnen

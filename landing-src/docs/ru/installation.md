@@ -19,7 +19,7 @@ permalink: /ru/docs/installation/index.html
 ### npx (без установки)
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
+npx @byackee/agentmux@latest
 ```
 
 При первом запуске agentmux загружается и кешируется в `~/.npm/_npx/`. Подходит, если хотите попробовать или запустить разово на удалённой машине. Каждый запуск использует последнюю опубликованную версию.
@@ -27,11 +27,11 @@ git clone https://github.com/byackee/agentmux.git
 ### Глобальная установка
 
 ```bash
-npm install -g agentmux
+npm install -g @byackee/agentmux
 agentmux
 ```
 
-pnpm и yarn работают так же (`pnpm add -g agentmux` / `yarn global add agentmux`). Последующие запуски быстрее, потому что не нужно ничего разрешать. Обновление — `npm update -g agentmux`.
+pnpm и yarn работают так же (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`). Последующие запуски быстрее, потому что не нужно ничего разрешать. Обновление — `npm update -g @byackee/agentmux`.
 
 Бинарник также доступен под коротким именем `pmux`.
 
@@ -112,14 +112,14 @@ systemctl --user enable --now agentmux
 | Способ | Команда |
 |---|---|
 | npx | автоматически (свежая версия при каждом запуске) |
-| Глобальный npm | `npm update -g agentmux` |
+| Глобальный npm | `npm update -g @byackee/agentmux` |
 | macOS-приложение | автоматически (обновляется при запуске) |
 | Из исходников | `git pull && pnpm install && pnpm start` |
 
 ## Удаление
 
 ```bash
-npm uninstall -g agentmux          # или pnpm remove -g / yarn global remove
+npm uninstall -g @byackee/agentmux          # или pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # удаляет настройки и данные сессий
 ```
 

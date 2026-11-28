@@ -19,7 +19,7 @@ permalink: /ja/docs/installation/index.html
 ### npx (インストールなし)
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
+npx @byackee/agentmux@latest
 ```
 
 初回実行時に agentmux をダウンロードし、`~/.npm/_npx/` の下にキャッシュします。試用やリモートマシンでのアドホック実行に最適です。実行のたびに最新版が使われます。
@@ -27,11 +27,11 @@ git clone https://github.com/byackee/agentmux.git
 ### グローバルインストール
 
 ```bash
-npm install -g agentmux
+npm install -g @byackee/agentmux
 agentmux
 ```
 
-pnpm や yarn でも同様に動作します (`pnpm add -g agentmux` / `yarn global add agentmux`)。2 回目以降は解決処理が不要なため起動が速くなります。アップデートは `npm update -g agentmux` で。
+pnpm や yarn でも同様に動作します (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`)。2 回目以降は解決処理が不要なため起動が速くなります。アップデートは `npm update -g @byackee/agentmux` で。
 
 短縮形として `pmux` バイナリも使えます。
 
@@ -112,14 +112,14 @@ systemctl --user enable --now agentmux
 | 方法 | コマンド |
 |---|---|
 | npx | 自動 (毎回最新) |
-| グローバル npm | `npm update -g agentmux` |
+| グローバル npm | `npm update -g @byackee/agentmux` |
 | macOS アプリ | 自動 (起動時に更新) |
 | ソースから | `git pull && pnpm install && pnpm start` |
 
 ## アンインストール
 
 ```bash
-npm uninstall -g agentmux          # または pnpm remove -g / yarn global remove
+npm uninstall -g @byackee/agentmux          # または pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # 設定とセッションデータを消去
 ```
 

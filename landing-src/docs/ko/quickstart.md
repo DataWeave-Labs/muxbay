@@ -36,7 +36,7 @@ http://localhost:8022
 처음 실행 시 비밀번호 설정과 첫 워크스페이스 생성 절차가 안내됩니다.
 
 {% call callout('tip') %}
-영구 설치를 원하시면 `pnpm add -g agentmux && agentmux`로 쓸 수도 있습니다. 업데이트는 `pnpm up -g agentmux` 한 번이면 됩니다.
+영구 설치를 원하시면 `pnpm add -g @byackee/agentmux && agentmux`로 쓸 수도 있습니다. 업데이트는 `pnpm up -g @byackee/agentmux` 한 번이면 됩니다.
 {% endcall %}
 
 ## Claude 세션 열기

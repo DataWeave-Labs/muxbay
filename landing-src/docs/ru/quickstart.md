@@ -36,7 +36,7 @@ http://localhost:8022
 При первом запуске вас проведут через создание пароля и первого рабочего пространства.
 
 {% call callout('tip') %}
-Хотите постоянную установку? `pnpm add -g agentmux && agentmux` работает так же. Обновление — одна команда `pnpm up -g agentmux`.
+Хотите постоянную установку? `pnpm add -g @byackee/agentmux && agentmux` работает так же. Обновление — одна команда `pnpm up -g @byackee/agentmux`.
 {% endcall %}
 
 ## Откройте сессию Claude

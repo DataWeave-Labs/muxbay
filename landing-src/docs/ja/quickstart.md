@@ -36,7 +36,7 @@ http://localhost:8022
 初回起動では、パスワードの設定と最初のワークスペース作成までが案内されます。
 
 {% call callout('tip') %}
-永続的にインストールしたい場合は `pnpm add -g agentmux && agentmux` でも同じように動きます。アップデートは `pnpm up -g agentmux` 1 回で済みます。
+永続的にインストールしたい場合は `pnpm add -g @byackee/agentmux && agentmux` でも同じように動きます。アップデートは `pnpm up -g @byackee/agentmux` 1 回で済みます。
 {% endcall %}
 
 ## Claude セッションを開く

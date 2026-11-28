@@ -36,7 +36,7 @@ http://localhost:8022
 Au premier lancement, un assistant vous guide pour créer un mot de passe et votre premier espace de travail.
 
 {% call callout('tip') %}
-Vous préférez une installation persistante ? `pnpm add -g agentmux && agentmux` fonctionne de la même manière. Les mises à jour se font avec un simple `pnpm up -g agentmux`.
+Vous préférez une installation persistante ? `pnpm add -g @byackee/agentmux && agentmux` fonctionne de la même manière. Les mises à jour se font avec un simple `pnpm up -g @byackee/agentmux`.
 {% endcall %}
 
 ## Ouvrir une session Claude
