@@ -3,8 +3,7 @@
 This guide is written for an **agent (and humans) who want to deploy `muxbay`
 from source** (forked from [`9018/purplemux`](https://github.com/9018/purplemux)). It reflects both Linux systemd user deployments and macOS `LaunchAgent` setups (`com.purplemux.server`, preserved for zero-downtime compatibility under `~/.purplemux/`).
 
-If you are only consuming a stable build, prefer a packaged artifact instead of
-this guide.
+> **Fastest install**: If you just want to run `muxbay` without cloning or compiling, run **`npx muxbay@latest`** (or install globally with `npm install -g muxbay`). Follow this guide only when running from source.
 
 ---
 

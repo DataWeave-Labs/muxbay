@@ -24,7 +24,7 @@ Windows は公式にはサポートしていません。muxbay は `node-pty` �
 コマンド 1 つ。グローバルインストールも不要です。
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+npx muxbay@latest
 ```
 
 `8022` ポートで muxbay が起動します。ブラウザで開いてください。

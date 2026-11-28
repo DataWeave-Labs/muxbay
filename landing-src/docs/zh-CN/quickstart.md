@@ -24,7 +24,7 @@ muxbay 是一个基于 Web 的终端复用器。它在一个仪表盘里集中�
 一条命令搞定。无需全局安装。
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+npx muxbay@latest
 ```
 
 服务会在 `8022` 端口启动。打开浏览器访问:

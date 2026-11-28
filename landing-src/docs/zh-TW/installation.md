@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-如果你已經透過 [快速開始](/muxbay/zh-TW/docs/quickstart/) 執行了 `git clone https://github.com/byackee/muxbay.git` 並且足夠用了，那就到此為止。本頁是給想要永久安裝、桌面應用程式，或是從原始碼執行的人。
+如果你已經透過 [快速開始](/muxbay/zh-TW/docs/quickstart/) 執行了 `npx muxbay@latest` 並且足夠用了，那就到此為止。本頁是給想要永久安裝、桌面應用程式，或是從原始碼執行的人。
 
 ## 系統需求
 

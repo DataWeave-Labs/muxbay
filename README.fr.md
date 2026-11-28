@@ -40,6 +40,12 @@
 
 **`muxbay`** transforme votre navigateur, votre app desktop macOS ou votre téléphone en poste de pilotage d'ingénierie multi-agents. Chaque session vit dans un serveur `tmux -L purple` isolé, diffuse sa progression dans une timeline structurée, tourne sur son propre worktree Git si besoin et reste intacte d'un appareil ou d'une reconnexion à l'autre.
 
+> ⚡ **Démarrer en une commande (sans rien cloner ni compiler)** — nécessite Node.js 20+ &amp; `tmux` :
+> ```bash
+> npx muxbay@latest
+> # ou installation globale : npm install -g muxbay
+> ```
+
 <table>
   <tr>
     <td width="72%" valign="top">

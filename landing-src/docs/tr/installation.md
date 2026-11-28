@@ -6,7 +6,7 @@ permalink: /tr/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[Hızlı başlangıç](/muxbay/tr/docs/quickstart/)'ta `git clone https://github.com/byackee/muxbay.git` çalıştırdıysanız ve bu yeterli olduysa işiniz bitti. Bu sayfa kalıcı bir kurulum, masaüstü uygulaması veya kaynaktan çalıştırma isteyenler için.
+[Hızlı başlangıç](/muxbay/tr/docs/quickstart/)'ta `npx muxbay@latest` çalıştırdıysanız ve bu yeterli olduysa işiniz bitti. Bu sayfa kalıcı bir kurulum, masaüstü uygulaması veya kaynaktan çalıştırma isteyenler için.
 
 ## Gereksinimler
 

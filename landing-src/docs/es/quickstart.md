@@ -24,7 +24,7 @@ Windows no está soportado oficialmente. muxbay depende de `node-pty` y tmux, qu
 Un solo comando. Sin instalación global.
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+npx muxbay@latest
 ```
 
 Verás que muxbay arranca en el puerto `8022`. Abre el navegador:

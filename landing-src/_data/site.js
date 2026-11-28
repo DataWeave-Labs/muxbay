@@ -5,7 +5,7 @@ module.exports = {
   version: '0.4.5',
   buildDate: new Date().toISOString().slice(0, 10),
   assetVersion: {
-    css: '72',
+    css: '73',
     downloadJs: '2',
   },
   locales: [

@@ -6,7 +6,7 @@ permalink: /ru/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Если в [Быстром старте](/muxbay/ru/docs/quickstart/) вам хватило `git clone https://github.com/byackee/muxbay.git`, читать дальше не нужно. Эта страница — для тех, кому нужна постоянная установка, десктопное приложение или запуск из исходников.
+Если в [Быстром старте](/muxbay/ru/docs/quickstart/) вам хватило `npx muxbay@latest`, читать дальше не нужно. Эта страница — для тех, кому нужна постоянная установка, десктопное приложение или запуск из исходников.
 
 ## Требования
 

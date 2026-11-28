@@ -24,7 +24,7 @@ Windows официально не поддерживается. muxbay опир�
 Одна команда. Глобальная установка не требуется.
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+npx muxbay@latest
 ```
 
 muxbay запустится на порту `8022`. Откройте браузер:

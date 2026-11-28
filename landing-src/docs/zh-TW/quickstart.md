@@ -24,7 +24,7 @@ Windows 並不在官方支援之列。muxbay 倚賴 `node-pty` 與 tmux，這兩
 只要一行指令，無需全域安裝。
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+npx muxbay@latest
 ```
 
 muxbay 會在 `8022` 連接埠上啟動。打開瀏覽器：

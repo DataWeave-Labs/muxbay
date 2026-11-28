@@ -2,6 +2,8 @@
 
 Welcome to the **`muxbay`** documentation index.
 
+> **Quickest Start (npm)**: Run `npx muxbay@latest` (or install globally with `npm install -g muxbay`), then open `http://localhost:8022`. Requires Node.js 20+ and `tmux`.
+
 ## Full User Guide (11 Languages)
 
 Interactive, searchable documentation covering every feature — workspaces, tabs & drag-and-drop, copy/paste & context menus, isolated Git worktrees & Initial Prompt launch, orphan tmux session cleanup, Terminal vs. Chat/Timeline modes, Claude / Codex / Gemini (`agy`) / Pi / `omp` & CLI Profiles, all 12 Settings tabs, quotas & `/stats`, and mobile PWA / Web Push:

@@ -2420,6 +2420,87 @@ pre.ascii {
   border-color: color-mix(in oklch, var(--ui-amber) 50%, transparent);
 }
 
+/* ── Support / Donation section ── */
+.support-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2.5rem 4.5rem;
+}
+.support-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2.5rem;
+  background: linear-gradient(135deg, color-mix(in oklch, var(--ui-amber) 9%, var(--card)), color-mix(in oklch, var(--brand-soft) 45%, var(--card)));
+  border: 0.5px solid color-mix(in oklch, var(--ui-amber) 38%, var(--border));
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.support-card::before {
+  content: '';
+  position: absolute;
+  top: -45%;
+  right: -8%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, color-mix(in oklch, var(--ui-amber) 14%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.support-body {
+  position: relative;
+  z-index: 1;
+}
+.support-body .eyebrow { margin-bottom: 0.5rem; }
+.support-body h2 { margin-bottom: 0.6rem; }
+.support-body .lead {
+  font-size: var(--text-base);
+  max-width: 640px;
+  margin-bottom: 0;
+}
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 1;
+}
+.btn-coffee {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.25rem;
+  border-radius: 8px;
+  background: var(--ui-amber);
+  color: #111115;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: transform 0.15s, filter 0.15s;
+}
+.btn-coffee:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+.btn-support-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 8px;
+  background: var(--secondary);
+  border: 0.5px solid var(--border);
+  color: var(--foreground);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.btn-support-secondary:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
 /* ── Footer ── */
 footer {
   padding: 3rem 2.5rem;
@@ -2514,6 +2595,11 @@ footer .foot-links a:hover { color: var(--foreground); }
   .selfhost-text .lead { max-width: none; }
   .selfhost-visual { padding: 1.25rem; }
   .selfhost-visual .mockup-selfhost { max-width: 100%; }
+
+  .support-section { padding: 0 1.25rem 3rem; }
+  .support-card { padding: 1.75rem 1.35rem; }
+  .support-actions { flex-direction: column; align-items: stretch; }
+  .btn-coffee, .btn-support-secondary { justify-content: center; }
 
   footer { padding: 2rem 1.25rem; flex-direction: column; align-items: flex-start; }
 }

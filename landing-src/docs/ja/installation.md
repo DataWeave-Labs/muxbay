@@ -6,7 +6,7 @@ permalink: /ja/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[クイックスタート](/muxbay/ja/docs/quickstart/) で `git clone https://github.com/byackee/muxbay.git` を実行してそれで十分なら、もう終わりです。このページは、永続的なインストール、デスクトップアプリ、ソースからの実行をしたい人向けです。
+[クイックスタート](/muxbay/ja/docs/quickstart/) で `npx muxbay@latest` を実行してそれで十分なら、もう終わりです。このページは、永続的なインストール、デスクトップアプリ、ソースからの実行をしたい人向けです。
 
 ## 必要要件
 

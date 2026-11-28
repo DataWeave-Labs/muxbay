@@ -6,7 +6,7 @@ permalink: /ko/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[빠른 시작](/muxbay/ko/docs/quickstart/)에서 `git clone https://github.com/byackee/muxbay.git`로 충분했다면 더 읽을 필요 없습니다. 이 페이지는 영구 설치, 데스크탑 앱, 또는 소스에서 실행하고 싶은 경우를 위한 안내입니다.
+[빠른 시작](/muxbay/ko/docs/quickstart/)에서 `npx muxbay@latest`로 충분했다면 더 읽을 필요 없습니다. 이 페이지는 영구 설치, 데스크탑 앱, 또는 소스에서 실행하고 싶은 경우를 위한 안내입니다.
 
 ## 요구사항
 

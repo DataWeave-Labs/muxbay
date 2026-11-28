@@ -6,7 +6,7 @@ permalink: /de/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Wenn dir `git clone https://github.com/byackee/muxbay.git` aus dem [Schnellstart](/muxbay/de/docs/quickstart/) gereicht hat, bist du fertig. Diese Seite ist für alle, die persistent installieren, eine Desktop-App haben oder aus dem Quellcode bauen wollen.
+Wenn dir `npx muxbay@latest` aus dem [Schnellstart](/muxbay/de/docs/quickstart/) gereicht hat, bist du fertig. Diese Seite ist für alle, die persistent installieren, eine Desktop-App haben oder aus dem Quellcode bauen wollen.
 
 ## Voraussetzungen
 

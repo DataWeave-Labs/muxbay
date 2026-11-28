@@ -24,7 +24,7 @@ Windows resmi olarak desteklenmez. muxbay, Windows'ta yerel olarak çalışmayan
 Tek komut. Global kuruluma gerek yok.
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+npx muxbay@latest
 ```
 
 muxbay'ın `8022` portunda başladığını göreceksiniz. Tarayıcıyı açın:
