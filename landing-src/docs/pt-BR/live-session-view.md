@@ -6,7 +6,7 @@ permalink: /pt-BR/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Cada aba de agente IA no **agentmux** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) é sustentada por um shell real dentro do `tmux -L purple`. Dependendo de como você prefere trabalhar, pode controlar exatamente a mesma sessão ao vivo no **modo Chat / Timeline**, **modo Terminal cru** ou **Lado a lado**.
+Cada aba de agente IA no **muxbay** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) é sustentada por um shell real dentro do `tmux -L purple`. Dependendo de como você prefere trabalhar, pode controlar exatamente a mesma sessão ao vivo no **modo Chat / Timeline**, **modo Terminal cru** ou **Lado a lado**.
 
 ## Três formas de ver a mesma sessão
 
@@ -55,6 +55,6 @@ Enquanto um agente está `busy`, a barra de status inferior mostra um spinner de
 
 ## Próximos passos
 
-- **[Agentes suportados e perfis CLI](/agentmux/pt-BR/docs/agents-cli-profiles/)** — matriz completa de recursos para Claude, Codex, Gemini (`agy`), Pi e `omp`.
-- **[Copiar, colar e menus de contexto](/agentmux/pt-BR/docs/clipboard-context-menus/)** — menus de clique direito no terminal, fallback HTTP da área de transferência e botões de cópia no chat.
-- **[Prompts de permissão](/agentmux/pt-BR/docs/permission-prompts/)** — aprove ou negue chamadas de ferramentas pelo desktop ou Web Push mobile.
+- **[Agentes suportados e perfis CLI](/muxbay/pt-BR/docs/agents-cli-profiles/)** — matriz completa de recursos para Claude, Codex, Gemini (`agy`), Pi e `omp`.
+- **[Copiar, colar e menus de contexto](/muxbay/pt-BR/docs/clipboard-context-menus/)** — menus de clique direito no terminal, fallback HTTP da área de transferência e botões de cópia no chat.
+- **[Prompts de permissão](/muxbay/pt-BR/docs/permission-prompts/)** — aprove ou negue chamadas de ferramentas pelo desktop ou Web Push mobile.

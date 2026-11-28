@@ -6,7 +6,7 @@ permalink: /pt-BR/docs/architecture/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-O agentmux são três camadas costuradas: um front-end no navegador, um servidor Node.js em `:8022` e tmux + CLI Claude no host. Tudo entre elas é WebSocket binário ou um pequeno POST HTTP.
+O muxbay são três camadas costuradas: um front-end no navegador, um servidor Node.js em `:8022` e tmux + CLI Claude no host. Tudo entre elas é WebSocket binário ou um pequeno POST HTTP.
 
 ## As três camadas
 
@@ -71,11 +71,11 @@ Backpressure: `pty.pause` quando WS `bufferedAmount > 1 MB`, retoma abaixo de `2
 
 `src/lib/status-manager.ts` é a fonte única da verdade para `cliState`. Eventos de hook fluem por `/api/status/hook` (POST autenticado por token), são sequenciados (`eventSeq` por aba) e reduzidos para `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` pela `deriveStateFromEvent`. O watcher do JSONL atualiza só metadata, exceto por um único evento sintético `interrupt`.
 
-Para a máquina de estados completa, veja [Status da sessão (STATUS.md)](https://github.com/byackee/agentmux/blob/main/docs/STATUS.md).
+Para a máquina de estados completa, veja [Status da sessão (STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md).
 
 ## Camada tmux
 
-O agentmux roda um tmux isolado em um socket dedicado — `-L purple` — usando sua própria config em `src/config/tmux.conf`. Seu `~/.tmux.conf` nunca é lido.
+O muxbay roda um tmux isolado em um socket dedicado — `-L purple` — usando sua própria config em `src/config/tmux.conf`. Seu `~/.tmux.conf` nunca é lido.
 
 Sessões são nomeadas `pt-{workspaceId}-{paneId}-{tabId}`. Um painel de terminal no navegador mapeia para uma sessão tmux, conectada via `node-pty`.
 
@@ -88,16 +88,16 @@ tmux socket: purple
 
 `prefix` está desabilitado, a status bar está off (o xterm.js desenha o chrome), `set-titles` está on e `mouse on` coloca a roda em copy-mode. O tmux é o motivo de as sessões sobreviverem a um navegador fechado, queda de Wi-Fi ou restart do servidor.
 
-Para o setup completo do tmux, wrapper de comando e detalhes de detecção de processo, veja [tmux & detecção de processo (TMUX.md)](https://github.com/byackee/agentmux/blob/main/docs/TMUX.md).
+Para o setup completo do tmux, wrapper de comando e detalhes de detecção de processo, veja [tmux & detecção de processo (TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md).
 
 ## Integração com o CLI Claude
 
-O agentmux não dá fork nem embrulha o Claude — o binário `claude` é simplesmente o que você tem instalado. Duas coisas são adicionadas:
+O muxbay não dá fork nem embrulha o Claude — o binário `claude` é simplesmente o que você tem instalado. Duas coisas são adicionadas:
 
 1. **Configurações de hook** — Na inicialização, `ensureHookSettings()` escreve `~/.purplemux/hooks.json`, `status-hook.sh` e `statusline.sh`. Cada aba Claude inicia com `--settings ~/.purplemux/hooks.json`, então `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` todos POSTam de volta ao servidor.
 2. **Leituras de JSONL** — `~/.claude/projects/**/*.jsonl` é parseado por `timeline-server.ts` para a visualização de conversa ao vivo, e observado por `session-detection.ts` para detectar um processo Claude em execução, via os arquivos PID em `~/.claude/sessions/`.
 
-Os scripts de hook leem `~/.purplemux/port` e `~/.purplemux/cli-token` e POSTam com `x-pmux-token`. Eles falham silenciosamente se o servidor está fora, então fechar o agentmux enquanto o Claude está rodando não quebra nada.
+Os scripts de hook leem `~/.purplemux/port` e `~/.purplemux/cli-token` e POSTam com `x-pmux-token`. Eles falham silenciosamente se o servidor está fora, então fechar o muxbay enquanto o Claude está rodando não quebra nada.
 
 ## Sequência de inicialização
 
@@ -126,12 +126,12 @@ O servidor customizado externo (`server.ts`) e o Next.js (pages + API routes) co
 
 ## Onde ler mais
 
-- [`docs/TMUX.md`](https://github.com/byackee/agentmux/blob/main/docs/TMUX.md) — config tmux, wrapper de comando, tree walking, protocolo binário do terminal.
-- [`docs/STATUS.md`](https://github.com/byackee/agentmux/blob/main/docs/STATUS.md) — máquina de estados do CLI Claude, fluxo de hook, evento sintético de interrupt, watcher JSONL.
-- [`docs/DATA-DIR.md`](https://github.com/byackee/agentmux/blob/main/docs/DATA-DIR.md) — todos os arquivos que o agentmux escreve.
+- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — config tmux, wrapper de comando, tree walking, protocolo binário do terminal.
+- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — máquina de estados do CLI Claude, fluxo de hook, evento sintético de interrupt, watcher JSONL.
+- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — todos os arquivos que o muxbay escreve.
 
 ## Próximos passos
 
-- **[Diretório de dados](/agentmux/pt-BR/docs/data-directory/)** — todos os arquivos que esta arquitetura toca.
-- **[Referência da CLI](/agentmux/pt-BR/docs/cli-reference/)** — falando com o servidor por fora do navegador.
-- **[Solução de problemas](/agentmux/pt-BR/docs/troubleshooting/)** — diagnosticando quando algo aqui se comporta mal.
+- **[Diretório de dados](/muxbay/pt-BR/docs/data-directory/)** — todos os arquivos que esta arquitetura toca.
+- **[Referência da CLI](/muxbay/pt-BR/docs/cli-reference/)** — falando com o servidor por fora do navegador.
+- **[Solução de problemas](/muxbay/pt-BR/docs/troubleshooting/)** — diagnosticando quando algo aqui se comporta mal.

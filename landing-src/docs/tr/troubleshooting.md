@@ -6,13 +6,13 @@ permalink: /tr/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Burada bir şey gördüğünüzle eşleşmiyorsa, lütfen platformunuz, tarayıcınız ve `~/.purplemux/logs/` içindeki ilgili log dosyasıyla [bir issue açın](https://github.com/byackee/agentmux/issues).
+Burada bir şey gördüğünüzle eşleşmiyorsa, lütfen platformunuz, tarayıcınız ve `~/.purplemux/logs/` içindeki ilgili log dosyasıyla [bir issue açın](https://github.com/byackee/muxbay/issues).
 
 ## Kurulum & başlangıç
 
 ### `tmux: command not found`
 
-agentmux host'ta tmux 3.0+ gerektirir. Kurun:
+muxbay host'ta tmux 3.0+ gerektirir. Kurun:
 
 ```bash
 # macOS (Homebrew)
@@ -31,13 +31,13 @@ sudo dnf install tmux
 
 Node 20 LTS veya daha yenisini kurun. `node -v` ile kontrol edin. macOS yerel uygulaması kendi Node'unu paketler, dolayısıyla bu yalnızca `npx` / `npm install -g` yolları için geçerlidir.
 
-### "agentmux is already running (pid=…, port=…)"
+### "muxbay is already running (pid=…, port=…)"
 
-Başka bir agentmux örneği canlı ve `/api/health`'te yanıt veriyor. Onu kullanın (yazdırılan URL'yi açın) veya önce durdurun:
+Başka bir muxbay örneği canlı ve `/api/health`'te yanıt veriyor. Onu kullanın (yazdırılan URL'yi açın) veya önce durdurun:
 
 ```bash
 # bul
-ps aux | grep agentmux
+ps aux | grep muxbay
 
 # veya kilit dosyasından öldür
 kill $(jq -r .pid ~/.purplemux/pmux.lock)
@@ -51,21 +51,21 @@ kill $(jq -r .pid ~/.purplemux/pmux.lock)
 rm ~/.purplemux/pmux.lock
 ```
 
-agentmux'ı bir kez `sudo` ile çalıştırdıysanız, dosya root'a ait olabilir — bir kez `sudo rm` ile silin.
+muxbay'ı bir kez `sudo` ile çalıştırdıysanız, dosya root'a ait olabilir — bir kez `sudo rm` ile silin.
 
 ### `Port 8022 is in use, finding an available port...`
 
 Başka bir süreç `8022`'ye sahip. Sunucu rastgele bir boş porta düşer ve yeni URL'yi yazdırır. Portu kendiniz seçmek için:
 
 ```bash
-PORT=9000 agentmux
+PORT=9000 muxbay
 ```
 
 `8022`'yi tutanı `lsof -iTCP:8022 -sTCP:LISTEN -n -P` ile bulun.
 
 ### Windows'ta çalışıyor mu?
 
-**Resmi olarak hayır.** agentmux, Windows'ta yerel olarak çalışmayan `node-pty` ve tmux'a dayanır. WSL2 genelde çalışır (orada etkin olarak Linux'tasınız) ama test matrisimizin dışındadır.
+**Resmi olarak hayır.** muxbay, Windows'ta yerel olarak çalışmayan `node-pty` ve tmux'a dayanır. WSL2 genelde çalışır (orada etkin olarak Linux'tasınız) ama test matrisimizin dışındadır.
 
 ## Oturumlar & geri yükleme
 
@@ -77,7 +77,7 @@ PORT=9000 agentmux
 2. tmux oturumlarının var olduğunu kontrol edin: `tmux -L purple ls`.
 3. `autoResumeOnStartup` sırasındaki hatalar için `~/.purplemux/logs/purplemux.YYYY-MM-DD.N.log`'a bakın.
 
-tmux "no server running" diyorsa, host yeniden başlamış veya bir şey tmux'u öldürmüştür. Oturumlar gitti, ama düzen (çalışma alanları, sekmeler, çalışma dizinleri) `~/.purplemux/workspaces/{wsId}/layout.json`'da korunur ve bir sonraki agentmux başlangıcında yeniden başlatılır.
+tmux "no server running" diyorsa, host yeniden başlamış veya bir şey tmux'u öldürmüştür. Oturumlar gitti, ama düzen (çalışma alanları, sekmeler, çalışma dizinleri) `~/.purplemux/workspaces/{wsId}/layout.json`'da korunur ve bir sonraki muxbay başlangıcında yeniden başlatılır.
 
 ### Bir Claude oturumu sürdürülmüyor
 
@@ -85,7 +85,7 @@ tmux "no server running" diyorsa, host yeniden başlamış veya bir şey tmux'u 
 
 ### Sekmelerimin hepsi "unknown" gösteriyor
 
-`unknown`, bir sunucu yeniden başlatması öncesinde bir sekmenin `busy` olduğu ve kurtarmanın hâlâ devam ettiği anlamına gelir. `resolveUnknown` arka planda çalışır ve `idle` (Claude çıktı) veya `ready-for-review` (son asistan mesajı mevcut) olduğunu doğrular. Bir sekme on dakikadan uzun süre `unknown`'da takılı kalırsa, **busy stuck safety net** sessizce `idle`'a çevirir. Tam durum makinesi için [STATUS.md](https://github.com/byackee/agentmux/blob/main/docs/STATUS.md) sayfasına bakın.
+`unknown`, bir sunucu yeniden başlatması öncesinde bir sekmenin `busy` olduğu ve kurtarmanın hâlâ devam ettiği anlamına gelir. `resolveUnknown` arka planda çalışır ve `idle` (Claude çıktı) veya `ready-for-review` (son asistan mesajı mevcut) olduğunu doğrular. Bir sekme on dakikadan uzun süre `unknown`'da takılı kalırsa, **busy stuck safety net** sessizce `idle`'a çevirir. Tam durum makinesi için [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) sayfasına bakın.
 
 ## Tarayıcı & UI
 
@@ -96,10 +96,10 @@ Bu kontrol listesini gözden geçirin:
 1. **Yalnızca iOS Safari ≥ 16.4.** Daha eski iOS'ta Web Push hiç yok.
 2. **iOS'ta PWA olmalı.** Önce **Paylaş → Ana Ekrana Ekle**'ye dokunun; push sıradan bir Safari sekmesinden tetiklenmez.
 3. **HTTPS gerekli.** Self-signed sertifikalar çalışmaz — Web Push sessizce kayıt olmayı reddeder. Tailscale Serve (ücretsiz Let's Encrypt) veya Nginx / Caddy arkasında gerçek bir alan adı kullanın.
-4. **Bildirim izni verilmiş.** agentmux'ta **Ayarlar → Bildirim → Açık** *ve* tarayıcı seviyesi izin ikisi de izinli olmalı.
+4. **Bildirim izni verilmiş.** muxbay'ta **Ayarlar → Bildirim → Açık** *ve* tarayıcı seviyesi izin ikisi de izinli olmalı.
 5. **Abonelikler var.** `~/.purplemux/push-subscriptions.json` cihaz için bir girişe sahip olmalı. Boşsa, izni yeniden verin.
 
-Tam uyumluluk matrisi için [Tarayıcı desteği](/agentmux/tr/docs/browser-support/) sayfasına bakın.
+Tam uyumluluk matrisi için [Tarayıcı desteği](/muxbay/tr/docs/browser-support/) sayfasına bakın.
 
 ### iOS Safari 16.4+ ama hâlâ bildirim yok
 
@@ -111,7 +111,7 @@ IndexedDB, Safari 17+ özel pencerelerinde devre dışıdır, dolayısıyla çal
 
 ### Mobil terminal arka plana alınınca kayboluyor
 
-iOS Safari, yaklaşık 30 saniye arka planda olduktan sonra WebSocket'i kapatır. tmux gerçek oturumu canlı tutar — sekmeye döndüğünüzde agentmux yeniden bağlanır ve yeniden çizer. Bu iOS, biz değil.
+iOS Safari, yaklaşık 30 saniye arka planda olduktan sonra WebSocket'i kapatır. tmux gerçek oturumu canlı tutar — sekmeye döndüğünüzde muxbay yeniden bağlanır ve yeniden çizer. Bu iOS, biz değil.
 
 ### Firefox + Tailscale serve = sertifika uyarısı
 
@@ -119,11 +119,11 @@ Tailnet'iniz `*.ts.net` olmayan özel bir alan adı kullanıyorsa, Firefox HTTPS
 
 ### "Tarayıcı çok eski" veya özellikler eksik
 
-API başına rapor için **Ayarlar → Tarayıcı kontrolü**'nü çalıştırın. [Tarayıcı desteği](/agentmux/tr/docs/browser-support/) altındaki minimumların altındaki herhangi bir şey özellikleri kibarca kaybeder ama desteklenmez.
+API başına rapor için **Ayarlar → Tarayıcı kontrolü**'nü çalıştırın. [Tarayıcı desteği](/muxbay/tr/docs/browser-support/) altındaki minimumların altındaki herhangi bir şey özellikleri kibarca kaybeder ama desteklenmez.
 
 ## Ağ & uzak erişim
 
-### agentmux'ı internete açabilir miyim?
+### muxbay'ı internete açabilir miyim?
 
 Açabilirsiniz, ama her zaman HTTPS üzerinden. Önerilen:
 
@@ -132,17 +132,17 @@ Açabilirsiniz, ama her zaman HTTPS üzerinden. Önerilen:
 
 Açık internet üzerinden düz HTTP kötü bir fikir — auth çerezi HMAC-imzalıdır ama WebSocket yükleri (terminal baytları!) şifrelenmez.
 
-### LAN'imdeki diğer cihazlar agentmux'a ulaşamıyor
+### LAN'imdeki diğer cihazlar muxbay'a ulaşamıyor
 
-Varsayılan olarak agentmux yalnızca localhost'a izin verir. Erişimi env veya uygulama içi ayarlardan açın:
+Varsayılan olarak muxbay yalnızca localhost'a izin verir. Erişimi env veya uygulama içi ayarlardan açın:
 
 ```bash
-HOST=lan,localhost agentmux       # LAN dostu
-HOST=tailscale,localhost agentmux # tailnet dostu
-HOST=all agentmux                 # her şey
+HOST=lan,localhost muxbay       # LAN dostu
+HOST=tailscale,localhost muxbay # tailnet dostu
+HOST=all muxbay                 # her şey
 ```
 
-Veya uygulamada **Ayarlar → Ağ erişimi**, `~/.purplemux/config.json`'a yazar. (`HOST` env üzerinden ayarlandığında o alan kilitlidir.) Anahtar kelime ve CIDR sözdizimi için [Portlar & ortam değişkenleri](/agentmux/tr/docs/ports-env-vars/) sayfasına bakın.
+Veya uygulamada **Ayarlar → Ağ erişimi**, `~/.purplemux/config.json`'a yazar. (`HOST` env üzerinden ayarlandığında o alan kilitlidir.) Anahtar kelime ve CIDR sözdizimi için [Portlar & ortam değişkenleri](/muxbay/tr/docs/ports-env-vars/) sayfasına bakın.
 
 ### Ters proxy WebSocket sorunları
 
@@ -164,7 +164,7 @@ Caddy: WebSocket yönlendirme varsayılandır; sadece `reverse_proxy 127.0.0.1:8
 
 ### Verim nerede?
 
-Her şey yerel olarak `~/.purplemux/` altında. Hiçbir şey makinenizden çıkmaz. Login parolası `config.json` içinde bir scrypt hash'i. Tam düzen için [Veri dizini](/agentmux/tr/docs/data-directory/) sayfasına bakın.
+Her şey yerel olarak `~/.purplemux/` altında. Hiçbir şey makinenizden çıkmaz. Login parolası `config.json` içinde bir scrypt hash'i. Tam düzen için [Veri dizini](/muxbay/tr/docs/data-directory/) sayfasına bakın.
 
 ### Parolamı unuttum
 
@@ -176,24 +176,24 @@ Her şey yerel olarak `~/.purplemux/` altında. Hiçbir şey makinenizden çıkm
 
 ### Mevcut tmux yapılandırmamla çakışıyor mu?
 
-Hayır. agentmux kendi yapılandırmasıyla (`src/config/tmux.conf`) özel bir sokette (`-L purple`) yalıtılmış bir tmux çalıştırır. Sizin `~/.tmux.conf`'unuza ve mevcut tmux oturumlarınıza dokunulmaz.
+Hayır. muxbay kendi yapılandırmasıyla (`src/config/tmux.conf`) özel bir sokette (`-L purple`) yalıtılmış bir tmux çalıştırır. Sizin `~/.tmux.conf`'unuza ve mevcut tmux oturumlarınıza dokunulmaz.
 
 ## Maliyet & kullanım
 
-### agentmux bana para tasarrufu sağlar mı?
+### muxbay bana para tasarrufu sağlar mı?
 
 Doğrudan değil. Yaptığı şey **kullanımı şeffaf yapmak**: bugün / ay / proje başına maliyet, model başına token dağılımları ve 5h / 7d kota sayaçları hep tek ekranda, böylece duvara çarpmadan kendinizi ayarlayabilirsiniz.
 
-### agentmux kendisi ücretli mi?
+### muxbay kendisi ücretli mi?
 
-Hayır. agentmux MIT lisanslı açık kaynaktır. Claude Code kullanımı Anthropic tarafından ayrıca faturalandırılır.
+Hayır. muxbay MIT lisanslı açık kaynaktır. Claude Code kullanımı Anthropic tarafından ayrıca faturalandırılır.
 
 ### Verim bir yere gönderiliyor mu?
 
-Hayır. agentmux tamamen kendi-host'lanır. Yaptığı tek ağ çağrıları yerel Claude CLI'nızadır (kendi başına Anthropic ile konuşur) ve açılışta `update-notifier` ile sürüm kontrolüdür. `NO_UPDATE_NOTIFIER=1` ile sürüm kontrolünü devre dışı bırakın.
+Hayır. muxbay tamamen kendi-host'lanır. Yaptığı tek ağ çağrıları yerel Claude CLI'nızadır (kendi başına Anthropic ile konuşur) ve açılışta `update-notifier` ile sürüm kontrolüdür. `NO_UPDATE_NOTIFIER=1` ile sürüm kontrolünü devre dışı bırakın.
 
 ## Sıradaki adımlar
 
-- **[Tarayıcı desteği](/agentmux/tr/docs/browser-support/)** — ayrıntılı uyumluluk matrisi ve bilinen tarayıcı tuhaflıkları.
-- **[Veri dizini](/agentmux/tr/docs/data-directory/)** — her dosyanın ne yaptığı ve neyi silmek güvenli.
-- **[Mimari](/agentmux/tr/docs/architecture/)** — derinlere inilmesi gereken bir şey olduğunda parçaların nasıl bir araya geldiği.
+- **[Tarayıcı desteği](/muxbay/tr/docs/browser-support/)** — ayrıntılı uyumluluk matrisi ve bilinen tarayıcı tuhaflıkları.
+- **[Veri dizini](/muxbay/tr/docs/data-directory/)** — her dosyanın ne yaptığı ve neyi silmek güvenli.
+- **[Mimari](/muxbay/tr/docs/architecture/)** — derinlere inilmesi gereken bir şey olduğunda parçaların nasıl bir araya geldiği.

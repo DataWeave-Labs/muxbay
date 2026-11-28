@@ -15,14 +15,14 @@ permalink: /ru/docs/settings-reference/index.html
 - **Font Size** — **Normal**, **Large** или **X-Large**.
 - **Line Spacing** — **Tight**, **Normal**, **Relaxed** или **Custom** (числовое значение межстрочного интервала).
 - **Keyboard Shortcuts** — кнопка быстрого перехода к интерактивной шпаргалке и редактору привязок клавиш.
-- **Футер версии** — отображает текущую версию `agentmux` и хэш коммита.
+- **Футер версии** — отображает текущую версию `muxbay` и хэш коммита.
 
 ## 2. Appearance
 
 - **Custom CSS** — живой редактор CSS поверх интерфейса приложения с кнопками **Apply** и **Reset**.
 - **Available CSS Variables** — раскрывающийся справочник переменных, сгруппированный по разделам **Surface**, **Text**, **Interactive**, **Border**, **Palette** и **Semantic** (`--background`, `--sidebar`, `--primary`, `--ui-purple`, `--positive`, `--claude-active` и др.).
 
-Рецепты оформления смотрите в разделе [Custom CSS](/agentmux/ru/docs/custom-css/).
+Рецепты оформления смотрите в разделе [Custom CSS](/muxbay/ru/docs/custom-css/).
 
 ## 3. Terminal
 
@@ -45,7 +45,7 @@ permalink: /ru/docs/settings-reference/index.html
 - Выберите **Base Provider** (`claude`, `codex`, `agy`, `pi`, `omp` или `custom`), добавьте дополнительные флаги или полную команду, задайте необязательный **Default Prompt** и включите **Use Git worktree by default**.
 - Включённые профили отображаются и в меню **+** в один клик, и в диалоге **Launch Session**.
 
-Подробнее: [Поддерживаемые агенты и профили CLI](/agentmux/ru/docs/agents-cli-profiles/).
+Подробнее: [Поддерживаемые агенты и профили CLI](/muxbay/ru/docs/agents-cli-profiles/).
 
 ## 6. Notifications
 
@@ -68,7 +68,7 @@ permalink: /ru/docs/settings-reference/index.html
 
 ## 9. Tailscale
 
-- Проверка статуса установки/подключения Tailscale и управление удалённым HTTPS-доступом через Tailscale Serve (`tailscale serve --bg 8022`). Подробнее: [Доступ через Tailscale](/agentmux/ru/docs/tailscale/).
+- Проверка статуса установки/подключения Tailscale и управление удалённым HTTPS-доступом через Tailscale Serve (`tailscale serve --bg 8022`). Подробнее: [Доступ через Tailscale](/muxbay/ru/docs/tailscale/).
 
 ## 10. Quick Prompts
 
@@ -88,6 +88,6 @@ permalink: /ru/docs/settings-reference/index.html
 
 ## Что дальше
 
-- **[Боковая панель и опции агентов](/agentmux/ru/docs/sidebar-options/)** — подробнее о быстрых промптах, ссылках боковой панели и переключателях агентов.
-- **[Каталог данных](/agentmux/ru/docs/data-directory/)** — точные JSON-файлы, стоящие за каждой вкладкой настроек.
-- **[Безопасность и аутентификация](/agentmux/ru/docs/security-auth/)** — хэширование пароля, `x-pmux-token` и безопасный сетевой биндинг.
+- **[Боковая панель и опции агентов](/muxbay/ru/docs/sidebar-options/)** — подробнее о быстрых промптах, ссылках боковой панели и переключателях агентов.
+- **[Каталог данных](/muxbay/ru/docs/data-directory/)** — точные JSON-файлы, стоящие за каждой вкладкой настроек.
+- **[Безопасность и аутентификация](/muxbay/ru/docs/security-auth/)** — хэширование пароля, `x-pmux-token` и безопасный сетевой биндинг.

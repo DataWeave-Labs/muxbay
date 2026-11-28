@@ -1,5 +1,5 @@
 {
-  "pageTitle": "Redefinir - agentmux",
+  "pageTitle": "Redefinir - muxbay",
   "title": "Redefinir tmux",
   "stepCleanup": "Limpando conexoes",
   "stepReset": "Parando e redefinindo o servidor tmux",

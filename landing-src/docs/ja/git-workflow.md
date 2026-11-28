@@ -49,10 +49,10 @@ Git パネルは、ターミナルやエージェントセッションのすぐ�
 
 ## 分離された Git Worktree
 
-ファイルの競合を起こさずに同じリポジトリで複数のタスクを並列実行したいですか？**Launch Session…** を使うと、`~/.purplemux/worktrees/` 配下にタブごとの専用 **Git Worktree** を立ち上げることができ、ブランチ名の提案やタブを閉じる際の dirty チェック付きクリーンアップも備わっています。[Git Worktree と起動ダイアログ](/agentmux/ja/docs/worktrees-launch/) を参照してください。
+ファイルの競合を起こさずに同じリポジトリで複数のタスクを並列実行したいですか？**Launch Session…** を使うと、`~/.purplemux/worktrees/` 配下にタブごとの専用 **Git Worktree** を立ち上げることができ、ブランチ名の提案やタブを閉じる際の dirty チェック付きクリーンアップも備わっています。[Git Worktree と起動ダイアログ](/muxbay/ja/docs/worktrees-launch/) を参照してください。
 
 ## 次のステップ
 
-- **[Git Worktree と起動ダイアログ](/agentmux/ja/docs/worktrees-launch/)** — タブごとの並列分離ブランチ。
-- **[タブ・ペイン・ドラッグ＆ドロップ](/agentmux/ja/docs/tabs-panes/)** — エージェントと並べて Diff パネルを配置。
-- **[設定完全ガイド](/agentmux/ja/docs/settings-reference/)** — Git Help Agent プロバイダの設定。
+- **[Git Worktree と起動ダイアログ](/muxbay/ja/docs/worktrees-launch/)** — タブごとの並列分離ブランチ。
+- **[タブ・ペイン・ドラッグ＆ドロップ](/muxbay/ja/docs/tabs-panes/)** — エージェントと並べて Diff パネルを配置。
+- **[設定完全ガイド](/muxbay/ja/docs/settings-reference/)** — Git Help Agent プロバイダの設定。

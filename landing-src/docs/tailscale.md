@@ -1,25 +1,25 @@
 ---
 title: Tailscale access
-description: Reach agentmux from your phone over HTTPS via Tailscale Serve — no port forwarding, no certificate juggling.
+description: Reach muxbay from your phone over HTTPS via Tailscale Serve — no port forwarding, no certificate juggling.
 eyebrow: Mobile & Remote
 permalink: /docs/tailscale/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-By default agentmux only listens locally. Tailscale Serve is the cleanest way to expose it to your other devices: WireGuard-encrypted, automatic Let's Encrypt certificates, and zero firewall changes.
+By default muxbay only listens locally. Tailscale Serve is the cleanest way to expose it to your other devices: WireGuard-encrypted, automatic Let's Encrypt certificates, and zero firewall changes.
 
 ## Why Tailscale
 
 - **WireGuard** — every connection is encrypted device-to-device.
 - **Automatic HTTPS** — Tailscale provisions a real cert for `*.<tailnet>.ts.net`.
 - **No port forwarding** — your machine never opens a port to the public internet.
-- **HTTPS is mandatory for iOS** — PWA install and Web Push both refuse to work without it. See [PWA setup](/agentmux/docs/pwa-setup/) and [Web Push](/agentmux/docs/web-push/).
+- **HTTPS is mandatory for iOS** — PWA install and Web Push both refuse to work without it. See [PWA setup](/muxbay/docs/pwa-setup/) and [Web Push](/muxbay/docs/web-push/).
 
 ## Prerequisites
 
 - A Tailscale account, with the `tailscale` daemon installed and signed in on the machine running purplemux.
 - HTTPS enabled on the tailnet (Admin console → DNS → enable HTTPS Certificates, if it isn't already).
-- agentmux running on the default port `8022` (or wherever you've set `PORT`).
+- muxbay running on the default port `8022` (or wherever you've set `PORT`).
 
 ## Run it
 
@@ -45,17 +45,17 @@ tailscale serve --bg off 8022
 
 ## What you can do once it works
 
-- Open the URL on your phone, tap **Share → Add to Home Screen**, and follow [PWA setup](/agentmux/docs/pwa-setup/).
-- Turn on push from inside the standalone PWA: [Web Push](/agentmux/docs/web-push/).
+- Open the URL on your phone, tap **Share → Add to Home Screen**, and follow [PWA setup](/muxbay/docs/pwa-setup/).
+- Turn on push from inside the standalone PWA: [Web Push](/muxbay/docs/web-push/).
 - Reach the same dashboard from a tablet, a laptop, or another desktop — workspace state syncs in real time.
 
 {% call callout('tip', 'Funnel vs Serve') %}
-`tailscale serve` keeps agentmux private to your tailnet — that's almost always what you want. `tailscale funnel` would expose it to the public internet, which is overkill (and risky) for a personal multiplexer.
+`tailscale serve` keeps muxbay private to your tailnet — that's almost always what you want. `tailscale funnel` would expose it to the public internet, which is overkill (and risky) for a personal multiplexer.
 {% endcall %}
 
 ## Reverse-proxy fallback
 
-If Tailscale isn't an option, any reverse proxy with a real TLS certificate will do. The one thing you must get right is **WebSocket upgrades** — agentmux uses them for terminal I/O, status sync, and the live timeline.
+If Tailscale isn't an option, any reverse proxy with a real TLS certificate will do. The one thing you must get right is **WebSocket upgrades** — muxbay uses them for terminal I/O, status sync, and the live timeline.
 
 Nginx (sketch):
 
@@ -83,6 +83,6 @@ Without `Upgrade` / `Connection` forwarding the dashboard renders, but terminals
 
 ## What's next
 
-- **[PWA setup](/agentmux/docs/pwa-setup/)** — install on the home screen now that you have HTTPS.
-- **[Web Push notifications](/agentmux/docs/web-push/)** — turn on background alerts.
-- **[Security & auth](/agentmux/docs/security-auth/)** — password, hashing, and what the tailnet exposure implies.
+- **[PWA setup](/muxbay/docs/pwa-setup/)** — install on the home screen now that you have HTTPS.
+- **[Web Push notifications](/muxbay/docs/web-push/)** — turn on background alerts.
+- **[Security & auth](/muxbay/docs/security-auth/)** — password, hashing, and what the tailnet exposure implies.

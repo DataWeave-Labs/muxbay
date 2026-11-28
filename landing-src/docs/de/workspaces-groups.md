@@ -37,7 +37,7 @@ Du möchtest Tabs neu ordnen, ohne einen laufenden Agenten oder Build neu zu sta
 - **Drag & Drop** — ziehe einen beliebigen Tab aus seiner Tab-Leiste und lasse ihn auf dem Ziel-Workspace in der Seitenleiste fallen.
 - **Kontextmenü** — Rechtsklick auf den Tab → **In Workspace verschieben** → Ziel-Workspace wählen.
 
-Unter der Haube ruft agentmux `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` auf, benennt die zugrundeliegende tmux-Session um (`tmux rename-session`) und migriert den `StatusManager`-Zustand, bevor beide Layouts aktualisiert werden — der Prozess läuft nahtlos weiter.
+Unter der Haube ruft muxbay `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` auf, benennt die zugrundeliegende tmux-Session um (`tmux rename-session`) und migriert den `StatusManager`-Zustand, bevor beide Layouts aktualisiert werden — der Prozess läuft nahtlos weiter.
 
 ## Umbenennen und Löschen
 
@@ -70,6 +70,6 @@ Gruppen dienen rein der visuellen Organisation. <kbd>⌘1</kbd> – <kbd>⌘9</k
 
 ## Wie es weitergeht
 
-- **[Tabs, Panels & Drag-and-Drop](/agentmux/de/docs/tabs-panes/)** — Tabs teilen, neu anordnen und ziehen.
-- **[tmux & verwaiste Sessions](/agentmux/de/docs/orphan-tmux-sessions/)** — nicht zugewiesene Sessions über den Seitenleisten-Tab **SESSIONS** wiederherstellen.
-- **[Layouts speichern & wiederherstellen](/agentmux/de/docs/save-restore/)** — wie Workspaces Browser-Schließen und Server-Neustarts überstehen.
+- **[Tabs, Panels & Drag-and-Drop](/muxbay/de/docs/tabs-panes/)** — Tabs teilen, neu anordnen und ziehen.
+- **[tmux & verwaiste Sessions](/muxbay/de/docs/orphan-tmux-sessions/)** — nicht zugewiesene Sessions über den Seitenleisten-Tab **SESSIONS** wiederherstellen.
+- **[Layouts speichern & wiederherstellen](/muxbay/de/docs/save-restore/)** — wie Workspaces Browser-Schließen und Server-Neustarts überstehen.

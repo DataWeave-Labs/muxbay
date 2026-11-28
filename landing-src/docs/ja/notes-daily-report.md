@@ -6,7 +6,7 @@ permalink: /ja/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-1 日の終わりに、**agentmux** は **Claude Code**、**Codex**、**Gemini (`agy`)** にまたがるセッショントランスクリプトを読み取り、**ノート** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>) 内に 1 行ブリーフとプロジェクト別の Markdown サマリーを書き出すことができます。
+1 日の終わりに、**muxbay** は **Claude Code**、**Codex**、**Gemini (`agy`)** にまたがるセッショントランスクリプトを読み取り、**ノート** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>) 内に 1 行ブリーフとプロジェクト別の Markdown サマリーを書き出すことができます。
 
 ## 1 日あたりに得られる内容
 
@@ -24,7 +24,7 @@ permalink: /ja/docs/notes-daily-report/index.html
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', '言語はアプリ設定に従います') %}
-レポートは **agentmux** に設定されている言語（対応する全 11 言語）で生成されます。**設定 → 一般** で言語を切り替えてから **再生成** をクリックすると、その日のレポートを新しい言語で書き直せます。
+レポートは **muxbay** に設定されている言語（対応する全 11 言語）で生成されます。**設定 → 一般** で言語を切り替えてから **再生成** をクリックすると、その日のレポートを新しい言語で書き直せます。
 {% endcall %}
 
 ## 保存先とショートカット
@@ -39,6 +39,6 @@ permalink: /ja/docs/notes-daily-report/index.html
 
 ## 次のステップ
 
-- **[使用量・クォータ・/stats](/agentmux/ja/docs/usage-rate-limits/)** — マルチプロバイダのトークンチャートと Est. API Value KPI。
-- **[設定完全ガイド](/agentmux/ja/docs/settings-reference/)** — Daily Report Agent プロバイダの変更。
-- **[キーボードショートカット](/agentmux/ja/docs/keyboard-shortcuts/)** — ノート用の <kbd>⌘⇧E</kbd> を含むショートカット一覧。
+- **[使用量・クォータ・/stats](/muxbay/ja/docs/usage-rate-limits/)** — マルチプロバイダのトークンチャートと Est. API Value KPI。
+- **[設定完全ガイド](/muxbay/ja/docs/settings-reference/)** — Daily Report Agent プロバイダの変更。
+- **[キーボードショートカット](/muxbay/ja/docs/keyboard-shortcuts/)** — ノート用の <kbd>⌘⇧E</kbd> を含むショートカット一覧。

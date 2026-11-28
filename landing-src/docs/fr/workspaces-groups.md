@@ -35,7 +35,7 @@ Besoin de réorganiser vos onglets sans stopper un build ou un agent en cours ? 
 - **Glisser-déposer** — glissez n'importe quel onglet depuis sa barre d'onglets et déposez-le sur l'espace cible dans la barre latérale.
 - **Menu contextuel** — clic droit sur l'onglet → **Déplacer vers l'espace de travail** → choisissez la destination.
 
-En arrière-plan, agentmux appelle `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renomme la session tmux (`tmux rename-session`) et migre l'état `StatusManager` avant de mettre à jour les deux mises en page : le processus ne s'interrompt pas.
+En arrière-plan, muxbay appelle `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renomme la session tmux (`tmux rename-session`) et migre l'état `StatusManager` avant de mettre à jour les deux mises en page : le processus ne s'interrompt pas.
 
 ## Renommer et supprimer
 
@@ -58,6 +58,6 @@ Glissez les espaces vers le haut ou le bas dans la barre latérale pour changer 
 
 ## Pour aller plus loin
 
-- **[Onglets, volets & glisser-déposer](/agentmux/fr/docs/tabs-panes/)** — diviser, réordonner et glisser des onglets.
-- **[Sessions tmux & orphelines](/agentmux/fr/docs/orphan-tmux-sessions/)** — récupérer les sessions non attachées depuis l'onglet **SESSIONS**.
-- **[Sauvegarder & restaurer les mises en page](/agentmux/fr/docs/save-restore/)** — persistance après redémarrage.
+- **[Onglets, volets & glisser-déposer](/muxbay/fr/docs/tabs-panes/)** — diviser, réordonner et glisser des onglets.
+- **[Sessions tmux & orphelines](/muxbay/fr/docs/orphan-tmux-sessions/)** — récupérer les sessions non attachées depuis l'onglet **SESSIONS**.
+- **[Sauvegarder & restaurer les mises en page](/muxbay/fr/docs/save-restore/)** — persistance après redémarrage.

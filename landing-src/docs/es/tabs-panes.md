@@ -31,10 +31,10 @@ Haz clic en **+** al final de la barra de pestañas (o pulsa <kbd>⌘T</kbd> / <
 
 ## Interacciones de arrastrar y soltar
 
-**agentmux** soporta arrastrar y soltar en cuatro superficies:
+**muxbay** soporta arrastrar y soltar en cuatro superficies:
 
 1. **Reordenar pestañas en un panel** — arrastra cualquier pestaña horizontalmente a lo largo de su barra de pestañas.
-2. **Mover una pestaña activa a otro espacio de trabajo** — arrastra cualquier pestaña directamente sobre otro espacio de trabajo en la barra lateral. agentmux llama a `tmux rename-session` y migra el estado de `StatusManager` para que el shell o agente IA siga corriendo sin interrupción.
+2. **Mover una pestaña activa a otro espacio de trabajo** — arrastra cualquier pestaña directamente sobre otro espacio de trabajo en la barra lateral. muxbay llama a `tmux rename-session` y migra el estado de `StatusManager` para que el shell o agente IA siga corriendo sin interrupción.
 3. **Redimensionar paneles divididos** — arrastra el divisor entre dos paneles cualesquiera.
 4. **Organizar espacios de trabajo y configuración** — arrastra espacios de trabajo a grupos en la barra lateral, arrastra imágenes/archivos a la barra de entrada de Chat/Línea temporal para adjuntarlos, y arrastra las asas en **Configuración → Prompts rápidos** o **Elementos de barra lateral** para reordenar.
 
@@ -94,6 +94,6 @@ Solo se borra el búfer visible de scrollback; el shell subyacente sigue ejecut�
 
 ## Siguientes pasos
 
-- **[Copiar, pegar y menús contextuales](/agentmux/es/docs/clipboard-context-menus/)** — selección en terminal, respaldo HTTP del portapapeles, OSC 52 y Pegar y enviar.
-- **[Worktrees Git y diálogo de inicio](/agentmux/es/docs/worktrees-launch/)** — ejecuta agentes en paralelo en ramas aisladas.
-- **[tmux y sesiones huérfanas](/agentmux/es/docs/orphan-tmux-sessions/)** — adjunta o limpia sesiones sin adjuntar.
+- **[Copiar, pegar y menús contextuales](/muxbay/es/docs/clipboard-context-menus/)** — selección en terminal, respaldo HTTP del portapapeles, OSC 52 y Pegar y enviar.
+- **[Worktrees Git y diálogo de inicio](/muxbay/es/docs/worktrees-launch/)** — ejecuta agentes en paralelo en ramas aisladas.
+- **[tmux y sesiones huérfanas](/muxbay/es/docs/orphan-tmux-sessions/)** — adjunta o limpia sesiones sin adjuntar.

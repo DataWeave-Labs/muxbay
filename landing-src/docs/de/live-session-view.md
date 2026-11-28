@@ -6,7 +6,7 @@ permalink: /de/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Jeder KI-Agenten-Tab in **agentmux** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) basiert auf einer echten Shell in `tmux -L purple`. Je nach Arbeitsweise kannst du genau dieselbe laufende Session im **Chat-/Timeline-Modus**, im **rohen Terminal-Modus** oder **nebeneinander (Side-by-Side)** steuern.
+Jeder KI-Agenten-Tab in **muxbay** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) basiert auf einer echten Shell in `tmux -L purple`. Je nach Arbeitsweise kannst du genau dieselbe laufende Session im **Chat-/Timeline-Modus**, im **rohen Terminal-Modus** oder **nebeneinander (Side-by-Side)** steuern.
 
 ## Drei Wege, dieselbe Session zu betrachten
 
@@ -55,6 +55,6 @@ Solange ein Agent `busy` ist, zeigt die untere Statusleiste einen Laufzeit-Spinn
 
 ## Wie es weitergeht
 
-- **[Unterstützte Agenten & CLI-Profile](/agentmux/de/docs/agents-cli-profiles/)** — vollständige Funktionsmatrix für Claude, Codex, Gemini (`agy`), Pi und `omp`.
-- **[Kopieren, Einfügen & Kontextmenüs](/agentmux/de/docs/clipboard-context-menus/)** — Terminal-Rechtsklickmenüs, HTTP-Zwischenablage-Fallback und Chat-Kopierbuttons.
-- **[Berechtigungs-Prompts](/agentmux/de/docs/permission-prompts/)** — Tool-Aufrufe vom Desktop oder per mobilem Web-Push genehmigen oder ablehnen.
+- **[Unterstützte Agenten & CLI-Profile](/muxbay/de/docs/agents-cli-profiles/)** — vollständige Funktionsmatrix für Claude, Codex, Gemini (`agy`), Pi und `omp`.
+- **[Kopieren, Einfügen & Kontextmenüs](/muxbay/de/docs/clipboard-context-menus/)** — Terminal-Rechtsklickmenüs, HTTP-Zwischenablage-Fallback und Chat-Kopierbuttons.
+- **[Berechtigungs-Prompts](/muxbay/de/docs/permission-prompts/)** — Tool-Aufrufe vom Desktop oder per mobilem Web-Push genehmigen oder ablehnen.

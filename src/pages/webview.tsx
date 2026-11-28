@@ -27,7 +27,7 @@ const WebviewPage = () => {
   return (
     <>
       <Head>
-        <title>{hostname} - agentmux</title>
+        <title>{hostname} - muxbay</title>
       </Head>
       <div className="flex min-h-0 flex-1" />
     </>

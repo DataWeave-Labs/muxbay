@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="docs/images/banner.svg" alt="agentmux — Espace de travail tmux multi-agents" width="100%" />
+<img src="docs/images/banner.svg" alt="muxbay — Espace de travail tmux multi-agents" width="100%" />
 
 <h3>Exécutez Claude Code, Codex, Gemini (<code>agy</code>), Pi et vos CLI personnalisés côte à côte — persistants, diffusés en direct et accessibles depuis n'importe quel appareil.</h3>
 
 <p>
-  <a href="https://github.com/byackee/agentmux/actions/workflows/ci.yml"><img alt="Statut CI" src="https://img.shields.io/github/actions/workflow/status/byackee/agentmux/ci.yml?branch=main&style=flat-square&label=CI" /></a>
-  <a href="https://github.com/byackee/agentmux/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/byackee/agentmux?style=flat-square&color=7c3aed" /></a>
-  <a href="https://byackee.github.io/agentmux/fr/"><img alt="Site web" src="https://img.shields.io/badge/Site-byackee.github.io%2Fagentmux-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
-  <a href="https://github.com/byackee/agentmux/stargazers"><img alt="Étoiles GitHub" src="https://img.shields.io/github/stars/byackee/agentmux?style=flat-square&color=f59e0b" /></a>
+  <a href="https://github.com/byackee/muxbay/actions/workflows/ci.yml"><img alt="Statut CI" src="https://img.shields.io/github/actions/workflow/status/byackee/muxbay/ci.yml?branch=main&style=flat-square&label=CI" /></a>
+  <a href="https://github.com/byackee/muxbay/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/byackee/muxbay?style=flat-square&color=7c3aed" /></a>
+  <a href="https://byackee.github.io/muxbay/fr/"><img alt="Site web" src="https://img.shields.io/badge/Site-byackee.github.io%2Fmuxbay-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
+  <a href="https://github.com/byackee/muxbay/stargazers"><img alt="Étoiles GitHub" src="https://img.shields.io/github/stars/byackee/muxbay?style=flat-square&color=f59e0b" /></a>
   <img alt="Plateforme macOS | Linux" src="https://img.shields.io/badge/Plateforme-macOS%20%7C%20Linux-0f172a?style=flat-square&logo=apple&logoColor=white" />
   <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js-20%2B-3fb7a3?style=flat-square&logo=nodedotjs&logoColor=white" />
   <img alt="tmux -L purple" src="https://img.shields.io/badge/tmux--L-purple-1bb91f?style=flat-square&logo=tmux&logoColor=white" />
@@ -30,23 +30,23 @@
 </p>
 
 <p>
-  <a href="README.md">English</a> · <strong>Français</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://byackee.github.io/agentmux/">🌐 Vitrine &amp; Docs</a>
+  <a href="README.md">English</a> · <strong>Français</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://byackee.github.io/muxbay/">🌐 Vitrine &amp; Docs</a>
 </p>
 
 </div>
 
 ---
 
-**`agentmux`** transforme votre navigateur, votre app desktop macOS ou votre téléphone en poste de pilotage d'ingénierie multi-agents. Chaque session vit dans un serveur `tmux -L purple` isolé, diffuse sa progression dans une timeline structurée, tourne sur son propre worktree Git si besoin et reste intacte d'un appareil ou d'une reconnexion à l'autre.
+**`muxbay`** transforme votre navigateur, votre app desktop macOS ou votre téléphone en poste de pilotage d'ingénierie multi-agents. Chaque session vit dans un serveur `tmux -L purple` isolé, diffuse sa progression dans une timeline structurée, tourne sur son propre worktree Git si besoin et reste intacte d'un appareil ou d'une reconnexion à l'autre.
 
 <table>
   <tr>
     <td width="72%" valign="top">
-      <img src="docs/images/screenshot.png" alt="Espace de travail desktop agentmux" width="100%" />
+      <img src="docs/images/screenshot.png" alt="Espace de travail desktop muxbay" width="100%" />
       <p align="center"><sub><strong>Espace de travail desktop</strong> — terminaux fractionnés, timelines d'agents en direct, jauges de quota en barre latérale et diff Git</sub></p>
     </td>
     <td width="28%" valign="top">
-      <img src="docs/images/screenshot-mobile.png" alt="PWA mobile agentmux" width="100%" />
+      <img src="docs/images/screenshot-mobile.png" alt="PWA mobile muxbay" width="100%" />
       <p align="center"><sub><strong>PWA mobile</strong> — terminal complet, timeline et alertes push</sub></p>
     </td>
   </tr>
@@ -108,7 +108,7 @@
 </table>
 
 > [!TIP]
-> **Pourquoi `agentmux` plutôt que le contrôle à distance mono-session ?** Les outils officiels ne gèrent qu'une session à la fois. `agentmux` orchestre plusieurs agents concurrents sur des branches Git et des espaces de travail parallèles, adossés à des sessions `tmux` persistantes et des notifications push.
+> **Pourquoi `muxbay` plutôt que le contrôle à distance mono-session ?** Les outils officiels ne gèrent qu'une session à la fois. `muxbay` orchestre plusieurs agents concurrents sur des branches Git et des espaces de travail parallèles, adossés à des sessions `tmux` persistantes et des notifications push.
 
 ## 🤖 Agents pris en charge
 
@@ -141,8 +141,8 @@
 ### 1. Cloner, compiler et lancer depuis les sources
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
-cd agentmux
+git clone https://github.com/byackee/muxbay.git
+cd muxbay
 pnpm install --frozen-lockfile
 pnpm build
 pnpm start
@@ -157,7 +157,7 @@ pnpm start
 |---|---|---|
 | 🖥️ **Tableau de bord** | <http://localhost:8022> | Crée votre mot de passe scrypt à la première visite |
 | 📊 **Analytiques d'usage** | <http://localhost:8022/stats> | Détail des tokens, quotas 5h/7j et rapports quotidiens IA |
-| 🩺 **Vérification de santé** | <http://localhost:8022/api/health> | Retourne `{"app":"agentmux","version":"0.4.5"}` |
+| 🩺 **Vérification de santé** | <http://localhost:8022/api/health> | Retourne `{"app":"muxbay","version":"0.4.5"}` |
 
 > [!IMPORTANT]
 > Lors de l'installation initiale (ou sous **Settings → Agent**), vous pouvez activer **Skip Permission Checks** pour passer automatiquement `--dangerously-skip-permissions` à **Claude** et **Gemini (`agy`)**, et `--yolo` à **Codex**. N'activez cette option que sur des dépôts de confiance.
@@ -183,13 +183,13 @@ Gemini (`agy`), Pi (`pi`) et Oh My Pi (`omp`) sont détectés automatiquement lo
 
 ## ⌨️ CLI et raccourcis
 
-`agentmux`, `purplemux` et `pmux` pointent tous vers `./bin/purplemux.js` pour la rétrocompatibilité.
+`muxbay`, `purplemux` et `pmux` pointent tous vers `./bin/purplemux.js` pour la rétrocompatibilité.
 
 ```bash
-agentmux tab create -w WS -t claude-code -n "refactor auth"
-agentmux tab create -w WS -t codex-cli -n "fix tests"
-agentmux tab create -w WS -t agy-cli -n "gemini task"
-agentmux tab create -w WS -t agent-sessions
+muxbay tab create -w WS -t claude-code -n "refactor auth"
+muxbay tab create -w WS -t codex-cli -n "fix tests"
+muxbay tab create -w WS -t agy-cli -n "gemini task"
+muxbay tab create -w WS -t agent-sessions
 ```
 
 | Raccourci / Geste | Action |
@@ -217,7 +217,7 @@ tailscale serve --bg off 8022
 
 ### Sessions Codex GPTWork partagées
 
-`agentmux` peut s'attacher directement à un runtime Codex lancé par GPTWork sans démarrer de second processus. Activez le transport tmux dans GPTWork (`GPTWORK_CODEX_TUI_TRANSPORT=tmux`) : les deux outils partagent `tmux -L purple` via les manifestes `pt-gptwork-*` et un verrou d'écriture sérialisé sur le système de fichiers. Fermer un onglet partagé ne tue jamais la session tmux de GPTWork. Voir [docs/SHARED-CODEX.md](docs/SHARED-CODEX.md).
+`muxbay` peut s'attacher directement à un runtime Codex lancé par GPTWork sans démarrer de second processus. Activez le transport tmux dans GPTWork (`GPTWORK_CODEX_TUI_TRANSPORT=tmux`) : les deux outils partagent `tmux -L purple` via les manifestes `pt-gptwork-*` et un verrou d'écriture sérialisé sur le système de fichiers. Fermer un onglet partagé ne tue jamais la session tmux de GPTWork. Voir [docs/SHARED-CODEX.md](docs/SHARED-CODEX.md).
 
 ## 🏗️ Architecture
 
@@ -272,7 +272,7 @@ flowchart TB
 
 | Sujet | Guides |
 |---|---|
-| **Guide utilisateur (11 langues)** | [docs/README.md](docs/README.md) · [Documentation complète en ligne](https://byackee.github.io/agentmux/fr/docs/) — Copier-coller, glisser-déposer, modes Terminal/Chat, worktrees, profils CLI &amp; les 12 onglets des Paramètres |
+| **Guide utilisateur (11 langues)** | [docs/README.md](docs/README.md) · [Documentation complète en ligne](https://byackee.github.io/muxbay/fr/docs/) — Copier-coller, glisser-déposer, modes Terminal/Chat, worktrees, profils CLI &amp; les 12 onglets des Paramètres |
 | **Notes de version** | [CHANGELOG.md](CHANGELOG.md) — Tout ce qui a été ajouté et amélioré depuis le fork de `purplemux` |
 | **Architecture centrale** | [Répertoire de données (`~/.purplemux/`)](docs/DATA-DIR.md) · [Backend tmux &amp; Orphelins](docs/TMUX.md) · [États de travail &amp; Hooks](docs/STATUS.md) |
 | **Exploitation &amp; Intégrations** | [Guide de déploiement (systemd &amp; LaunchAgent)](docs/DEPLOYMENT.md) · [Sessions Codex GPTWork partagées](docs/SHARED-CODEX.md) |
@@ -313,22 +313,22 @@ LOG_LEVELS=hooks=debug,status=warn,tmux=trace pnpm dev
 
 ## ❤️ Soutenir le projet
 
-`agentmux` est gratuit, open source et maintenu sur mon temps libre — des soirées à dompter des sockets `tmux`, des hooks d'agents, des worktrees Git et des quotas de terminaux pour que plusieurs sessions IA restent fluides sur ordinateur comme sur mobile. S'il vous fait gagner du temps et rend votre workflow multi-agents plus agréable, vous pouvez soutenir le travail :
+`muxbay` est gratuit, open source et maintenu sur mon temps libre — des soirées à dompter des sockets `tmux`, des hooks d'agents, des worktrees Git et des quotas de terminaux pour que plusieurs sessions IA restent fluides sur ordinateur comme sur mobile. S'il vous fait gagner du temps et rend votre workflow multi-agents plus agréable, vous pouvez soutenir le travail :
 
 - ☕ Buy me a coffee : https://buymeacoffee.com/byackee
 - 🔗 Tous mes liens : https://linktr.ee/byackee
 
-Partager votre retour d'expérience, signaler un bug ou proposer une idée aide tout autant — chaque retour améliore `agentmux` pour la personne suivante. Merci de l'utiliser, et pour chaque geste de soutien 🙏
+Partager votre retour d'expérience, signaler un bug ou proposer une idée aide tout autant — chaque retour améliore `muxbay` pour la personne suivante. Merci de l'utiliser, et pour chaque geste de soutien 🙏
 
 ## 📜 Licence
 
-`agentmux` est un fork de [`purplemux`](https://github.com/9018/purplemux) (créé à l'origine par [`subicura`](https://github.com/subicura/purplemux)) et est distribué sous la **[licence MIT](LICENSE)**.
+`muxbay` est un fork de [`purplemux`](https://github.com/9018/purplemux) (créé à l'origine par [`subicura`](https://github.com/subicura/purplemux)) et est distribué sous la **[licence MIT](LICENSE)**.
 
 | ✅ Autorisé | ⚠️ Condition |
 |---|---|
 | Utilisation commerciale et personnelle, modification, distribution et hébergement privé | Conserver les mentions de copyright et de licence MIT dans [LICENSE](LICENSE) (`subicura` &amp; `byackee`) |
 
-Toutes les fonctionnalités post-fork d'`agentmux` — intégration Gemini (`agy`), worktrees Git isolés, envoi de prompt initial, profils CLI configurables, glisser-déposer inter-espaces, détection des sessions tmux orphelines et presse-papiers distant / menus contextuels — sont des implémentations MIT originales.
+Toutes les fonctionnalités post-fork d'`muxbay` — intégration Gemini (`agy`), worktrees Git isolés, envoi de prompt initial, profils CLI configurables, glisser-déposer inter-espaces, détection des sessions tmux orphelines et presse-papiers distant / menus contextuels — sont des implémentations MIT originales.
 
 ---
 
@@ -336,6 +336,6 @@ Toutes les fonctionnalités post-fork d'`agentmux` — intégration Gemini (`agy
 
 Conçu pour les workflows terminaux multi-agents · Issu de [`9018/purplemux`](https://github.com/9018/purplemux) et [`subicura/purplemux`](https://github.com/subicura/purplemux)
 
-⭐ Mettez une étoile à [`byackee/agentmux`](https://github.com/byackee/agentmux) si gérer plusieurs agents dans un seul espace de travail vous fait gagner du temps !
+⭐ Mettez une étoile à [`byackee/muxbay`](https://github.com/byackee/muxbay) si gérer plusieurs agents dans un seul espace de travail vous fait gagner du temps !
 
 </div>

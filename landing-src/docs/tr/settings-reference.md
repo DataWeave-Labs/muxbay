@@ -15,14 +15,14 @@ permalink: /tr/docs/settings-reference/index.html
 - **Font Size** — **Normal**, **Large** veya **X-Large**.
 - **Line Spacing** — **Tight**, **Normal**, **Relaxed** veya **Custom** (sayısal satır yüksekliği girişi).
 - **Keyboard Shortcuts** — doğrudan etkileşimli kısayol kopya kağıdına ve tuş atama düzenleyicisine atlayan düğme.
-- **Sürüm altbilgisi** — çalışan `agentmux` sürümünü ve commit özetini gösterir.
+- **Sürüm altbilgisi** — çalışan `muxbay` sürümünü ve commit özetini gösterir.
 
 ## 2. Appearance
 
 - **Custom CSS** — **Apply** ve **Reset** eylemleriyle uygulama arayüzünün üzerine enjekte edilen canlı CSS düzenleyicisi.
 - **Available CSS Variables** — **Surface**, **Text**, **Interactive**, **Border**, **Palette** ve **Semantic** belirteçlerine göre gruplanmış açılır referans (`--background`, `--sidebar`, `--primary`, `--ui-purple`, `--positive`, `--claude-active` vb.).
 
-Örnek tarifler için [Özel CSS](/agentmux/tr/docs/custom-css/) sayfasına bakın.
+Örnek tarifler için [Özel CSS](/muxbay/tr/docs/custom-css/) sayfasına bakın.
 
 ## 3. Terminal
 
@@ -45,7 +45,7 @@ Panodan başlatılan yapay zeka ajan sekmeleri için varsayılanları denetler:
 - Bir **Base Provider** (`claude`, `codex`, `agy`, `pi`, `omp` veya `custom`) seçin, ekstra bayraklar veya tam özel komut ekleyin, isteğe bağlı **Default Prompt** belirleyin ve **Use Git worktree by default** seçeneğini açın.
 - Etkin profiller hem tek tık **+** menüsünde hem de **Launch Session** penceresinde görünür.
 
-Bkz. [Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profiles/).
+Bkz. [Desteklenen ajanlar & CLI profilleri](/muxbay/tr/docs/agents-cli-profiles/).
 
 ## 6. Notifications
 
@@ -68,7 +68,7 @@ Bkz. [Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profile
 
 ## 9. Tailscale
 
-- Tailscale kurulum/bağlantı durumunu inceleyin ve Tailscale Serve (`tailscale serve --bg 8022`) aracılığıyla uzak HTTPS erişimini yönetin. Bkz. [Tailscale erişimi](/agentmux/tr/docs/tailscale/).
+- Tailscale kurulum/bağlantı durumunu inceleyin ve Tailscale Serve (`tailscale serve --bg 8022`) aracılığıyla uzak HTTPS erişimini yönetin. Bkz. [Tailscale erişimi](/muxbay/tr/docs/tailscale/).
 
 ## 10. Quick Prompts
 
@@ -88,6 +88,6 @@ Bkz. [Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profile
 
 ## Sıradaki adımlar
 
-- **[Kenar çubuğu & ajan seçenekleri](/agentmux/tr/docs/sidebar-options/)** — hızlı promptlar, kenar çubuğu bağlantıları ve ajan anahtarlarına derin bakış.
-- **[Veri dizini](/agentmux/tr/docs/data-directory/)** — her ayar sekmesinin arkasındaki tam JSON dosyaları.
-- **[Güvenlik & kimlik doğrulama](/agentmux/tr/docs/security-auth/)** — parola özetleme, `x-pmux-token` ve güvenli ağ bağlama.
+- **[Kenar çubuğu & ajan seçenekleri](/muxbay/tr/docs/sidebar-options/)** — hızlı promptlar, kenar çubuğu bağlantıları ve ajan anahtarlarına derin bakış.
+- **[Veri dizini](/muxbay/tr/docs/data-directory/)** — her ayar sekmesinin arkasındaki tam JSON dosyaları.
+- **[Güvenlik & kimlik doğrulama](/muxbay/tr/docs/security-auth/)** — parola özetleme, `x-pmux-token` ve güvenli ağ bağlama.

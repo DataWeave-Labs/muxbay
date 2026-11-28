@@ -30,7 +30,7 @@ permalink: /ja/docs/sidebar-options/index.html
 
 ### Skip Permission Checks
 
-有効にすると、agentmux は新しいセッションへプロバイダ固有の非対話フラグを自動的に渡します:
+有効にすると、muxbay は新しいセッションへプロバイダ固有の非対話フラグを自動的に渡します:
 
 | エージェント | 渡されるフラグ |
 |---|---|
@@ -54,6 +54,6 @@ permalink: /ja/docs/sidebar-options/index.html
 
 ## 次のステップ
 
-- **[設定完全ガイド](/agentmux/ja/docs/settings-reference/)** — 全 12 タブの設定リファレンス。
-- **[対応エージェント & CLI プロファイル](/agentmux/ja/docs/agents-cli-profiles/)** — タスク別のエージェントフラグとデフォルト Worktree を保存。
-- **[テーマとフォント](/agentmux/ja/docs/themes-fonts/)** — 外観、フォントサイズ、カスタム行間。
+- **[設定完全ガイド](/muxbay/ja/docs/settings-reference/)** — 全 12 タブの設定リファレンス。
+- **[対応エージェント & CLI プロファイル](/muxbay/ja/docs/agents-cli-profiles/)** — タスク別のエージェントフラグとデフォルト Worktree を保存。
+- **[テーマとフォント](/muxbay/ja/docs/themes-fonts/)** — 外観、フォントサイズ、カスタム行間。

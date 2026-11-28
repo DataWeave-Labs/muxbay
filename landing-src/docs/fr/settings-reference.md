@@ -15,14 +15,14 @@ Ouvrez les **Paramètres** à tout moment avec <kbd>⌘,</kbd> (macOS) ou <kbd>C
 - **Taille de police** — **Normal**, **Grand** ou **Très grand**.
 - **Interligne** — **Serré**, **Normal**, **Aéré** ou **Personnalisé** (valeur numérique libre).
 - **Raccourcis clavier** — bouton d'accès direct à l'aide-mémoire et à la personnalisation des raccourcis.
-- **Version** — affiche la version d'`agentmux` et le hash de commit courant.
+- **Version** — affiche la version d'`muxbay` et le hash de commit courant.
 
 ## 2. Apparence
 
 - **CSS personnalisé** — éditeur CSS en direct appliqué à toute l'interface avec boutons **Appliquer** et **Réinitialiser**.
 - **Variables CSS disponibles** — liste dépliable classée par groupes (**Surface**, **Text**, **Interactive**, **Border**, **Palette**, **Semantic** : `--background`, `--sidebar`, `--primary`, `--ui-purple`, `--positive`, `--claude-active`, etc.).
 
-Voir [CSS personnalisé](/agentmux/fr/docs/custom-css/) pour des exemples.
+Voir [CSS personnalisé](/muxbay/fr/docs/custom-css/) pour des exemples.
 
 ## 3. Terminal
 
@@ -45,7 +45,7 @@ Créez, modifiez, activez/désactivez ou supprimez vos préréglages stockés da
 - Sélectionnez un **Fournisseur de base** (`claude`, `codex`, `agy`, `pi`, `omp` ou `custom`), ajoutez des options CLI ou une commande complète, définissez un **Prompt par défaut** et activez **Worktree Git par défaut**.
 - Les profils activés apparaissent dans le menu **+** et dans le dialogue **Lancer une session**.
 
-Voir [Agents supportés & profils CLI](/agentmux/fr/docs/agents-cli-profiles/).
+Voir [Agents supportés & profils CLI](/muxbay/fr/docs/agents-cli-profiles/).
 
 ## 6. Notifications
 
@@ -68,7 +68,7 @@ Configure le bouton **Ouvrir dans l'éditeur** des espaces de travail et du pann
 
 ## 9. Tailscale
 
-- Affiche l'état d'installation/connexion Tailscale et gère l'exposition HTTPS distante via Tailscale Serve (`tailscale serve --bg 8022`). Voir [Accès Tailscale](/agentmux/fr/docs/tailscale/).
+- Affiche l'état d'installation/connexion Tailscale et gère l'exposition HTTPS distante via Tailscale Serve (`tailscale serve --bg 8022`). Voir [Accès Tailscale](/muxbay/fr/docs/tailscale/).
 
 ## 10. Prompts rapides
 
@@ -88,6 +88,6 @@ Configure le bouton **Ouvrir dans l'éditeur** des espaces de travail et du pann
 
 ## Pour aller plus loin
 
-- **[Barre latérale & options d'agents](/agentmux/fr/docs/sidebar-options/)** — détails sur les prompts rapides, liens latéraux et options CLI.
-- **[Répertoire de données](/agentmux/fr/docs/data-directory/)** — tous les fichiers JSON correspondants sous `~/.purplemux/`.
-- **[Sécurité & auth](/agentmux/fr/docs/security-auth/)** — hachage scrypt, `x-pmux-token` et exposition réseau sécurisée.
+- **[Barre latérale & options d'agents](/muxbay/fr/docs/sidebar-options/)** — détails sur les prompts rapides, liens latéraux et options CLI.
+- **[Répertoire de données](/muxbay/fr/docs/data-directory/)** — tous les fichiers JSON correspondants sous `~/.purplemux/`.
+- **[Sécurité & auth](/muxbay/fr/docs/security-auth/)** — hachage scrypt, `x-pmux-token` et exposition réseau sécurisée.

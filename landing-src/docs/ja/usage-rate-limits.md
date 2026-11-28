@@ -6,7 +6,7 @@ permalink: /ja/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-作業の途中でレート制限に達すると集中が途切れます。**agentmux** は **Claude Code**、**Codex**、**Gemini (`agy`)** の **5 時間** および **7 日** クォータゲージをサイドバーへ直接表示し、ローカルのマルチプロバイダ **`/stats`** アナリティクスダッシュボードを提供します。
+作業の途中でレート制限に達すると集中が途切れます。**muxbay** は **Claude Code**、**Codex**、**Gemini (`agy`)** の **5 時間** および **7 日** クォータゲージをサイドバーへ直接表示し、ローカルのマルチプロバイダ **`/stats`** アナリティクスダッシュボードを提供します。
 
 ## マルチプロバイダのサイドバークォータゲージ
 
@@ -59,6 +59,6 @@ Claude、Codex、Gemini 間でアクティビティを均一に比較できる�
 
 ## 次のステップ
 
-- **[ノート (AI 日次レポート)](/agentmux/ja/docs/notes-daily-report/)** — これらのセッションから生成される 1 日の終わりの Markdown サマリー。
-- **[対応エージェント & CLI プロファイル](/agentmux/ja/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`) のセットアップ詳細。
-- **[データディレクトリ](/agentmux/ja/docs/data-directory/)** — `~/.purplemux/stats/` キャッシュの保存方法。
+- **[ノート (AI 日次レポート)](/muxbay/ja/docs/notes-daily-report/)** — これらのセッションから生成される 1 日の終わりの Markdown サマリー。
+- **[対応エージェント & CLI プロファイル](/muxbay/ja/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`) のセットアップ詳細。
+- **[データディレクトリ](/muxbay/ja/docs/data-directory/)** — `~/.purplemux/stats/` キャッシュの保存方法。

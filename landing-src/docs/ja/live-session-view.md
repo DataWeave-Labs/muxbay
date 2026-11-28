@@ -6,7 +6,7 @@ permalink: /ja/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** のすべての AI エージェントタブ（**Claude Code**、**Codex**、**Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**）は、`tmux -L purple` 内の本物のシェルによって支えられています。作業スタイルに応じて、まったく同じライブセッションを **チャット / タイムラインモード**、**生ターミナルモード**、または **並列表示（Side-by-side）** で操作できます。
+**muxbay** のすべての AI エージェントタブ（**Claude Code**、**Codex**、**Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**）は、`tmux -L purple` 内の本物のシェルによって支えられています。作業スタイルに応じて、まったく同じライブセッションを **チャット / タイムラインモード**、**生ターミナルモード**、または **並列表示（Side-by-side）** で操作できます。
 
 ## 同じセッションを見る 3 つの方法
 
@@ -55,6 +55,6 @@ permalink: /ja/docs/live-session-view/index.html
 
 ## 次のステップ
 
-- **[対応エージェント & CLI プロファイル](/agentmux/ja/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`)、Pi、`omp` の全機能一覧表。
-- **[コピー・貼り付け・コンテキストメニュー](/agentmux/ja/docs/clipboard-context-menus/)** — ターミナルの右クリックメニュー、HTTP クリップボードフォールバック、チャットコピーボタン。
-- **[権限プロンプト](/agentmux/ja/docs/permission-prompts/)** — デスクトップまたはモバイルの Web Push からツール呼び出しを承認・拒否。
+- **[対応エージェント & CLI プロファイル](/muxbay/ja/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`)、Pi、`omp` の全機能一覧表。
+- **[コピー・貼り付け・コンテキストメニュー](/muxbay/ja/docs/clipboard-context-menus/)** — ターミナルの右クリックメニュー、HTTP クリップボードフォールバック、チャットコピーボタン。
+- **[権限プロンプト](/muxbay/ja/docs/permission-prompts/)** — デスクトップまたはモバイルの Web Push からツール呼び出しを承認・拒否。

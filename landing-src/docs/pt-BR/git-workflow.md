@@ -49,10 +49,10 @@ Quando ocorre um erro de sincronização, o toast de erro oferece o botão **Per
 
 ## Worktrees Git isolados
 
-Precisa executar várias tarefas em paralelo no mesmo repositório sem conflitos de arquivos? Use **Iniciar Sessão…** para subir um **worktree Git** dedicado por aba em `~/.purplemux/worktrees/`, completo com sugestão de branch e limpeza verificada ao fechar a aba. Veja [Worktrees Git e diálogo de início](/agentmux/pt-BR/docs/worktrees-launch/).
+Precisa executar várias tarefas em paralelo no mesmo repositório sem conflitos de arquivos? Use **Iniciar Sessão…** para subir um **worktree Git** dedicado por aba em `~/.purplemux/worktrees/`, completo com sugestão de branch e limpeza verificada ao fechar a aba. Veja [Worktrees Git e diálogo de início](/muxbay/pt-BR/docs/worktrees-launch/).
 
 ## Próximos passos
 
-- **[Worktrees Git e diálogo de início](/agentmux/pt-BR/docs/worktrees-launch/)** — branches isoladas em paralelo por aba.
-- **[Abas, painéis e arrastar](/agentmux/pt-BR/docs/tabs-panes/)** — coloque o painel Diff lado a lado com um agente.
-- **[Guia completo de configurações](/agentmux/pt-BR/docs/settings-reference/)** — configure seu provedor do Agente de ajuda Git.
+- **[Worktrees Git e diálogo de início](/muxbay/pt-BR/docs/worktrees-launch/)** — branches isoladas em paralelo por aba.
+- **[Abas, painéis e arrastar](/muxbay/pt-BR/docs/tabs-panes/)** — coloque o painel Diff lado a lado com um agente.
+- **[Guia completo de configurações](/muxbay/pt-BR/docs/settings-reference/)** — configure seu provedor do Agente de ajuda Git.

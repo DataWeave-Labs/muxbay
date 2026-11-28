@@ -6,13 +6,13 @@ permalink: /es/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Si algo aquí no coincide con lo que ves, [abre una issue](https://github.com/byackee/agentmux/issues) con tu plataforma, navegador y el archivo de log relevante de `~/.purplemux/logs/`.
+Si algo aquí no coincide con lo que ves, [abre una issue](https://github.com/byackee/muxbay/issues) con tu plataforma, navegador y el archivo de log relevante de `~/.purplemux/logs/`.
 
 ## Instalación y arranque
 
 ### `tmux: command not found`
 
-agentmux necesita tmux 3.0+ en el host. Instálalo:
+muxbay necesita tmux 3.0+ en el host. Instálalo:
 
 ```bash
 # macOS (Homebrew)
@@ -31,13 +31,13 @@ Verifica con `tmux -V`. tmux 2.9+ pasa técnicamente la comprobación previa, pe
 
 Instala Node 20 LTS o posterior. Verifica con `node -v`. La app nativa de macOS empaqueta su propio Node, así que esto solo aplica a las rutas `npx` / `npm install -g`.
 
-### "agentmux is already running (pid=…, port=…)"
+### "muxbay is already running (pid=…, port=…)"
 
-Otra instancia de agentmux está viva y respondiendo en `/api/health`. O usa esa (abre la URL impresa) o párala primero:
+Otra instancia de muxbay está viva y respondiendo en `/api/health`. O usa esa (abre la URL impresa) o párala primero:
 
 ```bash
 # encuéntrala
-ps aux | grep agentmux
+ps aux | grep muxbay
 
 # o mátala vía el archivo lock
 kill $(jq -r .pid ~/.purplemux/pmux.lock)
@@ -51,21 +51,21 @@ kill $(jq -r .pid ~/.purplemux/pmux.lock)
 rm ~/.purplemux/pmux.lock
 ```
 
-Si alguna vez ejecutaste agentmux con `sudo`, el archivo puede pertenecer a root — `sudo rm` una vez.
+Si alguna vez ejecutaste muxbay con `sudo`, el archivo puede pertenecer a root — `sudo rm` una vez.
 
 ### `Port 8022 is in use, finding an available port...`
 
 Otro proceso ocupa `8022`. El servidor cae a un puerto libre aleatorio e imprime la nueva URL. Para elegir el puerto tú:
 
 ```bash
-PORT=9000 agentmux
+PORT=9000 muxbay
 ```
 
 Encuentra qué retiene `8022` con `lsof -iTCP:8022 -sTCP:LISTEN -n -P`.
 
 ### ¿Funciona en Windows?
 
-**No oficialmente.** agentmux depende de `node-pty` y tmux, ninguno de los cuales corre nativamente en Windows. WSL2 suele funcionar (estás efectivamente en Linux a esa altura) pero queda fuera de nuestra matriz de pruebas.
+**No oficialmente.** muxbay depende de `node-pty` y tmux, ninguno de los cuales corre nativamente en Windows. WSL2 suele funcionar (estás efectivamente en Linux a esa altura) pero queda fuera de nuestra matriz de pruebas.
 
 ## Sesiones y restauración
 
@@ -85,7 +85,7 @@ Si tmux dice "no server running", la máquina se reinició o algo mató tmux. La
 
 ### Mis pestañas todas muestran "unknown"
 
-`unknown` significa que una pestaña estaba `busy` antes de un reinicio del servidor y la recuperación está en curso. `resolveUnknown` corre en segundo plano y confirma `idle` (Claude salió) o `ready-for-review` (mensaje final del asistente presente). Si una pestaña queda atascada en `unknown` más de diez minutos, la **red de seguridad de busy atascado** la pasa silenciosamente a `idle`. Consulta [STATUS.md](https://github.com/byackee/agentmux/blob/main/docs/STATUS.md) para la máquina de estados completa.
+`unknown` significa que una pestaña estaba `busy` antes de un reinicio del servidor y la recuperación está en curso. `resolveUnknown` corre en segundo plano y confirma `idle` (Claude salió) o `ready-for-review` (mensaje final del asistente presente). Si una pestaña queda atascada en `unknown` más de diez minutos, la **red de seguridad de busy atascado** la pasa silenciosamente a `idle`. Consulta [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) para la máquina de estados completa.
 
 ## Navegador y UI
 
@@ -96,10 +96,10 @@ Recorre esta checklist:
 1. **Solo iOS Safari ≥ 16.4.** iOS anterior no tiene Web Push en absoluto.
 2. **Debe ser una PWA en iOS.** Toca **Compartir → Añadir a pantalla de inicio** primero; el push no se dispara desde una pestaña normal de Safari.
 3. **HTTPS requerido.** Los certificados autofirmados no funcionan — Web Push se niega silenciosamente a registrarse. Usa Tailscale Serve (Let's Encrypt gratis) o un dominio real tras Nginx / Caddy.
-4. **Permiso de notificación concedido.** **Configuración → Notificación → On** en agentmux *y* el permiso a nivel de navegador deben estar ambos permitidos.
+4. **Permiso de notificación concedido.** **Configuración → Notificación → On** en muxbay *y* el permiso a nivel de navegador deben estar ambos permitidos.
 5. **Existen suscripciones.** `~/.purplemux/push-subscriptions.json` debería tener una entrada para el dispositivo. Si está vacío, vuelve a conceder el permiso.
 
-Consulta [Compatibilidad de navegadores](/agentmux/es/docs/browser-support/) para la matriz completa.
+Consulta [Compatibilidad de navegadores](/muxbay/es/docs/browser-support/) para la matriz completa.
 
 ### iOS Safari 16.4+ pero aún sin notificaciones
 
@@ -111,7 +111,7 @@ IndexedDB está desactivado en ventanas privadas de Safari 17+, así que la cach
 
 ### El terminal móvil desaparece tras pasar a segundo plano
 
-iOS Safari desconecta el WebSocket tras unos 30 s en segundo plano. tmux mantiene la sesión real activa — cuando vuelves a la pestaña, agentmux reconecta y rerenderiza. Es iOS, no nosotros.
+iOS Safari desconecta el WebSocket tras unos 30 s en segundo plano. tmux mantiene la sesión real activa — cuando vuelves a la pestaña, muxbay reconecta y rerenderiza. Es iOS, no nosotros.
 
 ### Firefox + Tailscale serve = aviso de certificado
 
@@ -119,11 +119,11 @@ Si tu tailnet usa un dominio personalizado que no es `*.ts.net`, Firefox es más
 
 ### "Navegador demasiado antiguo" o faltan funcionalidades
 
-Ejecuta **Configuración → Verificación del navegador** para un informe por API. Cualquier cosa por debajo de los mínimos en [Compatibilidad de navegadores](/agentmux/es/docs/browser-support/) pierde funcionalidades con elegancia pero no está soportada.
+Ejecuta **Configuración → Verificación del navegador** para un informe por API. Cualquier cosa por debajo de los mínimos en [Compatibilidad de navegadores](/muxbay/es/docs/browser-support/) pierde funcionalidades con elegancia pero no está soportada.
 
 ## Red y acceso remoto
 
-### ¿Puedo exponer agentmux a internet?
+### ¿Puedo exponer muxbay a internet?
 
 Puedes, pero siempre sobre HTTPS. Recomendado:
 
@@ -132,17 +132,17 @@ Puedes, pero siempre sobre HTTPS. Recomendado:
 
 HTTP plano por internet abierto es mala idea — la cookie de auth está firmada con HMAC pero las cargas WebSocket (¡bytes de terminal!) no van cifradas.
 
-### Otros dispositivos en mi LAN no pueden llegar a agentmux
+### Otros dispositivos en mi LAN no pueden llegar a muxbay
 
-Por defecto agentmux solo permite localhost. Abre acceso vía env o desde la app:
+Por defecto muxbay solo permite localhost. Abre acceso vía env o desde la app:
 
 ```bash
-HOST=lan,localhost agentmux       # apto para LAN
-HOST=tailscale,localhost agentmux # apto para tailnet
-HOST=all agentmux                 # todo
+HOST=lan,localhost muxbay       # apto para LAN
+HOST=tailscale,localhost muxbay # apto para tailnet
+HOST=all muxbay                 # todo
 ```
 
-O **Configuración → Acceso de red** en la app, que escribe a `~/.purplemux/config.json`. (Cuando `HOST` se define vía env, ese campo queda bloqueado.) Consulta [Puertos y variables de entorno](/agentmux/es/docs/ports-env-vars/) para la sintaxis de keyword y CIDR.
+O **Configuración → Acceso de red** en la app, que escribe a `~/.purplemux/config.json`. (Cuando `HOST` se define vía env, ese campo queda bloqueado.) Consulta [Puertos y variables de entorno](/muxbay/es/docs/ports-env-vars/) para la sintaxis de keyword y CIDR.
 
 ### Problemas WebSocket con reverse-proxy
 
@@ -164,7 +164,7 @@ Caddy: el reenvío de WebSocket es por defecto; con `reverse_proxy 127.0.0.1:802
 
 ### ¿Dónde están mis datos?
 
-Todo es local bajo `~/.purplemux/`. Nada sale de tu máquina. La contraseña de login es un hash scrypt en `config.json`. Consulta [Directorio de datos](/agentmux/es/docs/data-directory/) para la disposición completa.
+Todo es local bajo `~/.purplemux/`. Nada sale de tu máquina. La contraseña de login es un hash scrypt en `config.json`. Consulta [Directorio de datos](/muxbay/es/docs/data-directory/) para la disposición completa.
 
 ### Olvidé mi contraseña
 
@@ -176,24 +176,24 @@ La `red de seguridad de busy atascado` pasa una pestaña silenciosamente a `idle
 
 ### ¿Entra en conflicto con mi config tmux existente?
 
-No. agentmux ejecuta un tmux aislado en un socket dedicado (`-L purple`) con su propia config (`src/config/tmux.conf`). Tu `~/.tmux.conf` y cualquier sesión tmux existente quedan intactos.
+No. muxbay ejecuta un tmux aislado en un socket dedicado (`-L purple`) con su propia config (`src/config/tmux.conf`). Tu `~/.tmux.conf` y cualquier sesión tmux existente quedan intactos.
 
 ## Coste y uso
 
-### ¿Me ahorra dinero agentmux?
+### ¿Me ahorra dinero muxbay?
 
 No directamente. Lo que hace es **transparentar el uso**: coste hoy / mes / por proyecto, desgloses de tokens por modelo y cuentas atrás de límites 5h / 7d en una pantalla, para que te marques el ritmo antes de chocar contra el muro.
 
-### ¿agentmux es de pago?
+### ¿muxbay es de pago?
 
-No. agentmux es código abierto con licencia MIT. El uso de Claude Code lo factura Anthropic por separado.
+No. muxbay es código abierto con licencia MIT. El uso de Claude Code lo factura Anthropic por separado.
 
 ### ¿Mis datos se envían a algún sitio?
 
-No. agentmux es totalmente self-hosted. Las únicas llamadas de red que hace son al CLI de Claude local (que habla con Anthropic por su cuenta) y la comprobación de versión vía `update-notifier` al arrancar. Desactiva la comprobación de versión con `NO_UPDATE_NOTIFIER=1`.
+No. muxbay es totalmente self-hosted. Las únicas llamadas de red que hace son al CLI de Claude local (que habla con Anthropic por su cuenta) y la comprobación de versión vía `update-notifier` al arrancar. Desactiva la comprobación de versión con `NO_UPDATE_NOTIFIER=1`.
 
 ## Siguientes pasos
 
-- **[Compatibilidad de navegadores](/agentmux/es/docs/browser-support/)** — matriz detallada y particularidades conocidas.
-- **[Directorio de datos](/agentmux/es/docs/data-directory/)** — qué hace cada archivo y qué es seguro borrar.
-- **[Arquitectura](/agentmux/es/docs/architecture/)** — cómo encajan las piezas cuando algo necesita una excavación más profunda.
+- **[Compatibilidad de navegadores](/muxbay/es/docs/browser-support/)** — matriz detallada y particularidades conocidas.
+- **[Directorio de datos](/muxbay/es/docs/data-directory/)** — qué hace cada archivo y qué es seguro borrar.
+- **[Arquitectura](/muxbay/es/docs/architecture/)** — cómo encajan las piezas cuando algo necesita una excavación más profunda.

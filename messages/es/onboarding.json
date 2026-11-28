@@ -31,7 +31,7 @@
   "appearanceDescription": "Selecciona el tema de visualización general de la aplicación.",
   "skipPermissions": "Omitir verificación de permisos",
   "skipPermissionsDescription": "Omite las solicitudes de permisos al ejecutar agentes Claude, Codex y Gemini.",
-  "networkDescription": "Elige qué redes pueden acceder a agentmux. Puedes cambiarlo más tarde en Ajustes > Sistema.",
+  "networkDescription": "Elige qué redes pueden acceder a muxbay. Puedes cambiarlo más tarde en Ajustes > Sistema.",
   "networkFootnote": "Si usas un proxy inverso, túnel o Tailscale Serve, \"Solo Localhost\" es suficiente.",
   "networkOptions": {
     "localhost": {

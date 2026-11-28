@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-做到一半撞到速率限制非常打断心流。**agentmux** 将 **Claude Code**、**Codex** 和 **Gemini (`agy`)** 的 **5 小时** 与 **7 天** 配额进度条直接放进侧边栏，并提供本地多提供商 **`/stats`** 分析仪表盘。
+做到一半撞到速率限制非常打断心流。**muxbay** 将 **Claude Code**、**Codex** 和 **Gemini (`agy`)** 的 **5 小时** 与 **7 天** 配额进度条直接放进侧边栏，并提供本地多提供商 **`/stats`** 分析仪表盘。
 
 ## 多提供商侧边栏配额条
 
@@ -59,6 +59,6 @@ Token 用量按公开 API 单价折算，以便你统一对比 Claude、Codex �
 
 ## 下一步
 
-- **[笔记（AI 每日报告）](/agentmux/zh-CN/docs/notes-daily-report/)** — 基于这些会话生成的每日 Markdown 简报。
-- **[支持的智能体与 CLI 配置](/agentmux/zh-CN/docs/agents-cli-profiles/)** — Claude、Codex 和 Gemini (`agy`) 的配置详情。
-- **[数据目录](/agentmux/zh-CN/docs/data-directory/)** — `~/.purplemux/stats/` 缓存是如何存储的。
+- **[笔记（AI 每日报告）](/muxbay/zh-CN/docs/notes-daily-report/)** — 基于这些会话生成的每日 Markdown 简报。
+- **[支持的智能体与 CLI 配置](/muxbay/zh-CN/docs/agents-cli-profiles/)** — Claude、Codex 和 Gemini (`agy`) 的配置详情。
+- **[数据目录](/muxbay/zh-CN/docs/data-directory/)** — `~/.purplemux/stats/` 缓存是如何存储的。

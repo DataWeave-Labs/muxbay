@@ -37,7 +37,7 @@ Uzun süren bir ajanı veya derlemeyi yeniden başlatmadan sekmeleri yeniden dü
 - **Sürükle & bırak** — herhangi bir sekmeyi sekme çubuğundan sürükleyin ve kenar çubuğundaki hedef çalışma alanının üzerine bırakın.
 - **Bağlam menüsü** — sekmeye sağ tıklayın → **Move to workspace** → hedef çalışma alanını seçin.
 
-Arka planda agentmux `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` çağırır, alttaki tmux oturumunu yeniden adlandırır (`tmux rename-session`) ve her iki düzeni güncellemeden önce `StatusManager` durumunu taşır — böylece süreç kesintisiz çalışmaya devam eder.
+Arka planda muxbay `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` çağırır, alttaki tmux oturumunu yeniden adlandırır (`tmux rename-session`) ve her iki düzeni güncellemeden önce `StatusManager` durumunu taşır — böylece süreç kesintisiz çalışmaya devam eder.
 
 ## Yeniden adlandırma ve silme
 
@@ -70,6 +70,6 @@ Gruplar yalnızca görsel düzenlemedir. <kbd>⌘1</kbd> – <kbd>⌘9</kbd> yin
 
 ## Sıradaki adımlar
 
-- **[Sekmeler, paneller & sürükle-bırak](/agentmux/tr/docs/tabs-panes/)** — sekmeleri bölün, yeniden sıralayın ve sürükleyin.
-- **[tmux ve sahipsiz oturumlar](/agentmux/tr/docs/orphan-tmux-sessions/)** — **SESSIONS** kenar çubuğu sekmesinden bağlı olmayan oturumları kurtarın.
-- **[Düzenleri kaydet & geri yükle](/agentmux/tr/docs/save-restore/)** — çalışma alanlarının tarayıcı kapanmaları ve sunucu yeniden başlatmalarında nasıl korunduğu.
+- **[Sekmeler, paneller & sürükle-bırak](/muxbay/tr/docs/tabs-panes/)** — sekmeleri bölün, yeniden sıralayın ve sürükleyin.
+- **[tmux ve sahipsiz oturumlar](/muxbay/tr/docs/orphan-tmux-sessions/)** — **SESSIONS** kenar çubuğu sekmesinden bağlı olmayan oturumları kurtarın.
+- **[Düzenleri kaydet & geri yükle](/muxbay/tr/docs/save-restore/)** — çalışma alanlarının tarayıcı kapanmaları ve sunucu yeniden başlatmalarında nasıl korunduğu.

@@ -1,18 +1,18 @@
 ---
 title: Web 浏览器面板
-description: 内置的浏览器标签页用来测试开发输出,可通过 agentmux CLI 控制,自带移动视口的设备模拟器。
+description: 内置的浏览器标签页用来测试开发输出,可通过 muxbay CLI 控制,自带移动视口的设备模拟器。
 eyebrow: 工作区与终端
 permalink: /zh-CN/docs/web-browser-panel/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-把 Web 浏览器标签页放到终端和 Claude 会话旁边。它可以跑你的本地开发服务、预发布站点,或者任何能访问的地址 — 而且能直接从 `agentmux` CLI 控制,不需要离开 shell。
+把 Web 浏览器标签页放到终端和 Claude 会话旁边。它可以跑你的本地开发服务、预发布站点,或者任何能访问的地址 — 而且能直接从 `muxbay` CLI 控制,不需要离开 shell。
 
 ## 打开浏览器标签
 
 新建标签页并选择 **Web 浏览器** 作为面板类型。在地址栏输入 URL — `localhost:3000`、IP 或完整的 https URL。地址栏会自动补全:裸主机名和 IP 走 `http://`,其他则走 `https://`。
 
-当 agentmux 是 macOS 原生应用(Electron 构建)时,面板以真正的 Chromium webview 运行;在普通浏览器里访问时则回退到 iframe。iframe 路径覆盖大多数页面,但无法运行那些发送 `X-Frame-Options: deny` 的站点;Electron 路径没有这个限制。
+当 muxbay 是 macOS 原生应用(Electron 构建)时,面板以真正的 Chromium webview 运行;在普通浏览器里访问时则回退到 iframe。iframe 路径覆盖大多数页面,但无法运行那些发送 `X-Frame-Options: deny` 的站点;Electron 路径没有这个限制。
 
 {% call callout('note', '原生应用里最完整') %}
 设备模拟、CLI 截图、控制台 / 网络捕获只在 Electron 构建中工作。浏览器标签的回退方案提供地址栏、前进 / 后退和刷新,但更深的集成需要 webview。
@@ -20,30 +20,30 @@ permalink: /zh-CN/docs/web-browser-panel/index.html
 
 ## CLI 驱动的导航
 
-面板暴露了一个小型 HTTP API,内置的 `agentmux` CLI 对其做了封装。从任何终端 — 包括与浏览器面板并排的那个 — 你都可以:
+面板暴露了一个小型 HTTP API,内置的 `muxbay` CLI 对其做了封装。从任何终端 — 包括与浏览器面板并排的那个 — 你都可以:
 
 ```bash
 # 列出标签并找到 Web 浏览器标签的 ID
-agentmux tab list -w <workspace-id>
+muxbay tab list -w <workspace-id>
 
 # 读取当前 URL + 标题
-agentmux tab browser url -w <ws> <tabId>
+muxbay tab browser url -w <ws> <tabId>
 
 # 截图保存到文件(或用 --full 整页)
-agentmux tab browser screenshot -w <ws> <tabId> -o shot.png --full
+muxbay tab browser screenshot -w <ws> <tabId> -o shot.png --full
 
 # 查看最近的控制台日志(500 条环形缓冲)
-agentmux tab browser console -w <ws> <tabId> --since 60000 --level error
+muxbay tab browser console -w <ws> <tabId> --since 60000 --level error
 
 # 查看网络活动,可选地获取单个响应体
-agentmux tab browser network -w <ws> <tabId> --method POST --status 500
-agentmux tab browser network -w <ws> <tabId> --request <id>
+muxbay tab browser network -w <ws> <tabId> --method POST --status 500
+muxbay tab browser network -w <ws> <tabId> --request <id>
 
 # 在标签里执行 JavaScript 并返回序列化结果
-agentmux tab browser eval -w <ws> <tabId> "document.title"
+muxbay tab browser eval -w <ws> <tabId> "document.title"
 ```
 
-CLI 通过 `~/.purplemux/cli-token` 中的 token 鉴权,从 `~/.purplemux/port` 读端口。在同一台机器上运行时无需任何参数。运行 `agentmux help` 查看完整命令,`agentmux api-guide` 查看底层 HTTP 端点。
+CLI 通过 `~/.purplemux/cli-token` 中的 token 鉴权,从 `~/.purplemux/port` 读端口。在同一台机器上运行时无需任何参数。运行 `muxbay help` 查看完整命令,`muxbay api-guide` 查看底层 HTTP 端点。
 
 这就是面板对 Claude 来说很有用的原因:可以让 Claude 截图、检查控制台错误、运行探测脚本 — 它跟你用的是同一套 CLI。
 
@@ -59,6 +59,6 @@ CLI 通过 `~/.purplemux/cli-token` 中的 token 鉴权,从 `~/.purplemux/port` 
 
 ## 下一步
 
-- **[标签页与窗格](/agentmux/zh-CN/docs/tabs-panes/)** — 把浏览器分割到 Claude 旁边。
-- **[Git 工作流面板](/agentmux/zh-CN/docs/git-workflow/)** — 另一种专用面板类型。
-- **[安装](/agentmux/zh-CN/docs/installation/)** — macOS 原生应用,完整 webview 集成所在的地方。
+- **[标签页与窗格](/muxbay/zh-CN/docs/tabs-panes/)** — 把浏览器分割到 Claude 旁边。
+- **[Git 工作流面板](/muxbay/zh-CN/docs/git-workflow/)** — 另一种专用面板类型。
+- **[安装](/muxbay/zh-CN/docs/installation/)** — macOS 原生应用,完整 webview 集成所在的地方。

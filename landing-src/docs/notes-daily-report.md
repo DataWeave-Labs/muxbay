@@ -6,7 +6,7 @@ permalink: /docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-At the end of the day, **agentmux** can read your session transcripts across **Claude Code**, **Codex**, and **Gemini (`agy`)** and write a one-line brief plus a per-project Markdown summary inside **Notes** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
+At the end of the day, **muxbay** can read your session transcripts across **Claude Code**, **Codex**, and **Gemini (`agy`)** and write a one-line brief plus a per-project Markdown summary inside **Notes** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
 
 ## What you get per day
 
@@ -24,7 +24,7 @@ You can choose which AI CLI writes the summaries in **Settings (<kbd>⌘,</kbd>)
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', 'Locale follows the app') %}
-Reports are generated in whatever language **agentmux** is set to (across all 11 supported locales). Switch language in **Settings → General** and click **Regenerate** to rewrite a day in that language.
+Reports are generated in whatever language **muxbay** is set to (across all 11 supported locales). Switch language in **Settings → General** and click **Regenerate** to rewrite a day in that language.
 {% endcall %}
 
 ## Storage & shortcuts
@@ -39,6 +39,6 @@ All transcripts and generated reports stay local under `~/.purplemux/`.
 
 ## What's next
 
-- **[Usage, quotas & /stats](/agentmux/docs/usage-rate-limits/)** — multi-provider token charts and Est. API Value KPIs.
-- **[Complete settings guide](/agentmux/docs/settings-reference/)** — change the Daily Report Agent provider.
-- **[Keyboard shortcuts](/agentmux/docs/keyboard-shortcuts/)** — including <kbd>⌘⇧E</kbd> for Notes.
+- **[Usage, quotas & /stats](/muxbay/docs/usage-rate-limits/)** — multi-provider token charts and Est. API Value KPIs.
+- **[Complete settings guide](/muxbay/docs/settings-reference/)** — change the Daily Report Agent provider.
+- **[Keyboard shortcuts](/muxbay/docs/keyboard-shortcuts/)** — including <kbd>⌘⇧E</kbd> for Notes.

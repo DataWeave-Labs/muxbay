@@ -30,7 +30,7 @@ Bu ayarlar panodan başlatılan yeni ajan oturumlarını ve yapay zeka yardımc�
 
 ### Skip Permission Checks
 
-Etkinleştirildiğinde agentmux yeni oturumlara sağlayıcının etkileşimsiz bayrağını otomatik olarak geçirir:
+Etkinleştirildiğinde muxbay yeni oturumlara sağlayıcının etkileşimsiz bayrağını otomatik olarak geçirir:
 
 | Ajan | Geçirilen bayrak |
 |---|---|
@@ -54,6 +54,6 @@ Etkinleştirildiğinde agentmux yeni oturumlara sağlayıcının etkileşimsiz b
 
 ## Sıradaki adımlar
 
-- **[Tam ayarlar rehberi](/agentmux/tr/docs/settings-reference/)** — tüm 12 Settings sekmesi için referans.
-- **[Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profiles/)** — görev başına ajan bayrakları ve varsayılan worktree'ler kaydedin.
-- **[Temalar & fontlar](/agentmux/tr/docs/themes-fonts/)** — görünüm, yazı tipi boyutları ve özel satır aralığı.
+- **[Tam ayarlar rehberi](/muxbay/tr/docs/settings-reference/)** — tüm 12 Settings sekmesi için referans.
+- **[Desteklenen ajanlar & CLI profilleri](/muxbay/tr/docs/agents-cli-profiles/)** — görev başına ajan bayrakları ve varsayılan worktree'ler kaydedin.
+- **[Temalar & fontlar](/muxbay/tr/docs/themes-fonts/)** — görünüm, yazı tipi boyutları ve özel satır aralığı.

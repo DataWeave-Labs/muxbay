@@ -15,14 +15,14 @@ Abra **Configurações** a qualquer momento com <kbd>⌘,</kbd> (macOS) ou <kbd>
 - **Tamanho da fonte** — **Normal**, **Grande** ou **Extra grande**.
 - **Espaçamento de linha** — **Compacto**, **Normal**, **Relaxado** ou **Personalizado** (campo numérico de `line-height`).
 - **Atalhos de teclado** — botão para ir direto à folha interativa de atalhos e editor de teclas.
-- **Rodapé de versão** — exibe a versão em execução do `agentmux` e o hash do commit.
+- **Rodapé de versão** — exibe a versão em execução do `muxbay` e o hash do commit.
 
 ## 2. Aparência
 
 - **CSS personalizado** — editor CSS ao vivo injetado sobre a interface do app com ações **Aplicar** e **Redefinir**.
 - **Variáveis CSS disponíveis** — referência expansível agrupada em tokens de **Surface**, **Text**, **Interactive**, **Border**, **Palette** e **Semantic** (`--background`, `--sidebar`, `--primary`, `--ui-purple`, `--positive`, `--claude-active` etc.).
 
-Veja [CSS personalizado](/agentmux/pt-BR/docs/custom-css/) para receitas.
+Veja [CSS personalizado](/muxbay/pt-BR/docs/custom-css/) para receitas.
 
 ## 3. Terminal
 
@@ -45,7 +45,7 @@ Crie, edite, duplique, alterne ou exclua presets reutilizáveis armazenados em `
 - Escolha um **Provedor base** (`claude`, `codex`, `agy`, `pi`, `omp` ou `custom`), adicione flags extras ou um comando personalizado completo, defina um **Prompt padrão** opcional e habilite **Usar worktree Git por padrão**.
 - Perfis habilitados aparecem tanto no menu **+** de 1 clique quanto no diálogo **Iniciar Sessão**.
 
-Veja [Agentes suportados e perfis CLI](/agentmux/pt-BR/docs/agents-cli-profiles/).
+Veja [Agentes suportados e perfis CLI](/muxbay/pt-BR/docs/agents-cli-profiles/).
 
 ## 6. Notificações
 
@@ -68,7 +68,7 @@ Configure a ação **Abrir no editor** exibida em workspaces e visualizações d
 
 ## 9. Tailscale
 
-- Inspecione o status de instalação/conexão do Tailscale e gerencie acesso remoto HTTPS via Tailscale Serve (`tailscale serve --bg 8022`). Veja [Acesso via Tailscale](/agentmux/pt-BR/docs/tailscale/).
+- Inspecione o status de instalação/conexão do Tailscale e gerencie acesso remoto HTTPS via Tailscale Serve (`tailscale serve --bg 8022`). Veja [Acesso via Tailscale](/muxbay/pt-BR/docs/tailscale/).
 
 ## 10. Quick Prompts
 
@@ -88,6 +88,6 @@ Configure a ação **Abrir no editor** exibida em workspaces e visualizações d
 
 ## Próximos passos
 
-- **[Barra lateral e opções de agentes](/agentmux/pt-BR/docs/sidebar-options/)** — mergulho detalhado em quick prompts, links da barra lateral e alternâncias de agentes.
-- **[Diretório de dados](/agentmux/pt-BR/docs/data-directory/)** — os arquivos JSON exatos por trás de cada aba de configuração.
-- **[Segurança e autenticação](/agentmux/pt-BR/docs/security-auth/)** — hashing de senha, `x-pmux-token` e bind de rede seguro.
+- **[Barra lateral e opções de agentes](/muxbay/pt-BR/docs/sidebar-options/)** — mergulho detalhado em quick prompts, links da barra lateral e alternâncias de agentes.
+- **[Diretório de dados](/muxbay/pt-BR/docs/data-directory/)** — os arquivos JSON exatos por trás de cada aba de configuração.
+- **[Segurança e autenticação](/muxbay/pt-BR/docs/security-auth/)** — hashing de senha, `x-pmux-token` e bind de rede seguro.

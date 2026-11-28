@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** 保留的每一项持久状态 — 设置、布局、CLI 配置、独立 Git worktree、会话历史和缓存 — 都保存在 **`~/.purplemux/`** 下。目录名沿用自 `purplemux`，让现有配置可以零迁移平滑升级。
+**muxbay** 保留的每一项持久状态 — 设置、布局、CLI 配置、独立 Git worktree、会话历史和缓存 — 都保存在 **`~/.purplemux/`** 下。目录名沿用自 `purplemux`，让现有配置可以零迁移平滑升级。
 
 ## 目录结构一览
 
@@ -59,7 +59,7 @@ permalink: /zh-CN/docs/data-directory/index.html
 | `cli-token` / `port` / `pmux.lock` | 32 字节 CLI token（`x-pmux-token`）、当前端口、单实例锁 | `cli-token`/`port` 会自动重生成；仅在无存活进程时删除 `pmux.lock` |
 
 {% call callout('warning', '锁文件注意事项') %}
-如果明明没有进程在运行，agentmux 却提示 "already running" 而拒绝启动，请删除陈旧的 `~/.purplemux/pmux.lock` 后重试。
+如果明明没有进程在运行，muxbay 却提示 "already running" 而拒绝启动，请删除陈旧的 `~/.purplemux/pmux.lock` 后重试。
 {% endcall %}
 
 ## `stats/`（`CACHE_VERSION = 4`）
@@ -75,17 +75,17 @@ permalink: /zh-CN/docs/data-directory/index.html
 ## `uploads/` 与 `logs/`
 
 - **`uploads/{wsId}/{tabId}/`** — 附加的图片/文件（`image/png`、`jpeg`、`gif`、`webp`，单文件上限 10 MB，权限 `0600`）。超过 24 小时的文件会在启动时自动清理，或随时在 **设置 → 系统 → 附加图片 → 立即清理** 中清理。
-- **`logs/`** — 每日 `pino-roll` 日志（保留 7 个文件）。可通过 `LOG_LEVEL` / `LOG_LEVELS` 配置 — 见 [端口与环境变量](/agentmux/zh-CN/docs/ports-env-vars/)。
+- **`logs/`** — 每日 `pino-roll` 日志（保留 7 个文件）。可通过 `LOG_LEVEL` / `LOG_LEVELS` 配置 — 见 [端口与环境变量](/muxbay/zh-CN/docs/ports-env-vars/)。
 
 ## 备份与重置
 
 ```bash
 # 备份除实时 PID 锁文件之外的所有内容
-tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
+tar czf muxbay-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
 
 ## 下一步
 
-- **[端口与环境变量](/agentmux/zh-CN/docs/ports-env-vars/)** — 控制端口、绑定和日志的环境变量。
-- **[Git Worktree 与启动对话框](/agentmux/zh-CN/docs/worktrees-launch/)** — 如何安全地管理 `worktrees/`。
-- **[完整设置指南](/agentmux/zh-CN/docs/settings-reference/)** — 由 `config.json` 驱动的所有界面选项。
+- **[端口与环境变量](/muxbay/zh-CN/docs/ports-env-vars/)** — 控制端口、绑定和日志的环境变量。
+- **[Git Worktree 与启动对话框](/muxbay/zh-CN/docs/worktrees-launch/)** — 如何安全地管理 `worktrees/`。
+- **[完整设置指南](/muxbay/zh-CN/docs/settings-reference/)** — 由 `config.json` 驱动的所有界面选项。

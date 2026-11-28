@@ -6,7 +6,7 @@ permalink: /ko/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-하루를 마무리할 때 **agentmux**는 **Claude Code**, **Codex**, **Gemini (`agy`)** 전반의 세션 트랜스크립트를 읽어 **노트** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>) 안에 한 줄 요약과 프로젝트별 Markdown 리포트를 작성할 수 있습니다.
+하루를 마무리할 때 **muxbay**는 **Claude Code**, **Codex**, **Gemini (`agy`)** 전반의 세션 트랜스크립트를 읽어 **노트** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>) 안에 한 줄 요약과 프로젝트별 Markdown 리포트를 작성할 수 있습니다.
 
 ## 하루마다 제공되는 내용
 
@@ -24,7 +24,7 @@ permalink: /ko/docs/notes-daily-report/index.html
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', '언어는 앱 설정을 따릅니다') %}
-리포트는 **agentmux**에 설정된 언어(지원되는 11개 언어 모두)로 생성됩니다. **설정 → 일반**에서 언어를 바꾼 뒤 **다시 생성**을 클릭하면 해당 날짜의 리포트를 그 언어로 다시 작성합니다.
+리포트는 **muxbay**에 설정된 언어(지원되는 11개 언어 모두)로 생성됩니다. **설정 → 일반**에서 언어를 바꾼 뒤 **다시 생성**을 클릭하면 해당 날짜의 리포트를 그 언어로 다시 작성합니다.
 {% endcall %}
 
 ## 저장 위치 & 단축키
@@ -39,6 +39,6 @@ permalink: /ko/docs/notes-daily-report/index.html
 
 ## 다음으로
 
-- **[사용량, 할당량 & /stats](/agentmux/ko/docs/usage-rate-limits/)** — 멀티 프로바이더 토큰 차트와 Est. API Value KPI.
-- **[전체 설정 가이드](/agentmux/ko/docs/settings-reference/)** — 데일리 리포트 에이전트 프로바이더 변경.
-- **[키보드 단축키](/agentmux/ko/docs/keyboard-shortcuts/)** — 노트 열기 <kbd>⌘⇧E</kbd> 포함 전체 단축키.
+- **[사용량, 할당량 & /stats](/muxbay/ko/docs/usage-rate-limits/)** — 멀티 프로바이더 토큰 차트와 Est. API Value KPI.
+- **[전체 설정 가이드](/muxbay/ko/docs/settings-reference/)** — 데일리 리포트 에이전트 프로바이더 변경.
+- **[키보드 단축키](/muxbay/ko/docs/keyboard-shortcuts/)** — 노트 열기 <kbd>⌘⇧E</kbd> 포함 전체 단축키.

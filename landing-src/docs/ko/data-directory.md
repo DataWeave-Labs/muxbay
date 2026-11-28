@@ -6,7 +6,7 @@ permalink: /ko/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux**가 보관하는 모든 영구 상태 — 설정, 레이아웃, CLI 프로필, 격리된 Git 워크트리, 세션 히스토리, 캐시 — 는 **`~/.purplemux/`** 아래에 저장됩니다. 디렉토리 이름은 기존 `purplemux`에서 그대로 유지되어 별도 마이그레이션 없이 매끄럽게 업그레이드됩니다.
+**muxbay**가 보관하는 모든 영구 상태 — 설정, 레이아웃, CLI 프로필, 격리된 Git 워크트리, 세션 히스토리, 캐시 — 는 **`~/.purplemux/`** 아래에 저장됩니다. 디렉토리 이름은 기존 `purplemux`에서 그대로 유지되어 별도 마이그레이션 없이 매끄럽게 업그레이드됩니다.
 
 ## 한눈에 보는 구조
 
@@ -59,7 +59,7 @@ permalink: /ko/docs/data-directory/index.html
 | `cli-token` / `port` / `pmux.lock` | 32바이트 CLI 토큰 (`x-pmux-token`), 활성 포트, 단일 인스턴스 잠금 | `cli-token`/`port`는 재생성; `pmux.lock`은 실행 중인 프로세스가 없을 때만 삭제 |
 
 {% call callout('warning', '잠금 파일 주의사항') %}
-실행 중인 프로세스가 없는데도 agentmux가 "already running" 오류로 시작되지 않으면 오래된 `~/.purplemux/pmux.lock`을 삭제하고 다시 시도하세요.
+실행 중인 프로세스가 없는데도 muxbay가 "already running" 오류로 시작되지 않으면 오래된 `~/.purplemux/pmux.lock`을 삭제하고 다시 시도하세요.
 {% endcall %}
 
 ## `stats/` (`CACHE_VERSION = 4`)
@@ -75,17 +75,17 @@ Claude (`~/.claude/projects/`), Codex (`~/.codex/sessions/`), Gemini (`agy`) 트
 ## `uploads/` & `logs/`
 
 - **`uploads/{wsId}/{tabId}/`** — 첨부된 이미지/파일(`image/png`, `jpeg`, `gif`, `webp`, 최대 10 MB, 모드 `0600`). 24시간이 지난 파일은 시작 시 자동 정리되며, **설정 → 시스템 → 첨부된 이미지 → 지금 정리**로 언제든 삭제할 수 있습니다.
-- **`logs/`** — 일별 `pino-roll` 로그(7개 파일 보관). `LOG_LEVEL` / `LOG_LEVELS` 설정은 [포트 & 환경변수](/agentmux/ko/docs/ports-env-vars/)를 참고하세요.
+- **`logs/`** — 일별 `pino-roll` 로그(7개 파일 보관). `LOG_LEVEL` / `LOG_LEVELS` 설정은 [포트 & 환경변수](/muxbay/ko/docs/ports-env-vars/)를 참고하세요.
 
 ## 백업 & 초기화
 
 ```bash
 # 실행 중인 PID 잠금 파일을 제외한 전체 백업
-tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
+tar czf muxbay-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
 
 ## 다음으로
 
-- **[포트 & 환경변수](/agentmux/ko/docs/ports-env-vars/)** — 포트, 바인딩, 로그를 제어하는 환경변수.
-- **[Git 워크트리 & 실행 대화상자](/agentmux/ko/docs/worktrees-launch/)** — `worktrees/`가 안전하게 관리되는 방식.
-- **[전체 설정 가이드](/agentmux/ko/docs/settings-reference/)** — `config.json`에 저장되는 모든 UI 옵션.
+- **[포트 & 환경변수](/muxbay/ko/docs/ports-env-vars/)** — 포트, 바인딩, 로그를 제어하는 환경변수.
+- **[Git 워크트리 & 실행 대화상자](/muxbay/ko/docs/worktrees-launch/)** — `worktrees/`가 안전하게 관리되는 방식.
+- **[전체 설정 가이드](/muxbay/ko/docs/settings-reference/)** — `config.json`에 저장되는 모든 UI 옵션.

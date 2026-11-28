@@ -31,10 +31,10 @@ permalink: /zh-CN/docs/tabs-panes/index.html
 
 ## 拖拽交互
 
-**agentmux** 支持横跨四个界面的拖拽操作：
+**muxbay** 支持横跨四个界面的拖拽操作：
 
 1. **在窗格内重排标签页** — 沿标签栏水平拖动任意标签页。
-2. **将运行中的标签页移动到另一个工作区** — 直接把任意标签页拖到侧边栏的另一个工作区上。agentmux 会调用 `tmux rename-session` 并迁移 `StatusManager` 状态，使正在运行的 shell 或 AI 智能体保持存活且毫无中断。
+2. **将运行中的标签页移动到另一个工作区** — 直接把任意标签页拖到侧边栏的另一个工作区上。muxbay 会调用 `tmux rename-session` 并迁移 `StatusManager` 状态，使正在运行的 shell 或 AI 智能体保持存活且毫无中断。
 3. **调整分割窗格大小** — 拖动任意两个窗格之间的分隔线。
 4. **整理工作区与设置** — 在侧边栏把工作区拖入分组、把图片/文件拖到聊天/时间线输入栏中附加，以及在 **设置 → 快捷提示** 或 **侧边栏条目** 中拖动手柄重排顺序。
 
@@ -94,6 +94,6 @@ permalink: /zh-CN/docs/tabs-panes/index.html
 
 ## 下一步
 
-- **[复制粘贴与右键菜单](/agentmux/zh-CN/docs/clipboard-context-menus/)** — 终端文本选择、HTTP 剪贴板兜底、OSC 52 以及粘贴并发送。
-- **[Git Worktree 与启动对话框](/agentmux/zh-CN/docs/worktrees-launch/)** — 在独立分支中并行运行多个智能体。
-- **[tmux 与孤立会话管理](/agentmux/zh-CN/docs/orphan-tmux-sessions/)** — 挂载或清理未关联的会话。
+- **[复制粘贴与右键菜单](/muxbay/zh-CN/docs/clipboard-context-menus/)** — 终端文本选择、HTTP 剪贴板兜底、OSC 52 以及粘贴并发送。
+- **[Git Worktree 与启动对话框](/muxbay/zh-CN/docs/worktrees-launch/)** — 在独立分支中并行运行多个智能体。
+- **[tmux 与孤立会话管理](/muxbay/zh-CN/docs/orphan-tmux-sessions/)** — 挂载或清理未关联的会话。

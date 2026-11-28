@@ -694,7 +694,7 @@ const getServerHealth = (port: number): Promise<IServerHealth | null> =>
       res.on('end', () => {
         try {
           const data = JSON.parse(body) as IServerHealth;
-          resolve(data.app === 'purplemux' ? data : null);
+          resolve(data.app && ['muxbay', 'agentmux', 'purplemux'].includes(data.app) ? data : null);
         } catch {
           resolve(null);
         }

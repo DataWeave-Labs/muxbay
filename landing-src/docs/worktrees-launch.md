@@ -6,7 +6,7 @@ permalink: /docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Running two agents on the same working directory causes file conflicts and broken `git status` states. **agentmux** solves this with the unified **Launch Session** dialog: launch any built-in agent or custom CLI profile with an optional **Initial Prompt** inside its own isolated **Git worktree**.
+Running two agents on the same working directory causes file conflicts and broken `git status` states. **muxbay** solves this with the unified **Launch Session** dialog: launch any built-in agent or custom CLI profile with an optional **Initial Prompt** inside its own isolated **Git worktree**.
 
 ## The Launch Session dialog
 
@@ -21,7 +21,7 @@ While every 1-click quick-launch entry in the **+** tab menu (and mobile new-tab
 
 Typing a prompt into a newly spawned agent tab often fails if the CLI is still booting or pauses on a folder trust prompt.
 
-agentmux queues the `initialPrompt` on the server (`src/lib/initial-prompt-delivery.ts`) and waits until the agent reaches `cliState === 'idle'`:
+muxbay queues the `initialPrompt` on the server (`src/lib/initial-prompt-delivery.ts`) and waits until the agent reaches `cliState === 'idle'`:
 
 - It automatically waits through startup and any `needs-input` folder trust confirmation.
 - Once ready, it delivers the text safely via `tmux send-keys -l` / bracketed paste (`sendPromptText`), followed by submission.
@@ -69,7 +69,7 @@ Right-click any worktree tab and choose **Push / Create PR…** (`WorktreePrDial
 
 ## Safe cleanup on tab close
 
-When you close a tab backed by a worktree, agentmux opens the **Worktree Close Dialog** (`WorktreeCloseDialog`) instead of silently deleting files:
+When you close a tab backed by a worktree, muxbay opens the **Worktree Close Dialog** (`WorktreeCloseDialog`) instead of silently deleting files:
 
 1. It runs a live status check (`GET /api/git/worktrees?statusPath=...`) to detect uncommitted or untracked changes (`dirty` + changed file count).
 2. You choose what happens next:
@@ -83,6 +83,6 @@ Server-side removal validates every path through `isManagedWorktreePath` so only
 
 ## What's next
 
-- **[Supported agents & CLI profiles](/agentmux/docs/agents-cli-profiles/)** — create reusable presets with `defaultPrompt` and `defaultWorktree`.
-- **[Copy, paste & context menus](/agentmux/docs/clipboard-context-menus/)** — copy worktree paths and move tabs across workspaces.
-- **[Git workflow panel](/agentmux/docs/git-workflow/)** — inspect diffs and sync inside any worktree tab.
+- **[Supported agents & CLI profiles](/muxbay/docs/agents-cli-profiles/)** — create reusable presets with `defaultPrompt` and `defaultWorktree`.
+- **[Copy, paste & context menus](/muxbay/docs/clipboard-context-menus/)** — copy worktree paths and move tabs across workspaces.
+- **[Git workflow panel](/muxbay/docs/git-workflow/)** — inspect diffs and sync inside any worktree tab.

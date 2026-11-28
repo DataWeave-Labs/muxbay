@@ -6,7 +6,7 @@ permalink: /es/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Ejecutar dos agentes sobre el mismo directorio de trabajo provoca conflictos de archivos y estados de `git status` rotos. **agentmux** resuelve esto con el diálogo unificado **Iniciar sesión**: lanza cualquier agente integrado o perfil CLI personalizado con un **Prompt inicial** opcional dentro de su propio **worktree Git** aislado.
+Ejecutar dos agentes sobre el mismo directorio de trabajo provoca conflictos de archivos y estados de `git status` rotos. **muxbay** resuelve esto con el diálogo unificado **Iniciar sesión**: lanza cualquier agente integrado o perfil CLI personalizado con un **Prompt inicial** opcional dentro de su propio **worktree Git** aislado.
 
 ## El diálogo Iniciar sesión
 
@@ -21,7 +21,7 @@ Mientras cada entrada de inicio rápido en 1 clic del menú de pestañas **+** (
 
 Escribir un prompt dentro de una pestaña de agente recién creada suele fallar si el CLI aún está arrancando o se detiene en un aviso de confianza de carpeta.
 
-agentmux encola el `initialPrompt` en el servidor (`src/lib/initial-prompt-delivery.ts`) y espera hasta que el agente alcanza `cliState === 'idle'`:
+muxbay encola el `initialPrompt` en el servidor (`src/lib/initial-prompt-delivery.ts`) y espera hasta que el agente alcanza `cliState === 'idle'`:
 
 - Espera automáticamente durante el arranque y cualquier confirmación de confianza de carpeta `needs-input`.
 - En cuanto está listo, entrega el texto de forma segura mediante `tmux send-keys -l` / bracketed paste (`sendPromptText`), seguido del envío.
@@ -53,7 +53,7 @@ En **Configuración → Perfiles CLI**, activa **Usar worktree Git por defecto**
 
 ## Limpieza segura al cerrar la pestaña
 
-Cuando cierras una pestaña respaldada por un worktree, agentmux abre el **diálogo de cierre de worktree** (`WorktreeCloseDialog`) en lugar de borrar archivos en silencio:
+Cuando cierras una pestaña respaldada por un worktree, muxbay abre el **diálogo de cierre de worktree** (`WorktreeCloseDialog`) en lugar de borrar archivos en silencio:
 
 1. Ejecuta una comprobación de estado en vivo (`GET /api/git/worktrees?statusPath=...`) para detectar cambios sin confirmar o archivos sin seguimiento (`dirty` + recuento de archivos modificados).
 2. Tú eliges qué pasa después:
@@ -67,6 +67,6 @@ La eliminación en el servidor valida cada ruta mediante `isManagedWorktreePath`
 
 ## Siguientes pasos
 
-- **[Agentes compatibles y perfiles CLI](/agentmux/es/docs/agents-cli-profiles/)** — crea presets reutilizables con `defaultPrompt` y `defaultWorktree`.
-- **[Copiar, pegar y menús contextuales](/agentmux/es/docs/clipboard-context-menus/)** — copia rutas de worktree y mueve pestañas entre espacios de trabajo.
-- **[Panel de flujo de Git](/agentmux/es/docs/git-workflow/)** — inspecciona diffs y sincroniza dentro de cualquier pestaña de worktree.
+- **[Agentes compatibles y perfiles CLI](/muxbay/es/docs/agents-cli-profiles/)** — crea presets reutilizables con `defaultPrompt` y `defaultWorktree`.
+- **[Copiar, pegar y menús contextuales](/muxbay/es/docs/clipboard-context-menus/)** — copia rutas de worktree y mueve pestañas entre espacios de trabajo.
+- **[Panel de flujo de Git](/muxbay/es/docs/git-workflow/)** — inspecciona diffs y sincroniza dentro de cualquier pestaña de worktree.

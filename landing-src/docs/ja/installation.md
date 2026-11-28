@@ -6,7 +6,7 @@ permalink: /ja/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[クイックスタート](/agentmux/ja/docs/quickstart/) で `git clone https://github.com/byackee/agentmux.git` を実行してそれで十分なら、もう終わりです。このページは、永続的なインストール、デスクトップアプリ、ソースからの実行をしたい人向けです。
+[クイックスタート](/muxbay/ja/docs/quickstart/) で `git clone https://github.com/byackee/muxbay.git` を実行してそれで十分なら、もう終わりです。このページは、永続的なインストール、デスクトップアプリ、ソースからの実行をしたい人向けです。
 
 ## 必要要件
 
@@ -19,27 +19,27 @@ permalink: /ja/docs/installation/index.html
 ### npx (インストールなし)
 
 ```bash
-npx @byackee/agentmux@latest
+npx muxbay@latest
 ```
 
-初回実行時に agentmux をダウンロードし、`~/.npm/_npx/` の下にキャッシュします。試用やリモートマシンでのアドホック実行に最適です。実行のたびに最新版が使われます。
+初回実行時に muxbay をダウンロードし、`~/.npm/_npx/` の下にキャッシュします。試用やリモートマシンでのアドホック実行に最適です。実行のたびに最新版が使われます。
 
 ### グローバルインストール
 
 ```bash
-npm install -g @byackee/agentmux
-agentmux
+npm install -g muxbay
+muxbay
 ```
 
-pnpm や yarn でも同様に動作します (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`)。2 回目以降は解決処理が不要なため起動が速くなります。アップデートは `npm update -g @byackee/agentmux` で。
+pnpm や yarn でも同様に動作します (`pnpm add -g muxbay` / `yarn global add muxbay`)。2 回目以降は解決処理が不要なため起動が速くなります。アップデートは `npm update -g muxbay` で。
 
 短縮形として `pmux` バイナリも使えます。
 
 ### macOS ネイティブアプリ
 
-最新の `.dmg` を [リリース](https://github.com/byackee/agentmux/releases/latest) からダウンロードしてください — Apple Silicon と Intel のビルドを提供しています。自動アップデート対応です。
+最新の `.dmg` を [リリース](https://github.com/byackee/muxbay/releases/latest) からダウンロードしてください — Apple Silicon と Intel のビルドを提供しています。自動アップデート対応です。
 
-このアプリは Node、tmux、agentmux サーバを同梱し、さらに以下を追加します:
+このアプリは Node、tmux、muxbay サーバを同梱し、さらに以下を追加します:
 
 - サーバステータスを表示するメニューバーアイコン
 - ネイティブ通知 (Web Push とは別)
@@ -48,8 +48,8 @@ pnpm や yarn でも同様に動作します (`pnpm add -g @byackee/agentmux` / 
 ### ソースから実行
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
-cd agentmux
+git clone https://github.com/byackee/muxbay.git
+cd muxbay
 pnpm install
 pnpm start
 ```
@@ -62,25 +62,25 @@ pnpm dev
 
 ## ポートと環境変数
 
-agentmux は **8022** で待ち受けます (web + ssh の語呂合わせ)。`PORT` で上書き可能です:
+muxbay は **8022** で待ち受けます (web + ssh の語呂合わせ)。`PORT` で上書き可能です:
 
 ```bash
-PORT=9000 agentmux
+PORT=9000 muxbay
 ```
 
 ロギングは `LOG_LEVEL` (デフォルト `info`) と、モジュール単位の上書き用 `LOG_LEVELS` で制御します:
 
 ```bash
-LOG_LEVEL=debug agentmux
+LOG_LEVEL=debug muxbay
 # Claude フックモジュールだけをデバッグ
-LOG_LEVELS=hooks=debug agentmux
+LOG_LEVELS=hooks=debug muxbay
 # 複数モジュールを同時に
-LOG_LEVELS=hooks=debug,status=warn agentmux
+LOG_LEVELS=hooks=debug,status=warn muxbay
 ```
 
 利用可能なレベル: `trace` · `debug` · `info` · `warn` · `error` · `fatal`。`LOG_LEVELS` に列挙されていないモジュールは `LOG_LEVEL` にフォールバックします。
 
-すべてのリストは [ポート & 環境変数](/agentmux/ja/docs/ports-env-vars/) を参照してください。
+すべてのリストは [ポート & 環境変数](/muxbay/ja/docs/ports-env-vars/) を参照してください。
 
 ## 起動時に開始する
 
@@ -93,7 +93,7 @@ CLI インストールの場合、launchd (macOS) または systemd (Linux) で�
 ```ini
 # ~/.config/systemd/user/purplemux.service
 [Unit]
-Description=agentmux
+Description=muxbay
 
 [Service]
 ExecStart=/usr/local/bin/purplemux
@@ -104,7 +104,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now agentmux
+systemctl --user enable --now muxbay
 ```
 
 ## アップデート
@@ -112,15 +112,15 @@ systemctl --user enable --now agentmux
 | 方法 | コマンド |
 |---|---|
 | npx | 自動 (毎回最新) |
-| グローバル npm | `npm update -g @byackee/agentmux` |
+| グローバル npm | `npm update -g muxbay` |
 | macOS アプリ | 自動 (起動時に更新) |
 | ソースから | `git pull && pnpm install && pnpm start` |
 
 ## アンインストール
 
 ```bash
-npm uninstall -g @byackee/agentmux          # または pnpm remove -g / yarn global remove
+npm uninstall -g muxbay          # または pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # 設定とセッションデータを消去
 ```
 
-ネイティブアプリは通常通りゴミ箱にドラッグしてください。`~/.purplemux/` に何が保存されているかは [データディレクトリ](/agentmux/ja/docs/data-directory/) を参照してください。
+ネイティブアプリは通常通りゴミ箱にドラッグしてください。`~/.purplemux/` に何が保存されているかは [データディレクトリ](/muxbay/ja/docs/data-directory/) を参照してください。

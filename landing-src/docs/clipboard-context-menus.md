@@ -6,7 +6,7 @@ permalink: /docs/clipboard-context-menus/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Copying from or pasting into a browser-based terminal breaks in subtle ways over plain HTTP (for example a LAN IP or an unencrypted Tailscale address). **agentmux** wraps clipboard I/O, terminal selection, and right-click menus so copy/paste stays reliable on desktop and mobile without stealing terminal focus.
+Copying from or pasting into a browser-based terminal breaks in subtle ways over plain HTTP (for example a LAN IP or an unencrypted Tailscale address). **muxbay** wraps clipboard I/O, terminal selection, and right-click menus so copy/paste stays reliable on desktop and mobile without stealing terminal focus.
 
 ## Keyboard shortcuts
 
@@ -21,16 +21,16 @@ Copying from or pasting into a browser-based terminal breaks in subtle ways over
 
 Browsers restrict `navigator.clipboard.readText()` and async `writeText()` to secure contexts (`https://` or `http://localhost`).
 
-- **Copy (`src/lib/clipboard.ts`)**: On secure origins, agentmux uses `navigator.clipboard.writeText()`. On plain HTTP origins (such as `http://192.168.x.x:8022`), it falls back synchronously to a hidden `<textarea>` + `document.execCommand('copy')` **before any `await`** so transient user activation is preserved, and restores focus to the terminal immediately afterward.
+- **Copy (`src/lib/clipboard.ts`)**: On secure origins, muxbay uses `navigator.clipboard.writeText()`. On plain HTTP origins (such as `http://192.168.x.x:8022`), it falls back synchronously to a hidden `<textarea>` + `document.execCommand('copy')` **before any `await`** so transient user activation is preserved, and restores focus to the terminal immediately afterward.
 - **Paste**: When `navigator.clipboard.readText()` is unavailable or denied, clicking **Paste** (or pressing <kbd>Ctrl+Shift+V</kbd>) opens the **Paste Dialog** automatically.
 
 {% call callout('tip', 'Best experience over Tailscale') %}
-Using [Tailscale Serve](/agentmux/docs/tailscale/) gives you automatic HTTPS (`https://<machine>.<tailnet>.ts.net`), unlocking native async clipboard read/write and Web Push notifications.
+Using [Tailscale Serve](/muxbay/docs/tailscale/) gives you automatic HTTPS (`https://<machine>.<tailnet>.ts.net`), unlocking native async clipboard read/write and Web Push notifications.
 {% endcall %}
 
 ## The Paste dialog (Paste vs. Paste & Send)
 
-Whenever direct clipboard reading isn't permitted — or when you click the **Paste** toolbar button on desktop or mobile — **agentmux** opens the Paste dialog (`TerminalPasteDialog`):
+Whenever direct clipboard reading isn't permitted — or when you click the **Paste** toolbar button on desktop or mobile — **muxbay** opens the Paste dialog (`TerminalPasteDialog`):
 
 - **Paste** (<kbd>⌘Enter</kbd> / <kbd>Ctrl+Enter</kbd>) — sends the text cleanly to the shell via bracketed paste (`pasteTerminalText`) without submitting Enter. Safe for multi-line commands or reviewing before execution.
 - **Paste & Send** — inserts the text and appends a newline/carriage return so the command or prompt runs immediately.
@@ -39,7 +39,7 @@ On touch devices, a compact **Paste** button is shown in the terminal toolbar so
 
 ## OSC 52 fallback
 
-Remote tools inside tmux (such as `vim`, `neovim`, or `less` configured with OSC 52) emit terminal escape sequences when you yank text. agentmux captures the latest OSC 52 payload per terminal pane:
+Remote tools inside tmux (such as `vim`, `neovim`, or `less` configured with OSC 52) emit terminal escape sequences when you yank text. muxbay captures the latest OSC 52 payload per terminal pane:
 
 - A toast notification lets you copy it with one click if the browser blocked background clipboard writes.
 - In the terminal right-click menu, if no xterm.js selection is currently highlighted, **Copy** becomes **Copy last selection** and copies the most recent OSC 52 payload.
@@ -76,6 +76,6 @@ In **Chat / Timeline** mode, every rendered code block and assistant message inc
 
 ## What's next
 
-- **[Tabs, panes & drag-drop](/agentmux/docs/tabs-panes/)** — reordering tabs and dragging live tabs between workspaces.
-- **[Git worktrees & launch dialog](/agentmux/docs/worktrees-launch/)** — copying worktree paths and launching with an initial prompt.
-- **[Tailscale access](/agentmux/docs/tailscale/)** — enable automatic HTTPS for seamless native clipboard access.
+- **[Tabs, panes & drag-drop](/muxbay/docs/tabs-panes/)** — reordering tabs and dragging live tabs between workspaces.
+- **[Git worktrees & launch dialog](/muxbay/docs/worktrees-launch/)** — copying worktree paths and launching with an initial prompt.
+- **[Tailscale access](/muxbay/docs/tailscale/)** — enable automatic HTTPS for seamless native clipboard access.

@@ -1,16 +1,16 @@
 ---
 title: Tmux & orphan sessions
-description: How agentmux isolates every session on tmux -L purple, detects unattached orphan sessions, and lets you attach or clean them safely.
+description: How muxbay isolates every session on tmux -L purple, detects unattached orphan sessions, and lets you attach or clean them safely.
 eyebrow: Workspaces & Terminal
 permalink: /docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Every terminal and agent tab in **agentmux** runs inside an isolated tmux server so sessions stay alive across browser refreshes, network drops, and device switches. Sometimes — after a crash, manual tmux command, or workspace change — a tmux session keeps running on disk without any tab pointing to it. **agentmux** surfaces these **orphan sessions** and lets you recover or clean them up safely.
+Every terminal and agent tab in **muxbay** runs inside an isolated tmux server so sessions stay alive across browser refreshes, network drops, and device switches. Sometimes — after a crash, manual tmux command, or workspace change — a tmux session keeps running on disk without any tab pointing to it. **muxbay** surfaces these **orphan sessions** and lets you recover or clean them up safely.
 
 ## The isolated `purple` socket
 
-agentmux never touches your personal `~/.tmux.conf` or default tmux server:
+muxbay never touches your personal `~/.tmux.conf` or default tmux server:
 
 - **Dedicated socket**: `tmux -L purple`
 - **Custom config**: `src/config/tmux.conf` (prefix key disabled, status bar hidden, mouse enabled)
@@ -55,7 +55,7 @@ The backend (`/api/system/tmux-sessions`) cross-checks every session against all
 You can also inspect the `purple` socket directly from your shell:
 
 ```bash
-# List all sessions on the isolated agentmux socket
+# List all sessions on the isolated muxbay socket
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ Or via the server API:
 
 ## What's next
 
-- **[Save & restore layouts](/agentmux/docs/save-restore/)** — how active tabs survive browser closes and server restarts.
-- **[Workspaces & groups](/agentmux/docs/workspaces-groups/)** — moving live tabs between workspaces via `tmux rename-session`.
-- **[Architecture](/agentmux/docs/architecture/)** — how `node-pty`, WebSockets, and `tmux -L purple` fit together.
+- **[Save & restore layouts](/muxbay/docs/save-restore/)** — how active tabs survive browser closes and server restarts.
+- **[Workspaces & groups](/muxbay/docs/workspaces-groups/)** — moving live tabs between workspaces via `tmux rename-session`.
+- **[Architecture](/muxbay/docs/architecture/)** — how `node-pty`, WebSockets, and `tmux -L purple` fit together.

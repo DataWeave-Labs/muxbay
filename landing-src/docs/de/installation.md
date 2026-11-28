@@ -6,7 +6,7 @@ permalink: /de/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Wenn dir `git clone https://github.com/byackee/agentmux.git` aus dem [Schnellstart](/agentmux/de/docs/quickstart/) gereicht hat, bist du fertig. Diese Seite ist für alle, die persistent installieren, eine Desktop-App haben oder aus dem Quellcode bauen wollen.
+Wenn dir `git clone https://github.com/byackee/muxbay.git` aus dem [Schnellstart](/muxbay/de/docs/quickstart/) gereicht hat, bist du fertig. Diese Seite ist für alle, die persistent installieren, eine Desktop-App haben oder aus dem Quellcode bauen wollen.
 
 ## Voraussetzungen
 
@@ -19,25 +19,25 @@ Wenn dir `git clone https://github.com/byackee/agentmux.git` aus dem [Schnellsta
 ### npx (ohne Installation)
 
 ```bash
-npx @byackee/agentmux@latest
+npx muxbay@latest
 ```
 
-Lädt agentmux beim ersten Lauf herunter und cached es unter `~/.npm/_npx/`. Am besten zum Ausprobieren oder für ad-hoc-Läufe auf Remote-Maschinen geeignet. Jeder Lauf nutzt die neueste veröffentlichte Version.
+Lädt muxbay beim ersten Lauf herunter und cached es unter `~/.npm/_npx/`. Am besten zum Ausprobieren oder für ad-hoc-Läufe auf Remote-Maschinen geeignet. Jeder Lauf nutzt die neueste veröffentlichte Version.
 
 ### Globale Installation
 
 ```bash
-npm install -g @byackee/agentmux
-agentmux
+npm install -g muxbay
+muxbay
 ```
 
-pnpm und yarn funktionieren analog (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`). Folgeläufe starten schneller, weil nichts mehr aufgelöst werden muss. Update mit `npm update -g @byackee/agentmux`.
+pnpm und yarn funktionieren analog (`pnpm add -g muxbay` / `yarn global add muxbay`). Folgeläufe starten schneller, weil nichts mehr aufgelöst werden muss. Update mit `npm update -g muxbay`.
 
 Das Binary ist außerdem als `pmux` verfügbar — kürzer.
 
 ### Native macOS-App
 
-Lade die aktuelle `.dmg` von [Releases](https://github.com/byackee/agentmux/releases/latest) — Builds für Apple Silicon und Intel sind verfügbar. Auto-Update ist eingebaut.
+Lade die aktuelle `.dmg` von [Releases](https://github.com/byackee/muxbay/releases/latest) — Builds für Apple Silicon und Intel sind verfügbar. Auto-Update ist eingebaut.
 
 Die App enthält Node, tmux und den purplemux-Server und ergänzt:
 
@@ -48,8 +48,8 @@ Die App enthält Node, tmux und den purplemux-Server und ergänzt:
 ### Aus dem Quellcode
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
-cd agentmux
+git clone https://github.com/byackee/muxbay.git
+cd muxbay
 pnpm install
 pnpm start
 ```
@@ -62,25 +62,25 @@ pnpm dev
 
 ## Port und Umgebungsvariablen
 
-agentmux lauscht auf **8022** (web + ssh, als kleines Wortspiel). Override mit `PORT`:
+muxbay lauscht auf **8022** (web + ssh, als kleines Wortspiel). Override mit `PORT`:
 
 ```bash
-PORT=9000 agentmux
+PORT=9000 muxbay
 ```
 
 Logging steuerst du über `LOG_LEVEL` (Default `info`) und `LOG_LEVELS` für Pro-Modul-Overrides:
 
 ```bash
-LOG_LEVEL=debug agentmux
+LOG_LEVEL=debug muxbay
 # nur das Claude-Hook-Modul debuggen
-LOG_LEVELS=hooks=debug agentmux
+LOG_LEVELS=hooks=debug muxbay
 # mehrere Module gleichzeitig
-LOG_LEVELS=hooks=debug,status=warn agentmux
+LOG_LEVELS=hooks=debug,status=warn muxbay
 ```
 
 Verfügbare Levels: `trace` · `debug` · `info` · `warn` · `error` · `fatal`. Module, die nicht in `LOG_LEVELS` stehen, fallen auf `LOG_LEVEL` zurück.
 
-Siehe [Ports & Umgebungsvariablen](/agentmux/de/docs/ports-env-vars/) für die vollständige Liste.
+Siehe [Ports & Umgebungsvariablen](/muxbay/de/docs/ports-env-vars/) für die vollständige Liste.
 
 ## Beim Booten starten
 
@@ -93,7 +93,7 @@ Bei einer CLI-Installation packst du den Start in launchd (macOS) oder systemd (
 ```ini
 # ~/.config/systemd/user/purplemux.service
 [Unit]
-Description=agentmux
+Description=muxbay
 
 [Service]
 ExecStart=/usr/local/bin/purplemux
@@ -104,7 +104,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now agentmux
+systemctl --user enable --now muxbay
 ```
 
 ## Updates
@@ -112,15 +112,15 @@ systemctl --user enable --now agentmux
 | Methode | Befehl |
 |---|---|
 | npx | automatisch (neueste bei jedem Lauf) |
-| Global npm | `npm update -g @byackee/agentmux` |
+| Global npm | `npm update -g muxbay` |
 | macOS-App | automatisch (App aktualisiert beim Start) |
 | Aus dem Quellcode | `git pull && pnpm install && pnpm start` |
 
 ## Deinstallation
 
 ```bash
-npm uninstall -g @byackee/agentmux          # oder pnpm remove -g / yarn global remove
+npm uninstall -g muxbay          # oder pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # löscht Einstellungen und Session-Daten
 ```
 
-Die native App ziehst du wie gewohnt in den Papierkorb. Siehe [Daten-Verzeichnis](/agentmux/de/docs/data-directory/) für eine genaue Übersicht, was unter `~/.purplemux/` liegt.
+Die native App ziehst du wie gewohnt in den Papierkorb. Siehe [Daten-Verzeichnis](/muxbay/de/docs/data-directory/) für eine genaue Übersicht, was unter `~/.purplemux/` liegt.

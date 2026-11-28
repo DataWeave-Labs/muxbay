@@ -48,7 +48,7 @@ PWA가 설치되어 있고 알림 권한이 허용되어 있으면, 브라우저
 - 탭하면 해당 탭에 포커스된 상태로 purplemux가 열립니다
 - 인라인 프롬프트가 이미 렌더링되어 있어 한 번 탭으로 선택 가능
 
-이것이 [Tailscale + PWA](/agentmux/ko/docs/quickstart/#휴대폰에서-접근) 설정의 가장 큰 이유입니다 — 책상을 떠나 있어도 승인이 따라옵니다.
+이것이 [Tailscale + PWA](/muxbay/ko/docs/quickstart/#휴대폰에서-접근) 설정의 가장 큰 이유입니다 — 책상을 떠나 있어도 승인이 따라옵니다.
 
 ## 옵션을 파싱하지 못한 경우
 
@@ -60,6 +60,6 @@ Claude의 다른 notification type — 예를 들어 idle 리마인더 — 은 h
 
 ## 다음으로
 
-- **[세션 상태](/agentmux/ko/docs/session-status/)** — **needs-input** 상태의 의미와 감지 방식
-- **[라이브 세션 뷰](/agentmux/ko/docs/live-session-view/)** — 인라인 프롬프트가 렌더링되는 곳
-- **[브라우저 지원](/agentmux/ko/docs/browser-support/)** — Web Push 요구사항 (특히 iOS Safari 16.4+)
+- **[세션 상태](/muxbay/ko/docs/session-status/)** — **needs-input** 상태의 의미와 감지 방식
+- **[라이브 세션 뷰](/muxbay/ko/docs/live-session-view/)** — 인라인 프롬프트가 렌더링되는 곳
+- **[브라우저 지원](/muxbay/ko/docs/browser-support/)** — Web Push 요구사항 (특히 iOS Safari 16.4+)

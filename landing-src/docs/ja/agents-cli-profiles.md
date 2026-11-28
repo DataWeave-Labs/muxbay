@@ -6,7 +6,7 @@ permalink: /ja/docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** はマルチエージェント開発コックピットです。**Claude Code**、**OpenAI Codex**、**Google Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**、そして独自のカスタム CLI ツールを同じワークスペース内で並べて実行でき、ワンクリック起動用の再利用可能な **CLI プロファイル** として保存できます。
+**muxbay** はマルチエージェント開発コックピットです。**Claude Code**、**OpenAI Codex**、**Google Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**、そして独自のカスタム CLI ツールを同じワークスペース内で並べて実行でき、ワンクリック起動用の再利用可能な **CLI プロファイル** として保存できます。
 
 ## 対応エージェント比較表
 
@@ -68,6 +68,6 @@ permalink: /ja/docs/agents-cli-profiles/index.html
 
 ## 次のステップ
 
-- **[ターミナル & チャットモード (タイムライン)](/agentmux/ja/docs/live-session-view/)** — タイムライン・ターミナル・並列表示・diff ビューの切り替え。
-- **[Git Worktree と起動ダイアログ](/agentmux/ja/docs/worktrees-launch/)** — 分離されたブランチ Worktree で任意のエージェントやプロファイルを起動。
-- **[設定完全ガイド](/agentmux/ja/docs/settings-reference/)** — Skip Permission Checks やデフォルトエージェントプロバイダの設定。
+- **[ターミナル & チャットモード (タイムライン)](/muxbay/ja/docs/live-session-view/)** — タイムライン・ターミナル・並列表示・diff ビューの切り替え。
+- **[Git Worktree と起動ダイアログ](/muxbay/ja/docs/worktrees-launch/)** — 分離されたブランチ Worktree で任意のエージェントやプロファイルを起動。
+- **[設定完全ガイド](/muxbay/ja/docs/settings-reference/)** — Skip Permission Checks やデフォルトエージェントプロバイダの設定。

@@ -6,7 +6,7 @@ permalink: /ko/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-[빠른 시작](/agentmux/ko/docs/quickstart/)에서 `git clone https://github.com/byackee/agentmux.git`로 충분했다면 더 읽을 필요 없습니다. 이 페이지는 영구 설치, 데스크탑 앱, 또는 소스에서 실행하고 싶은 경우를 위한 안내입니다.
+[빠른 시작](/muxbay/ko/docs/quickstart/)에서 `git clone https://github.com/byackee/muxbay.git`로 충분했다면 더 읽을 필요 없습니다. 이 페이지는 영구 설치, 데스크탑 앱, 또는 소스에서 실행하고 싶은 경우를 위한 안내입니다.
 
 ## 요구사항
 
@@ -19,7 +19,7 @@ permalink: /ko/docs/installation/index.html
 ### npx (설치 없이)
 
 ```bash
-npx @byackee/agentmux@latest
+npx muxbay@latest
 ```
 
 첫 실행 시 `~/.npm/_npx/`에 캐시됩니다. 잠깐 써보거나 원격 서버에서 일회성으로 돌릴 때 좋습니다. 매 실행마다 최신 버전을 사용합니다.
@@ -27,19 +27,19 @@ npx @byackee/agentmux@latest
 ### 글로벌 설치
 
 ```bash
-npm install -g @byackee/agentmux
-agentmux
+npm install -g muxbay
+muxbay
 ```
 
-pnpm과 yarn도 같은 방식입니다 (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`). 이후 실행이 더 빠르고, 업데이트는 `npm update -g @byackee/agentmux`로 합니다.
+pnpm과 yarn도 같은 방식입니다 (`pnpm add -g muxbay` / `yarn global add muxbay`). 이후 실행이 더 빠르고, 업데이트는 `npm update -g muxbay`로 합니다.
 
 짧은 별칭 `pmux`로도 실행할 수 있습니다.
 
 ### macOS 네이티브 앱
 
-[Releases](https://github.com/byackee/agentmux/releases/latest)에서 최신 `.dmg`를 내려받으세요 — Apple Silicon과 Intel 빌드가 모두 제공됩니다. 자동 업데이트 내장.
+[Releases](https://github.com/byackee/muxbay/releases/latest)에서 최신 `.dmg`를 내려받으세요 — Apple Silicon과 Intel 빌드가 모두 제공됩니다. 자동 업데이트 내장.
 
-앱에는 Node, tmux, agentmux 서버가 번들되어 있고 다음 기능이 추가됩니다:
+앱에는 Node, tmux, muxbay 서버가 번들되어 있고 다음 기능이 추가됩니다:
 
 - 서버 상태를 보여주는 메뉴바 아이콘
 - 네이티브 알림 (Web Push와는 별개)
@@ -48,8 +48,8 @@ pnpm과 yarn도 같은 방식입니다 (`pnpm add -g @byackee/agentmux` / `yarn 
 ### 소스에서 실행
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
-cd agentmux
+git clone https://github.com/byackee/muxbay.git
+cd muxbay
 pnpm install
 pnpm start
 ```
@@ -65,22 +65,22 @@ pnpm dev
 purplemux는 **8022** 포트에서 listen합니다 (web + ssh 합성, 농담). `PORT`로 바꿀 수 있습니다:
 
 ```bash
-PORT=9000 agentmux
+PORT=9000 muxbay
 ```
 
 로그는 `LOG_LEVEL` (기본 `info`)과 모듈별 오버라이드용 `LOG_LEVELS`로 제어합니다:
 
 ```bash
-LOG_LEVEL=debug agentmux
+LOG_LEVEL=debug muxbay
 # Claude 훅 모듈만 debug로
-LOG_LEVELS=hooks=debug agentmux
+LOG_LEVELS=hooks=debug muxbay
 # 여러 모듈 한 번에
-LOG_LEVELS=hooks=debug,status=warn agentmux
+LOG_LEVELS=hooks=debug,status=warn muxbay
 ```
 
 레벨: `trace` · `debug` · `info` · `warn` · `error` · `fatal`. `LOG_LEVELS`에 없는 모듈은 `LOG_LEVEL`을 따릅니다.
 
-전체 목록은 [포트 & 환경변수](/agentmux/ko/docs/ports-env-vars/)를 참고하세요.
+전체 목록은 [포트 & 환경변수](/muxbay/ko/docs/ports-env-vars/)를 참고하세요.
 
 ## 자동 시작
 
@@ -93,7 +93,7 @@ CLI 설치라면 launchd (macOS) 또는 systemd (Linux)로 감싸면 됩니다. 
 ```ini
 # ~/.config/systemd/user/purplemux.service
 [Unit]
-Description=agentmux
+Description=muxbay
 
 [Service]
 ExecStart=/usr/local/bin/purplemux
@@ -104,7 +104,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now agentmux
+systemctl --user enable --now muxbay
 ```
 
 ## 업데이트
@@ -112,15 +112,15 @@ systemctl --user enable --now agentmux
 | 방법 | 명령 |
 |---|---|
 | npx | 자동 (매 실행 최신) |
-| 글로벌 npm | `npm update -g @byackee/agentmux` |
+| 글로벌 npm | `npm update -g muxbay` |
 | macOS 앱 | 자동 (실행 시 업데이트) |
 | 소스에서 | `git pull && pnpm install && pnpm start` |
 
 ## 제거
 
 ```bash
-npm uninstall -g @byackee/agentmux          # pnpm remove -g / yarn global remove 도 가능
+npm uninstall -g muxbay          # pnpm remove -g / yarn global remove 도 가능
 rm -rf ~/.purplemux                 # 설정과 세션 데이터 전체 삭제
 ```
 
-네이티브 앱은 휴지통으로 드래그. `~/.purplemux/` 안에 무엇이 저장되는지는 [데이터 디렉토리](/agentmux/ko/docs/data-directory/)를 참고하세요.
+네이티브 앱은 휴지통으로 드래그. `~/.purplemux/` 안에 무엇이 저장되는지는 [데이터 디렉토리](/muxbay/ko/docs/data-directory/)를 참고하세요.

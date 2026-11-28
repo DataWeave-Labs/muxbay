@@ -1,23 +1,23 @@
 ---
 title: Tailscale erişimi
-description: agentmux'a telefonunuzdan Tailscale Serve ile HTTPS üzerinden ulaşın — port yönlendirme yok, sertifika derdi yok.
+description: muxbay'a telefonunuzdan Tailscale Serve ile HTTPS üzerinden ulaşın — port yönlendirme yok, sertifika derdi yok.
 eyebrow: Mobil & Uzaktan
 permalink: /tr/docs/tailscale/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Varsayılan olarak agentmux yalnızca yerel olarak dinler. Tailscale Serve, onu diğer cihazlarınıza açmanın en temiz yoludur: WireGuard ile şifrelenmiş, otomatik Let's Encrypt sertifikaları ve sıfır güvenlik duvarı değişikliği.
+Varsayılan olarak muxbay yalnızca yerel olarak dinler. Tailscale Serve, onu diğer cihazlarınıza açmanın en temiz yoludur: WireGuard ile şifrelenmiş, otomatik Let's Encrypt sertifikaları ve sıfır güvenlik duvarı değişikliği.
 
 ## Neden Tailscale
 
 - **WireGuard** — her bağlantı cihazdan cihaza şifrelenir.
 - **Otomatik HTTPS** — Tailscale `*.<tailnet>.ts.net` için gerçek bir sertifika sağlar.
 - **Port yönlendirme yok** — makineniz halka açık internete asla port açmaz.
-- **iOS için HTTPS zorunludur** — PWA kurulumu ve Web Push, ikisi de o olmadan çalışmayı reddeder. [PWA kurulumu](/agentmux/tr/docs/pwa-setup/) ve [Web Push](/agentmux/tr/docs/web-push/) sayfalarına bakın.
+- **iOS için HTTPS zorunludur** — PWA kurulumu ve Web Push, ikisi de o olmadan çalışmayı reddeder. [PWA kurulumu](/muxbay/tr/docs/pwa-setup/) ve [Web Push](/muxbay/tr/docs/web-push/) sayfalarına bakın.
 
 ## Ön koşullar
 
-- Bir Tailscale hesabı, `tailscale` daemon'ı kurulu ve agentmux'ı çalıştıran makinede oturum açılmış.
+- Bir Tailscale hesabı, `tailscale` daemon'ı kurulu ve muxbay'ı çalıştıran makinede oturum açılmış.
 - Tailnet'te HTTPS etkin (Admin console → DNS → HTTPS Sertifikalarını etkinleştir, henüz değilse).
 - Varsayılan port `8022`'de (veya `PORT`'u ayarladığınız yerde) çalışan purplemux.
 
@@ -45,17 +45,17 @@ tailscale serve --bg off 8022
 
 ## Çalıştığında neler yapabilirsiniz
 
-- URL'yi telefonunuzda açın, **Paylaş → Ana Ekrana Ekle**'ye dokunun ve [PWA kurulumu](/agentmux/tr/docs/pwa-setup/) adımlarını takip edin.
-- Bağımsız PWA'nın içinden push'u açın: [Web Push](/agentmux/tr/docs/web-push/).
+- URL'yi telefonunuzda açın, **Paylaş → Ana Ekrana Ekle**'ye dokunun ve [PWA kurulumu](/muxbay/tr/docs/pwa-setup/) adımlarını takip edin.
+- Bağımsız PWA'nın içinden push'u açın: [Web Push](/muxbay/tr/docs/web-push/).
 - Tablet, dizüstü veya başka bir masaüstünden aynı panele ulaşın — çalışma alanı durumu gerçek zamanlı senkronize olur.
 
 {% call callout('tip', 'Funnel ve Serve') %}
-`tailscale serve` agentmux'ı tailnet'inize özel tutar — neredeyse her zaman istediğiniz budur. `tailscale funnel` onu halka açık internete maruz bırakır, ki bu kişisel bir multiplexer için fazla (ve riskli).
+`tailscale serve` muxbay'ı tailnet'inize özel tutar — neredeyse her zaman istediğiniz budur. `tailscale funnel` onu halka açık internete maruz bırakır, ki bu kişisel bir multiplexer için fazla (ve riskli).
 {% endcall %}
 
 ## Ters proxy yedeği
 
-Tailscale bir seçenek değilse, gerçek bir TLS sertifikalı herhangi bir ters proxy işe yarar. Doğru yapmanız gereken tek şey **WebSocket yükseltmeleri**dir — agentmux onları terminal G/Ç, durum senkronizasyonu ve canlı zaman tüneli için kullanır.
+Tailscale bir seçenek değilse, gerçek bir TLS sertifikalı herhangi bir ters proxy işe yarar. Doğru yapmanız gereken tek şey **WebSocket yükseltmeleri**dir — muxbay onları terminal G/Ç, durum senkronizasyonu ve canlı zaman tüneli için kullanır.
 
 Nginx (eskiz):
 
@@ -83,6 +83,6 @@ Caddy daha basit — `reverse_proxy 127.0.0.1:8022` upgrade başlıklarını oto
 
 ## Sıradaki adımlar
 
-- **[PWA kurulumu](/agentmux/tr/docs/pwa-setup/)** — artık HTTPS'iniz olduğuna göre ana ekrana kurun.
-- **[Web Push bildirimleri](/agentmux/tr/docs/web-push/)** — arka plan uyarılarını açın.
-- **[Güvenlik & kimlik doğrulama](/agentmux/tr/docs/security-auth/)** — parola, hashleme ve tailnet ifşasının ima ettikleri.
+- **[PWA kurulumu](/muxbay/tr/docs/pwa-setup/)** — artık HTTPS'iniz olduğuna göre ana ekrana kurun.
+- **[Web Push bildirimleri](/muxbay/tr/docs/web-push/)** — arka plan uyarılarını açın.
+- **[Güvenlik & kimlik doğrulama](/muxbay/tr/docs/security-auth/)** — parola, hashleme ve tailnet ifşasının ima ettikleri.

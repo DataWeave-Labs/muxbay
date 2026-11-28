@@ -6,7 +6,7 @@ permalink: /ko/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-같은 작업 디렉토리에서 두 에이전트를 동시에 실행하면 파일 충돌과 `git status` 상태 꼬임이 발생합니다. **agentmux**는 통합 **세션 실행(Launch Session)** 대화상자로 이 문제를 해결합니다. 내장 에이전트나 커스텀 CLI 프로필을 선택적인 **초기 프롬프트(Initial Prompt)**와 함께 각 탭만의 격리된 **Git 워크트리**에서 실행할 수 있습니다.
+같은 작업 디렉토리에서 두 에이전트를 동시에 실행하면 파일 충돌과 `git status` 상태 꼬임이 발생합니다. **muxbay**는 통합 **세션 실행(Launch Session)** 대화상자로 이 문제를 해결합니다. 내장 에이전트나 커스텀 CLI 프로필을 선택적인 **초기 프롬프트(Initial Prompt)**와 함께 각 탭만의 격리된 **Git 워크트리**에서 실행할 수 있습니다.
 
 ## 세션 실행 대화상자
 
@@ -21,7 +21,7 @@ permalink: /ko/docs/worktrees-launch/index.html
 
 새로 생성된 에이전트 탭에 프롬프트를 바로 입력하면 CLI가 아직 부팅 중이거나 폴더 신뢰 확인 프롬프트에서 멈춰 실패하는 경우가 많습니다.
 
-agentmux는 서버(`src/lib/initial-prompt-delivery.ts`)에서 `initialPrompt`를 대기열에 넣고 에이전트가 `cliState === 'idle'` 상태에 도달할 때까지 기다립니다:
+muxbay는 서버(`src/lib/initial-prompt-delivery.ts`)에서 `initialPrompt`를 대기열에 넣고 에이전트가 `cliState === 'idle'` 상태에 도달할 때까지 기다립니다:
 
 - 시작 과정과 모든 `needs-input` 폴더 신뢰 확인 단계를 자동으로 기다립니다.
 - 준비가 완료되면 `tmux send-keys -l` / 브래킷 붙여넣기(`sendPromptText`)로 텍스트를 안전하게 전달한 뒤 전송합니다.
@@ -53,7 +53,7 @@ Git 저장소를 가리키는 워크스페이스에서 **격리된 워크트리 
 
 ## 탭 닫기 시 안전한 정리
 
-워크트리로 연결된 탭을 닫으면 agentmux는 파일을 조용히 삭제하는 대신 **워크트리 닫기 대화상자(`WorktreeCloseDialog`)**를 엽니다:
+워크트리로 연결된 탭을 닫으면 muxbay는 파일을 조용히 삭제하는 대신 **워크트리 닫기 대화상자(`WorktreeCloseDialog`)**를 엽니다:
 
 1. 실시간 상태 확인(`GET /api/git/worktrees?statusPath=...`)을 실행하여 커밋되지 않은 변경 사항이나 추적되지 않은 파일을 감지합니다(`dirty` + 변경된 파일 수).
 2. 이후 동작을 직접 선택합니다:
@@ -67,6 +67,6 @@ Git 저장소를 가리키는 워크스페이스에서 **격리된 워크트리 
 
 ## 다음으로
 
-- **[지원 에이전트 & CLI 프로필](/agentmux/ko/docs/agents-cli-profiles/)** — `defaultPrompt`와 `defaultWorktree`를 갖춘 재사용 가능한 프리셋 만들기.
-- **[복사, 붙여넣기 & 컨텍스트 메뉴](/agentmux/ko/docs/clipboard-context-menus/)** — 워크트리 경로 복사 및 워크스페이스 간 탭 이동.
-- **[Git 워크플로 패널](/agentmux/ko/docs/git-workflow/)** — 모든 워크트리 탭 안에서 diff 확인 및 동기화.
+- **[지원 에이전트 & CLI 프로필](/muxbay/ko/docs/agents-cli-profiles/)** — `defaultPrompt`와 `defaultWorktree`를 갖춘 재사용 가능한 프리셋 만들기.
+- **[복사, 붙여넣기 & 컨텍스트 메뉴](/muxbay/ko/docs/clipboard-context-menus/)** — 워크트리 경로 복사 및 워크스페이스 간 탭 이동.
+- **[Git 워크플로 패널](/muxbay/ko/docs/git-workflow/)** — 모든 워크트리 탭 안에서 diff 확인 및 동기화.

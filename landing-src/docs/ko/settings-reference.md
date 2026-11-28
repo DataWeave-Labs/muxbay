@@ -15,14 +15,14 @@ permalink: /ko/docs/settings-reference/index.html
 - **글꼴 크기(Font Size)** — **보통(Normal)**, **크게(Large)**, **아주 크게(X-Large)**.
 - **줄 간격(Line Spacing)** — **좁게(Tight)**, **보통(Normal)**, **넓게(Relaxed)**, 또는 **사용자 지정(Custom)** (숫자 line-height 입력).
 - **키보드 단축키** — 대화형 단축키 치트시트 및 키 바인딩 편집기로 바로 이동하는 버튼.
-- **버전 푸터** — 실행 중인 `agentmux` 버전과 커밋 해시 표시.
+- **버전 푸터** — 실행 중인 `muxbay` 버전과 커밋 해시 표시.
 
 ## 2. 모양 (Appearance)
 
 - **커스텀 CSS** — 앱 UI 위에 주입되는 실시간 CSS 편집기(**적용** 및 **초기화** 버튼 제공).
 - **사용 가능한 CSS 변수** — **Surface**, **Text**, **Interactive**, **Border**, **Palette**, **Semantic** 토큰별로 그룹화된 확장형 레퍼런스(`--background`, `--sidebar`, `--primary`, `--ui-purple`, `--positive`, `--claude-active` 등).
 
-레시피는 [커스텀 CSS](/agentmux/ko/docs/custom-css/)를 참고하세요.
+레시피는 [커스텀 CSS](/muxbay/ko/docs/custom-css/)를 참고하세요.
 
 ## 3. 터미널 (Terminal)
 
@@ -45,7 +45,7 @@ permalink: /ko/docs/settings-reference/index.html
 - **기본 프로바이더**(`claude`, `codex`, `agy`, `pi`, `omp`, 또는 `custom`)를 선택하고, 추가 플래그나 전체 커스텀 명령어를 추가하며, 선택적인 **기본 프롬프트**를 설정하고 **기본으로 Git 워크트리 사용**을 활성화할 수 있습니다.
 - 활성화된 프로필은 원클릭 **+** 메뉴와 **세션 실행** 대화상자 양쪽에 표시됩니다.
 
-자세한 내용은 [지원 에이전트 & CLI 프로필](/agentmux/ko/docs/agents-cli-profiles/)을 참고하세요.
+자세한 내용은 [지원 에이전트 & CLI 프로필](/muxbay/ko/docs/agents-cli-profiles/)을 참고하세요.
 
 ## 6. 알림 (Notifications)
 
@@ -68,7 +68,7 @@ permalink: /ko/docs/settings-reference/index.html
 
 ## 9. Tailscale
 
-- Tailscale 설치/연결 상태를 확인하고 Tailscale Serve(`tailscale serve --bg 8022`)를 통한 원격 HTTPS 접속을 관리합니다. [Tailscale 접속](/agentmux/ko/docs/tailscale/)을 참고하세요.
+- Tailscale 설치/연결 상태를 확인하고 Tailscale Serve(`tailscale serve --bg 8022`)를 통한 원격 HTTPS 접속을 관리합니다. [Tailscale 접속](/muxbay/ko/docs/tailscale/)을 참고하세요.
 
 ## 10. 퀵 프롬프트 (Quick Prompts)
 
@@ -88,6 +88,6 @@ permalink: /ko/docs/settings-reference/index.html
 
 ## 다음으로
 
-- **[사이드바 & 에이전트 옵션](/agentmux/ko/docs/sidebar-options/)** — 퀵 프롬프트, 사이드바 링크, 에이전트 토글 심화 안내.
-- **[데이터 디렉토리](/agentmux/ko/docs/data-directory/)** — 모든 설정 탭 뒤에 있는 정확한 JSON 파일 구조.
-- **[보안 & 인증](/agentmux/ko/docs/security-auth/)** — 비밀번호 해싱, `x-pmux-token`, 안전한 네트워크 바인딩.
+- **[사이드바 & 에이전트 옵션](/muxbay/ko/docs/sidebar-options/)** — 퀵 프롬프트, 사이드바 링크, 에이전트 토글 심화 안내.
+- **[데이터 디렉토리](/muxbay/ko/docs/data-directory/)** — 모든 설정 탭 뒤에 있는 정확한 JSON 파일 구조.
+- **[보안 & 인증](/muxbay/ko/docs/security-auth/)** — 비밀번호 해싱, `x-pmux-token`, 안전한 네트워크 바인딩.

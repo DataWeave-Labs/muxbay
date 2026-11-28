@@ -277,7 +277,7 @@ const GeneralTab = () => {
       </div>
 
       <a
-        href="https://github.com/byackee/agentmux/releases"
+        href="https://github.com/byackee/muxbay/releases"
         target="_blank"
         rel="noopener noreferrer"
         className="text-xs text-muted-foreground/50 hover:text-muted-foreground hover:underline w-fit"

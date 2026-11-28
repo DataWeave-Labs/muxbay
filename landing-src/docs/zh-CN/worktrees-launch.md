@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-在同一工作目录上同时运行两个智能体会引起文件冲突以及混乱的 `git status` 状态。**agentmux** 通过统一的 **启动会话（Launch Session）** 对话框解决了这一问题：你可以带着可选的 **初始提示词（Initial Prompt）**，在专属的隔离 **Git worktree** 中启动任意内置智能体或自定义 CLI 配置。
+在同一工作目录上同时运行两个智能体会引起文件冲突以及混乱的 `git status` 状态。**muxbay** 通过统一的 **启动会话（Launch Session）** 对话框解决了这一问题：你可以带着可选的 **初始提示词（Initial Prompt）**，在专属的隔离 **Git worktree** 中启动任意内置智能体或自定义 CLI 配置。
 
 ## 启动会话对话框
 
@@ -21,7 +21,7 @@ permalink: /zh-CN/docs/worktrees-launch/index.html
 
 如果 CLI 仍在启动或停在文件夹信任确认提示处，直接往刚新建的智能体标签页输入提示词经常会失败。
 
-agentmux 会在服务端将 `initialPrompt` 排入队列（`src/lib/initial-prompt-delivery.ts`），等待智能体到达 `cliState === 'idle'`：
+muxbay 会在服务端将 `initialPrompt` 排入队列（`src/lib/initial-prompt-delivery.ts`），等待智能体到达 `cliState === 'idle'`：
 
 - 它会自动等待启动过程以及任何 `needs-input` 文件夹信任确认完成。
 - 就绪后，它通过 `tmux send-keys -l` / 括号粘贴（`sendPromptText`）安全地投递文本并提交。
@@ -53,7 +53,7 @@ agentmux 会在服务端将 `initialPrompt` 排入队列（`src/lib/initial-prom
 
 ## 关闭标签页时的安全清理
 
-当你关闭一个关联了 worktree 的标签页时，agentmux 会打开 **Worktree 关闭对话框**（`WorktreeCloseDialog`），而不会静默删除文件：
+当你关闭一个关联了 worktree 的标签页时，muxbay 会打开 **Worktree 关闭对话框**（`WorktreeCloseDialog`），而不会静默删除文件：
 
 1. 它会执行实时状态检查（`GET /api/git/worktrees?statusPath=...`），检测未提交或未跟踪的改动（`dirty` + 变更文件数量）。
 2. 由你决定后续操作：
@@ -67,6 +67,6 @@ agentmux 会在服务端将 `initialPrompt` 排入队列（`src/lib/initial-prom
 
 ## 下一步
 
-- **[支持的智能体与 CLI 配置](/agentmux/zh-CN/docs/agents-cli-profiles/)** — 创建带有 `defaultPrompt` 和 `defaultWorktree` 的可复用预设。
-- **[复制粘贴与右键菜单](/agentmux/zh-CN/docs/clipboard-context-menus/)** — 复制 worktree 路径并在工作区之间移动标签页。
-- **[Git 工作流面板](/agentmux/zh-CN/docs/git-workflow/)** — 在任意 worktree 标签页中检查差异并与远程同步。
+- **[支持的智能体与 CLI 配置](/muxbay/zh-CN/docs/agents-cli-profiles/)** — 创建带有 `defaultPrompt` 和 `defaultWorktree` 的可复用预设。
+- **[复制粘贴与右键菜单](/muxbay/zh-CN/docs/clipboard-context-menus/)** — 复制 worktree 路径并在工作区之间移动标签页。
+- **[Git 工作流面板](/muxbay/zh-CN/docs/git-workflow/)** — 在任意 worktree 标签页中检查差异并与远程同步。

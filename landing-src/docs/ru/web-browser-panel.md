@@ -1,18 +1,18 @@
 ---
 title: Панель веб-браузера
-description: Встроенная вкладка-браузер для проверки результатов разработки, управляемая из CLI agentmux, с эмулятором устройств для мобильных вьюпортов.
+description: Встроенная вкладка-браузер для проверки результатов разработки, управляемая из CLI muxbay, с эмулятором устройств для мобильных вьюпортов.
 eyebrow: Рабочие пространства и терминал
 permalink: /ru/docs/web-browser-panel/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Поставьте вкладку веб-браузера рядом с терминалом и сессией Claude. Она показывает ваш локальный dev-сервер, staging-сайт, что угодно достижимое — и ею можно управлять из CLI `agentmux`, не покидая шелл.
+Поставьте вкладку веб-браузера рядом с терминалом и сессией Claude. Она показывает ваш локальный dev-сервер, staging-сайт, что угодно достижимое — и ею можно управлять из CLI `muxbay`, не покидая шелл.
 
 ## Откройте вкладку браузера
 
 Добавьте новую вкладку и выберите тип панели **Web browser**. Введите URL в адресную строку — `localhost:3000`, IP или полный https URL. Адресная строка нормализует ввод: голые имена хостов и IP уходят в `http://`, всё остальное — в `https://`.
 
-Панель работает как настоящий webview Chromium, когда agentmux — это нативное приложение macOS (сборка Electron), и откатывается на iframe в обычном браузере. Путь через iframe покрывает большинство страниц, но не запустит сайты, отдающие `X-Frame-Options: deny`; путь через Electron этого ограничения не имеет.
+Панель работает как настоящий webview Chromium, когда muxbay — это нативное приложение macOS (сборка Electron), и откатывается на iframe в обычном браузере. Путь через iframe покрывает большинство страниц, но не запустит сайты, отдающие `X-Frame-Options: deny`; путь через Electron этого ограничения не имеет.
 
 {% call callout('note', 'Лучше всего работает в нативном приложении') %}
 Эмуляция устройств, скриншоты из CLI и захват консоли / сети работают только в сборке Electron. Запасной вариант с вкладкой браузера даёт адресную строку, кнопки назад / вперёд и перезагрузку, но более глубокая интеграция требует webview.
@@ -20,30 +20,30 @@ permalink: /ru/docs/web-browser-panel/index.html
 
 ## Управление через CLI
 
-Панель открывает небольшой HTTP API, который оборачивает встроенный CLI `agentmux`. Из любого терминала — включая тот, что стоит рядом с панелью — можно:
+Панель открывает небольшой HTTP API, который оборачивает встроенный CLI `muxbay`. Из любого терминала — включая тот, что стоит рядом с панелью — можно:
 
 ```bash
 # показать вкладки и узнать ID вкладки веб-браузера
-agentmux tab list -w <workspace-id>
+muxbay tab list -w <workspace-id>
 
 # прочитать текущий URL и заголовок
-agentmux tab browser url -w <ws> <tabId>
+muxbay tab browser url -w <ws> <tabId>
 
 # сохранить скриншот в файл (или всю страницу через --full)
-agentmux tab browser screenshot -w <ws> <tabId> -o shot.png --full
+muxbay tab browser screenshot -w <ws> <tabId> -o shot.png --full
 
 # вытащить недавние записи консоли (кольцевой буфер на 500 записей)
-agentmux tab browser console -w <ws> <tabId> --since 60000 --level error
+muxbay tab browser console -w <ws> <tabId> --since 60000 --level error
 
 # инспектировать сетевой трафик; опционально вытянуть тело одного ответа
-agentmux tab browser network -w <ws> <tabId> --method POST --status 500
-agentmux tab browser network -w <ws> <tabId> --request <id>
+muxbay tab browser network -w <ws> <tabId> --method POST --status 500
+muxbay tab browser network -w <ws> <tabId> --request <id>
 
 # выполнить JavaScript внутри вкладки и получить сериализованный результат
-agentmux tab browser eval -w <ws> <tabId> "document.title"
+muxbay tab browser eval -w <ws> <tabId> "document.title"
 ```
 
-CLI авторизуется через токен в `~/.purplemux/cli-token` и читает порт из `~/.purplemux/port`. На той же машине флаги не нужны. Запустите `agentmux help` для полного списка команд или `agentmux api-guide` — для нижележащих HTTP-эндпоинтов.
+CLI авторизуется через токен в `~/.purplemux/cli-token` и читает порт из `~/.purplemux/port`. На той же машине флаги не нужны. Запустите `muxbay help` для полного списка команд или `muxbay api-guide` — для нижележащих HTTP-эндпоинтов.
 
 Это и делает панель полезной для Claude: попросите Claude сделать скриншот, посмотреть в консоль на ошибку или запустить проверочный скрипт — и у Claude тот же CLI, что у вас.
 
@@ -59,6 +59,6 @@ CLI авторизуется через токен в `~/.purplemux/cli-token` �
 
 ## Что дальше
 
-- **[Вкладки и панели](/agentmux/ru/docs/tabs-panes/)** — как поставить браузер в split рядом с Claude.
-- **[Панель Git workflow](/agentmux/ru/docs/git-workflow/)** — другая специализированная панель.
-- **[Установка](/agentmux/ru/docs/installation/)** — нативное macOS-приложение, где живёт полная интеграция webview.
+- **[Вкладки и панели](/muxbay/ru/docs/tabs-panes/)** — как поставить браузер в split рядом с Claude.
+- **[Панель Git workflow](/muxbay/ru/docs/git-workflow/)** — другая специализированная панель.
+- **[Установка](/muxbay/ru/docs/installation/)** — нативное macOS-приложение, где живёт полная интеграция webview.

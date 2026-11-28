@@ -1,16 +1,16 @@
 ---
 title: tmux y sesiones huérfanas
-description: Cómo agentmux aísla cada sesión en tmux -L purple, detecta sesiones huérfanas sin adjuntar y te permite adjuntarlas o limpiarlas con seguridad.
+description: Cómo muxbay aísla cada sesión en tmux -L purple, detecta sesiones huérfanas sin adjuntar y te permite adjuntarlas o limpiarlas con seguridad.
 eyebrow: Espacios de trabajo y terminal
 permalink: /es/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Cada pestaña de terminal y de agente en **agentmux** se ejecuta dentro de un servidor tmux aislado para que las sesiones sobrevivan a recargas del navegador, cortes de red y cambios de dispositivo. A veces — tras un fallo, un comando manual de tmux o un cambio de espacio de trabajo — una sesión tmux sigue ejecutándose en disco sin ninguna pestaña apuntando a ella. **agentmux** saca a la luz estas **sesiones huérfanas** y te permite recuperarlas o limpiarlas con seguridad.
+Cada pestaña de terminal y de agente en **muxbay** se ejecuta dentro de un servidor tmux aislado para que las sesiones sobrevivan a recargas del navegador, cortes de red y cambios de dispositivo. A veces — tras un fallo, un comando manual de tmux o un cambio de espacio de trabajo — una sesión tmux sigue ejecutándose en disco sin ninguna pestaña apuntando a ella. **muxbay** saca a la luz estas **sesiones huérfanas** y te permite recuperarlas o limpiarlas con seguridad.
 
 ## El socket aislado `purple`
 
-agentmux nunca toca tu `~/.tmux.conf` personal ni tu servidor tmux por defecto:
+muxbay nunca toca tu `~/.tmux.conf` personal ni tu servidor tmux por defecto:
 
 - **Socket dedicado**: `tmux -L purple`
 - **Configuración personalizada**: `src/config/tmux.conf` (tecla prefix deshabilitada, barra de estado oculta, ratón habilitado)
@@ -55,7 +55,7 @@ El backend (`/api/system/tmux-sessions`) contrasta cada sesión contra todos los
 También puedes inspeccionar el socket `purple` directamente desde tu shell:
 
 ```bash
-# Listar todas las sesiones en el socket aislado de agentmux
+# Listar todas las sesiones en el socket aislado de muxbay
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ O mediante la API del servidor:
 
 ## Siguientes pasos
 
-- **[Guardar y restaurar disposiciones](/agentmux/es/docs/save-restore/)** — cómo sobreviven las pestañas activas al cierre del navegador y reinicios del servidor.
-- **[Espacios de trabajo y grupos](/agentmux/es/docs/workspaces-groups/)** — mover pestañas vivas entre espacios de trabajo mediante `tmux rename-session`.
-- **[Arquitectura](/agentmux/es/docs/architecture/)** — cómo encajan `node-pty`, WebSockets y `tmux -L purple`.
+- **[Guardar y restaurar disposiciones](/muxbay/es/docs/save-restore/)** — cómo sobreviven las pestañas activas al cierre del navegador y reinicios del servidor.
+- **[Espacios de trabajo y grupos](/muxbay/es/docs/workspaces-groups/)** — mover pestañas vivas entre espacios de trabajo mediante `tmux rename-session`.
+- **[Arquitectura](/muxbay/es/docs/architecture/)** — cómo encajan `node-pty`, WebSockets y `tmux -L purple`.

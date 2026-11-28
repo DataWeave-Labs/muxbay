@@ -15,14 +15,14 @@ permalink: /zh-CN/docs/settings-reference/index.html
 - **字号** — **正常**、**大** 或 **特大**。
 - **行距** — **紧凑**、**正常**、**宽松** 或 **自定义**（可输入数值行高）。
 - **键盘快捷键** — 直接跳转到交互式快捷键速查表和按键绑定编辑器。
-- **版本页脚** — 显示当前运行的 `agentmux` 版本号和提交哈希。
+- **版本页脚** — 显示当前运行的 `muxbay` 版本号和提交哈希。
 
 ## 2. 外观（Appearance）
 
 - **自定义 CSS** — 注入到应用界面的实时 CSS 编辑器，支持 **应用** 和 **重置** 操作。
 - **可用 CSS 变量** — 可展开的参考列表，按 **Surface（表面）**、**Text（文本）**、**Interactive（交互）**、**Border（边框）**、**Palette（调色板）** 和 **Semantic（语义）** 令牌分组（如 `--background`、`--sidebar`、`--primary`、`--ui-purple`、`--positive`、`--claude-active` 等）。
 
-具体示例见 [自定义 CSS](/agentmux/zh-CN/docs/custom-css/)。
+具体示例见 [自定义 CSS](/muxbay/zh-CN/docs/custom-css/)。
 
 ## 3. 终端（Terminal）
 
@@ -45,7 +45,7 @@ permalink: /zh-CN/docs/settings-reference/index.html
 - 选择 **基础提供商**（`claude`、`codex`、`agy`、`pi`、`omp` 或 `custom`），添加附加参数或完整自定义命令，设置可选的 **默认提示词**，以及启用 **默认使用 Git worktree**。
 - 已启用的配置会同时出现在一键 **+** 菜单和 **启动会话** 对话框中。
 
-详见 [支持的智能体与 CLI 配置](/agentmux/zh-CN/docs/agents-cli-profiles/)。
+详见 [支持的智能体与 CLI 配置](/muxbay/zh-CN/docs/agents-cli-profiles/)。
 
 ## 6. 通知（Notifications）
 
@@ -68,7 +68,7 @@ permalink: /zh-CN/docs/settings-reference/index.html
 
 ## 9. Tailscale
 
-- 查看 Tailscale 的安装/连接状态，并通过 Tailscale Serve（`tailscale serve --bg 8022`）管理远程 HTTPS 访问。详见 [Tailscale 访问](/agentmux/zh-CN/docs/tailscale/)。
+- 查看 Tailscale 的安装/连接状态，并通过 Tailscale Serve（`tailscale serve --bg 8022`）管理远程 HTTPS 访问。详见 [Tailscale 访问](/muxbay/zh-CN/docs/tailscale/)。
 
 ## 10. 快捷提示（Quick Prompts）
 
@@ -88,6 +88,6 @@ permalink: /zh-CN/docs/settings-reference/index.html
 
 ## 下一步
 
-- **[侧边栏与智能体选项](/agentmux/zh-CN/docs/sidebar-options/)** — 深入了解快捷提示、侧边栏链接和智能体开关。
-- **[数据目录](/agentmux/zh-CN/docs/data-directory/)** — 每个设置标签页背后对应的具体 JSON 文件。
-- **[安全与认证](/agentmux/zh-CN/docs/security-auth/)** — 密码哈希、`x-pmux-token` 与安全网络绑定。
+- **[侧边栏与智能体选项](/muxbay/zh-CN/docs/sidebar-options/)** — 深入了解快捷提示、侧边栏链接和智能体开关。
+- **[数据目录](/muxbay/zh-CN/docs/data-directory/)** — 每个设置标签页背后对应的具体 JSON 文件。
+- **[安全与认证](/muxbay/zh-CN/docs/security-auth/)** — 密码哈希、`x-pmux-token` 与安全网络绑定。

@@ -6,7 +6,7 @@ permalink: /de/docs/terminal-themes/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Das Terminal-Panel nutzt xterm.js mit eigener Farb-Palette, unabhängig vom Rest der UI. Du wählst ein Dark-Theme und ein Light-Theme; agentmux schaltet zwischen ihnen um, wenn das App-Theme wechselt.
+Das Terminal-Panel nutzt xterm.js mit eigener Farb-Palette, unabhängig vom Rest der UI. Du wählst ein Dark-Theme und ein Light-Theme; muxbay schaltet zwischen ihnen um, wenn das App-Theme wechselt.
 
 ## Den Picker öffnen
 
@@ -68,6 +68,6 @@ Custom-Theme-Einträge sind derzeit nicht Teil der UI. Die mitgelieferte Liste l
 
 ## Wie es weitergeht
 
-- **[Themes & Schriften](/agentmux/de/docs/themes-fonts/)** — App-Theme und Schriftgröße.
-- **[Custom CSS](/agentmux/de/docs/custom-css/)** — den Rest der UI überschreiben.
-- **[Editor-Integration](/agentmux/de/docs/editor-integration/)** — Dateien in einem externen Editor öffnen.
+- **[Themes & Schriften](/muxbay/de/docs/themes-fonts/)** — App-Theme und Schriftgröße.
+- **[Custom CSS](/muxbay/de/docs/custom-css/)** — den Rest der UI überschreiben.
+- **[Editor-Integration](/muxbay/de/docs/editor-integration/)** — Dateien in einem externen Editor öffnen.

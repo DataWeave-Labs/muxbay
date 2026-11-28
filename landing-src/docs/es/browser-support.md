@@ -6,7 +6,7 @@ permalink: /es/docs/browser-support/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-agentmux es una app web, así que la experiencia depende del navegador donde la abras. Estas son las versiones que probamos activamente — las anteriores pueden funcionar pero no están soportadas.
+muxbay es una app web, así que la experiencia depende del navegador donde la abras. Estas son las versiones que probamos activamente — las anteriores pueden funcionar pero no están soportadas.
 
 ## Escritorio
 
@@ -33,12 +33,12 @@ Apple añadió Web Push a iOS solo en Safari 16.4 (marzo de 2023). Las versiones
 
 ## Requisitos de funcionalidades
 
-agentmux se apoya en un puñado de APIs modernas del navegador. Si falta alguna, la app degrada con elegancia pero pierde la función correspondiente.
+muxbay se apoya en un puñado de APIs modernas del navegador. Si falta alguna, la app degrada con elegancia pero pierde la función correspondiente.
 
 | API | Para qué se usa | Comportamiento de respaldo |
 |---|---|---|
 | WebSocket | E/S de terminal, sincronización de estado, línea de tiempo | Requisito obligatorio — sin alternativa. |
-| Clipboard API | Copiar `git clone https://github.com/byackee/agentmux.git`, copiar bloques de código | El botón se oculta si no está disponible. |
+| Clipboard API | Copiar `git clone https://github.com/byackee/muxbay.git`, copiar bloques de código | El botón se oculta si no está disponible. |
 | Notifications API | Push de escritorio/móvil | Se omite — verás el estado dentro de la app. |
 | Service Workers | PWA + Web Push | Se sirve solo como app web normal. |
 | IntersectionObserver | Línea de tiempo en directo, animaciones de la barra de navegación | Los elementos aparecen sin animación. |
@@ -47,7 +47,7 @@ agentmux se apoya en un puñado de APIs modernas del navegador. Si falta alguna,
 
 ## ¿Mi navegador es compatible?
 
-agentmux trae un autocomprobador en **Configuración → Verificación del navegador**. Ejecuta las mismas pruebas listadas arriba y muestra una insignia verde / ámbar / roja por funcionalidad, así puedes verificarlo sin leer una hoja técnica.
+muxbay trae un autocomprobador en **Configuración → Verificación del navegador**. Ejecuta las mismas pruebas listadas arriba y muestra una insignia verde / ámbar / roja por funcionalidad, así puedes verificarlo sin leer una hoja técnica.
 
 ## Particularidades conocidas
 
@@ -62,4 +62,4 @@ agentmux trae un autocomprobador en **Configuración → Verificación del naveg
 - **UC Browser, Opera Mini, Puffin** — los navegadores tipo proxy rompen WebSocket. No funcionan.
 - **Cualquier navegador con más de 3 años** — nuestro CSS usa color OKLCH y consultas de contenedor que necesitan un motor de 2023 en adelante.
 
-Si tienes una configuración inusual y algo no funciona, [abre una issue](https://github.com/byackee/agentmux/issues) con tu user agent y la salida del autocomprobador.
+Si tienes una configuración inusual y algo no funciona, [abre una issue](https://github.com/byackee/muxbay/issues) con tu user agent y la salida del autocomprobador.

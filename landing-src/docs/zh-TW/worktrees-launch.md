@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-在同一個工作目錄上同時執行兩個代理會造成檔案衝突與混亂的 `git status` 狀態。**agentmux** 透過統一的 **啟動工作階段（Launch Session）** 對話框解決這個問題：你可以在專屬的隔離 **Git worktree** 中，搭配可選的 **初始 Prompt（Initial Prompt）** 啟動任何內建代理或自訂 CLI 設定檔。
+在同一個工作目錄上同時執行兩個代理會造成檔案衝突與混亂的 `git status` 狀態。**muxbay** 透過統一的 **啟動工作階段（Launch Session）** 對話框解決這個問題：你可以在專屬的隔離 **Git worktree** 中，搭配可選的 **初始 Prompt（Initial Prompt）** 啟動任何內建代理或自訂 CLI 設定檔。
 
 ## 啟動工作階段對話框
 
@@ -21,7 +21,7 @@ permalink: /zh-TW/docs/worktrees-launch/index.html
 
 當 CLI 仍在啟動或停在資料夾信任確認提示時，直接對剛建立的代理分頁輸入 prompt 經常會失敗。
 
-agentmux 會在伺服器端將 `initialPrompt` 排入佇列（`src/lib/initial-prompt-delivery.ts`），等待代理到達 `cliState === 'idle'`：
+muxbay 會在伺服器端將 `initialPrompt` 排入佇列（`src/lib/initial-prompt-delivery.ts`），等待代理到達 `cliState === 'idle'`：
 
 - 它會自動等待啟動流程與任何 `needs-input` 資料夾信任確認完成。
 - 就緒後，它透過 `tmux send-keys -l` / 括號貼上（`sendPromptText`）安全送出文字並提交。
@@ -53,7 +53,7 @@ agentmux 會在伺服器端將 `initialPrompt` 排入佇列（`src/lib/initial-p
 
 ## 關閉分頁時的安全清理
 
-當你關閉以 worktree 驅動的分頁時，agentmux 會開啟 **Worktree 關閉對話框**（`WorktreeCloseDialog`），而不是靜默刪除檔案：
+當你關閉以 worktree 驅動的分頁時，muxbay 會開啟 **Worktree 關閉對話框**（`WorktreeCloseDialog`），而不是靜默刪除檔案：
 
 1. 它會執行即時狀態檢查（`GET /api/git/worktrees?statusPath=...`），偵測未提交或未追蹤的變更（`dirty` + 變更檔案數）。
 2. 由你決定後續動作：
@@ -67,6 +67,6 @@ agentmux 會在伺服器端將 `initialPrompt` 排入佇列（`src/lib/initial-p
 
 ## 下一步
 
-- **[支援的代理與 CLI 設定檔](/agentmux/zh-TW/docs/agents-cli-profiles/)** — 建立包含 `defaultPrompt` 與 `defaultWorktree` 的可重用預設。
-- **[複製貼上與右鍵選單](/agentmux/zh-TW/docs/clipboard-context-menus/)** — 複製 worktree 路徑並在工作區之間移動分頁。
-- **[Git 工作流面板](/agentmux/zh-TW/docs/git-workflow/)** — 在任何 worktree 分頁內檢視差異並與遠端同步。
+- **[支援的代理與 CLI 設定檔](/muxbay/zh-TW/docs/agents-cli-profiles/)** — 建立包含 `defaultPrompt` 與 `defaultWorktree` 的可重用預設。
+- **[複製貼上與右鍵選單](/muxbay/zh-TW/docs/clipboard-context-menus/)** — 複製 worktree 路徑並在工作區之間移動分頁。
+- **[Git 工作流面板](/muxbay/zh-TW/docs/git-workflow/)** — 在任何 worktree 分頁內檢視差異並與遠端同步。

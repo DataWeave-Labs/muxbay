@@ -6,7 +6,7 @@ permalink: /pt-BR/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Rodar dois agentes no mesmo diretório de trabalho causa conflitos de arquivos e estados quebrados no `git status`. O **agentmux** resolve isso com o diálogo unificado **Iniciar Sessão**: inicie qualquer agente integrado ou perfil CLI personalizado com um **Prompt Inicial** opcional dentro do seu próprio **worktree Git** isolado.
+Rodar dois agentes no mesmo diretório de trabalho causa conflitos de arquivos e estados quebrados no `git status`. O **muxbay** resolve isso com o diálogo unificado **Iniciar Sessão**: inicie qualquer agente integrado ou perfil CLI personalizado com um **Prompt Inicial** opcional dentro do seu próprio **worktree Git** isolado.
 
 ## O diálogo Iniciar Sessão
 
@@ -21,7 +21,7 @@ Embora cada atalho de início rápido em 1 clique no menu **+** da aba (e na fol
 
 Digitar um prompt em uma aba de agente recém-criada frequentemente falha se a CLI ainda estiver inicializando ou parar em um prompt de confiança de pasta.
 
-O agentmux enfileira o `initialPrompt` no servidor (`src/lib/initial-prompt-delivery.ts`) e aguarda até que o agente atinja `cliState === 'idle'`:
+O muxbay enfileira o `initialPrompt` no servidor (`src/lib/initial-prompt-delivery.ts`) e aguarda até que o agente atinja `cliState === 'idle'`:
 
 - Ele aguarda automaticamente durante a inicialização e qualquer confirmação `needs-input` de confiança de pasta.
 - Assim que está pronto, entrega o texto com segurança via `tmux send-keys -l` / bracketed paste (`sendPromptText`), seguido do envio.
@@ -53,7 +53,7 @@ Em **Configurações → Perfis CLI**, ative **Usar worktree Git por padrão** e
 
 ## Limpeza segura ao fechar a aba
 
-Quando você fecha uma aba vinculada a um worktree, o agentmux abre o **Diálogo de Fechamento de Worktree** (`WorktreeCloseDialog`) em vez de apagar arquivos silenciosamente:
+Quando você fecha uma aba vinculada a um worktree, o muxbay abre o **Diálogo de Fechamento de Worktree** (`WorktreeCloseDialog`) em vez de apagar arquivos silenciosamente:
 
 1. Ele executa uma verificação de status ao vivo (`GET /api/git/worktrees?statusPath=...`) para detectar alterações não commitadas ou arquivos não rastreados (`dirty` + contagem de arquivos alterados).
 2. Você escolhe o que acontece em seguida:
@@ -67,6 +67,6 @@ A remoção no servidor valida cada caminho via `isManagedWorktreePath` para que
 
 ## Próximos passos
 
-- **[Agentes suportados e perfis CLI](/agentmux/pt-BR/docs/agents-cli-profiles/)** — crie presets reutilizáveis com `defaultPrompt` e `defaultWorktree`.
-- **[Copiar, colar e menus de contexto](/agentmux/pt-BR/docs/clipboard-context-menus/)** — copie caminhos de worktree e mova abas entre workspaces.
-- **[Painel de Git workflow](/agentmux/pt-BR/docs/git-workflow/)** — inspecione diffs e sincronize dentro de qualquer aba de worktree.
+- **[Agentes suportados e perfis CLI](/muxbay/pt-BR/docs/agents-cli-profiles/)** — crie presets reutilizáveis com `defaultPrompt` e `defaultWorktree`.
+- **[Copiar, colar e menus de contexto](/muxbay/pt-BR/docs/clipboard-context-menus/)** — copie caminhos de worktree e mova abas entre workspaces.
+- **[Painel de Git workflow](/muxbay/pt-BR/docs/git-workflow/)** — inspecione diffs e sincronize dentro de qualquer aba de worktree.

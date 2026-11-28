@@ -6,7 +6,7 @@ permalink: /docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Every persistent piece of state **agentmux** keeps — settings, layouts, CLI profiles, isolated Git worktrees, session history, and caches — lives under **`~/.purplemux/`**. The directory name is preserved from `purplemux` so existing setups upgrade cleanly with zero migration.
+Every persistent piece of state **muxbay** keeps — settings, layouts, CLI profiles, isolated Git worktrees, session history, and caches — lives under **`~/.purplemux/`**. The directory name is preserved from `purplemux` so existing setups upgrade cleanly with zero migration.
 
 ## Layout at a glance
 
@@ -59,7 +59,7 @@ Files containing secrets (config, tokens, layouts, VAPID keys, lock) are written
 | `cli-token` / `port` / `pmux.lock` | 32-byte CLI token (`x-pmux-token`), active port, single-instance lock | `cli-token`/`port` regenerate; delete `pmux.lock` only if no process is alive |
 
 {% call callout('warning', 'Lock file gotchas') %}
-If agentmux refuses to start with "already running" when no process is alive, remove stale `~/.purplemux/pmux.lock` and retry.
+If muxbay refuses to start with "already running" when no process is alive, remove stale `~/.purplemux/pmux.lock` and retry.
 {% endcall %}
 
 ## `stats/` (`CACHE_VERSION = 4`)
@@ -75,17 +75,17 @@ Delete `stats/` anytime to force a full recompute.
 ## `uploads/` & `logs/`
 
 - **`uploads/{wsId}/{tabId}/`** — attached images/files (`image/png`, `jpeg`, `gif`, `webp`, max 10 MB, mode `0600`). Files older than 24h auto-clean on startup, or clean anytime via **Settings → System → Attached Images → Clean now**.
-- **`logs/`** — daily `pino-roll` logs (7-file retention). Configure `LOG_LEVEL` / `LOG_LEVELS` — see [Ports & env vars](/agentmux/docs/ports-env-vars/).
+- **`logs/`** — daily `pino-roll` logs (7-file retention). Configure `LOG_LEVEL` / `LOG_LEVELS` — see [Ports & env vars](/muxbay/docs/ports-env-vars/).
 
 ## Backups & reset
 
 ```bash
 # Back up everything except the live PID lock
-tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
+tar czf muxbay-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
 
 ## What's next
 
-- **[Ports & env vars](/agentmux/docs/ports-env-vars/)** — env vars controlling ports, binding, and logs.
-- **[Git worktrees & launch dialog](/agentmux/docs/worktrees-launch/)** — how `worktrees/` is managed safely.
-- **[Complete settings guide](/agentmux/docs/settings-reference/)** — every UI option backed by `config.json`.
+- **[Ports & env vars](/muxbay/docs/ports-env-vars/)** — env vars controlling ports, binding, and logs.
+- **[Git worktrees & launch dialog](/muxbay/docs/worktrees-launch/)** — how `worktrees/` is managed safely.
+- **[Complete settings guide](/muxbay/docs/settings-reference/)** — every UI option backed by `config.json`.

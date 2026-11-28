@@ -6,7 +6,7 @@ permalink: /tr/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Aynı çalışma dizininde iki ajan çalıştırmak dosya çakışmalarına ve bozuk `git status` durumlarına yol açar. **agentmux** bunu birleşik **Launch Session** penceresiyle çözer: yerleşik herhangi bir ajanı veya özel CLI profilini, isteğe bağlı bir **Initial Prompt** ile kendi yalıtılmış **Git worktree** ortamında başlatın.
+Aynı çalışma dizininde iki ajan çalıştırmak dosya çakışmalarına ve bozuk `git status` durumlarına yol açar. **muxbay** bunu birleşik **Launch Session** penceresiyle çözer: yerleşik herhangi bir ajanı veya özel CLI profilini, isteğe bağlı bir **Initial Prompt** ile kendi yalıtılmış **Git worktree** ortamında başlatın.
 
 ## Launch Session penceresi
 
@@ -21,7 +21,7 @@ Aynı çalışma dizininde iki ajan çalıştırmak dosya çakışmalarına ve b
 
 Yeni açılan bir ajan sekmesine prompt yazmak, CLI hâlâ açılıyorsa veya klasör güven isteminde bekliyorsa çoğu zaman başarısız olur.
 
-agentmux, `initialPrompt` değerini sunucuda kuyruğa alır (`src/lib/initial-prompt-delivery.ts`) ve ajan `cliState === 'idle'` durumuna ulaşana kadar bekler:
+muxbay, `initialPrompt` değerini sunucuda kuyruğa alır (`src/lib/initial-prompt-delivery.ts`) ve ajan `cliState === 'idle'` durumuna ulaşana kadar bekler:
 
 - Başlatma sürecini ve tüm `needs-input` klasör güven onaylarını otomatik olarak bekler.
 - Hazır olduğunda metni `tmux send-keys -l` / bracketed paste (`sendPromptText`) üzerinden güvenle iletir ve ardından gönderir.
@@ -53,7 +53,7 @@ Yönetilen worktree'ler şu yolda oluşturulur:
 
 ## Sekme kapatırken güvenli temizlik
 
-Bir worktree tarafından desteklenen sekmeyi kapattığınızda, agentmux dosyaları sessizce silmek yerine **Worktree Close Dialog** (`WorktreeCloseDialog`) penceresini açar:
+Bir worktree tarafından desteklenen sekmeyi kapattığınızda, muxbay dosyaları sessizce silmek yerine **Worktree Close Dialog** (`WorktreeCloseDialog`) penceresini açar:
 
 1. Kaydedilmemiş veya izlenmeyen değişiklikleri (`dirty` + değişen dosya sayısı) tespit etmek için canlı durum denetimi (`GET /api/git/worktrees?statusPath=...`) çalıştırır.
 2. Sonrasında ne olacağını siz seçersiniz:
@@ -67,6 +67,6 @@ Sunucu tarafındaki silme işlemi her yolu `isManagedWorktreePath` üzerinden do
 
 ## Sıradaki adımlar
 
-- **[Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profiles/)** — `defaultPrompt` ve `defaultWorktree` ile yeniden kullanılabilir önayarlar oluşturun.
-- **[Kopyalama, yapıştırma & bağlam menüleri](/agentmux/tr/docs/clipboard-context-menus/)** — worktree yollarını kopyalayın ve sekmeleri çalışma alanları arasında taşıyın.
-- **[Git workflow paneli](/agentmux/tr/docs/git-workflow/)** — herhangi bir worktree sekmesinde farkları inceleyin ve senkronize edin.
+- **[Desteklenen ajanlar & CLI profilleri](/muxbay/tr/docs/agents-cli-profiles/)** — `defaultPrompt` ve `defaultWorktree` ile yeniden kullanılabilir önayarlar oluşturun.
+- **[Kopyalama, yapıştırma & bağlam menüleri](/muxbay/tr/docs/clipboard-context-menus/)** — worktree yollarını kopyalayın ve sekmeleri çalışma alanları arasında taşıyın.
+- **[Git workflow paneli](/muxbay/tr/docs/git-workflow/)** — herhangi bir worktree sekmesinde farkları inceleyin ve senkronize edin.

@@ -1,16 +1,16 @@
 ---
 title: tmux e sessões órfãs
-description: Como o agentmux isola cada sessão em tmux -L purple, detecta sessões órfãs não anexadas e permite anexá-las ou limpá-las com segurança.
+description: Como o muxbay isola cada sessão em tmux -L purple, detecta sessões órfãs não anexadas e permite anexá-las ou limpá-las com segurança.
 eyebrow: Workspaces e Terminal
 permalink: /pt-BR/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Cada aba de terminal e de agente no **agentmux** roda dentro de um servidor tmux isolado para que as sessões permaneçam vivas após atualizações do navegador, quedas de rede e trocas de dispositivo. Às vezes — após uma falha, um comando manual do tmux ou uma mudança de workspace — uma sessão tmux continua rodando no disco sem nenhuma aba apontando para ela. O **agentmux** expõe essas **sessões órfãs** e permite recuperá-las ou limpá-las com segurança.
+Cada aba de terminal e de agente no **muxbay** roda dentro de um servidor tmux isolado para que as sessões permaneçam vivas após atualizações do navegador, quedas de rede e trocas de dispositivo. Às vezes — após uma falha, um comando manual do tmux ou uma mudança de workspace — uma sessão tmux continua rodando no disco sem nenhuma aba apontando para ela. O **muxbay** expõe essas **sessões órfãs** e permite recuperá-las ou limpá-las com segurança.
 
 ## O socket isolado `purple`
 
-O agentmux nunca toca no seu `~/.tmux.conf` pessoal nem no servidor tmux padrão:
+O muxbay nunca toca no seu `~/.tmux.conf` pessoal nem no servidor tmux padrão:
 
 - **Socket dedicado**: `tmux -L purple`
 - **Configuração customizada**: `src/config/tmux.conf` (tecla prefix desabilitada, barra de status oculta, mouse habilitado)
@@ -55,7 +55,7 @@ O backend (`/api/system/tmux-sessions`) verifica cada sessão contra todos os la
 Você também pode inspecionar o socket `purple` diretamente pelo seu shell:
 
 ```bash
-# Listar todas as sessões no socket isolado do agentmux
+# Listar todas as sessões no socket isolado do muxbay
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ Ou pela API do servidor:
 
 ## Próximos passos
 
-- **[Salvar e restaurar layouts](/agentmux/pt-BR/docs/save-restore/)** — como abas ativas sobrevivem ao fechamento do navegador e reinicializações do servidor.
-- **[Workspaces e grupos](/agentmux/pt-BR/docs/workspaces-groups/)** — movendo abas ao vivo entre workspaces via `tmux rename-session`.
-- **[Arquitetura](/agentmux/pt-BR/docs/architecture/)** — como `node-pty`, WebSockets e `tmux -L purple` trabalham juntos.
+- **[Salvar e restaurar layouts](/muxbay/pt-BR/docs/save-restore/)** — como abas ativas sobrevivem ao fechamento do navegador e reinicializações do servidor.
+- **[Workspaces e grupos](/muxbay/pt-BR/docs/workspaces-groups/)** — movendo abas ao vivo entre workspaces via `tmux rename-session`.
+- **[Arquitetura](/muxbay/pt-BR/docs/architecture/)** — como `node-pty`, WebSockets e `tmux -L purple` trabalham juntos.

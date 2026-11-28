@@ -6,7 +6,7 @@ permalink: /ja/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** が保持するすべての永続状態 — 設定、レイアウト、CLI プロファイル、分離された Git Worktree、セッション履歴、キャッシュ — は **`~/.purplemux/`** 配下に保存されます。ディレクトリ名は `purplemux` から引き継がれているため、既存の環境からも移行作業なしでクリーンにアップグレードできます。
+**muxbay** が保持するすべての永続状態 — 設定、レイアウト、CLI プロファイル、分離された Git Worktree、セッション履歴、キャッシュ — は **`~/.purplemux/`** 配下に保存されます。ディレクトリ名は `purplemux` から引き継がれているため、既存の環境からも移行作業なしでクリーンにアップグレードできます。
 
 ## レイアウト全体図
 
@@ -59,7 +59,7 @@ permalink: /ja/docs/data-directory/index.html
 | `cli-token` / `port` / `pmux.lock` | 32 バイト CLI トークン（`x-pmux-token`）、稼働ポート、単一インスタンスロック | `cli-token`/`port` は再生成。`pmux.lock` はプロセスが生きている場合は削除しないこと |
 
 {% call callout('warning', 'ロックファイルの注意点') %}
-プロセスが動いていないのに agentmux が「already running」で起動を拒否する場合は、古い `~/.purplemux/pmux.lock` を削除して再試行してください。
+プロセスが動いていないのに muxbay が「already running」で起動を拒否する場合は、古い `~/.purplemux/pmux.lock` を削除して再試行してください。
 {% endcall %}
 
 ## `stats/` (`CACHE_VERSION = 4`)
@@ -75,17 +75,17 @@ Claude（`~/.claude/projects/`）、Codex（`~/.codex/sessions/`）、Gemini（`
 ## `uploads/` と `logs/`
 
 - **`uploads/{wsId}/{tabId}/`** — 添付された画像/ファイル（`image/png`、`jpeg`、`gif`、`webp`、最大 10 MB、モード `0600`）。24 時間以上経過したファイルは起動時に自動削除されるほか、**設定 → システム → Attached Images → Clean now** からいつでも削除できます。
-- **`logs/`** — 日別の `pino-roll` ログ（7 ファイル保持）。`LOG_LEVEL` / `LOG_LEVELS` の設定は [ポートと環境変数](/agentmux/ja/docs/ports-env-vars/) を参照してください。
+- **`logs/`** — 日別の `pino-roll` ログ（7 ファイル保持）。`LOG_LEVEL` / `LOG_LEVELS` の設定は [ポートと環境変数](/muxbay/ja/docs/ports-env-vars/) を参照してください。
 
 ## バックアップとリセット
 
 ```bash
 # 稼働中の PID ロックファイルを除いてすべてをバックアップ
-tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
+tar czf muxbay-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
 
 ## 次のステップ
 
-- **[ポートと環境変数](/agentmux/ja/docs/ports-env-vars/)** — ポート、バインド、ログを制御する環境変数。
-- **[Git Worktree と起動ダイアログ](/agentmux/ja/docs/worktrees-launch/)** — `worktrees/` が安全に管理される仕組み。
-- **[設定完全ガイド](/agentmux/ja/docs/settings-reference/)** — `config.json` に支えられたすべての UI オプション。
+- **[ポートと環境変数](/muxbay/ja/docs/ports-env-vars/)** — ポート、バインド、ログを制御する環境変数。
+- **[Git Worktree と起動ダイアログ](/muxbay/ja/docs/worktrees-launch/)** — `worktrees/` が安全に管理される仕組み。
+- **[設定完全ガイド](/muxbay/ja/docs/settings-reference/)** — `config.json` に支えられたすべての UI オプション。

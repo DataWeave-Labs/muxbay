@@ -1,25 +1,25 @@
-# agentmux Documentation Hub
+# muxbay Documentation Hub
 
-Welcome to the **`agentmux`** documentation index.
+Welcome to the **`muxbay`** documentation index.
 
 ## Full User Guide (11 Languages)
 
 Interactive, searchable documentation covering every feature — workspaces, tabs & drag-and-drop, copy/paste & context menus, isolated Git worktrees & Initial Prompt launch, orphan tmux session cleanup, Terminal vs. Chat/Timeline modes, Claude / Codex / Gemini (`agy`) / Pi / `omp` & CLI Profiles, all 12 Settings tabs, quotas & `/stats`, and mobile PWA / Web Push:
 
-- **English**: <https://byackee.github.io/agentmux/docs/> ([source](../landing-src/docs/index.njk))
-- **Français**: <https://byackee.github.io/agentmux/fr/docs/>
+- **English**: <https://byackee.github.io/muxbay/docs/> ([source](../landing-src/docs/index.njk))
+- **Français**: <https://byackee.github.io/muxbay/fr/docs/>
 - **All 11 locales**: `en`, `fr`, `ko`, `ja`, `zh-CN`, `zh-TW`, `de`, `es`, `pt-BR`, `ru`, `tr` (sources under [`landing-src/docs/`](../landing-src/docs/))
 
 ### Highlighted User Guides
 
-- [Tabs, Panes & Drag-and-Drop](https://byackee.github.io/agentmux/docs/tabs-panes/)
-- [Copy, Paste & Context Menus (HTTP/HTTPS, OSC 52, Shift+Right-Click)](https://byackee.github.io/agentmux/docs/clipboard-context-menus/)
-- [Git Worktrees & Unified Launch Dialog](https://byackee.github.io/agentmux/docs/worktrees-launch/)
-- [Tmux & Orphan Sessions](https://byackee.github.io/agentmux/docs/orphan-tmux-sessions/)
-- [Supported Agents & CLI Profiles](https://byackee.github.io/agentmux/docs/agents-cli-profiles/)
-- [Terminal & Chat Mode (Live Timeline)](https://byackee.github.io/agentmux/docs/live-session-view/)
-- [Complete Settings Guide (12 Tabs)](https://byackee.github.io/agentmux/docs/settings-reference/)
-- [Usage, Quotas & `/stats` v4](https://byackee.github.io/agentmux/docs/usage-rate-limits/)
+- [Tabs, Panes & Drag-and-Drop](https://byackee.github.io/muxbay/docs/tabs-panes/)
+- [Copy, Paste & Context Menus (HTTP/HTTPS, OSC 52, Shift+Right-Click)](https://byackee.github.io/muxbay/docs/clipboard-context-menus/)
+- [Git Worktrees & Unified Launch Dialog](https://byackee.github.io/muxbay/docs/worktrees-launch/)
+- [Tmux & Orphan Sessions](https://byackee.github.io/muxbay/docs/orphan-tmux-sessions/)
+- [Supported Agents & CLI Profiles](https://byackee.github.io/muxbay/docs/agents-cli-profiles/)
+- [Terminal & Chat Mode (Live Timeline)](https://byackee.github.io/muxbay/docs/live-session-view/)
+- [Complete Settings Guide (12 Tabs)](https://byackee.github.io/muxbay/docs/settings-reference/)
+- [Usage, Quotas & `/stats` v4](https://byackee.github.io/muxbay/docs/usage-rate-limits/)
 
 ---
 

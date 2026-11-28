@@ -6,7 +6,7 @@ permalink: /tr/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Bir görevin ortasında hız sınırına çarpmak akışı keser. **agentmux**, **Claude Code**, **Codex** ve **Gemini (`agy`)** için **5 saatlik** ve **7 günlük** kota göstergelerini doğrudan kenar çubuğuna çeker ve yerel çoklu sağlayıcılı bir **`/stats`** analiz panosu sunar.
+Bir görevin ortasında hız sınırına çarpmak akışı keser. **muxbay**, **Claude Code**, **Codex** ve **Gemini (`agy`)** için **5 saatlik** ve **7 günlük** kota göstergelerini doğrudan kenar çubuğuna çeker ve yerel çoklu sağlayıcılı bir **`/stats`** analiz panosu sunar.
 
 ## Çoklu sağlayıcılı kenar çubuğu kota göstergeleri
 
@@ -59,6 +59,6 @@ Claude, Codex ve Gemini genelinde etkinliği tek biçimde karşılaştırabilmen
 
 ## Sıradaki adımlar
 
-- **[Notlar (AI günlük raporu)](/agentmux/tr/docs/notes-daily-report/)** — bu oturumlardan üretilen gün sonu Markdown özetleri.
-- **[Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profiles/)** — Claude, Codex ve Gemini (`agy`) için kurulum ayrıntıları.
-- **[Veri dizini](/agentmux/tr/docs/data-directory/)** — `~/.purplemux/stats/` önbelleklerinin nasıl saklandığı.
+- **[Notlar (AI günlük raporu)](/muxbay/tr/docs/notes-daily-report/)** — bu oturumlardan üretilen gün sonu Markdown özetleri.
+- **[Desteklenen ajanlar & CLI profilleri](/muxbay/tr/docs/agents-cli-profiles/)** — Claude, Codex ve Gemini (`agy`) için kurulum ayrıntıları.
+- **[Veri dizini](/muxbay/tr/docs/data-directory/)** — `~/.purplemux/stats/` önbelleklerinin nasıl saklandığı.

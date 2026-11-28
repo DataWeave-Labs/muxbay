@@ -37,7 +37,7 @@ permalink: /zh-CN/docs/workspaces-groups/index.html
 - **拖拽** — 从标签栏拖动任意标签页，直接放到侧边栏的目标工作区上。
 - **右键菜单** — 右键点击标签页 → **移动到工作区** → 选择目标工作区。
 
-在底层，agentmux 会调用 `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`，重命名底层的 tmux 会话（`tmux rename-session`），并在更新两个工作区的布局前迁移 `StatusManager` 状态 — 因此进程会无缝继续运行。
+在底层，muxbay 会调用 `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`，重命名底层的 tmux 会话（`tmux rename-session`），并在更新两个工作区的布局前迁移 `StatusManager` 状态 — 因此进程会无缝继续运行。
 
 ## 重命名与删除
 
@@ -70,6 +70,6 @@ permalink: /zh-CN/docs/workspaces-groups/index.html
 
 ## 下一步
 
-- **[标签页、窗格与拖拽](/agentmux/zh-CN/docs/tabs-panes/)** — 分割、重排以及拖拽标签页。
-- **[tmux 与孤立会话管理](/agentmux/zh-CN/docs/orphan-tmux-sessions/)** — 从 **会话（SESSIONS）** 侧边栏标签页恢复未挂载的会话。
-- **[保存与恢复布局](/agentmux/zh-CN/docs/save-restore/)** — 工作区如何在浏览器关闭和服务器重启后存活。
+- **[标签页、窗格与拖拽](/muxbay/zh-CN/docs/tabs-panes/)** — 分割、重排以及拖拽标签页。
+- **[tmux 与孤立会话管理](/muxbay/zh-CN/docs/orphan-tmux-sessions/)** — 从 **会话（SESSIONS）** 侧边栏标签页恢复未挂载的会话。
+- **[保存与恢复布局](/muxbay/zh-CN/docs/save-restore/)** — 工作区如何在浏览器关闭和服务器重启后存活。

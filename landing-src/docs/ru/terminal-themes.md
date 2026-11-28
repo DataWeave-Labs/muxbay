@@ -6,7 +6,7 @@ permalink: /ru/docs/terminal-themes/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Панель терминала использует xterm.js со своей палитрой, независимой от остального UI. Вы выбираете тёмную тему и светлую тему; agentmux переключается между ними при смене темы приложения.
+Панель терминала использует xterm.js со своей палитрой, независимой от остального UI. Вы выбираете тёмную тему и светлую тему; muxbay переключается между ними при смене темы приложения.
 
 ## Откройте picker
 
@@ -68,6 +68,6 @@ permalink: /ru/docs/terminal-themes/index.html
 
 ## Что дальше
 
-- **[Темы и шрифты](/agentmux/ru/docs/themes-fonts/)** — тема приложения и размер шрифта.
-- **[Custom CSS](/agentmux/ru/docs/custom-css/)** — переопределить остальной UI.
-- **[Интеграция с редактором](/agentmux/ru/docs/editor-integration/)** — открывать файлы во внешнем редакторе.
+- **[Темы и шрифты](/muxbay/ru/docs/themes-fonts/)** — тема приложения и размер шрифта.
+- **[Custom CSS](/muxbay/ru/docs/custom-css/)** — переопределить остальной UI.
+- **[Интеграция с редактором](/muxbay/ru/docs/editor-integration/)** — открывать файлы во внешнем редакторе.

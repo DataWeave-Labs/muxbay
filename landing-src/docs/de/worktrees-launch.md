@@ -6,7 +6,7 @@ permalink: /de/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Zwei Agenten im selben Arbeitsverzeichnis laufen zu lassen führt zu Dateikonflikten und kaputten `git status`-Zuständen. **agentmux** löst das mit dem einheitlichen Dialog **Session starten**: Starte jeden eingebauten Agenten oder jedes benutzerdefinierte CLI-Profil mit einem optionalen **Initial-Prompt** in einem eigenen isolierten **Git-Worktree**.
+Zwei Agenten im selben Arbeitsverzeichnis laufen zu lassen führt zu Dateikonflikten und kaputten `git status`-Zuständen. **muxbay** löst das mit dem einheitlichen Dialog **Session starten**: Starte jeden eingebauten Agenten oder jedes benutzerdefinierte CLI-Profil mit einem optionalen **Initial-Prompt** in einem eigenen isolierten **Git-Worktree**.
 
 ## Der Dialog „Session starten“
 
@@ -21,7 +21,7 @@ Während jeder Ein-Klick-Schnellstart-Eintrag im **+**-Tab-Menü (und im mobilen
 
 Einen Prompt direkt in einen frisch gestarteten Agenten-Tab zu tippen schlägt oft fehl, wenn die CLI noch hochfährt oder bei einer Ordner-Vertrauensabfrage pausiert.
 
-agentmux stellt den `initialPrompt` serverseitig in eine Warteschlange (`src/lib/initial-prompt-delivery.ts`) und wartet, bis der Agent `cliState === 'idle'` erreicht:
+muxbay stellt den `initialPrompt` serverseitig in eine Warteschlange (`src/lib/initial-prompt-delivery.ts`) und wartet, bis der Agent `cliState === 'idle'` erreicht:
 
 - Der Server wartet automatisch durch den Startvorgang sowie eventuelle `needs-input`-Ordner-Vertrauensabfragen hindurch.
 - Sobald der Agent bereit ist, wird der Text sicher über `tmux send-keys -l` / Bracketed Paste (`sendPromptText`) zugestellt und anschließend abgeschickt.
@@ -53,7 +53,7 @@ Aktiviere unter **Einstellungen → CLI-Profile** die Option **Git-Worktree stan
 
 ## Sichere Bereinigung beim Tab-Schließen
 
-Wenn du einen Tab schließt, der auf einem Worktree basiert, öffnet agentmux den **Worktree-Schließdialog** (`WorktreeCloseDialog`), statt Dateien stillschweigend zu löschen:
+Wenn du einen Tab schließt, der auf einem Worktree basiert, öffnet muxbay den **Worktree-Schließdialog** (`WorktreeCloseDialog`), statt Dateien stillschweigend zu löschen:
 
 1. Er führt einen Live-Status-Check (`GET /api/git/worktrees?statusPath=...`) aus, um nicht committete oder ungetrackte Änderungen (`dirty` + Anzahl geänderter Dateien) zu erkennen.
 2. Du entscheidest, was als Nächstes passiert:
@@ -67,6 +67,6 @@ Die serverseitige Löschung validiert jeden Pfad über `isManagedWorktreePath`, 
 
 ## Wie es weitergeht
 
-- **[Unterstützte Agenten & CLI-Profile](/agentmux/de/docs/agents-cli-profiles/)** — wiederverwendbare Presets mit `defaultPrompt` und `defaultWorktree` anlegen.
-- **[Kopieren, Einfügen & Kontextmenüs](/agentmux/de/docs/clipboard-context-menus/)** — Worktree-Pfade kopieren und Tabs zwischen Workspaces verschieben.
-- **[Git-Workflow-Panel](/agentmux/de/docs/git-workflow/)** — Diffs prüfen und innerhalb jedes Worktree-Tabs synchronisieren.
+- **[Unterstützte Agenten & CLI-Profile](/muxbay/de/docs/agents-cli-profiles/)** — wiederverwendbare Presets mit `defaultPrompt` und `defaultWorktree` anlegen.
+- **[Kopieren, Einfügen & Kontextmenüs](/muxbay/de/docs/clipboard-context-menus/)** — Worktree-Pfade kopieren und Tabs zwischen Workspaces verschieben.
+- **[Git-Workflow-Panel](/muxbay/de/docs/git-workflow/)** — Diffs prüfen und innerhalb jedes Worktree-Tabs synchronisieren.

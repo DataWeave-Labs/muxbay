@@ -37,7 +37,7 @@ permalink: /ko/docs/workspaces-groups/index.html
 - **드래그 앤 드롭** — 탭 바에서 아무 탭이나 끌어다 사이드바의 대상 워크스페이스 위에 놓습니다.
 - **컨텍스트 메뉴** — 탭을 우클릭 → **워크스페이스로 이동** → 대상 워크스페이스 선택.
 
-내부적으로 agentmux는 `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`를 호출해 기반 tmux 세션의 이름을 변경(`tmux rename-session`)하고 두 레이아웃을 업데이트하기 전에 `StatusManager` 상태를 마이그레이션하므로 프로세스가 끊김 없이 계속 실행됩니다.
+내부적으로 muxbay는 `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`를 호출해 기반 tmux 세션의 이름을 변경(`tmux rename-session`)하고 두 레이아웃을 업데이트하기 전에 `StatusManager` 상태를 마이그레이션하므로 프로세스가 끊김 없이 계속 실행됩니다.
 
 ## 이름 바꾸기와 삭제
 
@@ -70,6 +70,6 @@ permalink: /ko/docs/workspaces-groups/index.html
 
 ## 다음으로
 
-- **[탭, 창 & 드래그 앤 드롭](/agentmux/ko/docs/tabs-panes/)** — 창 분할, 순서 변경, 탭 드래그.
-- **[tmux & 고아 세션 관리](/agentmux/ko/docs/orphan-tmux-sessions/)** — **SESSIONS** 사이드바 탭에서 연결되지 않은 세션 복구.
-- **[레이아웃 저장 & 복원](/agentmux/ko/docs/save-restore/)** — 브라우저 종료와 서버 재부팅에도 워크스페이스가 유지되는 방식.
+- **[탭, 창 & 드래그 앤 드롭](/muxbay/ko/docs/tabs-panes/)** — 창 분할, 순서 변경, 탭 드래그.
+- **[tmux & 고아 세션 관리](/muxbay/ko/docs/orphan-tmux-sessions/)** — **SESSIONS** 사이드바 탭에서 연결되지 않은 세션 복구.
+- **[레이아웃 저장 & 복원](/muxbay/ko/docs/save-restore/)** — 브라우저 종료와 서버 재부팅에도 워크스페이스가 유지되는 방식.

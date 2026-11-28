@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** 是一個多代理工程駕駛艙。你可以在同一個工作區內並排執行 **Claude Code**、**OpenAI Codex**、**Google Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)** 以及你自己的自訂 CLI 工具 — 並可儲存可重用的 **CLI 設定檔（CLI Profiles）** 實現一鍵啟動。
+**muxbay** 是一個多代理工程駕駛艙。你可以在同一個工作區內並排執行 **Claude Code**、**OpenAI Codex**、**Google Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)** 以及你自己的自訂 CLI 工具 — 並可儲存可重用的 **CLI 設定檔（CLI Profiles）** 實現一鍵啟動。
 
 ## 支援的代理矩陣
 
@@ -68,6 +68,6 @@ permalink: /zh-TW/docs/agents-cli-profiles/index.html
 
 ## 下一步
 
-- **[終端機與聊天模式（時間軸）](/agentmux/zh-TW/docs/live-session-view/)** — 在時間軸、終端機、並排與差異檢視之間切換。
-- **[Git Worktree 與啟動對話框](/agentmux/zh-TW/docs/worktrees-launch/)** — 在隔離的分支 worktree 中啟動任何代理或設定檔。
-- **[完整設定指南](/agentmux/zh-TW/docs/settings-reference/)** — 設定略過權限檢查與預設代理提供商。
+- **[終端機與聊天模式（時間軸）](/muxbay/zh-TW/docs/live-session-view/)** — 在時間軸、終端機、並排與差異檢視之間切換。
+- **[Git Worktree 與啟動對話框](/muxbay/zh-TW/docs/worktrees-launch/)** — 在隔離的分支 worktree 中啟動任何代理或設定檔。
+- **[完整設定指南](/muxbay/zh-TW/docs/settings-reference/)** — 設定略過權限檢查與預設代理提供商。

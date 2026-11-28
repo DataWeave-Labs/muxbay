@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-在工作中途撞到用量上限非常打斷節奏。**agentmux** 直接把 **Claude Code**、**Codex** 與 **Gemini (`agy`)** 的 **5 小時** 與 **7 天** 配額量表拉到側邊欄，並提供本地多提供商 **`/stats`** 分析儀表板。
+在工作中途撞到用量上限非常打斷節奏。**muxbay** 直接把 **Claude Code**、**Codex** 與 **Gemini (`agy`)** 的 **5 小時** 與 **7 天** 配額量表拉到側邊欄，並提供本地多提供商 **`/stats`** 分析儀表板。
 
 ## 多提供商側邊欄配額量表
 
@@ -59,6 +59,6 @@ Token 用量會以公開 API 費率換算，讓你能在 Claude、Codex 與 Gemi
 
 ## 下一步
 
-- **[筆記（AI 每日報告）](/agentmux/zh-TW/docs/notes-daily-report/)** — 從這些工作階段產生的每日結束 Markdown 簡報。
-- **[支援的代理與 CLI 設定檔](/agentmux/zh-TW/docs/agents-cli-profiles/)** — Claude、Codex 與 Gemini (`agy`) 的設定細節。
-- **[資料目錄](/agentmux/zh-TW/docs/data-directory/)** — `~/.purplemux/stats/` 快取是如何儲存的。
+- **[筆記（AI 每日報告）](/muxbay/zh-TW/docs/notes-daily-report/)** — 從這些工作階段產生的每日結束 Markdown 簡報。
+- **[支援的代理與 CLI 設定檔](/muxbay/zh-TW/docs/agents-cli-profiles/)** — Claude、Codex 與 Gemini (`agy`) 的設定細節。
+- **[資料目錄](/muxbay/zh-TW/docs/data-directory/)** — `~/.purplemux/stats/` 快取是如何儲存的。

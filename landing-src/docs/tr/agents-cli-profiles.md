@@ -6,7 +6,7 @@ permalink: /tr/docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux**, çoklu ajan mühendislik kokpitidir. **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** ve kendi özel CLI araçlarınızı aynı çalışma alanında yan yana çalıştırabilir — ve tek tıkla başlatma için yeniden kullanılabilir **CLI Profilleri** kaydedebilirsiniz.
+**muxbay**, çoklu ajan mühendislik kokpitidir. **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** ve kendi özel CLI araçlarınızı aynı çalışma alanında yan yana çalıştırabilir — ve tek tıkla başlatma için yeniden kullanılabilir **CLI Profilleri** kaydedebilirsiniz.
 
 ## Desteklenen ajanlar matrisi
 
@@ -68,6 +68,6 @@ Etkin CLI Profilleri, tek tıkla başlatma için doğrudan **+** sekme menüsün
 
 ## Sıradaki adımlar
 
-- **[Terminal & sohbet modu (zaman akışı)](/agentmux/tr/docs/live-session-view/)** — zaman akışı, terminal, yan yana ve fark görünümleri arasında geçiş yapın.
-- **[Git worktree ve başlatma penceresi](/agentmux/tr/docs/worktrees-launch/)** — herhangi bir ajanı veya profili yalıtılmış bir dal worktree'sinde başlatın.
-- **[Tam ayarlar rehberi](/agentmux/tr/docs/settings-reference/)** — Skip Permission Checks ve varsayılan ajan sağlayıcılarını yapılandırın.
+- **[Terminal & sohbet modu (zaman akışı)](/muxbay/tr/docs/live-session-view/)** — zaman akışı, terminal, yan yana ve fark görünümleri arasında geçiş yapın.
+- **[Git worktree ve başlatma penceresi](/muxbay/tr/docs/worktrees-launch/)** — herhangi bir ajanı veya profili yalıtılmış bir dal worktree'sinde başlatın.
+- **[Tam ayarlar rehberi](/muxbay/tr/docs/settings-reference/)** — Skip Permission Checks ve varsayılan ajan sağlayıcılarını yapılandırın.

@@ -6,7 +6,7 @@ permalink: /de/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Mitten in einer Aufgabe in ein Rate-Limit zu laufen unterbricht den Flow. **agentmux** holt **5-Stunden-** und **7-Tage-Quota-Anzeigen** für **Claude Code**, **Codex** und **Gemini (`agy`)** direkt in die Seitenleiste und bietet ein lokales Multi-Provider-Analyse-Dashboard unter **`/stats`**.
+Mitten in einer Aufgabe in ein Rate-Limit zu laufen unterbricht den Flow. **muxbay** holt **5-Stunden-** und **7-Tage-Quota-Anzeigen** für **Claude Code**, **Codex** und **Gemini (`agy`)** direkt in die Seitenleiste und bietet ein lokales Multi-Provider-Analyse-Dashboard unter **`/stats`**.
 
 ## Multi-Provider-Quota-Anzeigen in der Seitenleiste
 
@@ -59,6 +59,6 @@ Die Stats-Engine (`~/.purplemux/stats/cache.json`, `CACHE_VERSION = 4`) liest lo
 
 ## Wie es weitergeht
 
-- **[Notizen (AI-Tagesbericht)](/agentmux/de/docs/notes-daily-report/)** — abendliche Markdown-Zusammenfassungen aus diesen Sessions.
-- **[Unterstützte Agenten & CLI-Profile](/agentmux/de/docs/agents-cli-profiles/)** — Setup-Details für Claude, Codex und Gemini (`agy`).
-- **[Daten-Verzeichnis](/agentmux/de/docs/data-directory/)** — wie die Caches unter `~/.purplemux/stats/` gespeichert werden.
+- **[Notizen (AI-Tagesbericht)](/muxbay/de/docs/notes-daily-report/)** — abendliche Markdown-Zusammenfassungen aus diesen Sessions.
+- **[Unterstützte Agenten & CLI-Profile](/muxbay/de/docs/agents-cli-profiles/)** — Setup-Details für Claude, Codex und Gemini (`agy`).
+- **[Daten-Verzeichnis](/muxbay/de/docs/data-directory/)** — wie die Caches unter `~/.purplemux/stats/` gespeichert werden.

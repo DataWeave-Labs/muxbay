@@ -37,7 +37,7 @@ Precisa reorganizar abas sem reiniciar um agente ou build em execução? Você t
 - **Arrastar e soltar** — arraste qualquer aba da sua barra de abas e solte-a sobre o workspace de destino na barra lateral.
 - **Menu de contexto** — clique com o botão direito na aba → **Mover para workspace** → escolha o workspace de destino.
 
-Por baixo dos panos, o agentmux chama `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renomeia a sessão tmux subjacente (`tmux rename-session`) e migra o estado do `StatusManager` antes de atualizar os dois layouts — assim o processo continua rodando sem interrupções.
+Por baixo dos panos, o muxbay chama `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renomeia a sessão tmux subjacente (`tmux rename-session`) e migra o estado do `StatusManager` antes de atualizar os dois layouts — assim o processo continua rodando sem interrupções.
 
 ## Renomear e excluir
 
@@ -70,6 +70,6 @@ Grupos são organização puramente visual. <kbd>⌘1</kbd> – <kbd>⌘9</kbd> 
 
 ## Próximos passos
 
-- **[Abas, painéis e arrastar](/agentmux/pt-BR/docs/tabs-panes/)** — dividir, reordenar e arrastar abas.
-- **[tmux e sessões órfãs](/agentmux/pt-BR/docs/orphan-tmux-sessions/)** — recupere sessões não anexadas na aba **SESSÕES** da barra lateral.
-- **[Salvar e restaurar layouts](/agentmux/pt-BR/docs/save-restore/)** — como workspaces sobrevivem ao fechamento do navegador e reinicialização do servidor.
+- **[Abas, painéis e arrastar](/muxbay/pt-BR/docs/tabs-panes/)** — dividir, reordenar e arrastar abas.
+- **[tmux e sessões órfãs](/muxbay/pt-BR/docs/orphan-tmux-sessions/)** — recupere sessões não anexadas na aba **SESSÕES** da barra lateral.
+- **[Salvar e restaurar layouts](/muxbay/pt-BR/docs/save-restore/)** — como workspaces sobrevivem ao fechamento do navegador e reinicialização do servidor.

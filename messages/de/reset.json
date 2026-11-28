@@ -1,5 +1,5 @@
 {
-  "pageTitle": "Zurücksetzen - agentmux",
+  "pageTitle": "Zurücksetzen - muxbay",
   "title": "tmux zurücksetzen",
   "stepCleanup": "Verbindungen werden bereinigt",
   "stepReset": "tmux-Server wird gestoppt und zurückgesetzt",

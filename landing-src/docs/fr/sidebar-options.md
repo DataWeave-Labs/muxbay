@@ -30,7 +30,7 @@ Ces réglages s'appliquent aux nouvelles sessions d'agents et aux assistants IA 
 
 ### Ignorer les vérifications de permission
 
-Lorsqu'il est activé, agentmux passe automatiquement l'option non interactive adaptée à chaque fournisseur :
+Lorsqu'il est activé, muxbay passe automatiquement l'option non interactive adaptée à chaque fournisseur :
 
 | Agent | Option transmise |
 |---|---|
@@ -54,6 +54,6 @@ Activer **Ignorer les vérifications de permission** autorise les agents à exé
 
 ## Pour aller plus loin
 
-- **[Guide complet des paramètres](/agentmux/fr/docs/settings-reference/)** — référence complète des 12 onglets des Paramètres.
-- **[Agents supportés & profils CLI](/agentmux/fr/docs/agents-cli-profiles/)** — sauvegarder des options et worktrees par défaut par tâche.
-- **[Thèmes & polices](/agentmux/fr/docs/themes-fonts/)** — apparence, taille du texte et interligne personnalisé.
+- **[Guide complet des paramètres](/muxbay/fr/docs/settings-reference/)** — référence complète des 12 onglets des Paramètres.
+- **[Agents supportés & profils CLI](/muxbay/fr/docs/agents-cli-profiles/)** — sauvegarder des options et worktrees par défaut par tâche.
+- **[Thèmes & polices](/muxbay/fr/docs/themes-fonts/)** — apparence, taille du texte et interligne personnalisé.

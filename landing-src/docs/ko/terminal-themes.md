@@ -68,6 +68,6 @@ UI에서 커스텀 테마를 등록하는 기능은 아직 없습니다. 기본 
 
 ## 다음으로
 
-- **[테마 & 폰트](/agentmux/ko/docs/themes-fonts/)** — 앱 테마와 폰트 크기
-- **[커스텀 CSS](/agentmux/ko/docs/custom-css/)** — 나머지 UI 오버라이드
-- **[에디터 연동](/agentmux/ko/docs/editor-integration/)** — 외부 에디터로 파일 열기
+- **[테마 & 폰트](/muxbay/ko/docs/themes-fonts/)** — 앱 테마와 폰트 크기
+- **[커스텀 CSS](/muxbay/ko/docs/custom-css/)** — 나머지 UI 오버라이드
+- **[에디터 연동](/muxbay/ko/docs/editor-integration/)** — 외부 에디터로 파일 열기

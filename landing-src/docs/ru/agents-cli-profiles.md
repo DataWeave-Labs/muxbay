@@ -6,7 +6,7 @@ permalink: /ru/docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** — это мультиагентный пульт разработки. Вы можете запускать **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** и собственные CLI-инструменты бок о бок в одном рабочем пространстве — а также сохранять переиспользуемые **CLI Profiles** для запуска в один клик.
+**muxbay** — это мультиагентный пульт разработки. Вы можете запускать **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** и собственные CLI-инструменты бок о бок в одном рабочем пространстве — а также сохранять переиспользуемые **CLI Profiles** для запуска в один клик.
 
 ## Матрица поддерживаемых агентов
 
@@ -68,6 +68,6 @@ permalink: /ru/docs/agents-cli-profiles/index.html
 
 ## Что дальше
 
-- **[Режим терминала и чата (таймлайн)](/agentmux/ru/docs/live-session-view/)** — переключение между таймлайном, терминалом, видом бок о бок и diff.
-- **[Git worktree и диалог запуска](/agentmux/ru/docs/worktrees-launch/)** — запуск любого агента или профиля в изолированном worktree ветки.
-- **[Полное руководство по настройкам](/agentmux/ru/docs/settings-reference/)** — настройка Skip Permission Checks и провайдеров агентов по умолчанию.
+- **[Режим терминала и чата (таймлайн)](/muxbay/ru/docs/live-session-view/)** — переключение между таймлайном, терминалом, видом бок о бок и diff.
+- **[Git worktree и диалог запуска](/muxbay/ru/docs/worktrees-launch/)** — запуск любого агента или профиля в изолированном worktree ветки.
+- **[Полное руководство по настройкам](/muxbay/ru/docs/settings-reference/)** — настройка Skip Permission Checks и провайдеров агентов по умолчанию.

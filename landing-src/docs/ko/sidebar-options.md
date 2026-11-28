@@ -30,7 +30,7 @@ permalink: /ko/docs/sidebar-options/index.html
 
 ### 권한 확인 건너뛰기 (Skip Permission Checks)
 
-활성화하면 agentmux가 새 세션에 프로바이더별 비대화형 플래그를 자동으로 전달합니다:
+활성화하면 muxbay가 새 세션에 프로바이더별 비대화형 플래그를 자동으로 전달합니다:
 
 | 에이전트 | 전달되는 플래그 |
 |---|---|
@@ -54,6 +54,6 @@ permalink: /ko/docs/sidebar-options/index.html
 
 ## 다음으로
 
-- **[전체 설정 가이드](/agentmux/ko/docs/settings-reference/)** — 12개 설정 탭 전체 레퍼런스.
-- **[지원 에이전트 & CLI 프로필](/agentmux/ko/docs/agents-cli-profiles/)** — 작업별 에이전트 플래그와 기본 워크트리 저장.
-- **[테마 & 폰트](/agentmux/ko/docs/themes-fonts/)** — 모양, 글꼴 크기, 사용자 지정 줄 간격.
+- **[전체 설정 가이드](/muxbay/ko/docs/settings-reference/)** — 12개 설정 탭 전체 레퍼런스.
+- **[지원 에이전트 & CLI 프로필](/muxbay/ko/docs/agents-cli-profiles/)** — 작업별 에이전트 플래그와 기본 워크트리 저장.
+- **[테마 & 폰트](/muxbay/ko/docs/themes-fonts/)** — 모양, 글꼴 크기, 사용자 지정 줄 간격.

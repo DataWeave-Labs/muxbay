@@ -49,10 +49,10 @@ Git 패널은 터미널 및 에이전트 세션 바로 옆에 두는 1급 탭 �
 
 ## 격리된 Git 워크트리
 
-파일 충돌 없이 같은 저장소에서 여러 작업을 병렬로 실행해야 하나요? **세션 실행…(Launch Session…)**을 사용해 `~/.purplemux/worktrees/` 아래에 탭별 전용 **Git 워크트리**를 띄울 수 있으며, 브랜치 제안과 탭 닫기 시 변경 사항 확인 정리까지 함께 제공됩니다. [Git 워크트리 & 실행 대화상자](/agentmux/ko/docs/worktrees-launch/)를 참고하세요.
+파일 충돌 없이 같은 저장소에서 여러 작업을 병렬로 실행해야 하나요? **세션 실행…(Launch Session…)**을 사용해 `~/.purplemux/worktrees/` 아래에 탭별 전용 **Git 워크트리**를 띄울 수 있으며, 브랜치 제안과 탭 닫기 시 변경 사항 확인 정리까지 함께 제공됩니다. [Git 워크트리 & 실행 대화상자](/muxbay/ko/docs/worktrees-launch/)를 참고하세요.
 
 ## 다음으로
 
-- **[Git 워크트리 & 실행 대화상자](/agentmux/ko/docs/worktrees-launch/)** — 탭별 병렬 격리 브랜치.
-- **[탭, 창 & 드래그 앤 드롭](/agentmux/ko/docs/tabs-panes/)** — 에이전트와 나란히 Diff 패널 배치.
-- **[전체 설정 가이드](/agentmux/ko/docs/settings-reference/)** — Git 도움말 에이전트 프로바이더 설정.
+- **[Git 워크트리 & 실행 대화상자](/muxbay/ko/docs/worktrees-launch/)** — 탭별 병렬 격리 브랜치.
+- **[탭, 창 & 드래그 앤 드롭](/muxbay/ko/docs/tabs-panes/)** — 에이전트와 나란히 Diff 패널 배치.
+- **[전체 설정 가이드](/muxbay/ko/docs/settings-reference/)** — Git 도움말 에이전트 프로바이더 설정.

@@ -6,7 +6,7 @@ permalink: /tr/docs/clipboard-context-menus/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Tarayıcı tabanlı bir terminalden kopyalamak veya yapıştırmak düz HTTP üzerinden (örneğin bir LAN IP'si veya şifrelenmemiş Tailscale adresi) ince şekillerde bozulabilir. **agentmux** pano G/Ç'sini, terminal seçimini ve sağ tık menülerini sararak masaüstünde ve mobilde terminal odağını çalmadan kopyalama/yapıştırmanın güvenilir kalmasını sağlar.
+Tarayıcı tabanlı bir terminalden kopyalamak veya yapıştırmak düz HTTP üzerinden (örneğin bir LAN IP'si veya şifrelenmemiş Tailscale adresi) ince şekillerde bozulabilir. **muxbay** pano G/Ç'sini, terminal seçimini ve sağ tık menülerini sararak masaüstünde ve mobilde terminal odağını çalmadan kopyalama/yapıştırmanın güvenilir kalmasını sağlar.
 
 ## Klavye kısayolları
 
@@ -21,16 +21,16 @@ Tarayıcı tabanlı bir terminalden kopyalamak veya yapıştırmak düz HTTP üz
 
 Tarayıcılar `navigator.clipboard.readText()` ve eşzamansız `writeText()` işlevlerini yalnızca güvenli bağlamlarla (`https://` veya `http://localhost`) sınırlar.
 
-- **Kopyalama (`src/lib/clipboard.ts`)**: Güvenli kökenlerde agentmux `navigator.clipboard.writeText()` kullanır. Düz HTTP kökenlerinde (ör. `http://192.168.x.x:8022`), geçici kullanıcı aktivasyonunu korumak için **herhangi bir `await` öncesinde** eşzamanlı olarak gizli bir `<textarea>` + `document.execCommand('copy')` yöntemine geçer ve hemen ardından odağı terminale geri döndürür.
+- **Kopyalama (`src/lib/clipboard.ts`)**: Güvenli kökenlerde muxbay `navigator.clipboard.writeText()` kullanır. Düz HTTP kökenlerinde (ör. `http://192.168.x.x:8022`), geçici kullanıcı aktivasyonunu korumak için **herhangi bir `await` öncesinde** eşzamanlı olarak gizli bir `<textarea>` + `document.execCommand('copy')` yöntemine geçer ve hemen ardından odağı terminale geri döndürür.
 - **Yapıştırma**: `navigator.clipboard.readText()` kullanılamadığında veya reddedildiğinde **Paste** düğmesine tıklamak (veya <kbd>Ctrl+Shift+V</kbd> tuşlamak) otomatik olarak **Yapıştır penceresini** açar.
 
 {% call callout('tip', 'Tailscale üzerinden en iyi deneyim') %}
-[Tailscale Serve](/agentmux/tr/docs/tailscale/) kullanmak size otomatik HTTPS (`https://<machine>.<tailnet>.ts.net`) sağlar; böylece yerel eşzamansız pano okuma/yazma ve Web Push bildirimleri açılır.
+[Tailscale Serve](/muxbay/tr/docs/tailscale/) kullanmak size otomatik HTTPS (`https://<machine>.<tailnet>.ts.net`) sağlar; böylece yerel eşzamansız pano okuma/yazma ve Web Push bildirimleri açılır.
 {% endcall %}
 
 ## Yapıştır penceresi (Paste ve Paste & Send)
 
-Doğrudan pano okumaya izin verilmediğinde — veya masaüstünde ya da mobilde araç çubuğundaki **Paste** düğmesine tıkladığınızda — **agentmux** Yapıştır penceresini (`TerminalPasteDialog`) açar:
+Doğrudan pano okumaya izin verilmediğinde — veya masaüstünde ya da mobilde araç çubuğundaki **Paste** düğmesine tıkladığınızda — **muxbay** Yapıştır penceresini (`TerminalPasteDialog`) açar:
 
 - **Paste** (<kbd>⌘Enter</kbd> / <kbd>Ctrl+Enter</kbd>) — Enter göndermeden metni bracketed paste (`pasteTerminalText`) aracılığıyla shell'e temizce gönderir. Çok satırlı komutlar veya çalıştırmadan önce gözden geçirme için güvenlidir.
 - **Paste & Send** — metni ekler ve komutun ya da prompt'un hemen çalışması için satır sonu/satır başı karakteri iliştirir.
@@ -39,7 +39,7 @@ Dokunmatik cihazlarda, mobil kullanıcıların çok satırlı parçacıkları g�
 
 ## OSC 52 yedeği
 
-tmux içindeki uzak araçlar (örneğin OSC 52 ile yapılandırılmış `vim`, `neovim` veya `less`), metin kopyaladığınızda (yank) terminal kaçış dizileri yayar. agentmux her terminal paneli için en son OSC 52 yükünü yakalar:
+tmux içindeki uzak araçlar (örneğin OSC 52 ile yapılandırılmış `vim`, `neovim` veya `less`), metin kopyaladığınızda (yank) terminal kaçış dizileri yayar. muxbay her terminal paneli için en son OSC 52 yükünü yakalar:
 
 - Tarayıcı arka plan pano yazımını engellediyse, bir bildirim balonu tek tıkla kopyalamanıza olanak tanır.
 - Terminal sağ tık menüsünde o anda vurgulanmış bir xterm.js seçimi yoksa, **Copy** öğesi **Copy last selection** olur ve en son OSC 52 yükünü kopyalar.
@@ -76,6 +76,6 @@ Bir panelin sekme çubuğundaki herhangi bir sekmeye sağ tıklamak o sekmeye ö
 
 ## Sıradaki adımlar
 
-- **[Sekmeler, paneller & sürükle-bırak](/agentmux/tr/docs/tabs-panes/)** — sekmeleri yeniden sıralama ve canlı sekmeleri çalışma alanları arasında sürükleme.
-- **[Git worktree ve başlatma penceresi](/agentmux/tr/docs/worktrees-launch/)** — worktree yollarını kopyalama ve başlangıç prompt'uyla başlatma.
-- **[Tailscale erişimi](/agentmux/tr/docs/tailscale/)** — sorunsuz yerel pano erişimi için otomatik HTTPS'i etkinleştirin.
+- **[Sekmeler, paneller & sürükle-bırak](/muxbay/tr/docs/tabs-panes/)** — sekmeleri yeniden sıralama ve canlı sekmeleri çalışma alanları arasında sürükleme.
+- **[Git worktree ve başlatma penceresi](/muxbay/tr/docs/worktrees-launch/)** — worktree yollarını kopyalama ve başlangıç prompt'uyla başlatma.
+- **[Tailscale erişimi](/muxbay/tr/docs/tailscale/)** — sorunsuz yerel pano erişimi için otomatik HTTPS'i etkinleştirin.

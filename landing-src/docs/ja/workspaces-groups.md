@@ -37,7 +37,7 @@ permalink: /ja/docs/workspaces-groups/index.html
 - **ドラッグ＆ドロップ** — 任意のタブをタブバーからドラッグして、サイドバー上の移動先ワークスペースにドロップします。
 - **コンテキストメニュー** — タブを右クリック → **Move to workspace** → 移動先のワークスペースを選択。
 
-内部では agentmux が `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` を呼び出し、背後の tmux セッションをリネーム（`tmux rename-session`）し、両方のレイアウトを更新する前に `StatusManager` の状態を移行するため、プロセスは途切れなく動作し続けます。
+内部では muxbay が `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace` を呼び出し、背後の tmux セッションをリネーム（`tmux rename-session`）し、両方のレイアウトを更新する前に `StatusManager` の状態を移行するため、プロセスは途切れなく動作し続けます。
 
 ## 名前の変更と削除
 
@@ -70,6 +70,6 @@ permalink: /ja/docs/workspaces-groups/index.html
 
 ## 次のステップ
 
-- **[タブ・ペイン・ドラッグ＆ドロップ](/agentmux/ja/docs/tabs-panes/)** — ペイン分割、並び替え、タブのドラッグ。
-- **[tmux と孤立セッション管理](/agentmux/ja/docs/orphan-tmux-sessions/)** — **SESSIONS** サイドバータブから未接続セッションを復元。
-- **[レイアウトの保存と復元](/agentmux/ja/docs/save-restore/)** — ブラウザ終了やサーバ再起動後もワークスペースが残る仕組み。
+- **[タブ・ペイン・ドラッグ＆ドロップ](/muxbay/ja/docs/tabs-panes/)** — ペイン分割、並び替え、タブのドラッグ。
+- **[tmux と孤立セッション管理](/muxbay/ja/docs/orphan-tmux-sessions/)** — **SESSIONS** サイドバータブから未接続セッションを復元。
+- **[レイアウトの保存と復元](/muxbay/ja/docs/save-restore/)** — ブラウザ終了やサーバ再起動後もワークスペースが残る仕組み。

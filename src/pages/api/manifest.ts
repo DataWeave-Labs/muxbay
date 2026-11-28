@@ -6,8 +6,8 @@ const handler = (req: NextApiRequest, res: NextApiResponse) => {
   const startUrl = `${proto}://${host}/`;
 
   const manifest = {
-    name: 'agentmux',
-    short_name: 'agentmux',
+    name: 'muxbay',
+    short_name: 'muxbay',
     start_url: startUrl,
     display: 'standalone',
     theme_color: '#131313',

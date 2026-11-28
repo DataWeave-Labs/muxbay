@@ -6,7 +6,7 @@ permalink: /ru/docs/architecture/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-agentmux — это три слоя, сшитых вместе: фронтенд в браузере, сервер Node.js на `:8022` и tmux + Claude CLI на хосте. Между ними — либо бинарный WebSocket, либо небольшой HTTP POST.
+muxbay — это три слоя, сшитых вместе: фронтенд в браузере, сервер Node.js на `:8022` и tmux + Claude CLI на хосте. Между ними — либо бинарный WebSocket, либо небольшой HTTP POST.
 
 ## Три слоя
 
@@ -71,11 +71,11 @@ Backpressure: `pty.pause` при `bufferedAmount > 1 МБ` у WS, возобно
 
 `src/lib/status-manager.ts` — единственный источник истины для `cliState`. События хуков идут через `/api/status/hook` (POST с токеном), секвенсятся (`eventSeq` на вкладку) и сводятся в `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` через `deriveStateFromEvent`. JSONL-watcher обновляет только метаданные, кроме одного синтетического события `interrupt`.
 
-Полную машину состояний см. в [Статусе сессии (STATUS.md)](https://github.com/byackee/agentmux/blob/main/docs/STATUS.md).
+Полную машину состояний см. в [Статусе сессии (STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md).
 
 ## Слой tmux
 
-agentmux запускает изолированный tmux на отдельном сокете — `-L purple` — со своим конфигом в `src/config/tmux.conf`. Ваш `~/.tmux.conf` никогда не читается.
+muxbay запускает изолированный tmux на отдельном сокете — `-L purple` — со своим конфигом в `src/config/tmux.conf`. Ваш `~/.tmux.conf` никогда не читается.
 
 Сессии именуются `pt-{workspaceId}-{paneId}-{tabId}`. Одна панель терминала в браузере соответствует одной tmux-сессии, привязанной через `node-pty`.
 
@@ -88,16 +88,16 @@ tmux socket: purple
 
 `prefix` отключён, статус-бар выключен (хром рисует xterm.js), `set-titles` включён, а `mouse on` отправляет колесо в copy-mode. tmux — причина, по которой сессии переживают закрытие браузера, обрыв Wi-Fi или перезапуск сервера.
 
-Полную настройку tmux, обёртку над командами и детали определения процесса см. в [tmux и определении процессов (TMUX.md)](https://github.com/byackee/agentmux/blob/main/docs/TMUX.md).
+Полную настройку tmux, обёртку над командами и детали определения процесса см. в [tmux и определении процессов (TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md).
 
 ## Интеграция с Claude CLI
 
-agentmux не форкает и не оборачивает Claude — бинарь `claude` тот, что у вас установлен. Добавляются две вещи:
+muxbay не форкает и не оборачивает Claude — бинарь `claude` тот, что у вас установлен. Добавляются две вещи:
 
 1. **Hook settings** — на старте `ensureHookSettings()` пишет `~/.purplemux/hooks.json`, `status-hook.sh` и `statusline.sh`. Каждая вкладка Claude запускается с `--settings ~/.purplemux/hooks.json`, поэтому `SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`, `PostCompact` все POST'ятся обратно на сервер.
 2. **Чтение JSONL** — `~/.claude/projects/**/*.jsonl` парсится `timeline-server.ts` для живого вида разговора и наблюдается `session-detection.ts`, чтобы определять запущенный процесс Claude через PID-файлы в `~/.claude/sessions/`.
 
-Скрипты хуков читают `~/.purplemux/port` и `~/.purplemux/cli-token` и POST'ят с `x-pmux-token`. Они тихо проваливаются, если сервер выключен, поэтому закрытие agentmux при работающем Claude ничего не ломает.
+Скрипты хуков читают `~/.purplemux/port` и `~/.purplemux/cli-token` и POST'ят с `x-pmux-token`. Они тихо проваливаются, если сервер выключен, поэтому закрытие muxbay при работающем Claude ничего не ломает.
 
 ## Последовательность запуска
 
@@ -126,12 +126,12 @@ agentmux не форкает и не оборачивает Claude — бина�
 
 ## Где почитать дальше
 
-- [`docs/TMUX.md`](https://github.com/byackee/agentmux/blob/main/docs/TMUX.md) — конфиг tmux, обёртка команд, обход дерева процессов, бинарный протокол терминала.
-- [`docs/STATUS.md`](https://github.com/byackee/agentmux/blob/main/docs/STATUS.md) — машина состояний Claude CLI, поток хуков, синтетическое событие interrupt, JSONL-watcher.
-- [`docs/DATA-DIR.md`](https://github.com/byackee/agentmux/blob/main/docs/DATA-DIR.md) — каждый файл, который пишет purplemux.
+- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — конфиг tmux, обёртка команд, обход дерева процессов, бинарный протокол терминала.
+- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — машина состояний Claude CLI, поток хуков, синтетическое событие interrupt, JSONL-watcher.
+- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — каждый файл, который пишет purplemux.
 
 ## Что дальше
 
-- **[Каталог данных](/agentmux/ru/docs/data-directory/)** — каждый файл, которого касается архитектура выше.
-- **[CLI reference](/agentmux/ru/docs/cli-reference/)** — общение с сервером вне браузера.
-- **[Поиск проблем](/agentmux/ru/docs/troubleshooting/)** — диагностика, когда что-то здесь капризничает.
+- **[Каталог данных](/muxbay/ru/docs/data-directory/)** — каждый файл, которого касается архитектура выше.
+- **[CLI reference](/muxbay/ru/docs/cli-reference/)** — общение с сервером вне браузера.
+- **[Поиск проблем](/muxbay/ru/docs/troubleshooting/)** — диагностика, когда что-то здесь капризничает.

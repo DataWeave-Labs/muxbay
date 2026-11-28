@@ -1,12 +1,12 @@
 ---
 title: Início rápido
-description: Coloque o agentmux para rodar em menos de um minuto, com Node.js e tmux.
+description: Coloque o muxbay para rodar em menos de um minuto, com Node.js e tmux.
 eyebrow: Primeiros passos
 permalink: /pt-BR/docs/quickstart/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-O agentmux é um multiplexador web-nativo que gerencia todas as suas sessões do Claude Code em um único painel, apoiado por `tmux` para persistência e pensado para uso tanto no desktop quanto no celular.
+O muxbay é um multiplexador web-nativo que gerencia todas as suas sessões do Claude Code em um único painel, apoiado por `tmux` para persistência e pensado para uso tanto no desktop quanto no celular.
 
 ## Antes de começar
 
@@ -16,7 +16,7 @@ Você precisa de duas coisas na máquina que vai hospedar o purplemux.
 - **tmux** — verifique com `tmux -V`. Qualquer versão 3.0+ serve.
 
 {% call callout('note', 'Apenas macOS / Linux') %}
-O Windows não é oficialmente suportado. O agentmux depende de `node-pty` e tmux, que não rodam nativamente no Windows. O WSL2 normalmente funciona, mas está fora do nosso escopo de testes.
+O Windows não é oficialmente suportado. O muxbay depende de `node-pty` e tmux, que não rodam nativamente no Windows. O WSL2 normalmente funciona, mas está fora do nosso escopo de testes.
 {% endcall %}
 
 ## Execute
@@ -24,10 +24,10 @@ O Windows não é oficialmente suportado. O agentmux depende de `node-pty` e tmu
 Um comando. Sem necessidade de instalação global.
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
+git clone https://github.com/byackee/muxbay.git
 ```
 
-O agentmux vai subir na porta `8022`. Abra no navegador:
+O muxbay vai subir na porta `8022`. Abra no navegador:
 
 ```
 http://localhost:8022
@@ -36,7 +36,7 @@ http://localhost:8022
 Na primeira execução, um guia leva você pela criação de uma senha e do seu primeiro workspace.
 
 {% call callout('tip') %}
-Prefere uma instalação persistente? `pnpm add -g @byackee/agentmux && agentmux` funciona da mesma forma. Atualizar é só rodar `pnpm up -g @byackee/agentmux`.
+Prefere uma instalação persistente? `pnpm add -g muxbay && muxbay` funciona da mesma forma. Atualizar é só rodar `pnpm up -g muxbay`.
 {% endcall %}
 
 ## Abra uma sessão Claude
@@ -45,25 +45,25 @@ No painel:
 
 1. Clique em **Nova aba** em qualquer workspace.
 2. Escolha o template **Claude** (ou simplesmente rode `claude` em um terminal comum).
-3. O agentmux detecta o Claude CLI em execução e começa a exibir status, a timeline ao vivo e os prompts de permissão.
+3. O muxbay detecta o Claude CLI em execução e começa a exibir status, a timeline ao vivo e os prompts de permissão.
 
 A sessão persiste mesmo se você fechar o navegador — o tmux mantém o processo vivo no servidor.
 
 ## Acesse pelo celular
 
-Por padrão, o agentmux só escuta em `localhost`. Para acesso externo seguro, use o Tailscale Serve (WireGuard + HTTPS automático, sem port forwarding):
+Por padrão, o muxbay só escuta em `localhost`. Para acesso externo seguro, use o Tailscale Serve (WireGuard + HTTPS automático, sem port forwarding):
 
 ```bash
 tailscale serve --bg 8022
 ```
 
-Abra `https://<máquina>.<tailnet>.ts.net` no celular, toque em **Compartilhar → Adicionar à Tela de Início**, e o agentmux vira um PWA que recebe notificações Web Push em segundo plano.
+Abra `https://<máquina>.<tailnet>.ts.net` no celular, toque em **Compartilhar → Adicionar à Tela de Início**, e o muxbay vira um PWA que recebe notificações Web Push em segundo plano.
 
-Veja [Acesso via Tailscale](/agentmux/pt-BR/docs/tailscale/) para a configuração completa, ou pule para [Configuração de PWA](/agentmux/pt-BR/docs/pwa-setup/) para detalhes de iOS e Android.
+Veja [Acesso via Tailscale](/muxbay/pt-BR/docs/tailscale/) para a configuração completa, ou pule para [Configuração de PWA](/muxbay/pt-BR/docs/pwa-setup/) para detalhes de iOS e Android.
 
 ## Próximos passos
 
-- **[Instalação](/agentmux/pt-BR/docs/installation/)** — detalhes por plataforma, app nativo do macOS, autostart.
-- **[Suporte a navegadores](/agentmux/pt-BR/docs/browser-support/)** — matriz de compatibilidade desktop e mobile.
-- **[Primeira sessão](/agentmux/pt-BR/docs/first-session/)** — um tour guiado pelo painel.
-- **[Atalhos de teclado](/agentmux/pt-BR/docs/keyboard-shortcuts/)** — todos os atalhos em uma tabela.
+- **[Instalação](/muxbay/pt-BR/docs/installation/)** — detalhes por plataforma, app nativo do macOS, autostart.
+- **[Suporte a navegadores](/muxbay/pt-BR/docs/browser-support/)** — matriz de compatibilidade desktop e mobile.
+- **[Primeira sessão](/muxbay/pt-BR/docs/first-session/)** — um tour guiado pelo painel.
+- **[Atalhos de teclado](/muxbay/pt-BR/docs/keyboard-shortcuts/)** — todos os atalhos em uma tabela.

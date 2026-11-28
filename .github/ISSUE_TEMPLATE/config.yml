@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Discussions & Questions
-    url: https://github.com/byackee/agentmux/discussions
+    url: https://github.com/byackee/muxbay/discussions
     about: Ask questions, share CLI profiles, or discuss ideas with the community.
   - name: Documentation
-    url: https://byackee.github.io/agentmux/docs/
+    url: https://byackee.github.io/muxbay/docs/
     about: Browse setup guides, shortcuts, and architecture docs before opening an issue.

@@ -6,7 +6,7 @@ permalink: /de/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Am Ende des Tages kann **agentmux** deine Session-Transkripte über **Claude Code**, **Codex** und **Gemini (`agy`)** auslesen und eine einzeilige Kurzfassung sowie eine nach Projekten gegliederte Markdown-Zusammenfassung in **Notizen** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>) erstellen.
+Am Ende des Tages kann **muxbay** deine Session-Transkripte über **Claude Code**, **Codex** und **Gemini (`agy`)** auslesen und eine einzeilige Kurzfassung sowie eine nach Projekten gegliederte Markdown-Zusammenfassung in **Notizen** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>) erstellen.
 
 ## Was du pro Tag bekommst
 
@@ -24,7 +24,7 @@ Welches KI-CLI-Tool die Zusammenfassungen schreibt, legst du unter **Einstellung
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', 'Die Sprache folgt der App') %}
-Berichte werden in der aktuell für **agentmux** eingestellten Sprache erzeugt (über alle 11 unterstützten Sprachen hinweg). Wechsle die Sprache unter **Einstellungen → Allgemein** und klicke auf **Neu erstellen**, um einen Tag in dieser Sprache neu zu schreiben.
+Berichte werden in der aktuell für **muxbay** eingestellten Sprache erzeugt (über alle 11 unterstützten Sprachen hinweg). Wechsle die Sprache unter **Einstellungen → Allgemein** und klicke auf **Neu erstellen**, um einen Tag in dieser Sprache neu zu schreiben.
 {% endcall %}
 
 ## Speicherung & Tastenkürzel
@@ -39,6 +39,6 @@ Alle Transkripte und erstellten Berichte bleiben lokal unter `~/.purplemux/`.
 
 ## Wie es weitergeht
 
-- **[Nutzung, Quotas & /stats](/agentmux/de/docs/usage-rate-limits/)** — Multi-Provider-Token-Diagramme und KPIs zum geschätzten API-Wert.
-- **[Vollständige Einstellungsübersicht](/agentmux/de/docs/settings-reference/)** — den Provider für den Tagesbericht-Agenten wechseln.
-- **[Tastenkürzel](/agentmux/de/docs/keyboard-shortcuts/)** — einschließlich <kbd>⌘⇧E</kbd> für Notizen.
+- **[Nutzung, Quotas & /stats](/muxbay/de/docs/usage-rate-limits/)** — Multi-Provider-Token-Diagramme und KPIs zum geschätzten API-Wert.
+- **[Vollständige Einstellungsübersicht](/muxbay/de/docs/settings-reference/)** — den Provider für den Tagesbericht-Agenten wechseln.
+- **[Tastenkürzel](/muxbay/de/docs/keyboard-shortcuts/)** — einschließlich <kbd>⌘⇧E</kbd> für Notizen.

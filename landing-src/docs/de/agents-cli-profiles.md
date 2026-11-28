@@ -6,7 +6,7 @@ permalink: /de/docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** ist ein Multi-Agenten-Engineering-Cockpit. Du kannst **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** und deine eigenen CLI-Tools nebeneinander im selben Workspace ausführen — und wiederverwendbare **CLI-Profile** für den Ein-Klick-Start speichern.
+**muxbay** ist ein Multi-Agenten-Engineering-Cockpit. Du kannst **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** und deine eigenen CLI-Tools nebeneinander im selben Workspace ausführen — und wiederverwendbare **CLI-Profile** für den Ein-Klick-Start speichern.
 
 ## Matrix unterstützter Agenten
 
@@ -68,6 +68,6 @@ Aktivierte CLI-Profile erscheinen direkt im **+**-Tab-Menü für den 1-Klick-Sta
 
 ## Wie es weitergeht
 
-- **[Terminal- & Chat-Modus (Timeline)](/agentmux/de/docs/live-session-view/)** — zwischen Timeline, Terminal, Nebeneinander-Ansicht und Diff wechseln.
-- **[Git-Worktrees & Startdialog](/agentmux/de/docs/worktrees-launch/)** — jeden Agenten oder jedes Profil in einem isolierten Branch-Worktree starten.
-- **[Vollständige Einstellungsübersicht](/agentmux/de/docs/settings-reference/)** — Berechtigungsprüfungen und Standard-Agenten-Provider konfigurieren.
+- **[Terminal- & Chat-Modus (Timeline)](/muxbay/de/docs/live-session-view/)** — zwischen Timeline, Terminal, Nebeneinander-Ansicht und Diff wechseln.
+- **[Git-Worktrees & Startdialog](/muxbay/de/docs/worktrees-launch/)** — jeden Agenten oder jedes Profil in einem isolierten Branch-Worktree starten.
+- **[Vollständige Einstellungsübersicht](/muxbay/de/docs/settings-reference/)** — Berechtigungsprüfungen und Standard-Agenten-Provider konfigurieren.

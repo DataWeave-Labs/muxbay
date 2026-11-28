@@ -6,7 +6,7 @@ permalink: /ru/docs/installation/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Если в [Быстром старте](/agentmux/ru/docs/quickstart/) вам хватило `git clone https://github.com/byackee/agentmux.git`, читать дальше не нужно. Эта страница — для тех, кому нужна постоянная установка, десктопное приложение или запуск из исходников.
+Если в [Быстром старте](/muxbay/ru/docs/quickstart/) вам хватило `git clone https://github.com/byackee/muxbay.git`, читать дальше не нужно. Эта страница — для тех, кому нужна постоянная установка, десктопное приложение или запуск из исходников.
 
 ## Требования
 
@@ -19,27 +19,27 @@ permalink: /ru/docs/installation/index.html
 ### npx (без установки)
 
 ```bash
-npx @byackee/agentmux@latest
+npx muxbay@latest
 ```
 
-При первом запуске agentmux загружается и кешируется в `~/.npm/_npx/`. Подходит, если хотите попробовать или запустить разово на удалённой машине. Каждый запуск использует последнюю опубликованную версию.
+При первом запуске muxbay загружается и кешируется в `~/.npm/_npx/`. Подходит, если хотите попробовать или запустить разово на удалённой машине. Каждый запуск использует последнюю опубликованную версию.
 
 ### Глобальная установка
 
 ```bash
-npm install -g @byackee/agentmux
-agentmux
+npm install -g muxbay
+muxbay
 ```
 
-pnpm и yarn работают так же (`pnpm add -g @byackee/agentmux` / `yarn global add @byackee/agentmux`). Последующие запуски быстрее, потому что не нужно ничего разрешать. Обновление — `npm update -g @byackee/agentmux`.
+pnpm и yarn работают так же (`pnpm add -g muxbay` / `yarn global add muxbay`). Последующие запуски быстрее, потому что не нужно ничего разрешать. Обновление — `npm update -g muxbay`.
 
 Бинарник также доступен под коротким именем `pmux`.
 
 ### Нативное macOS-приложение
 
-Скачайте последний `.dmg` из [Releases](https://github.com/byackee/agentmux/releases/latest) — есть сборки для Apple Silicon и Intel. Авто-обновление встроено.
+Скачайте последний `.dmg` из [Releases](https://github.com/byackee/muxbay/releases/latest) — есть сборки для Apple Silicon и Intel. Авто-обновление встроено.
 
-Приложение содержит Node, tmux и сервер agentmux, плюс добавляет:
+Приложение содержит Node, tmux и сервер muxbay, плюс добавляет:
 
 - Иконку в меню-баре со статусом сервера
 - Нативные уведомления (отдельно от Web Push)
@@ -48,8 +48,8 @@ pnpm и yarn работают так же (`pnpm add -g @byackee/agentmux` / `ya
 ### Запуск из исходников
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
-cd agentmux
+git clone https://github.com/byackee/muxbay.git
+cd muxbay
 pnpm install
 pnpm start
 ```
@@ -62,25 +62,25 @@ pnpm dev
 
 ## Порт и переменные окружения
 
-agentmux слушает на **8022** (web + ssh, шутки ради). Перенастраивается через `PORT`:
+muxbay слушает на **8022** (web + ssh, шутки ради). Перенастраивается через `PORT`:
 
 ```bash
-PORT=9000 agentmux
+PORT=9000 muxbay
 ```
 
 Логирование управляется через `LOG_LEVEL` (по умолчанию `info`) и `LOG_LEVELS` для переопределений по модулям:
 
 ```bash
-LOG_LEVEL=debug agentmux
+LOG_LEVEL=debug muxbay
 # debug только для модуля Claude hook
-LOG_LEVELS=hooks=debug agentmux
+LOG_LEVELS=hooks=debug muxbay
 # несколько модулей сразу
-LOG_LEVELS=hooks=debug,status=warn agentmux
+LOG_LEVELS=hooks=debug,status=warn muxbay
 ```
 
 Доступные уровни: `trace` · `debug` · `info` · `warn` · `error` · `fatal`. Модули, не указанные в `LOG_LEVELS`, наследуют `LOG_LEVEL`.
 
-Полный список — в [Порты и переменные окружения](/agentmux/ru/docs/ports-env-vars/).
+Полный список — в [Порты и переменные окружения](/muxbay/ru/docs/ports-env-vars/).
 
 ## Автозапуск при загрузке
 
@@ -93,7 +93,7 @@ LOG_LEVELS=hooks=debug,status=warn agentmux
 ```ini
 # ~/.config/systemd/user/purplemux.service
 [Unit]
-Description=agentmux
+Description=muxbay
 
 [Service]
 ExecStart=/usr/local/bin/purplemux
@@ -104,7 +104,7 @@ WantedBy=default.target
 ```
 
 ```bash
-systemctl --user enable --now agentmux
+systemctl --user enable --now muxbay
 ```
 
 ## Обновление
@@ -112,15 +112,15 @@ systemctl --user enable --now agentmux
 | Способ | Команда |
 |---|---|
 | npx | автоматически (свежая версия при каждом запуске) |
-| Глобальный npm | `npm update -g @byackee/agentmux` |
+| Глобальный npm | `npm update -g muxbay` |
 | macOS-приложение | автоматически (обновляется при запуске) |
 | Из исходников | `git pull && pnpm install && pnpm start` |
 
 ## Удаление
 
 ```bash
-npm uninstall -g @byackee/agentmux          # или pnpm remove -g / yarn global remove
+npm uninstall -g muxbay          # или pnpm remove -g / yarn global remove
 rm -rf ~/.purplemux                 # удаляет настройки и данные сессий
 ```
 
-Нативное приложение перетаскивается в Корзину обычным образом. Подробнее о том, что хранится в `~/.purplemux/`, — в [Каталоге данных](/agentmux/ru/docs/data-directory/).
+Нативное приложение перетаскивается в Корзину обычным образом. Подробнее о том, что хранится в `~/.purplemux/`, — в [Каталоге данных](/muxbay/ru/docs/data-directory/).

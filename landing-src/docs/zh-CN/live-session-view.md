@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** 中的每一个 AI 智能体标签页（**Claude Code**、**Codex**、**Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**）都由 `tmux -L purple` 内的真实 shell 驱动。你可以根据自己的工作习惯，在 **聊天 / 时间线模式**、**原始终端模式** 或 **并排分屏** 下操作同一个实时会话。
+**muxbay** 中的每一个 AI 智能体标签页（**Claude Code**、**Codex**、**Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**）都由 `tmux -L purple` 内的真实 shell 驱动。你可以根据自己的工作习惯，在 **聊天 / 时间线模式**、**原始终端模式** 或 **并排分屏** 下操作同一个实时会话。
 
 ## 同一个会话的三种视图方式
 
@@ -45,7 +45,7 @@ permalink: /zh-CN/docs/live-session-view/index.html
 ## 会话随标签页切换与 Pi/omp TUI 追踪
 
 - 切换标签页会立即在时间线中显示该标签页绑定的会话。
-- 在 **Pi** 和 **`omp`** 中，不带 CLI 参数直接在 TUI 内运行 `/resume` 时，agentmux 会通过 `session_before_switch` hook 实时追踪，时间线会自动切换到新选中的会话。
+- 在 **Pi** 和 **`omp`** 中，不带 CLI 参数直接在 TUI 内运行 `/resume` 时，muxbay 会通过 `session_before_switch` hook 实时追踪，时间线会自动切换到新选中的会话。
 
 ## 滚动、锚点与键盘控制
 
@@ -55,6 +55,6 @@ permalink: /zh-CN/docs/live-session-view/index.html
 
 ## 下一步
 
-- **[支持的智能体与 CLI 配置](/agentmux/zh-CN/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`)、Pi 和 `omp` 的完整功能矩阵。
-- **[复制粘贴与右键菜单](/agentmux/zh-CN/docs/clipboard-context-menus/)** — 终端右键菜单、HTTP 剪贴板兜底和聊天复制按钮。
-- **[权限提示](/agentmux/zh-CN/docs/permission-prompts/)** — 从桌面端或移动端 Web Push 批准或拒绝工具调用。
+- **[支持的智能体与 CLI 配置](/muxbay/zh-CN/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`)、Pi 和 `omp` 的完整功能矩阵。
+- **[复制粘贴与右键菜单](/muxbay/zh-CN/docs/clipboard-context-menus/)** — 终端右键菜单、HTTP 剪贴板兜底和聊天复制按钮。
+- **[权限提示](/muxbay/zh-CN/docs/permission-prompts/)** — 从桌面端或移动端 Web Push 批准或拒绝工具调用。

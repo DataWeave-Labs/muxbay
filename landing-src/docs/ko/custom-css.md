@@ -65,7 +65,7 @@ Appearance 패널의 **Available Variables** 섹션을 펼치면 전체 목록�
 - **Palette** — `--ui-blue`, `--ui-teal`, `--ui-coral`, `--ui-amber`, `--ui-purple`, `--ui-pink`, `--ui-green`, `--ui-gray`, `--ui-red`
 - **Semantic** — `--positive`, `--negative`, `--accent-color`, `--brand`, `--focus-indicator`, `--claude-active`
 
-전체 토큰 목록과 기본 oklch 값, 디자인 의도는 저장소의 [`docs/STYLE.md`](https://github.com/byackee/agentmux/blob/main/docs/STYLE.md)에 정리되어 있습니다. 이 문서가 단일 소스입니다.
+전체 토큰 목록과 기본 oklch 값, 디자인 의도는 저장소의 [`docs/STYLE.md`](https://github.com/byackee/muxbay/blob/main/docs/STYLE.md)에 정리되어 있습니다. 이 문서가 단일 소스입니다.
 
 ## 모드별로만 적용하기
 
@@ -85,10 +85,10 @@ Appearance 패널의 **Available Variables** 섹션을 펼치면 전체 목록�
 
 ## 터미널은요?
 
-xterm.js 터미널은 위 CSS 변수가 아니라 별도의 큐레이션된 팔레트를 씁니다. **Terminal** 탭에서 전환하세요. [터미널 테마](/agentmux/ko/docs/terminal-themes/) 참고.
+xterm.js 터미널은 위 CSS 변수가 아니라 별도의 큐레이션된 팔레트를 씁니다. **Terminal** 탭에서 전환하세요. [터미널 테마](/muxbay/ko/docs/terminal-themes/) 참고.
 
 ## 다음으로
 
-- **[테마 & 폰트](/agentmux/ko/docs/themes-fonts/)** — 라이트/다크/시스템, 폰트 크기 프리셋
-- **[터미널 테마](/agentmux/ko/docs/terminal-themes/)** — 터미널 영역 전용 팔레트
-- **[사이드바 & Claude 옵션](/agentmux/ko/docs/sidebar-options/)** — 항목 정렬, Claude 플래그 토글
+- **[테마 & 폰트](/muxbay/ko/docs/themes-fonts/)** — 라이트/다크/시스템, 폰트 크기 프리셋
+- **[터미널 테마](/muxbay/ko/docs/terminal-themes/)** — 터미널 영역 전용 팔레트
+- **[사이드바 & Claude 옵션](/muxbay/ko/docs/sidebar-options/)** — 항목 정렬, Claude 플래그 토글

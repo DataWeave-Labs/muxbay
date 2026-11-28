@@ -6,7 +6,7 @@ permalink: /ru/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-В конце дня **agentmux** может прочитать ваши транскрипты сессий **Claude Code**, **Codex** и **Gemini (`agy`)** и составить однострочное резюме плюс подробную Markdown-сводку по проектам внутри **Notes** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
+В конце дня **muxbay** может прочитать ваши транскрипты сессий **Claude Code**, **Codex** и **Gemini (`agy`)** и составить однострочное резюме плюс подробную Markdown-сводку по проектам внутри **Notes** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
 
 ## Что вы получаете за каждый день
 
@@ -24,7 +24,7 @@ permalink: /ru/docs/notes-daily-report/index.html
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', 'Язык следует за приложением') %}
-Отчёты генерируются на том языке, который выбран в **agentmux** (поддерживаются все 11 локалей). Переключите язык в **Settings → General** и нажмите **Regenerate**, чтобы переписать отчёт за день на нужном языке.
+Отчёты генерируются на том языке, который выбран в **muxbay** (поддерживаются все 11 локалей). Переключите язык в **Settings → General** и нажмите **Regenerate**, чтобы переписать отчёт за день на нужном языке.
 {% endcall %}
 
 ## Хранение и сокращения
@@ -39,6 +39,6 @@ permalink: /ru/docs/notes-daily-report/index.html
 
 ## Что дальше
 
-- **[Использование, квоты и /stats](/agentmux/ru/docs/usage-rate-limits/)** — мультипровайдерные графики токенов и KPI Est. API Value.
-- **[Полное руководство по настройкам](/agentmux/ru/docs/settings-reference/)** — смена провайдера Daily Report Agent.
-- **[Клавиатурные сокращения](/agentmux/ru/docs/keyboard-shortcuts/)** — включая <kbd>⌘⇧E</kbd> для Notes.
+- **[Использование, квоты и /stats](/muxbay/ru/docs/usage-rate-limits/)** — мультипровайдерные графики токенов и KPI Est. API Value.
+- **[Полное руководство по настройкам](/muxbay/ru/docs/settings-reference/)** — смена провайдера Daily Report Agent.
+- **[Клавиатурные сокращения](/muxbay/ru/docs/keyboard-shortcuts/)** — включая <kbd>⌘⇧E</kbd> для Notes.

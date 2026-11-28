@@ -1,24 +1,24 @@
 ---
 title: Portlar & ortam değişkenleri
-description: agentmux'ın açtığı her port ve nasıl çalıştığını etkileyen her ortam değişkeni.
+description: muxbay'ın açtığı her port ve nasıl çalıştığını etkileyen her ortam değişkeni.
 eyebrow: Referans
 permalink: /tr/docs/ports-env-vars/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-agentmux tek satırlık bir kurulum olmak üzere tasarlandı, ama çalışma zamanı yapılandırılabilir. Bu sayfa açtığı her portu ve sunucunun okuduğu her ortam değişkenini listeler.
+muxbay tek satırlık bir kurulum olmak üzere tasarlandı, ama çalışma zamanı yapılandırılabilir. Bu sayfa açtığı her portu ve sunucunun okuduğu her ortam değişkenini listeler.
 
 ## Portlar
 
 | Port | Varsayılan | Geçersiz kılma | Notlar |
 |---|---|---|---|
-| HTTP + WebSocket | `8022` | `PORT=9000 agentmux` | `8022` zaten kullanımdaysa sunucu uyarı loglar ve rastgele boş bir porta bağlanır. |
-| Dahili Next.js (production) | rastgele | — | `pnpm start` / `agentmux start`'ta dış sunucu, `127.0.0.1:<random>`'a bağlı bir Next.js standalone'a proxy yapar. Açık değildir. |
+| HTTP + WebSocket | `8022` | `PORT=9000 muxbay` | `8022` zaten kullanımdaysa sunucu uyarı loglar ve rastgele boş bir porta bağlanır. |
+| Dahili Next.js (production) | rastgele | — | `pnpm start` / `muxbay start`'ta dış sunucu, `127.0.0.1:<random>`'a bağlı bir Next.js standalone'a proxy yapar. Açık değildir. |
 
 `8022`, `web` + `ssh` birlikte yapıştırılmıştır. Seçim mizahtır, protokol değil.
 
 {% call callout('note', 'Bağlanan arayüz erişim politikasını takip eder') %}
-agentmux yalnızca erişim politikası gerçekten dış istemcilere izin veriyorsa `0.0.0.0`'a bağlanır. Yalnızca-localhost kurulumları `127.0.0.1`'a bağlanır, böylece LAN'daki diğer makineler bir TCP bağlantısı bile açamaz. Aşağıdaki `HOST`'a bakın.
+muxbay yalnızca erişim politikası gerçekten dış istemcilere izin veriyorsa `0.0.0.0`'a bağlanır. Yalnızca-localhost kurulumları `127.0.0.1`'a bağlanır, böylece LAN'daki diğer makineler bir TCP bağlantısı bile açamaz. Aşağıdaki `HOST`'a bakın.
 {% endcall %}
 
 ## Sunucu ortam değişkenleri
@@ -29,7 +29,7 @@ agentmux yalnızca erişim politikası gerçekten dış istemcilere izin veriyor
 |---|---|---|
 | `PORT` | `8022` | HTTP/WS dinleme portu. `EADDRINUSE`'de rastgele porta düşer. |
 | `HOST` | ayarlanmamış | İzin verilen istemciler için virgülle ayrılmış CIDR/anahtar kelime spesifikasyonu. Anahtar kelimeler: `localhost`, `tailscale`, `lan`, `all` (veya `*` / `0.0.0.0`). Örnekler: `HOST=localhost`, `HOST=localhost,tailscale`, `HOST=10.0.0.0/8,localhost`. Env üzerinden ayarlandığında, uygulama içi **Ayarlar → Ağ erişimi** kilitlenir. |
-| `NODE_ENV` | `production` (`agentmux start`'ta), `development` (`pnpm dev`'de) | Dev pipeline (`tsx watch`, Next dev) ve prod pipeline (Next standalone'a proxy yapan `tsup` paketi) arasında seçim yapar. |
+| `NODE_ENV` | `production` (`muxbay start`'ta), `development` (`pnpm dev`'de) | Dev pipeline (`tsx watch`, Next dev) ve prod pipeline (Next standalone'a proxy yapan `tsup` paketi) arasında seçim yapar. |
 | `__PMUX_APP_DIR` | `process.cwd()` | `dist/server.js` ve `.next/standalone/`'i tutan dizini geçersiz kılar. `bin/purplemux.js` tarafından otomatik ayarlanır; genellikle dokunmamalısınız. |
 | `__PMUX_APP_DIR_UNPACKED` | ayarlanmamış | macOS Electron uygulaması içindeki asar-unpacked yolu için `__PMUX_APP_DIR` varyantı. |
 | `__PMUX_ELECTRON` | ayarlanmamış | Electron ana süreci sunucuyu süreç-içinde başlattığında bunu ayarlar, böylece `server.ts` otomatik `start()` çağrısını atlar ve Electron yaşam döngüsünü sürmesine izin verir. |
@@ -50,13 +50,13 @@ agentmux yalnızca erişim politikası gerçekten dış istemcilere izin veriyor
 Seviyeler, sırasıyla: `trace` · `debug` · `info` · `warn` · `error` · `fatal`.
 
 ```bash
-LOG_LEVEL=debug agentmux
+LOG_LEVEL=debug muxbay
 
 # yalnızca Claude hook modülünü debug et
-LOG_LEVELS=hooks=debug agentmux
+LOG_LEVELS=hooks=debug muxbay
 
 # birden çok modülü aynı anda
-LOG_LEVELS=hooks=debug,status=warn,tmux=trace agentmux
+LOG_LEVELS=hooks=debug,status=warn,tmux=trace muxbay
 ```
 
 En yararlı modül adları:
@@ -86,7 +86,7 @@ CLI bunları env üzerinden de kabul eder, env öncelikli olur:
 | `PMUX_PORT` | `~/.purplemux/port`'un içeriği | CLI'nın konuştuğu port. |
 | `PMUX_TOKEN` | `~/.purplemux/cli-token`'ın içeriği | `x-pmux-token` olarak gönderilen Bearer token. |
 
-Tam yüzey için [CLI referansı](/agentmux/tr/docs/cli-reference/) sayfasına bakın.
+Tam yüzey için [CLI referansı](/muxbay/tr/docs/cli-reference/) sayfasına bakın.
 
 ## Birlikte koymak
 
@@ -94,27 +94,27 @@ Birkaç yaygın kombinasyon:
 
 ```bash
 # Varsayılan: yalnızca localhost, port 8022
-agentmux
+muxbay
 
 # Her yere bağla (LAN + Tailscale + uzak)
-HOST=all agentmux
+HOST=all muxbay
 
 # Yalnızca localhost + Tailscale
-HOST=localhost,tailscale agentmux
+HOST=localhost,tailscale muxbay
 
 # Özel port + ayrıntılı hook izleme
-PORT=9000 LOG_LEVELS=hooks=debug agentmux
+PORT=9000 LOG_LEVELS=hooks=debug muxbay
 
 # Hata ayıklama için her şey
-PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace agentmux
+PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace muxbay
 ```
 
 {% call callout('tip') %}
-Kalıcı bir kurulum için bunları launchd / systemd biriminizin `Environment=` bloğuna koyun. Örnek bir birim dosyası için [Kurulum](/agentmux/tr/docs/installation/#açilişta-başlatma) sayfasına bakın.
+Kalıcı bir kurulum için bunları launchd / systemd biriminizin `Environment=` bloğuna koyun. Örnek bir birim dosyası için [Kurulum](/muxbay/tr/docs/installation/#açilişta-başlatma) sayfasına bakın.
 {% endcall %}
 
 ## Sıradaki adımlar
 
-- **[Kurulum](/agentmux/tr/docs/installation/)** — bu değişkenlerin genellikle gittiği yer.
-- **[Veri dizini](/agentmux/tr/docs/data-directory/)** — `port` ve `cli-token`'ın hook betikleriyle nasıl etkileşimde bulunduğu.
-- **[CLI referansı](/agentmux/tr/docs/cli-reference/)** — `PMUX_PORT` / `PMUX_TOKEN` bağlam içinde.
+- **[Kurulum](/muxbay/tr/docs/installation/)** — bu değişkenlerin genellikle gittiği yer.
+- **[Veri dizini](/muxbay/tr/docs/data-directory/)** — `port` ve `cli-token`'ın hook betikleriyle nasıl etkileşimde bulunduğu.
+- **[CLI referansı](/muxbay/tr/docs/cli-reference/)** — `PMUX_PORT` / `PMUX_TOKEN` bağlam içinde.

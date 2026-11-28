@@ -54,7 +54,7 @@ const checkHealth = (port: number): Promise<boolean> =>
       res.on('end', () => {
         try {
           const data = JSON.parse(body);
-          resolve(data.app === 'agentmux' || data.app === 'purplemux');
+          resolve(data.app === 'muxbay' || data.app === 'agentmux' || data.app === 'purplemux');
         } catch {
           resolve(false);
         }

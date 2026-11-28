@@ -30,7 +30,7 @@ Diese Einstellungen steuern neue Agenten-Sessions und KI-Helfer, die über das D
 
 ### Berechtigungsprüfungen überspringen
 
-Wenn aktiviert, übergibt agentmux automatisch das nicht-interaktive Flag des jeweiligen Providers an neue Sessions:
+Wenn aktiviert, übergibt muxbay automatisch das nicht-interaktive Flag des jeweiligen Providers an neue Sessions:
 
 | Agent | Übergebenes Flag |
 |---|---|
@@ -54,6 +54,6 @@ Wenn **Berechtigungsprüfungen überspringen** aktiv ist, führen Agenten Tools 
 
 ## Wie es weitergeht
 
-- **[Vollständige Einstellungsübersicht](/agentmux/de/docs/settings-reference/)** — Referenz aller 12 Einstellungs-Tabs.
-- **[Unterstützte Agenten & CLI-Profile](/agentmux/de/docs/agents-cli-profiles/)** — aufgabenspezifische Agenten-Flags und Standard-Worktrees speichern.
-- **[Themes & Schriften](/agentmux/de/docs/themes-fonts/)** — Erscheinungsbild, Schriftgrößen und individueller Zeilenabstand.
+- **[Vollständige Einstellungsübersicht](/muxbay/de/docs/settings-reference/)** — Referenz aller 12 Einstellungs-Tabs.
+- **[Unterstützte Agenten & CLI-Profile](/muxbay/de/docs/agents-cli-profiles/)** — aufgabenspezifische Agenten-Flags und Standard-Worktrees speichern.
+- **[Themes & Schriften](/muxbay/de/docs/themes-fonts/)** — Erscheinungsbild, Schriftgrößen und individueller Zeilenabstand.

@@ -1,18 +1,18 @@
 ---
 title: Panneau navigateur web
-description: Un onglet navigateur intégré pour tester la sortie de dev, pilotable depuis la CLI agentmux, avec un émulateur de terminal pour les viewports mobiles.
+description: Un onglet navigateur intégré pour tester la sortie de dev, pilotable depuis la CLI muxbay, avec un émulateur de terminal pour les viewports mobiles.
 eyebrow: Espaces de travail & terminal
 permalink: /fr/docs/web-browser-panel/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Posez un onglet navigateur web à côté de votre terminal et de votre session Claude. Il fait tourner votre serveur de dev local, le site de staging, n'importe quoi d'accessible — et vous pouvez le piloter depuis la CLI `agentmux` sans quitter le shell.
+Posez un onglet navigateur web à côté de votre terminal et de votre session Claude. Il fait tourner votre serveur de dev local, le site de staging, n'importe quoi d'accessible — et vous pouvez le piloter depuis la CLI `muxbay` sans quitter le shell.
 
 ## Ouvrir un onglet navigateur
 
 Ajoutez un nouvel onglet et choisissez **Navigateur web** comme type de panneau. Tapez une URL dans la barre d'adresse — `localhost:3000`, une IP, ou une URL https complète. La barre d'adresse normalise l'entrée : les noms d'hôtes nus et les IP partent en `http://`, le reste en `https://`.
 
-Le panneau tourne comme une vraie webview Chromium quand agentmux est l'application native macOS (build Electron), et retombe sur une iframe quand il est accédé depuis un navigateur classique. Le chemin iframe couvre la plupart des pages mais ne peut pas faire tourner les sites qui envoient `X-Frame-Options: deny` ; le chemin Electron n'a pas cette limite.
+Le panneau tourne comme une vraie webview Chromium quand muxbay est l'application native macOS (build Electron), et retombe sur une iframe quand il est accédé depuis un navigateur classique. Le chemin iframe couvre la plupart des pages mais ne peut pas faire tourner les sites qui envoient `X-Frame-Options: deny` ; le chemin Electron n'a pas cette limite.
 
 {% call callout('note', 'Idéal dans l\'app native') %}
 L'émulation d'appareils, les captures d'écran CLI et la capture console / réseau ne fonctionnent que dans le build Electron. Le repli onglet-navigateur vous donne barre d'adresse, retour / suivant et rechargement, mais les intégrations plus profondes ont besoin d'une webview.
@@ -20,30 +20,30 @@ L'émulation d'appareils, les captures d'écran CLI et la capture console / rés
 
 ## Navigation pilotée par CLI
 
-Le panneau expose une petite API HTTP que la CLI `agentmux` embarquée encapsule. Depuis n'importe quel terminal — y compris celui qui se trouve à côté du panneau navigateur — vous pouvez :
+Le panneau expose une petite API HTTP que la CLI `muxbay` embarquée encapsule. Depuis n'importe quel terminal — y compris celui qui se trouve à côté du panneau navigateur — vous pouvez :
 
 ```bash
 # lister les onglets et trouver l'ID d'un onglet web-browser
-agentmux tab list -w <workspace-id>
+muxbay tab list -w <workspace-id>
 
 # lire l'URL et le titre courants
-agentmux tab browser url -w <ws> <tabId>
+muxbay tab browser url -w <ws> <tabId>
 
 # capturer une copie d'écran dans un fichier (ou pleine page avec --full)
-agentmux tab browser screenshot -w <ws> <tabId> -o shot.png --full
+muxbay tab browser screenshot -w <ws> <tabId> -o shot.png --full
 
 # suivre les logs console récents (ring buffer de 500 entrées)
-agentmux tab browser console -w <ws> <tabId> --since 60000 --level error
+muxbay tab browser console -w <ws> <tabId> --since 60000 --level error
 
 # inspecter l'activité réseau, en récupérant éventuellement le corps d'une réponse
-agentmux tab browser network -w <ws> <tabId> --method POST --status 500
-agentmux tab browser network -w <ws> <tabId> --request <id>
+muxbay tab browser network -w <ws> <tabId> --method POST --status 500
+muxbay tab browser network -w <ws> <tabId> --request <id>
 
 # évaluer du JavaScript dans l'onglet et obtenir le résultat sérialisé
-agentmux tab browser eval -w <ws> <tabId> "document.title"
+muxbay tab browser eval -w <ws> <tabId> "document.title"
 ```
 
-La CLI s'authentifie via un token dans `~/.purplemux/cli-token` et lit le port depuis `~/.purplemux/port`. Aucun flag n'est nécessaire quand vous tournez sur la même machine. Lancez `agentmux help` pour voir toutes les commandes ou `agentmux api-guide` pour les endpoints HTTP sous-jacents.
+La CLI s'authentifie via un token dans `~/.purplemux/cli-token` et lit le port depuis `~/.purplemux/port`. Aucun flag n'est nécessaire quand vous tournez sur la même machine. Lancez `muxbay help` pour voir toutes les commandes ou `muxbay api-guide` pour les endpoints HTTP sous-jacents.
 
 C'est ce qui rend le panneau utile pour Claude : demandez à Claude de prendre une copie d'écran, de vérifier la console pour l'erreur, ou de lancer un script de sonde — et Claude a la même CLI que vous.
 
@@ -59,6 +59,6 @@ Basculez portrait / paysage, et choisissez un niveau de zoom (`fit` pour ajuster
 
 ## Pour aller plus loin
 
-- **[Onglets & volets](/agentmux/fr/docs/tabs-panes/)** — placer le navigateur dans une division à côté de Claude.
-- **[Panneau de workflow Git](/agentmux/fr/docs/git-workflow/)** — l'autre type de panneau dédié.
-- **[Installation](/agentmux/fr/docs/installation/)** — l'app native macOS, où vit l'intégration webview complète.
+- **[Onglets & volets](/muxbay/fr/docs/tabs-panes/)** — placer le navigateur dans une division à côté de Claude.
+- **[Panneau de workflow Git](/muxbay/fr/docs/git-workflow/)** — l'autre type de panneau dédié.
+- **[Installation](/muxbay/fr/docs/installation/)** — l'app native macOS, où vit l'intégration webview complète.

@@ -6,7 +6,7 @@ permalink: /ru/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Запуск двух агентов в одном и том же рабочем каталоге приводит к конфликтам файлов и поломке состояния `git status`. **agentmux** решает эту проблему единым диалогом **Launch Session**: запускайте любого встроенного агента или пользовательский профиль CLI с необязательным **Initial Prompt** внутри собственного изолированного **Git worktree**.
+Запуск двух агентов в одном и том же рабочем каталоге приводит к конфликтам файлов и поломке состояния `git status`. **muxbay** решает эту проблему единым диалогом **Launch Session**: запускайте любого встроенного агента или пользовательский профиль CLI с необязательным **Initial Prompt** внутри собственного изолированного **Git worktree**.
 
 ## Диалог Launch Session
 
@@ -21,7 +21,7 @@ permalink: /ru/docs/worktrees-launch/index.html
 
 Отправка промпта в только что созданную вкладку агента часто срывается, если CLI ещё загружается или остановился на запросе доверия к каталогу.
 
-agentmux ставит `initialPrompt` в очередь на сервере (`src/lib/initial-prompt-delivery.ts`) и ждёт, пока агент не перейдёт в состояние `cliState === 'idle'`:
+muxbay ставит `initialPrompt` в очередь на сервере (`src/lib/initial-prompt-delivery.ts`) и ждёт, пока агент не перейдёт в состояние `cliState === 'idle'`:
 
 - Система автоматически дожидается завершения запуска и любых подтверждений доверия к папке (`needs-input`).
 - Как только агент готов, текст безопасно передаётся через `tmux send-keys -l` / bracketed paste (`sendPromptText`), после чего отправляется ввод.
@@ -53,7 +53,7 @@ agentmux ставит `initialPrompt` в очередь на сервере (`sr
 
 ## Безопасная очистка при закрытии вкладки
 
-Когда вы закрываете вкладку, привязанную к worktree, agentmux открывает диалог **Worktree Close Dialog** (`WorktreeCloseDialog`) вместо молчаливого удаления файлов:
+Когда вы закрываете вкладку, привязанную к worktree, muxbay открывает диалог **Worktree Close Dialog** (`WorktreeCloseDialog`) вместо молчаливого удаления файлов:
 
 1. Выполняется живая проверка статуса (`GET /api/git/worktrees?statusPath=...`) для поиска незакоммиченных или неотслеживаемых изменений (`dirty` + количество изменённых файлов).
 2. Вы сами выбираете дальнейшее действие:
@@ -67,6 +67,6 @@ agentmux ставит `initialPrompt` в очередь на сервере (`sr
 
 ## Что дальше
 
-- **[Поддерживаемые агенты и профили CLI](/agentmux/ru/docs/agents-cli-profiles/)** — создавайте переиспользуемые пресеты с `defaultPrompt` и `defaultWorktree`.
-- **[Копирование, вставка и контекстные меню](/agentmux/ru/docs/clipboard-context-menus/)** — копирование путей worktree и перенос вкладок между рабочими пространствами.
-- **[Панель Git workflow](/agentmux/ru/docs/git-workflow/)** — просмотр diff и синхронизация внутри любой worktree-вкладки.
+- **[Поддерживаемые агенты и профили CLI](/muxbay/ru/docs/agents-cli-profiles/)** — создавайте переиспользуемые пресеты с `defaultPrompt` и `defaultWorktree`.
+- **[Копирование, вставка и контекстные меню](/muxbay/ru/docs/clipboard-context-menus/)** — копирование путей worktree и перенос вкладок между рабочими пространствами.
+- **[Панель Git workflow](/muxbay/ru/docs/git-workflow/)** — просмотр diff и синхронизация внутри любой worktree-вкладки.

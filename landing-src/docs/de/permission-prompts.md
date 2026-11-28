@@ -1,16 +1,16 @@
 ---
 title: Berechtigungs-Prompts
-description: Wie agentmux Claude Codes „Darf ich das ausführen?"-Dialoge abfängt und dich vom Dashboard, der Tastatur oder dem Handy aus genehmigen lässt.
+description: Wie muxbay Claude Codes „Darf ich das ausführen?"-Dialoge abfängt und dich vom Dashboard, der Tastatur oder dem Handy aus genehmigen lässt.
 eyebrow: KI-Agenten & Modi
 permalink: /de/docs/permission-prompts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Claude Code blockiert standardmäßig auf Berechtigungs-Dialogen — für Tool-Calls, Datei-Schreibvorgänge und Ähnliches. agentmux fängt diese Dialoge im Moment ihres Erscheinens ab und routet sie auf das Gerät, das du gerade in der Hand hast.
+Claude Code blockiert standardmäßig auf Berechtigungs-Dialogen — für Tool-Calls, Datei-Schreibvorgänge und Ähnliches. muxbay fängt diese Dialoge im Moment ihres Erscheinens ab und routet sie auf das Gerät, das du gerade in der Hand hast.
 
 ## Was abgefangen wird
 
-Claude Code feuert einen `Notification`-Hook aus mehreren Gründen. agentmux behandelt nur zwei Notification-Typen als Berechtigungs-Prompts:
+Claude Code feuert einen `Notification`-Hook aus mehreren Gründen. muxbay behandelt nur zwei Notification-Typen als Berechtigungs-Prompts:
 
 - `permission_prompt` — der Standard-„Darf dieses Tool laufen?"-Dialog
 - `worker_permission_prompt` — dasselbe von einem Sub-Agent
@@ -24,7 +24,7 @@ Alles andere (Idle-Erinnerungen usw.) wird auf der Status-Seite ignoriert und ki
 3. Das Dashboard rendert den Prompt **inline in der Timeline**, mit denselben Optionen, die Claude angeboten hat — kein Modal, kein Kontextwechsel.
 4. Wenn du Notification-Berechtigung erteilt hast, feuert ein Web Push und/oder eine Desktop-Benachrichtigung für `needs-input`.
 
-Die Claude-CLI selbst wartet immer noch auf stdin. agentmux liest die Optionen des Prompts aus tmux und leitet deine Wahl zurück, sobald du eine triffst.
+Die Claude-CLI selbst wartet immer noch auf stdin. muxbay liest die Optionen des Prompts aus tmux und leitet deine Wahl zurück, sobald du eine triffst.
 
 ## Wie du antwortest
 
@@ -34,7 +34,7 @@ Drei gleichwertige Wege:
 - **Drück die Zahl** — <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> — passend zum Optionsindex.
 - **Tipp die Push-Notification** auf dem Handy, die direkt zum Prompt deeplinkt; wähle dort.
 
-Sobald du wählst, schickt agentmux die Eingabe an tmux, der Tab wechselt zurück auf **Busy**, und Claude macht mitten im Stream weiter. Du musst nichts weiter bestätigen — der Klick *ist* die Bestätigung.
+Sobald du wählst, schickt muxbay die Eingabe an tmux, der Tab wechselt zurück auf **Busy**, und Claude macht mitten im Stream weiter. Du musst nichts weiter bestätigen — der Klick *ist* die Bestätigung.
 
 {% call callout('tip', 'Aufeinanderfolgende Prompts werden automatisch neu geladen') %}
 Wenn Claude mehrere Fragen hintereinander stellt, rendert sich der Inline-Prompt mit den neuen Optionen, sobald die nächste `Notification` ankommt. Du musst die vorherige nicht erst dismissen.
@@ -45,14 +45,14 @@ Wenn Claude mehrere Fragen hintereinander stellt, rendert sich der Inline-Prompt
 Mit installierter PWA und erteilten Notifications feuert Web Push, egal ob der Browser-Tab offen, im Hintergrund oder geschlossen ist:
 
 - Die Notification heißt „Eingabe erforderlich" und identifiziert die Session.
-- Tippen darauf öffnet agentmux fokussiert auf diesem Tab.
+- Tippen darauf öffnet muxbay fokussiert auf diesem Tab.
 - Der Inline-Prompt ist schon gerendert; wähle eine Option mit einem Tipp.
 
-Das ist der Hauptgrund, [Tailscale + PWA](/agentmux/de/docs/quickstart/#vom-handy-aus-erreichen) einzurichten — Approvals folgen dir vom Schreibtisch weg.
+Das ist der Hauptgrund, [Tailscale + PWA](/muxbay/de/docs/quickstart/#vom-handy-aus-erreichen) einzurichten — Approvals folgen dir vom Schreibtisch weg.
 
 ## Wenn die Optionen nicht parsbar sind
 
-In seltenen Fällen (ein Prompt, der aus dem tmux-Scrollback gerollt ist, bevor agentmux ihn lesen konnte) kommt die Optionsliste leer zurück. Die Timeline zeigt eine „Prompt konnte nicht gelesen werden"-Karte und versucht es bis zu vier Mal mit Backoff. Schlägt es weiterhin fehl, wechsel für diesen Tab in den **Terminal**-Modus und antworte in der rohen CLI — der zugrundeliegende Claude-Prozess wartet noch.
+In seltenen Fällen (ein Prompt, der aus dem tmux-Scrollback gerollt ist, bevor muxbay ihn lesen konnte) kommt die Optionsliste leer zurück. Die Timeline zeigt eine „Prompt konnte nicht gelesen werden"-Karte und versucht es bis zu vier Mal mit Backoff. Schlägt es weiterhin fehl, wechsel für diesen Tab in den **Terminal**-Modus und antworte in der rohen CLI — der zugrundeliegende Claude-Prozess wartet noch.
 
 ## Was ist mit Idle-Erinnerungen?
 
@@ -60,6 +60,6 @@ Andere Notification-Typen von Claude — z. B. Idle-Erinnerungen — landen weit
 
 ## Wie es weitergeht
 
-- **[Session-Status](/agentmux/de/docs/session-status/)** — was der **Eingabe nötig**-Zustand bedeutet und wie er erkannt wird.
-- **[Live-Session-Ansicht](/agentmux/de/docs/live-session-view/)** — wo der Inline-Prompt gerendert wird.
-- **[Browser-Unterstützung](/agentmux/de/docs/browser-support/)** — Web-Push-Anforderungen (besonders iOS Safari 16.4+).
+- **[Session-Status](/muxbay/de/docs/session-status/)** — was der **Eingabe nötig**-Zustand bedeutet und wie er erkannt wird.
+- **[Live-Session-Ansicht](/muxbay/de/docs/live-session-view/)** — wo der Inline-Prompt gerendert wird.
+- **[Browser-Unterstützung](/muxbay/de/docs/browser-support/)** — Web-Push-Anforderungen (besonders iOS Safari 16.4+).

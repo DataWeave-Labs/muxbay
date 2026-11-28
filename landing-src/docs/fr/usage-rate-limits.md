@@ -6,7 +6,7 @@ permalink: /fr/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Heurter une limite de quota en pleine tâche casse le rythme. **agentmux** affiche les jauges **5 h** et **7 j** pour **Claude Code**, **Codex** et **Gemini (`agy`)** directement dans la barre latérale et fournit un tableau de bord local multi-fournisseurs **`/stats`**.
+Heurter une limite de quota en pleine tâche casse le rythme. **muxbay** affiche les jauges **5 h** et **7 j** pour **Claude Code**, **Codex** et **Gemini (`agy`)** directement dans la barre latérale et fournit un tableau de bord local multi-fournisseurs **`/stats`**.
 
 ## Jauges multi-fournisseurs en barre latérale
 
@@ -59,6 +59,6 @@ Le moteur (`~/.purplemux/stats/cache.json`, `CACHE_VERSION = 4`) lit localement 
 
 ## Pour aller plus loin
 
-- **[Notes (rapport quotidien IA)](/agentmux/fr/docs/notes-daily-report/)** — résumés Markdown de fin de journée issus de ces sessions.
-- **[Agents supportés & profils CLI](/agentmux/fr/docs/agents-cli-profiles/)** — configuration pour Claude, Codex et Gemini (`agy`).
-- **[Répertoire de données](/agentmux/fr/docs/data-directory/)** — structure du cache `~/.purplemux/stats/`.
+- **[Notes (rapport quotidien IA)](/muxbay/fr/docs/notes-daily-report/)** — résumés Markdown de fin de journée issus de ces sessions.
+- **[Agents supportés & profils CLI](/muxbay/fr/docs/agents-cli-profiles/)** — configuration pour Claude, Codex et Gemini (`agy`).
+- **[Répertoire de données](/muxbay/fr/docs/data-directory/)** — structure du cache `~/.purplemux/stats/`.

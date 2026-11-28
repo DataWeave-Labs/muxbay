@@ -30,7 +30,7 @@ Essas configurações regem novas sessões de agentes e assistentes de IA inicia
 
 ### Ignorar verificações de permissão
 
-Quando habilitado, o agentmux passa automaticamente a flag não interativa do provedor para novas sessões:
+Quando habilitado, o muxbay passa automaticamente a flag não interativa do provedor para novas sessões:
 
 | Agente | Flag passada |
 |---|---|
@@ -54,6 +54,6 @@ Habilitar **Ignorar verificações de permissão** permite que agentes executem 
 
 ## Próximos passos
 
-- **[Guia completo de configurações](/agentmux/pt-BR/docs/settings-reference/)** — referência para todas as 12 abas de Configurações.
-- **[Agentes suportados e perfis CLI](/agentmux/pt-BR/docs/agents-cli-profiles/)** — salve flags por tarefa e worktrees padrão.
-- **[Temas e fontes](/agentmux/pt-BR/docs/themes-fonts/)** — aparência, tamanhos de fonte e espaçamento de linha personalizado.
+- **[Guia completo de configurações](/muxbay/pt-BR/docs/settings-reference/)** — referência para todas as 12 abas de Configurações.
+- **[Agentes suportados e perfis CLI](/muxbay/pt-BR/docs/agents-cli-profiles/)** — salve flags por tarefa e worktrees padrão.
+- **[Temas e fontes](/muxbay/pt-BR/docs/themes-fonts/)** — aparência, tamanhos de fonte e espaçamento de linha personalizado.

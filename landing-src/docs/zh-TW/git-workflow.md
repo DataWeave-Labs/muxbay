@@ -49,10 +49,10 @@ Git 面板是與你的終端機與代理工作階段並列的一等分頁類型�
 
 ## 隔離的 Git Worktree
 
-需要在同一個儲存庫上並行處理多項任務而不互相衝突？使用 **啟動工作階段…** 在 `~/.purplemux/worktrees/` 下為每個分頁建立專屬的 **Git worktree**，並附帶分支建議與關閉分頁時的髒狀態檢查清理。詳見 [Git Worktree 與啟動對話框](/agentmux/zh-TW/docs/worktrees-launch/)。
+需要在同一個儲存庫上並行處理多項任務而不互相衝突？使用 **啟動工作階段…** 在 `~/.purplemux/worktrees/` 下為每個分頁建立專屬的 **Git worktree**，並附帶分支建議與關閉分頁時的髒狀態檢查清理。詳見 [Git Worktree 與啟動對話框](/muxbay/zh-TW/docs/worktrees-launch/)。
 
 ## 下一步
 
-- **[Git Worktree 與啟動對話框](/agentmux/zh-TW/docs/worktrees-launch/)** — 逐分頁隔離的並行分支。
-- **[分頁、窗格與拖放](/agentmux/zh-TW/docs/tabs-panes/)** — 將 Diff 面板與代理並排擺放。
-- **[完整設定指南](/agentmux/zh-TW/docs/settings-reference/)** — 設定你的 Git 協助代理提供商。
+- **[Git Worktree 與啟動對話框](/muxbay/zh-TW/docs/worktrees-launch/)** — 逐分頁隔離的並行分支。
+- **[分頁、窗格與拖放](/muxbay/zh-TW/docs/tabs-panes/)** — 將 Diff 面板與代理並排擺放。
+- **[完整設定指南](/muxbay/zh-TW/docs/settings-reference/)** — 設定你的 Git 協助代理提供商。

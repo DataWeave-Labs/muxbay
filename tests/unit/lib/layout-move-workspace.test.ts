@@ -5,7 +5,7 @@ import path from 'path';
 
 describe('moveTabBetweenWorkspaces', () => {
   it('moves tab between workspaces, updates sessionName, and calls reconciler before saving source layout', async () => {
-    const tmpHome = await fs.mkdtemp(path.join(os.tmpdir(), 'agentmux-move-ws-'));
+    const tmpHome = await fs.mkdtemp(path.join(os.tmpdir(), 'muxbay-move-ws-'));
 
     try {
       const baseDir = path.join(tmpHome, '.purplemux');

@@ -15,14 +15,14 @@ permalink: /ja/docs/settings-reference/index.html
 - **Font Size** — **Normal**、**Large**、または **X-Large**。
 - **Line Spacing** — **Tight**、**Normal**、**Relaxed**、または **Custom**（数値での line-height 入力）。
 - **Keyboard Shortcuts** — インタラクティブなショートカット早見表・キーバインドエディタへ直接ジャンプするボタン。
-- **バージョンフッター** — 実行中の `agentmux` バージョンとコミットハッシュを表示します。
+- **バージョンフッター** — 実行中の `muxbay` バージョンとコミットハッシュを表示します。
 
 ## 2. 外観（Appearance）
 
 - **Custom CSS** — アプリ UI に適用するライブ CSS エディタ（**Apply** と **Reset** 操作付き）。
 - **Available CSS Variables** — **Surface**、**Text**、**Interactive**、**Border**、**Palette**、**Semantic** トークンごとに分類された展開可能なリファレンス（`--background`、`--sidebar`、`--primary`、`--ui-purple`、`--positive`、`--claude-active` など）。
 
-レシピ集は [カスタム CSS](/agentmux/ja/docs/custom-css/) をご覧ください。
+レシピ集は [カスタム CSS](/muxbay/ja/docs/custom-css/) をご覧ください。
 
 ## 3. ターミナル（Terminal）
 
@@ -45,7 +45,7 @@ permalink: /ja/docs/settings-reference/index.html
 - **Base Provider**（`claude`、`codex`、`agy`、`pi`、`omp`、または `custom`）を選び、追加フラグやフルのカスタムコマンド、任意の **Default Prompt**、**Use Git worktree by default** を設定できます。
 - 有効化されたプロファイルは、ワンクリックの **+** メニューと **Launch Session** ダイアログの両方に表示されます。
 
-詳しくは [対応エージェント & CLI プロファイル](/agentmux/ja/docs/agents-cli-profiles/) をご覧ください。
+詳しくは [対応エージェント & CLI プロファイル](/muxbay/ja/docs/agents-cli-profiles/) をご覧ください。
 
 ## 6. 通知（Notifications）
 
@@ -68,7 +68,7 @@ permalink: /ja/docs/settings-reference/index.html
 
 ## 9. Tailscale
 
-- Tailscale のインストール / 接続状態を確認し、Tailscale Serve（`tailscale serve --bg 8022`）経由のリモート HTTPS アクセスを管理します。[Tailscale アクセス](/agentmux/ja/docs/tailscale/) を参照してください。
+- Tailscale のインストール / 接続状態を確認し、Tailscale Serve（`tailscale serve --bg 8022`）経由のリモート HTTPS アクセスを管理します。[Tailscale アクセス](/muxbay/ja/docs/tailscale/) を参照してください。
 
 ## 10. クイックプロンプト（Quick Prompts）
 
@@ -88,6 +88,6 @@ permalink: /ja/docs/settings-reference/index.html
 
 ## 次のステップ
 
-- **[サイドバー & エージェント設定](/agentmux/ja/docs/sidebar-options/)** — クイックプロンプト、サイドバーリンク、エージェントトグルの詳細。
-- **[データディレクトリ](/agentmux/ja/docs/data-directory/)** — 各設定タブの背後にある正確な JSON ファイル一覧。
-- **[セキュリティと認証](/agentmux/ja/docs/security-auth/)** — パスワードハッシュ化、`x-pmux-token`、安全なネットワークバインド。
+- **[サイドバー & エージェント設定](/muxbay/ja/docs/sidebar-options/)** — クイックプロンプト、サイドバーリンク、エージェントトグルの詳細。
+- **[データディレクトリ](/muxbay/ja/docs/data-directory/)** — 各設定タブの背後にある正確な JSON ファイル一覧。
+- **[セキュリティと認証](/muxbay/ja/docs/security-auth/)** — パスワードハッシュ化、`x-pmux-token`、安全なネットワークバインド。

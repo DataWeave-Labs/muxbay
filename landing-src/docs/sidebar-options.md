@@ -30,7 +30,7 @@ These settings govern new agent sessions and AI helpers launched from the dashbo
 
 ### Skip Permission Checks
 
-When enabled, agentmux automatically passes the provider's non-interactive flag to new sessions:
+When enabled, muxbay automatically passes the provider's non-interactive flag to new sessions:
 
 | Agent | Flag passed |
 |---|---|
@@ -54,6 +54,6 @@ Enabling **Skip Permission Checks** lets agents run tools and edit files without
 
 ## What's next
 
-- **[Complete settings guide](/agentmux/docs/settings-reference/)** — reference for all 12 Settings tabs.
-- **[Supported agents & CLI profiles](/agentmux/docs/agents-cli-profiles/)** — save per-task agent flags and default worktrees.
-- **[Themes & fonts](/agentmux/docs/themes-fonts/)** — appearance, font sizes, and custom line spacing.
+- **[Complete settings guide](/muxbay/docs/settings-reference/)** — reference for all 12 Settings tabs.
+- **[Supported agents & CLI profiles](/muxbay/docs/agents-cli-profiles/)** — save per-task agent flags and default worktrees.
+- **[Themes & fonts](/muxbay/docs/themes-fonts/)** — appearance, font sizes, and custom line spacing.

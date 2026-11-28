@@ -49,10 +49,10 @@ When a sync error occurs, the error toast offers an **Ask Agent** button. Clicki
 
 ## Isolated Git worktrees
 
-Need to run multiple tasks in parallel on the same repository without file conflicts? Use **Launch Session…** to spin up a dedicated **Git worktree** per tab under `~/.purplemux/worktrees/`, complete with branch suggestion and dirty-checked cleanup when closing the tab. See [Git worktrees & launch dialog](/agentmux/docs/worktrees-launch/).
+Need to run multiple tasks in parallel on the same repository without file conflicts? Use **Launch Session…** to spin up a dedicated **Git worktree** per tab under `~/.purplemux/worktrees/`, complete with branch suggestion and dirty-checked cleanup when closing the tab. See [Git worktrees & launch dialog](/muxbay/docs/worktrees-launch/).
 
 ## What's next
 
-- **[Git worktrees & launch dialog](/agentmux/docs/worktrees-launch/)** — parallel isolated branches per tab.
-- **[Tabs, panes & drag-drop](/agentmux/docs/tabs-panes/)** — place the Diff panel side-by-side with an agent.
-- **[Complete settings guide](/agentmux/docs/settings-reference/)** — configure your Git Help Agent provider.
+- **[Git worktrees & launch dialog](/muxbay/docs/worktrees-launch/)** — parallel isolated branches per tab.
+- **[Tabs, panes & drag-drop](/muxbay/docs/tabs-panes/)** — place the Diff panel side-by-side with an agent.
+- **[Complete settings guide](/muxbay/docs/settings-reference/)** — configure your Git Help Agent provider.

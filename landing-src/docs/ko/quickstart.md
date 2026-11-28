@@ -24,7 +24,7 @@ Windows는 공식 지원하지 않습니다. `node-pty`와 tmux가 Windows 네�
 명령어 하나. 글로벌 설치도 필요 없습니다.
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
+git clone https://github.com/byackee/muxbay.git
 ```
 
 `8022` 포트에서 서버가 뜹니다. 브라우저로 열어보세요.
@@ -36,7 +36,7 @@ http://localhost:8022
 처음 실행 시 비밀번호 설정과 첫 워크스페이스 생성 절차가 안내됩니다.
 
 {% call callout('tip') %}
-영구 설치를 원하시면 `pnpm add -g @byackee/agentmux && agentmux`로 쓸 수도 있습니다. 업데이트는 `pnpm up -g @byackee/agentmux` 한 번이면 됩니다.
+영구 설치를 원하시면 `pnpm add -g muxbay && muxbay`로 쓸 수도 있습니다. 업데이트는 `pnpm up -g muxbay` 한 번이면 됩니다.
 {% endcall %}
 
 ## Claude 세션 열기
@@ -59,11 +59,11 @@ tailscale serve --bg 8022
 
 휴대폰에서 `https://<machine>.<tailnet>.ts.net`를 열고 **공유 → 홈 화면에 추가**하면 PWA로 설치되고, 백그라운드에서도 Web Push 알림을 받을 수 있습니다.
 
-자세한 설정은 [Tailscale 접속](/agentmux/ko/docs/tailscale/), iOS/Android 구체 방법은 [PWA 설정](/agentmux/ko/docs/pwa-setup/)을 참고하세요.
+자세한 설정은 [Tailscale 접속](/muxbay/ko/docs/tailscale/), iOS/Android 구체 방법은 [PWA 설정](/muxbay/ko/docs/pwa-setup/)을 참고하세요.
 
 ## 다음으로
 
-- **[설치](/agentmux/ko/docs/installation/)** — 플랫폼별 세부 사항, macOS 네이티브 앱, 자동 시작
-- **[브라우저 지원](/agentmux/ko/docs/browser-support/)** — 데스크탑/모바일 호환성 매트릭스
-- **[첫 세션](/agentmux/ko/docs/first-session/)** — 대시보드 투어
-- **[키보드 단축키](/agentmux/ko/docs/keyboard-shortcuts/)** — 전체 바인딩 한눈에
+- **[설치](/muxbay/ko/docs/installation/)** — 플랫폼별 세부 사항, macOS 네이티브 앱, 자동 시작
+- **[브라우저 지원](/muxbay/ko/docs/browser-support/)** — 데스크탑/모바일 호환성 매트릭스
+- **[첫 세션](/muxbay/ko/docs/first-session/)** — 대시보드 투어
+- **[키보드 단축키](/muxbay/ko/docs/keyboard-shortcuts/)** — 전체 바인딩 한눈에

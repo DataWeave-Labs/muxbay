@@ -6,7 +6,7 @@ permalink: /de/docs/clipboard-context-menus/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Kopieren aus einem oder Einfügen in ein browserbasiertes Terminal scheitert über reines HTTP (etwa eine LAN-IP oder eine unverschlüsselte Tailscale-Adresse) oft an subtilen Browser-Einschränkungen. **agentmux** kapselt Zwischenablage-I/O, Terminal-Auswahl und Rechtsklick-Menüs so, dass Copy/Paste auf Desktop und Mobilgeräten zuverlässig funktioniert, ohne den Fokus des Terminals zu stehlen.
+Kopieren aus einem oder Einfügen in ein browserbasiertes Terminal scheitert über reines HTTP (etwa eine LAN-IP oder eine unverschlüsselte Tailscale-Adresse) oft an subtilen Browser-Einschränkungen. **muxbay** kapselt Zwischenablage-I/O, Terminal-Auswahl und Rechtsklick-Menüs so, dass Copy/Paste auf Desktop und Mobilgeräten zuverlässig funktioniert, ohne den Fokus des Terminals zu stehlen.
 
 ## Tastenkürzel
 
@@ -21,16 +21,16 @@ Kopieren aus einem oder Einfügen in ein browserbasiertes Terminal scheitert üb
 
 Browser beschränken `navigator.clipboard.readText()` und asynchrones `writeText()` auf sichere Kontexte (`https://` oder `http://localhost`).
 
-- **Kopieren (`src/lib/clipboard.ts`)**: Unter sicheren Origins nutzt agentmux `navigator.clipboard.writeText()`. Unter reinem HTTP (wie `http://192.168.x.x:8022`) fällt es **vor jedem `await`** synchron auf ein verstecktes `<textarea>` + `document.execCommand('copy')` zurück, sodass die flüchtige Benutzeraktivierung erhalten bleibt, und stellt direkt danach den Terminal-Fokus wieder her.
+- **Kopieren (`src/lib/clipboard.ts`)**: Unter sicheren Origins nutzt muxbay `navigator.clipboard.writeText()`. Unter reinem HTTP (wie `http://192.168.x.x:8022`) fällt es **vor jedem `await`** synchron auf ein verstecktes `<textarea>` + `document.execCommand('copy')` zurück, sodass die flüchtige Benutzeraktivierung erhalten bleibt, und stellt direkt danach den Terminal-Fokus wieder her.
 - **Einfügen**: Wenn `navigator.clipboard.readText()` nicht verfügbar ist oder verweigert wird, öffnet ein Klick auf **Einfügen** (oder <kbd>Ctrl+Shift+V</kbd>) automatisch den **Einfügen-Dialog**.
 
 {% call callout('tip', 'Bestes Erlebnis über Tailscale') %}
-Mit [Tailscale Serve](/agentmux/de/docs/tailscale/) erhältst du automatisches HTTPS (`https://<machine>.<tailnet>.ts.net`), wodurch natives asynchrones Lesen/Schreiben der Zwischenablage sowie Web-Push-Benachrichtigungen freigeschaltet werden.
+Mit [Tailscale Serve](/muxbay/de/docs/tailscale/) erhältst du automatisches HTTPS (`https://<machine>.<tailnet>.ts.net`), wodurch natives asynchrones Lesen/Schreiben der Zwischenablage sowie Web-Push-Benachrichtigungen freigeschaltet werden.
 {% endcall %}
 
 ## Der Einfügen-Dialog (Einfügen vs. Einfügen & Senden)
 
-Wann immer direktes Lesen der Zwischenablage nicht erlaubt ist — oder wenn du in der Terminal-Toolbar auf Desktop oder Mobilgerät auf **Einfügen** klickst — öffnet **agentmux** den Einfügen-Dialog (`TerminalPasteDialog`):
+Wann immer direktes Lesen der Zwischenablage nicht erlaubt ist — oder wenn du in der Terminal-Toolbar auf Desktop oder Mobilgerät auf **Einfügen** klickst — öffnet **muxbay** den Einfügen-Dialog (`TerminalPasteDialog`):
 
 - **Einfügen** (<kbd>⌘Enter</kbd> / <kbd>Ctrl+Enter</kbd>) — sendet den Text sauber per Bracketed Paste (`pasteTerminalText`) an die Shell, ohne Enter abzuschicken. Sicher für mehrzeilige Befehle oder zur Prüfung vor dem Ausführen.
 - **Einfügen & Senden** — fügt den Text ein und hängt ein Newline/Carriage-Return an, sodass Befehl oder Prompt sofort ausgeführt werden.
@@ -39,7 +39,7 @@ Auf Touch-Geräten erscheint in der Terminal-Toolbar ein kompakter **Einfügen**
 
 ## OSC-52-Fallback
 
-Remote-Tools innerhalb von tmux (wie `vim`, `neovim` oder `less` mit konfiguriertem OSC 52) geben beim Kopieren Escape-Sequenzen aus. agentmux erfasst die letzte OSC-52-Nutzlast pro Terminal-Panel:
+Remote-Tools innerhalb von tmux (wie `vim`, `neovim` oder `less` mit konfiguriertem OSC 52) geben beim Kopieren Escape-Sequenzen aus. muxbay erfasst die letzte OSC-52-Nutzlast pro Terminal-Panel:
 
 - Eine Toast-Benachrichtigung lässt dich den Inhalt mit einem Klick kopieren, falls der Browser Schreibzugriffe im Hintergrund blockiert hat.
 - Wenn im Terminal-Rechtsklickmenü aktuell keine xterm.js-Auswahl markiert ist, wird **Kopieren** zu **Letzte Auswahl kopieren** und kopiert die jüngste OSC-52-Nutzlast.
@@ -76,6 +76,6 @@ Im **Chat- / Timeline-Modus** enthält jeder gerenderte Codeblock und jede Assis
 
 ## Wie es weitergeht
 
-- **[Tabs, Panels & Drag-and-Drop](/agentmux/de/docs/tabs-panes/)** — Tabs neu anordnen und laufende Tabs zwischen Workspaces ziehen.
-- **[Git-Worktrees & Startdialog](/agentmux/de/docs/worktrees-launch/)** — Worktree-Pfade kopieren und mit einem Initial-Prompt starten.
-- **[Tailscale-Zugriff](/agentmux/de/docs/tailscale/)** — automatisches HTTPS für nahtlosen nativen Zwischenablage-Zugriff aktivieren.
+- **[Tabs, Panels & Drag-and-Drop](/muxbay/de/docs/tabs-panes/)** — Tabs neu anordnen und laufende Tabs zwischen Workspaces ziehen.
+- **[Git-Worktrees & Startdialog](/muxbay/de/docs/worktrees-launch/)** — Worktree-Pfade kopieren und mit einem Initial-Prompt starten.
+- **[Tailscale-Zugriff](/muxbay/de/docs/tailscale/)** — automatisches HTTPS für nahtlosen nativen Zwischenablage-Zugriff aktivieren.

@@ -15,14 +15,14 @@ Open **Settings** anytime with <kbd>⌘,</kbd> (macOS) or <kbd>Ctrl+,</kbd> (Lin
 - **Font Size** — **Normal**, **Large**, or **X-Large**.
 - **Line Spacing** — **Tight**, **Normal**, **Relaxed**, or **Custom** (numeric line-height input).
 - **Keyboard Shortcuts** — button to jump directly to the interactive shortcut cheat-sheet and keybinding editor.
-- **Version footer** — displays the running `agentmux` version and commit hash.
+- **Version footer** — displays the running `muxbay` version and commit hash.
 
 ## 2. Appearance
 
 - **Custom CSS** — live CSS editor injected over the app UI with **Apply** and **Reset** actions.
 - **Available CSS Variables** — expandable reference grouped into **Surface**, **Text**, **Interactive**, **Border**, **Palette**, and **Semantic** tokens (`--background`, `--sidebar`, `--primary`, `--ui-purple`, `--positive`, `--claude-active`, etc.).
 
-See [Custom CSS](/agentmux/docs/custom-css/) for recipes.
+See [Custom CSS](/muxbay/docs/custom-css/) for recipes.
 
 ## 3. Terminal
 
@@ -45,7 +45,7 @@ Create, edit, duplicate, toggle, or delete reusable presets stored in `~/.purple
 - Choose a **Base Provider** (`claude`, `codex`, `agy`, `pi`, `omp`, or `custom`), add extra flags or a full custom command, set an optional **Default Prompt**, and enable **Use Git worktree by default**.
 - Enabled profiles appear in both the 1-click **+** menu and the **Launch Session** dialog.
 
-See [Supported agents & CLI profiles](/agentmux/docs/agents-cli-profiles/).
+See [Supported agents & CLI profiles](/muxbay/docs/agents-cli-profiles/).
 
 ## 6. Notifications
 
@@ -68,7 +68,7 @@ Configure the **Open in Editor** action shown in workspaces and diff views:
 
 ## 9. Tailscale
 
-- Inspect Tailscale installation/connection status and manage remote HTTPS access via Tailscale Serve (`tailscale serve --bg 8022`). See [Tailscale access](/agentmux/docs/tailscale/).
+- Inspect Tailscale installation/connection status and manage remote HTTPS access via Tailscale Serve (`tailscale serve --bg 8022`). See [Tailscale access](/muxbay/docs/tailscale/).
 
 ## 10. Quick Prompts
 
@@ -88,6 +88,6 @@ Configure the **Open in Editor** action shown in workspaces and diff views:
 
 ## What's next
 
-- **[Sidebar & agent options](/agentmux/docs/sidebar-options/)** — deep dive into quick prompts, sidebar links, and agent toggles.
-- **[Data directory](/agentmux/docs/data-directory/)** — exact JSON files behind every settings tab.
-- **[Security & auth](/agentmux/docs/security-auth/)** — password hashing, `x-pmux-token`, and safe network binding.
+- **[Sidebar & agent options](/muxbay/docs/sidebar-options/)** — deep dive into quick prompts, sidebar links, and agent toggles.
+- **[Data directory](/muxbay/docs/data-directory/)** — exact JSON files behind every settings tab.
+- **[Security & auth](/muxbay/docs/security-auth/)** — password hashing, `x-pmux-token`, and safe network binding.

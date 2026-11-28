@@ -30,7 +30,7 @@ permalink: /zh-TW/docs/sidebar-options/index.html
 
 ### 略過權限檢查
 
-啟用後，agentmux 會自動將提供商的非互動式旗標傳給新工作階段：
+啟用後，muxbay 會自動將提供商的非互動式旗標傳給新工作階段：
 
 | 代理 | 傳入旗標 |
 |---|---|
@@ -54,6 +54,6 @@ permalink: /zh-TW/docs/sidebar-options/index.html
 
 ## 下一步
 
-- **[完整設定指南](/agentmux/zh-TW/docs/settings-reference/)** — 所有 12 個設定分頁的完整參考。
-- **[支援的代理與 CLI 設定檔](/agentmux/zh-TW/docs/agents-cli-profiles/)** — 儲存依任務區分的代理旗標與預設 worktree。
-- **[主題與字型](/agentmux/zh-TW/docs/themes-fonts/)** — 外觀、字體大小與自訂行距。
+- **[完整設定指南](/muxbay/zh-TW/docs/settings-reference/)** — 所有 12 個設定分頁的完整參考。
+- **[支援的代理與 CLI 設定檔](/muxbay/zh-TW/docs/agents-cli-profiles/)** — 儲存依任務區分的代理旗標與預設 worktree。
+- **[主題與字型](/muxbay/zh-TW/docs/themes-fonts/)** — 外觀、字體大小與自訂行距。

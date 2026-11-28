@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** 是一个多智能体工程驾驶舱。你可以在同一个工作区里并排运行 **Claude Code**、**OpenAI Codex**、**Google Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)** 以及你自己的自定义 CLI 工具 — 还可以保存可复用的 **CLI 配置（CLI Profiles）** 实现一键启动。
+**muxbay** 是一个多智能体工程驾驶舱。你可以在同一个工作区里并排运行 **Claude Code**、**OpenAI Codex**、**Google Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)** 以及你自己的自定义 CLI 工具 — 还可以保存可复用的 **CLI 配置（CLI Profiles）** 实现一键启动。
 
 ## 支持的智能体矩阵
 
@@ -68,6 +68,6 @@ permalink: /zh-CN/docs/agents-cli-profiles/index.html
 
 ## 下一步
 
-- **[终端与聊天模式（时间线）](/agentmux/zh-CN/docs/live-session-view/)** — 在时间线、终端、并排分屏和差异视图之间自由切换。
-- **[Git Worktree 与启动对话框](/agentmux/zh-CN/docs/worktrees-launch/)** — 在独立分支 worktree 中启动任意智能体或配置。
-- **[完整设置指南](/agentmux/zh-CN/docs/settings-reference/)** — 配置跳过权限检查及默认智能体提供商。
+- **[终端与聊天模式（时间线）](/muxbay/zh-CN/docs/live-session-view/)** — 在时间线、终端、并排分屏和差异视图之间自由切换。
+- **[Git Worktree 与启动对话框](/muxbay/zh-CN/docs/worktrees-launch/)** — 在独立分支 worktree 中启动任意智能体或配置。
+- **[完整设置指南](/muxbay/zh-CN/docs/settings-reference/)** — 配置跳过权限检查及默认智能体提供商。

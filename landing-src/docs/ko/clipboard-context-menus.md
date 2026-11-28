@@ -6,7 +6,7 @@ permalink: /ko/docs/clipboard-context-menus/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-브라우저 기반 터미널에서 복사하거나 붙여넣을 때 일반 HTTP 환경(예: LAN IP 또는 암호화되지 않은 Tailscale 주소)에서는 예상치 못한 방식으로 동작이 막히곤 합니다. **agentmux**는 클립보드 I/O, 터미널 선택, 우클릭 메뉴를 감싸 데스크탑과 모바일 모두에서 터미널 포커스를 빼앗지 않고 안정적으로 복사/붙여넣기를 수행합니다.
+브라우저 기반 터미널에서 복사하거나 붙여넣을 때 일반 HTTP 환경(예: LAN IP 또는 암호화되지 않은 Tailscale 주소)에서는 예상치 못한 방식으로 동작이 막히곤 합니다. **muxbay**는 클립보드 I/O, 터미널 선택, 우클릭 메뉴를 감싸 데스크탑과 모바일 모두에서 터미널 포커스를 빼앗지 않고 안정적으로 복사/붙여넣기를 수행합니다.
 
 ## 키보드 단축키
 
@@ -25,12 +25,12 @@ permalink: /ko/docs/clipboard-context-menus/index.html
 - **붙여넣기**: `navigator.clipboard.readText()`를 사용할 수 없거나 거부된 경우 **붙여넣기**를 클릭(또는 <kbd>Ctrl+Shift+V</kbd> 입력)하면 **붙여넣기 대화상자(Paste Dialog)**가 자동으로 열립니다.
 
 {% call callout('tip', 'Tailscale에서 가장 좋은 사용 경험') %}
-[Tailscale Serve](/agentmux/ko/docs/tailscale/)를 사용하면 자동 HTTPS(`https://<machine>.<tailnet>.ts.net`)가 제공되어 네이티브 비동기 클립보드 읽기/쓰기와 웹 푸시 알림이 모두 활성화됩니다.
+[Tailscale Serve](/muxbay/ko/docs/tailscale/)를 사용하면 자동 HTTPS(`https://<machine>.<tailnet>.ts.net`)가 제공되어 네이티브 비동기 클립보드 읽기/쓰기와 웹 푸시 알림이 모두 활성화됩니다.
 {% endcall %}
 
 ## 붙여넣기 대화상자 (Paste vs. Paste & Send)
 
-직접 클립보드 읽기가 허용되지 않거나 데스크탑/모바일에서 툴바의 **붙여넣기** 버튼을 클릭하면 **agentmux**가 붙여넣기 대화상자(`TerminalPasteDialog`)를 엽니다:
+직접 클립보드 읽기가 허용되지 않거나 데스크탑/모바일에서 툴바의 **붙여넣기** 버튼을 클릭하면 **muxbay**가 붙여넣기 대화상자(`TerminalPasteDialog`)를 엽니다:
 
 - **붙여넣기(Paste)** (<kbd>⌘Enter</kbd> / <kbd>Ctrl+Enter</kbd>) — Enter를 제출하지 않고 브래킷 붙여넣기(`pasteTerminalText`)를 통해 쉘에 텍스트를 깔끔하게 전달합니다. 여러 줄 명령어나 실행 전 검토가 필요할 때 안전합니다.
 - **붙여넣기 후 전송(Paste & Send)** — 텍스트를 삽입하고 줄바꿈/캐리지 리턴을 추가하여 명령이나 프롬프트를 즉시 실행합니다.
@@ -39,7 +39,7 @@ permalink: /ko/docs/clipboard-context-menus/index.html
 
 ## OSC 52 폴백
 
-tmux 내부의 원격 도구(예: OSC 52가 설정된 `vim`, `neovim`, `less`)는 텍스트를 yank할 때 터미널 이스케이프 시퀀스를 출력합니다. agentmux는 터미널 창마다 최신 OSC 52 페이로드를 캡처합니다:
+tmux 내부의 원격 도구(예: OSC 52가 설정된 `vim`, `neovim`, `less`)는 텍스트를 yank할 때 터미널 이스케이프 시퀀스를 출력합니다. muxbay는 터미널 창마다 최신 OSC 52 페이로드를 캡처합니다:
 
 - 브라우저가 백그라운드 클립보드 쓰기를 차단한 경우 토스트 알림에서 클릭 한 번으로 복사할 수 있습니다.
 - 터미널 우클릭 메뉴에서 현재 강조 표시된 xterm.js 선택 영역이 없으면 **복사**가 **마지막 선택 복사**로 바뀌어 가장 최근 OSC 52 페이로드를 복사합니다.
@@ -76,6 +76,6 @@ tmux 내부의 원격 도구(예: OSC 52가 설정된 `vim`, `neovim`, `less`)�
 
 ## 다음으로
 
-- **[탭, 창 & 드래그 앤 드롭](/agentmux/ko/docs/tabs-panes/)** — 탭 순서 변경 및 워크스페이스 간 라이브 탭 드래그.
-- **[Git 워크트리 & 실행 대화상자](/agentmux/ko/docs/worktrees-launch/)** — 워크트리 경로 복사 및 초기 프롬프트와 함께 실행.
-- **[Tailscale 접속](/agentmux/ko/docs/tailscale/)** — 원활한 네이티브 클립보드 접근을 위한 자동 HTTPS 활성화.
+- **[탭, 창 & 드래그 앤 드롭](/muxbay/ko/docs/tabs-panes/)** — 탭 순서 변경 및 워크스페이스 간 라이브 탭 드래그.
+- **[Git 워크트리 & 실행 대화상자](/muxbay/ko/docs/worktrees-launch/)** — 워크트리 경로 복사 및 초기 프롬프트와 함께 실행.
+- **[Tailscale 접속](/muxbay/ko/docs/tailscale/)** — 원활한 네이티브 클립보드 접근을 위한 자동 HTTPS 활성화.

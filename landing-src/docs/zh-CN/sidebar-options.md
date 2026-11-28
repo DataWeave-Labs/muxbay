@@ -30,7 +30,7 @@ permalink: /zh-CN/docs/sidebar-options/index.html
 
 ### 跳过权限检查
 
-开启后，agentmux 会自动向新会话传入对应提供商的非交互标志：
+开启后，muxbay 会自动向新会话传入对应提供商的非交互标志：
 
 | 智能体 | 传入的参数 |
 |---|---|
@@ -54,6 +54,6 @@ permalink: /zh-CN/docs/sidebar-options/index.html
 
 ## 下一步
 
-- **[完整设置指南](/agentmux/zh-CN/docs/settings-reference/)** — 所有 12 个设置标签页的完整参考。
-- **[支持的智能体与 CLI 配置](/agentmux/zh-CN/docs/agents-cli-profiles/)** — 保存按任务定制的智能体参数与默认 worktree。
-- **[主题与字体](/agentmux/zh-CN/docs/themes-fonts/)** — 外观主题、字号与自定义行距。
+- **[完整设置指南](/muxbay/zh-CN/docs/settings-reference/)** — 所有 12 个设置标签页的完整参考。
+- **[支持的智能体与 CLI 配置](/muxbay/zh-CN/docs/agents-cli-profiles/)** — 保存按任务定制的智能体参数与默认 worktree。
+- **[主题与字体](/muxbay/zh-CN/docs/themes-fonts/)** — 外观主题、字号与自定义行距。

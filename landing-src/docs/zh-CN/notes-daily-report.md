@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-一天结束时，**agentmux** 可以读取你在 **Claude Code**、**Codex** 和 **Gemini (`agy`)** 中的会话转录，并在 **笔记**（<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>）中撰写一句话简报以及按项目分组的 Markdown 总结。
+一天结束时，**muxbay** 可以读取你在 **Claude Code**、**Codex** 和 **Gemini (`agy`)** 中的会话转录，并在 **笔记**（<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>）中撰写一句话简报以及按项目分组的 Markdown 总结。
 
 ## 每天包含的内容
 
@@ -24,7 +24,7 @@ permalink: /zh-CN/docs/notes-daily-report/index.html
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', '语言跟随应用') %}
-报告会使用 **agentmux** 当前设置的语言生成（支持全部 11 种语言）。在 **设置 → 通用** 中切换语言后点击 **重新生成**，即可用新语言重写当天的报告。
+报告会使用 **muxbay** 当前设置的语言生成（支持全部 11 种语言）。在 **设置 → 通用** 中切换语言后点击 **重新生成**，即可用新语言重写当天的报告。
 {% endcall %}
 
 ## 存储与快捷键
@@ -39,6 +39,6 @@ permalink: /zh-CN/docs/notes-daily-report/index.html
 
 ## 下一步
 
-- **[用量、配额与 /stats](/agentmux/zh-CN/docs/usage-rate-limits/)** — 多提供商 token 图表与预估 API 价值 KPI。
-- **[完整设置指南](/agentmux/zh-CN/docs/settings-reference/)** — 更改每日报告智能体提供商。
-- **[键盘快捷键](/agentmux/zh-CN/docs/keyboard-shortcuts/)** — 包含打开笔记的 <kbd>⌘⇧E</kbd>。
+- **[用量、配额与 /stats](/muxbay/zh-CN/docs/usage-rate-limits/)** — 多提供商 token 图表与预估 API 价值 KPI。
+- **[完整设置指南](/muxbay/zh-CN/docs/settings-reference/)** — 更改每日报告智能体提供商。
+- **[键盘快捷键](/muxbay/zh-CN/docs/keyboard-shortcuts/)** — 包含打开笔记的 <kbd>⌘⇧E</kbd>。

@@ -6,7 +6,7 @@ permalink: /ko/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-작업 도중 속도 제한(rate limit)에 걸리면 흐름이 끊깁니다. **agentmux**는 **Claude Code**, **Codex**, **Gemini (`agy`)**의 **5시간** 및 **7일** 할당량 게이지를 사이드바에 바로 표시하고, 로컬 멀티 프로바이더 **`/stats`** 분석 대시보드를 제공합니다.
+작업 도중 속도 제한(rate limit)에 걸리면 흐름이 끊깁니다. **muxbay**는 **Claude Code**, **Codex**, **Gemini (`agy`)**의 **5시간** 및 **7일** 할당량 게이지를 사이드바에 바로 표시하고, 로컬 멀티 프로바이더 **`/stats`** 분석 대시보드를 제공합니다.
 
 ## 멀티 프로바이더 사이드바 할당량 게이지
 
@@ -59,6 +59,6 @@ Claude, Codex, Gemini 간의 활동량을 동일한 기준으로 비교할 수 �
 
 ## 다음으로
 
-- **[노트 (AI 데일리 리포트)](/agentmux/ko/docs/notes-daily-report/)** — 이러한 세션을 바탕으로 생성되는 하루 마감 Markdown 요약.
-- **[지원 에이전트 & CLI 프로필](/agentmux/ko/docs/agents-cli-profiles/)** — Claude, Codex, Gemini (`agy`) 설정 세부 정보.
-- **[데이터 디렉토리](/agentmux/ko/docs/data-directory/)** — `~/.purplemux/stats/` 캐시 저장 구조.
+- **[노트 (AI 데일리 리포트)](/muxbay/ko/docs/notes-daily-report/)** — 이러한 세션을 바탕으로 생성되는 하루 마감 Markdown 요약.
+- **[지원 에이전트 & CLI 프로필](/muxbay/ko/docs/agents-cli-profiles/)** — Claude, Codex, Gemini (`agy`) 설정 세부 정보.
+- **[데이터 디렉토리](/muxbay/ko/docs/data-directory/)** — `~/.purplemux/stats/` 캐시 저장 구조.

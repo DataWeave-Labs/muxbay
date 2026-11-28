@@ -6,7 +6,7 @@ permalink: /tr/docs/terminal-themes/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Terminal paneli, UI'nın geri kalanından bağımsız kendi paletiyle xterm.js kullanır. Bir koyu tema ve bir açık tema seçersiniz; uygulama teması değiştikçe agentmux aralarında geçiş yapar.
+Terminal paneli, UI'nın geri kalanından bağımsız kendi paletiyle xterm.js kullanır. Bir koyu tema ve bir açık tema seçersiniz; uygulama teması değiştikçe muxbay aralarında geçiş yapar.
 
 ## Seçiciyi açın
 
@@ -68,6 +68,6 @@ Seçim küreseldir. Her terminal paneli ve her Claude oturumu aynı aktif temay�
 
 ## Sıradaki adımlar
 
-- **[Temalar & fontlar](/agentmux/tr/docs/themes-fonts/)** — uygulama teması ve font boyutu.
-- **[Özel CSS](/agentmux/tr/docs/custom-css/)** — UI'nın geri kalanını geçersiz kılın.
-- **[Editör entegrasyonu](/agentmux/tr/docs/editor-integration/)** — dosyaları harici bir editörde açın.
+- **[Temalar & fontlar](/muxbay/tr/docs/themes-fonts/)** — uygulama teması ve font boyutu.
+- **[Özel CSS](/muxbay/tr/docs/custom-css/)** — UI'nın geri kalanını geçersiz kılın.
+- **[Editör entegrasyonu](/muxbay/tr/docs/editor-integration/)** — dosyaları harici bir editörde açın.

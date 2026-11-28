@@ -1,16 +1,16 @@
 ---
 title: tmux & 고아 세션 관리
-description: agentmux가 tmux -L purple에서 모든 세션을 격리하는 방식, 연결되지 않은 고아 세션을 감지하고 안전하게 연결하거나 정리하는 방법.
+description: muxbay가 tmux -L purple에서 모든 세션을 격리하는 방식, 연결되지 않은 고아 세션을 감지하고 안전하게 연결하거나 정리하는 방법.
 eyebrow: 워크스페이스 & 터미널
 permalink: /ko/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux**의 모든 터미널과 에이전트 탭은 격리된 tmux 서버 내부에서 실행되므로 브라우저 새로고침, 네트워크 끊김, 기기 전환 후에도 세션이 유지됩니다. 때때로 서버 크래시, 수동 tmux 명령, 워크스페이스 변경 등으로 인해 어떤 탭도 가리키지 않는 tmux 세션이 디스크에서 계속 실행될 수 있습니다. **agentmux**는 이러한 **고아 세션(orphan sessions)**을 찾아내 안전하게 복구하거나 정리할 수 있게 해줍니다.
+**muxbay**의 모든 터미널과 에이전트 탭은 격리된 tmux 서버 내부에서 실행되므로 브라우저 새로고침, 네트워크 끊김, 기기 전환 후에도 세션이 유지됩니다. 때때로 서버 크래시, 수동 tmux 명령, 워크스페이스 변경 등으로 인해 어떤 탭도 가리키지 않는 tmux 세션이 디스크에서 계속 실행될 수 있습니다. **muxbay**는 이러한 **고아 세션(orphan sessions)**을 찾아내 안전하게 복구하거나 정리할 수 있게 해줍니다.
 
 ## 격리된 `purple` 소켓
 
-agentmux는 사용자의 개인 `~/.tmux.conf`나 기본 tmux 서버를 절대 건드리지 않습니다:
+muxbay는 사용자의 개인 `~/.tmux.conf`나 기본 tmux 서버를 절대 건드리지 않습니다:
 
 - **전용 소켓**: `tmux -L purple`
 - **커스텀 설정**: `src/config/tmux.conf` (prefix 키 비활성화, 상태 표시줄 숨김, 마우스 활성화)
@@ -55,7 +55,7 @@ agentmux는 사용자의 개인 `~/.tmux.conf`나 기본 tmux 서버를 절대 �
 쉘에서 `purple` 소켓을 직접 조회할 수도 있습니다:
 
 ```bash
-# 격리된 agentmux 소켓의 모든 세션 목록 확인
+# 격리된 muxbay 소켓의 모든 세션 목록 확인
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ tmux -L purple list-sessions
 
 ## 다음으로
 
-- **[레이아웃 저장 & 복원](/agentmux/ko/docs/save-restore/)** — 브라우저 종료 및 서버 재시작 후에도 활성 탭이 유지되는 원리.
-- **[워크스페이스와 그룹](/agentmux/ko/docs/workspaces-groups/)** — `tmux rename-session`을 통해 워크스페이스 간 라이브 탭 이동.
-- **[아키텍처](/agentmux/ko/docs/architecture/)** — `node-pty`, WebSocket, `tmux -L purple`의 연동 구조.
+- **[레이아웃 저장 & 복원](/muxbay/ko/docs/save-restore/)** — 브라우저 종료 및 서버 재시작 후에도 활성 탭이 유지되는 원리.
+- **[워크스페이스와 그룹](/muxbay/ko/docs/workspaces-groups/)** — `tmux rename-session`을 통해 워크스페이스 간 라이브 탭 이동.
+- **[아키텍처](/muxbay/ko/docs/architecture/)** — `node-pty`, WebSocket, `tmux -L purple`의 연동 구조.

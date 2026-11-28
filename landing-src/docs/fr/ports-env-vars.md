@@ -1,24 +1,24 @@
 ---
 title: Ports & variables d'environnement
-description: Tous les ports que agentmux ouvre et toutes les variables d'environnement qui influencent son fonctionnement.
+description: Tous les ports que muxbay ouvre et toutes les variables d'environnement qui influencent son fonctionnement.
 eyebrow: Référence
 permalink: /fr/docs/ports-env-vars/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-agentmux est censé être une installation en une ligne, mais l'exécution est configurable. Cette page liste chaque port qu'il ouvre et chaque variable d'environnement que le serveur lit.
+muxbay est censé être une installation en une ligne, mais l'exécution est configurable. Cette page liste chaque port qu'il ouvre et chaque variable d'environnement que le serveur lit.
 
 ## Ports
 
 | Port | Défaut | Surcharge | Notes |
 |---|---|---|---|
-| HTTP + WebSocket | `8022` | `PORT=9000 agentmux` | Si `8022` est déjà pris, le serveur loggue un warning et se bind sur un port libre aléatoire à la place. |
-| Next.js interne (production) | aléatoire | — | En `pnpm start` / `agentmux start`, le serveur externe proxy vers un Next.js standalone bindé à `127.0.0.1:<aléatoire>`. Non exposé. |
+| HTTP + WebSocket | `8022` | `PORT=9000 muxbay` | Si `8022` est déjà pris, le serveur loggue un warning et se bind sur un port libre aléatoire à la place. |
+| Next.js interne (production) | aléatoire | — | En `pnpm start` / `muxbay start`, le serveur externe proxy vers un Next.js standalone bindé à `127.0.0.1:<aléatoire>`. Non exposé. |
 
 `8022` est `web` + `ssh` collés ensemble. Le choix est de l'humour, pas un protocole.
 
 {% call callout('note', 'L\'interface bindée suit la politique d\'accès') %}
-agentmux ne se bind sur `0.0.0.0` que si la politique d'accès autorise réellement les clients externes. Les setups localhost-only se bindent sur `127.0.0.1` pour que les autres machines du LAN ne puissent même pas ouvrir une connexion TCP. Voir `HOST` ci-dessous.
+muxbay ne se bind sur `0.0.0.0` que si la politique d'accès autorise réellement les clients externes. Les setups localhost-only se bindent sur `127.0.0.1` pour que les autres machines du LAN ne puissent même pas ouvrir une connexion TCP. Voir `HOST` ci-dessous.
 {% endcall %}
 
 ## Variables d'env serveur
@@ -29,7 +29,7 @@ Lues par `server.ts` et les modules qu'il charge au démarrage.
 |---|---|---|
 | `PORT` | `8022` | Port d'écoute HTTP/WS. Repli sur un port aléatoire en cas d'`EADDRINUSE`. |
 | `HOST` | non défini | Spec CIDR/mot-clé séparée par virgules pour les clients autorisés. Mots-clés : `localhost`, `tailscale`, `lan`, `all` (ou `*` / `0.0.0.0`). Exemples : `HOST=localhost`, `HOST=localhost,tailscale`, `HOST=10.0.0.0/8,localhost`. Quand défini par env, **Paramètres → Accès réseau** in-app est verrouillé. |
-| `NODE_ENV` | `production` (dans `agentmux start`), `development` (dans `pnpm dev`) | Sélectionne entre le pipeline dev (`tsx watch`, Next dev) et le pipeline prod (bundle `tsup` proxyant vers Next standalone). |
+| `NODE_ENV` | `production` (dans `muxbay start`), `development` (dans `pnpm dev`) | Sélectionne entre le pipeline dev (`tsx watch`, Next dev) et le pipeline prod (bundle `tsup` proxyant vers Next standalone). |
 | `__PMUX_APP_DIR` | `process.cwd()` | Surcharge le répertoire qui contient `dist/server.js` et `.next/standalone/`. Défini automatiquement par `bin/purplemux.js` ; vous ne devriez pas y toucher. |
 | `__PMUX_APP_DIR_UNPACKED` | non défini | Variante de `__PMUX_APP_DIR` pour le chemin asar-unpacked dans l'app Electron macOS. |
 | `__PMUX_ELECTRON` | non défini | Quand le processus principal Electron démarre le serveur in-process, il définit ceci pour que `server.ts` saute l'appel auto à `start()` et laisse Electron piloter le cycle de vie. |
@@ -50,13 +50,13 @@ Lues par `src/lib/logger.ts`.
 Niveaux, dans l'ordre : `trace` · `debug` · `info` · `warn` · `error` · `fatal`.
 
 ```bash
-LOG_LEVEL=debug agentmux
+LOG_LEVEL=debug muxbay
 
 # debug uniquement le module de hook Claude
-LOG_LEVELS=hooks=debug agentmux
+LOG_LEVELS=hooks=debug muxbay
 
 # plusieurs modules à la fois
-LOG_LEVELS=hooks=debug,status=warn,tmux=trace agentmux
+LOG_LEVELS=hooks=debug,status=warn,tmux=trace muxbay
 ```
 
 Les noms de modules les plus utiles :
@@ -86,7 +86,7 @@ La CLI accepte aussi ces valeurs via env, qui ont précédence :
 | `PMUX_PORT` | contenu de `~/.purplemux/port` | Port auquel la CLI parle. |
 | `PMUX_TOKEN` | contenu de `~/.purplemux/cli-token` | Token bearer envoyé en `x-pmux-token`. |
 
-Voir [Référence CLI](/agentmux/fr/docs/cli-reference/) pour la surface complète.
+Voir [Référence CLI](/muxbay/fr/docs/cli-reference/) pour la surface complète.
 
 ## Mettre tout ensemble
 
@@ -94,27 +94,27 @@ Quelques combinaisons courantes :
 
 ```bash
 # Défaut : localhost uniquement, port 8022
-agentmux
+muxbay
 
 # Bind partout (LAN + Tailscale + distant)
-HOST=all agentmux
+HOST=all muxbay
 
 # Localhost + Tailscale uniquement
-HOST=localhost,tailscale agentmux
+HOST=localhost,tailscale muxbay
 
 # Port personnalisé + tracing verbeux des hooks
-PORT=9000 LOG_LEVELS=hooks=debug agentmux
+PORT=9000 LOG_LEVELS=hooks=debug muxbay
 
 # Le grand jeu pour debug
-PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace agentmux
+PORT=9000 HOST=localhost LOG_LEVEL=debug LOG_LEVELS=tmux=trace muxbay
 ```
 
 {% call callout('tip') %}
-Pour une installation persistante, mettez ces valeurs dans le bloc `Environment=` de votre unité launchd / systemd. Voir [Installation](/agentmux/fr/docs/installation/#deacutemarrage-automatique) pour un exemple d'unité.
+Pour une installation persistante, mettez ces valeurs dans le bloc `Environment=` de votre unité launchd / systemd. Voir [Installation](/muxbay/fr/docs/installation/#deacutemarrage-automatique) pour un exemple d'unité.
 {% endcall %}
 
 ## Pour aller plus loin
 
-- **[Installation](/agentmux/fr/docs/installation/)** — où ces variables vont d'habitude.
-- **[Répertoire de données](/agentmux/fr/docs/data-directory/)** — comment `port` et `cli-token` interagissent avec les scripts hook.
-- **[Référence CLI](/agentmux/fr/docs/cli-reference/)** — `PMUX_PORT` / `PMUX_TOKEN` en contexte.
+- **[Installation](/muxbay/fr/docs/installation/)** — où ces variables vont d'habitude.
+- **[Répertoire de données](/muxbay/fr/docs/data-directory/)** — comment `port` et `cli-token` interagissent avec les scripts hook.
+- **[Référence CLI](/muxbay/fr/docs/cli-reference/)** — `PMUX_PORT` / `PMUX_TOKEN` en contexte.

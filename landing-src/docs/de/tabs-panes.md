@@ -31,10 +31,10 @@ Klicke auf **+** am Ende der Tab-Leiste (oder drücke <kbd>⌘T</kbd> / <kbd>Ctr
 
 ## Drag-and-Drop-Interaktionen
 
-**agentmux** unterstützt Drag-and-Drop auf vier Ebenen:
+**muxbay** unterstützt Drag-and-Drop auf vier Ebenen:
 
 1. **Tabs innerhalb eines Panels neu anordnen** — ziehe einen beliebigen Tab horizontal entlang seiner Tab-Leiste.
-2. **Laufenden Tab in einen anderen Workspace verschieben** — ziehe einen beliebigen Tab direkt auf einen anderen Workspace in der Seitenleiste. agentmux ruft `tmux rename-session` auf und migriert den `StatusManager`-Zustand, sodass die laufende Shell oder der KI-Agent ohne Unterbrechung aktiv bleibt.
+2. **Laufenden Tab in einen anderen Workspace verschieben** — ziehe einen beliebigen Tab direkt auf einen anderen Workspace in der Seitenleiste. muxbay ruft `tmux rename-session` auf und migriert den `StatusManager`-Zustand, sodass die laufende Shell oder der KI-Agent ohne Unterbrechung aktiv bleibt.
 3. **Geteilte Panels in der Größe ändern** — ziehe den Trenner zwischen zwei Panels.
 4. **Workspaces & Einstellungen organisieren** — ziehe Workspaces in der Seitenleiste in Gruppen, ziehe Bilder/Dateien zum Anhängen auf die Chat-/Timeline-Eingabeleiste und ziehe Griffpunkte in **Einstellungen → Quick-Prompts** oder **Seitenleisten-Einträge**, um sie neu zu ordnen.
 
@@ -94,6 +94,6 @@ Es wird nur der sichtbare Scrollback-Puffer gelöscht; die zugrundeliegende Shel
 
 ## Wie es weitergeht
 
-- **[Kopieren, Einfügen & Kontextmenüs](/agentmux/de/docs/clipboard-context-menus/)** — Terminal-Auswahl, HTTP-Zwischenablage-Fallback, OSC 52 und Einfügen & Senden.
-- **[Git-Worktrees & Startdialog](/agentmux/de/docs/worktrees-launch/)** — parallele Agenten in isolierten Branches ausführen.
-- **[tmux & verwaiste Sessions](/agentmux/de/docs/orphan-tmux-sessions/)** — nicht zugewiesene Sessions anhängen oder bereinigen.
+- **[Kopieren, Einfügen & Kontextmenüs](/muxbay/de/docs/clipboard-context-menus/)** — Terminal-Auswahl, HTTP-Zwischenablage-Fallback, OSC 52 und Einfügen & Senden.
+- **[Git-Worktrees & Startdialog](/muxbay/de/docs/worktrees-launch/)** — parallele Agenten in isolierten Branches ausführen.
+- **[tmux & verwaiste Sessions](/muxbay/de/docs/orphan-tmux-sessions/)** — nicht zugewiesene Sessions anhängen oder bereinigen.

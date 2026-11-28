@@ -6,7 +6,7 @@ permalink: /pt-BR/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-No fim do dia, o **agentmux** pode ler suas transcrições de sessão entre **Claude Code**, **Codex** e **Gemini (`agy`)** e escrever um resumo de uma linha mais um sumário em Markdown por projeto dentro de **Notas** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
+No fim do dia, o **muxbay** pode ler suas transcrições de sessão entre **Claude Code**, **Codex** e **Gemini (`agy`)** e escrever um resumo de uma linha mais um sumário em Markdown por projeto dentro de **Notas** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
 
 ## O que você recebe por dia
 
@@ -24,7 +24,7 @@ Você pode escolher qual CLI de IA escreve os resumos em **Configurações (<kbd
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', 'O idioma segue o do app') %}
-Os relatórios são gerados no idioma em que o **agentmux** estiver configurado (entre todos os 11 idiomas suportados). Troque o idioma em **Configurações → Geral** e clique em **Regenerar** para reescrever um dia naquele idioma.
+Os relatórios são gerados no idioma em que o **muxbay** estiver configurado (entre todos os 11 idiomas suportados). Troque o idioma em **Configurações → Geral** e clique em **Regenerar** para reescrever um dia naquele idioma.
 {% endcall %}
 
 ## Armazenamento e atalhos
@@ -39,6 +39,6 @@ Todas as transcrições e relatórios gerados permanecem locais em `~/.purplemux
 
 ## Próximos passos
 
-- **[Uso, cotas e /stats](/agentmux/pt-BR/docs/usage-rate-limits/)** — gráficos de tokens multi-provedor e KPIs de Valor Est. de API.
-- **[Guia completo de configurações](/agentmux/pt-BR/docs/settings-reference/)** — altere o provedor do Agente de relatório diário.
-- **[Atalhos de teclado](/agentmux/pt-BR/docs/keyboard-shortcuts/)** — incluindo <kbd>⌘⇧E</kbd> para Notas.
+- **[Uso, cotas e /stats](/muxbay/pt-BR/docs/usage-rate-limits/)** — gráficos de tokens multi-provedor e KPIs de Valor Est. de API.
+- **[Guia completo de configurações](/muxbay/pt-BR/docs/settings-reference/)** — altere o provedor do Agente de relatório diário.
+- **[Atalhos de teclado](/muxbay/pt-BR/docs/keyboard-shortcuts/)** — incluindo <kbd>⌘⇧E</kbd> para Notas.

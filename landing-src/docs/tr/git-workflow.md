@@ -49,10 +49,10 @@ Bir senkronizasyon hatası oluştuğunda hata balonu bir **Ask Agent** düğmesi
 
 ## Yalıtılmış Git worktree'ler
 
-Dosya çakışmaları olmadan aynı depoda birden fazla görevi paralel mi yürütmeniz gerekiyor? `~/.purplemux/worktrees/` altında sekme başına özel bir **Git worktree** açmak için **Launch Session…** kullanın; dal önerisi ve sekme kapatırken kirli-durum denetimli temizlikle birlikte gelir. Bkz. [Git worktree ve başlatma penceresi](/agentmux/tr/docs/worktrees-launch/).
+Dosya çakışmaları olmadan aynı depoda birden fazla görevi paralel mi yürütmeniz gerekiyor? `~/.purplemux/worktrees/` altında sekme başına özel bir **Git worktree** açmak için **Launch Session…** kullanın; dal önerisi ve sekme kapatırken kirli-durum denetimli temizlikle birlikte gelir. Bkz. [Git worktree ve başlatma penceresi](/muxbay/tr/docs/worktrees-launch/).
 
 ## Sıradaki adımlar
 
-- **[Git worktree ve başlatma penceresi](/agentmux/tr/docs/worktrees-launch/)** — sekme başına paralel yalıtılmış dallar.
-- **[Sekmeler, paneller & sürükle-bırak](/agentmux/tr/docs/tabs-panes/)** — Diff panelini bir ajanla yan yana yerleştirin.
-- **[Tam ayarlar rehberi](/agentmux/tr/docs/settings-reference/)** — Git Help Agent sağlayıcınızı yapılandırın.
+- **[Git worktree ve başlatma penceresi](/muxbay/tr/docs/worktrees-launch/)** — sekme başına paralel yalıtılmış dallar.
+- **[Sekmeler, paneller & sürükle-bırak](/muxbay/tr/docs/tabs-panes/)** — Diff panelini bir ajanla yan yana yerleştirin.
+- **[Tam ayarlar rehberi](/muxbay/tr/docs/settings-reference/)** — Git Help Agent sağlayıcınızı yapılandırın.

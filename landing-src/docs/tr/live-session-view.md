@@ -6,7 +6,7 @@ permalink: /tr/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** içindeki her yapay zeka ajan sekmesi (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**), `tmux -L purple` içinde gerçek bir shell tarafından desteklenir. Nasıl çalışmayı sevdiğinize bağlı olarak aynı canlı oturumu **Sohbet / Zaman Akışı modu**, **Ham Terminal modu** veya **Yan yana** yönetebilirsiniz.
+**muxbay** içindeki her yapay zeka ajan sekmesi (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**), `tmux -L purple` içinde gerçek bir shell tarafından desteklenir. Nasıl çalışmayı sevdiğinize bağlı olarak aynı canlı oturumu **Sohbet / Zaman Akışı modu**, **Ham Terminal modu** veya **Yan yana** yönetebilirsiniz.
 
 ## Aynı oturumu görüntülemenin üç yolu
 
@@ -55,6 +55,6 @@ Bir ajan `busy` iken alt durum çubuğu geçen süre döndürücüsünü, geçer
 
 ## Sıradaki adımlar
 
-- **[Desteklenen ajanlar & CLI profilleri](/agentmux/tr/docs/agents-cli-profiles/)** — Claude, Codex, Gemini (`agy`), Pi ve `omp` için tam özellik matrisi.
-- **[Kopyalama, yapıştırma & bağlam menüleri](/agentmux/tr/docs/clipboard-context-menus/)** — terminal sağ tık menüleri, HTTP pano yedeği ve sohbet kopyala düğmeleri.
-- **[İzin istemleri](/agentmux/tr/docs/permission-prompts/)** — masaüstünden veya mobil Web Push'tan araç çağrılarını onaylayın ya da reddedin.
+- **[Desteklenen ajanlar & CLI profilleri](/muxbay/tr/docs/agents-cli-profiles/)** — Claude, Codex, Gemini (`agy`), Pi ve `omp` için tam özellik matrisi.
+- **[Kopyalama, yapıştırma & bağlam menüleri](/muxbay/tr/docs/clipboard-context-menus/)** — terminal sağ tık menüleri, HTTP pano yedeği ve sohbet kopyala düğmeleri.
+- **[İzin istemleri](/muxbay/tr/docs/permission-prompts/)** — masaüstünden veya mobil Web Push'tan araç çağrılarını onaylayın ya da reddedin.

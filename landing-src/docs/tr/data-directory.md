@@ -6,7 +6,7 @@ permalink: /tr/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux**'ın tuttuğu her kalıcı durum parçası — ayarlar, düzenler, CLI profilleri, yalıtılmış Git worktree'ler, oturum geçmişi ve önbellekler — **`~/.purplemux/`** altında yaşar. Dizin adı `purplemux`'tan korunmuştur, böylece mevcut kurulumlar sıfır geçişle temizce yükseltilir.
+**muxbay**'ın tuttuğu her kalıcı durum parçası — ayarlar, düzenler, CLI profilleri, yalıtılmış Git worktree'ler, oturum geçmişi ve önbellekler — **`~/.purplemux/`** altında yaşar. Dizin adı `purplemux`'tan korunmuştur, böylece mevcut kurulumlar sıfır geçişle temizce yükseltilir.
 
 ## Bir bakışta yerleşim
 
@@ -59,7 +59,7 @@ Gizli bilgiler içeren dosyalar (config, tokenlar, düzenler, VAPID anahtarları
 | `cli-token` / `port` / `pmux.lock` | 32 baytlık CLI tokenı (`x-pmux-token`), etkin port, tek örnek kilidi | `cli-token`/`port` yeniden üretilir; `pmux.lock`'u yalnızca canlı süreç yoksa silin |
 
 {% call callout('warning', 'Kilit dosyası tuzakları') %}
-Canlı hiçbir süreç yokken agentmux "already running" hatasıyla başlamayı reddederse, bayat `~/.purplemux/pmux.lock` dosyasını kaldırıp yeniden deneyin.
+Canlı hiçbir süreç yokken muxbay "already running" hatasıyla başlamayı reddederse, bayat `~/.purplemux/pmux.lock` dosyasını kaldırıp yeniden deneyin.
 {% endcall %}
 
 ## `stats/` (`CACHE_VERSION = 4`)
@@ -75,17 +75,17 @@ Tam yeniden hesaplamaya zorlamak için `stats/` dizinini istediğiniz zaman sili
 ## `uploads/` & `logs/`
 
 - **`uploads/{wsId}/{tabId}/`** — eklenen görüntüler/dosyalar (`image/png`, `jpeg`, `gif`, `webp`, maks. 10 MB, `0600` modu). 24 saatten eski dosyalar başlangıçta otomatik temizlenir veya **Settings → System → Attached Images → Clean now** ile istediğiniz zaman temizlenebilir.
-- **`logs/`** — günlük `pino-roll` günlükleri (7 dosya saklama). `LOG_LEVEL` / `LOG_LEVELS` yapılandırması — bkz. [Portlar & ortam değişkenleri](/agentmux/tr/docs/ports-env-vars/).
+- **`logs/`** — günlük `pino-roll` günlükleri (7 dosya saklama). `LOG_LEVEL` / `LOG_LEVELS` yapılandırması — bkz. [Portlar & ortam değişkenleri](/muxbay/tr/docs/ports-env-vars/).
 
 ## Yedeklemeler & sıfırlama
 
 ```bash
 # Canlı PID kilidi hariç her şeyi yedekle
-tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
+tar czf muxbay-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
 
 ## Sıradaki adımlar
 
-- **[Portlar & ortam değişkenleri](/agentmux/tr/docs/ports-env-vars/)** — portları, bağlamayı ve günlükleri kontrol eden ortam değişkenleri.
-- **[Git worktree ve başlatma penceresi](/agentmux/tr/docs/worktrees-launch/)** — `worktrees/` dizininin nasıl güvenle yönetildiği.
-- **[Tam ayarlar rehberi](/agentmux/tr/docs/settings-reference/)** — `config.json` tarafından desteklenen her arayüz seçeneği.
+- **[Portlar & ortam değişkenleri](/muxbay/tr/docs/ports-env-vars/)** — portları, bağlamayı ve günlükleri kontrol eden ortam değişkenleri.
+- **[Git worktree ve başlatma penceresi](/muxbay/tr/docs/worktrees-launch/)** — `worktrees/` dizininin nasıl güvenle yönetildiği.
+- **[Tam ayarlar rehberi](/muxbay/tr/docs/settings-reference/)** — `config.json` tarafından desteklenen her arayüz seçeneği.

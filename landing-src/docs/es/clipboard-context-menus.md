@@ -6,7 +6,7 @@ permalink: /es/docs/clipboard-context-menus/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Copiar desde o pegar en una terminal basada en navegador falla de formas sutiles sobre HTTP plano (por ejemplo, una IP de LAN o una dirección de Tailscale sin cifrar). **agentmux** envuelve la E/S del portapapeles, la selección de terminal y los menús contextuales para que copiar y pegar sea fiable en escritorio y móvil sin robar el foco de la terminal.
+Copiar desde o pegar en una terminal basada en navegador falla de formas sutiles sobre HTTP plano (por ejemplo, una IP de LAN o una dirección de Tailscale sin cifrar). **muxbay** envuelve la E/S del portapapeles, la selección de terminal y los menús contextuales para que copiar y pegar sea fiable en escritorio y móvil sin robar el foco de la terminal.
 
 ## Atajos de teclado
 
@@ -21,16 +21,16 @@ Copiar desde o pegar en una terminal basada en navegador falla de formas sutiles
 
 Los navegadores restringen `navigator.clipboard.readText()` y `writeText()` asíncrono a contextos seguros (`https://` o `http://localhost`).
 
-- **Copiar (`src/lib/clipboard.ts`)**: En orígenes seguros, agentmux usa `navigator.clipboard.writeText()`. En orígenes HTTP planos (como `http://192.168.x.x:8022`), recurre de forma síncrona a un `<textarea>` oculto + `document.execCommand('copy')` **antes de cualquier `await`** para preservar la activación transitoria del usuario, y restaura el foco a la terminal inmediatamente después.
+- **Copiar (`src/lib/clipboard.ts`)**: En orígenes seguros, muxbay usa `navigator.clipboard.writeText()`. En orígenes HTTP planos (como `http://192.168.x.x:8022`), recurre de forma síncrona a un `<textarea>` oculto + `document.execCommand('copy')` **antes de cualquier `await`** para preservar la activación transitoria del usuario, y restaura el foco a la terminal inmediatamente después.
 - **Pegar**: Cuando `navigator.clipboard.readText()` no está disponible o es denegado, al hacer clic en **Pegar** (o pulsar <kbd>Ctrl+Shift+V</kbd>) se abre automáticamente el **diálogo Pegar**.
 
 {% call callout('tip', 'Mejor experiencia sobre Tailscale') %}
-Usar [Tailscale Serve](/agentmux/es/docs/tailscale/) te da HTTPS automático (`https://<machine>.<tailnet>.ts.net`), desbloqueando lectura/escritura nativa asíncrona del portapapeles y notificaciones Web Push.
+Usar [Tailscale Serve](/muxbay/es/docs/tailscale/) te da HTTPS automático (`https://<machine>.<tailnet>.ts.net`), desbloqueando lectura/escritura nativa asíncrona del portapapeles y notificaciones Web Push.
 {% endcall %}
 
 ## El diálogo Pegar (Pegar vs. Pegar y enviar)
 
-Siempre que no esté permitida la lectura directa del portapapeles — o cuando hagas clic en el botón **Pegar** de la barra de herramientas en escritorio o móvil — **agentmux** abre el diálogo Pegar (`TerminalPasteDialog`):
+Siempre que no esté permitida la lectura directa del portapapeles — o cuando hagas clic en el botón **Pegar** de la barra de herramientas en escritorio o móvil — **muxbay** abre el diálogo Pegar (`TerminalPasteDialog`):
 
 - **Pegar** (<kbd>⌘Enter</kbd> / <kbd>Ctrl+Enter</kbd>) — envía el texto limpiamente al shell mediante bracketed paste (`pasteTerminalText`) sin enviar Enter. Seguro para comandos multilínea o para revisar antes de ejecutar.
 - **Pegar y enviar** — inserta el texto y añade un salto de línea/retorno de carro para que el comando o prompt se ejecute al instante.
@@ -39,7 +39,7 @@ En dispositivos táctiles se muestra un botón compacto **Pegar** en la barra de
 
 ## Respaldo OSC 52
 
-Las herramientas remotas dentro de tmux (como `vim`, `neovim` o `less` configurados con OSC 52) emiten secuencias de escape de terminal al copiar texto. agentmux captura la última carga útil OSC 52 por panel de terminal:
+Las herramientas remotas dentro de tmux (como `vim`, `neovim` o `less` configurados con OSC 52) emiten secuencias de escape de terminal al copiar texto. muxbay captura la última carga útil OSC 52 por panel de terminal:
 
 - Una notificación toast te permite copiarla con un clic si el navegador bloqueó las escrituras en segundo plano al portapapeles.
 - En el menú contextual de la terminal, si no hay ninguna selección de xterm.js resaltada actualmente, **Copiar** se convierte en **Copiar última selección** y copia la carga OSC 52 más reciente.
@@ -76,6 +76,6 @@ En el modo **Chat / Línea temporal**, cada bloque de código renderizado y cada
 
 ## Siguientes pasos
 
-- **[Pestañas, paneles y arrastrar](/agentmux/es/docs/tabs-panes/)** — reordenar pestañas y arrastrar pestañas activas entre espacios de trabajo.
-- **[Worktrees Git y diálogo de inicio](/agentmux/es/docs/worktrees-launch/)** — copiar rutas de worktree e iniciar con un prompt inicial.
-- **[Acceso por Tailscale](/agentmux/es/docs/tailscale/)** — habilita HTTPS automático para acceso nativo fluido al portapapeles.
+- **[Pestañas, paneles y arrastrar](/muxbay/es/docs/tabs-panes/)** — reordenar pestañas y arrastrar pestañas activas entre espacios de trabajo.
+- **[Worktrees Git y diálogo de inicio](/muxbay/es/docs/worktrees-launch/)** — copiar rutas de worktree e iniciar con un prompt inicial.
+- **[Acceso por Tailscale](/muxbay/es/docs/tailscale/)** — habilita HTTPS automático para acceso nativo fluido al portapapeles.

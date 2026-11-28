@@ -6,7 +6,7 @@ permalink: /ko/docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux**는 멀티 에이전트 엔지니어링 조종석입니다. **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** 및 나만의 커스텀 CLI 도구를 같은 워크스페이스에서 나란히 실행하고, 원클릭 실행을 위한 재사용 가능한 **CLI 프로필**을 저장할 수 있습니다.
+**muxbay**는 멀티 에이전트 엔지니어링 조종석입니다. **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** 및 나만의 커스텀 CLI 도구를 같은 워크스페이스에서 나란히 실행하고, 원클릭 실행을 위한 재사용 가능한 **CLI 프로필**을 저장할 수 있습니다.
 
 ## 지원 에이전트 매트릭스
 
@@ -68,6 +68,6 @@ permalink: /ko/docs/agents-cli-profiles/index.html
 
 ## 다음으로
 
-- **[터미널 & 채팅 모드 (타임라인)](/agentmux/ko/docs/live-session-view/)** — 타임라인, 터미널, 나란히 보기, diff 뷰 간 전환.
-- **[Git 워크트리 & 실행 대화상자](/agentmux/ko/docs/worktrees-launch/)** — 격리된 브랜치 워크트리에서 모든 에이전트 또는 프로필 실행.
-- **[전체 설정 가이드](/agentmux/ko/docs/settings-reference/)** — 권한 확인 건너뛰기 및 기본 에이전트 프로바이더 구성.
+- **[터미널 & 채팅 모드 (타임라인)](/muxbay/ko/docs/live-session-view/)** — 타임라인, 터미널, 나란히 보기, diff 뷰 간 전환.
+- **[Git 워크트리 & 실행 대화상자](/muxbay/ko/docs/worktrees-launch/)** — 격리된 브랜치 워크트리에서 모든 에이전트 또는 프로필 실행.
+- **[전체 설정 가이드](/muxbay/ko/docs/settings-reference/)** — 권한 확인 건너뛰기 및 기본 에이전트 프로바이더 구성.

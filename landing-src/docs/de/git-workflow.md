@@ -49,10 +49,10 @@ Tritt ein Sync-Fehler auf, bietet der Fehler-Toast den Button **Agent fragen**. 
 
 ## Isolierte Git-Worktrees
 
-Du musst mehrere Aufgaben parallel im selben Repository ohne Dateikonflikte erledigen? Nutze **Session starten…**, um pro Tab einen eigenen **Git-Worktree** unter `~/.purplemux/worktrees/` anzulegen — samt Branch-Vorschlag und Dirty-Prüfung beim Schließen des Tabs. Siehe [Git-Worktrees & Startdialog](/agentmux/de/docs/worktrees-launch/).
+Du musst mehrere Aufgaben parallel im selben Repository ohne Dateikonflikte erledigen? Nutze **Session starten…**, um pro Tab einen eigenen **Git-Worktree** unter `~/.purplemux/worktrees/` anzulegen — samt Branch-Vorschlag und Dirty-Prüfung beim Schließen des Tabs. Siehe [Git-Worktrees & Startdialog](/muxbay/de/docs/worktrees-launch/).
 
 ## Wie es weitergeht
 
-- **[Git-Worktrees & Startdialog](/agentmux/de/docs/worktrees-launch/)** — parallele isolierte Branches pro Tab.
-- **[Tabs, Panels & Drag-and-Drop](/agentmux/de/docs/tabs-panes/)** — das Diff-Panel neben einem Agenten platzieren.
-- **[Vollständige Einstellungsübersicht](/agentmux/de/docs/settings-reference/)** — deinen Git-Hilfsagent-Provider konfigurieren.
+- **[Git-Worktrees & Startdialog](/muxbay/de/docs/worktrees-launch/)** — parallele isolierte Branches pro Tab.
+- **[Tabs, Panels & Drag-and-Drop](/muxbay/de/docs/tabs-panes/)** — das Diff-Panel neben einem Agenten platzieren.
+- **[Vollständige Einstellungsübersicht](/muxbay/de/docs/settings-reference/)** — deinen Git-Hilfsagent-Provider konfigurieren.

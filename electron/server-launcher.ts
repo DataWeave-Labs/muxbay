@@ -20,7 +20,7 @@ const isPurplemuxServerHealthy = (port: number): Promise<boolean> =>
       res.on('end', () => {
         try {
           const data = JSON.parse(body) as { app?: string };
-          resolve(data.app === 'purplemux');
+          resolve(Boolean(data.app && ['muxbay', 'agentmux', 'purplemux'].includes(data.app)));
         } catch {
           resolve(false);
         }

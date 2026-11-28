@@ -1,6 +1,6 @@
 # tmux-based Terminal Management and Process Detection
 
-`agentmux` uses tmux as its terminal backend. It runs on a dedicated socket (`purple`) and config (`src/config/tmux.conf`) isolated from the user's `~/.tmux.conf`.
+`muxbay` uses tmux as its terminal backend. It runs on a dedicated socket (`purple`) and config (`src/config/tmux.conf`) isolated from the user's `~/.tmux.conf`.
 
 ---
 

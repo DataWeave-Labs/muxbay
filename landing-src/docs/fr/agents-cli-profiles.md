@@ -6,7 +6,7 @@ permalink: /fr/docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** est un poste de pilotage multi-agents. Vous pouvez lancer **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** et vos propres outils CLI côte à côte dans le même espace de travail — et enregistrer des **Profils CLI** réutilisables pour démarrer en un clic.
+**muxbay** est un poste de pilotage multi-agents. Vous pouvez lancer **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)** et vos propres outils CLI côte à côte dans le même espace de travail — et enregistrer des **Profils CLI** réutilisables pour démarrer en un clic.
 
 ## Tableau comparatif des agents
 
@@ -70,6 +70,6 @@ Les profils activés apparaissent directement dans le menu **+** pour démarrer 
 
 ## Pour aller plus loin
 
-- **[Mode terminal & chat (timeline)](/agentmux/fr/docs/live-session-view/)** — basculer entre timeline, terminal, vue côte à côte et diff.
-- **[Worktrees Git & lancement](/agentmux/fr/docs/worktrees-launch/)** — exécuter n'importe quel agent ou profil sur une branche isolée.
-- **[Guide complet des paramètres](/agentmux/fr/docs/settings-reference/)** — configurer le contournement des permissions et les agents par défaut.
+- **[Mode terminal & chat (timeline)](/muxbay/fr/docs/live-session-view/)** — basculer entre timeline, terminal, vue côte à côte et diff.
+- **[Worktrees Git & lancement](/muxbay/fr/docs/worktrees-launch/)** — exécuter n'importe quel agent ou profil sur une branche isolée.
+- **[Guide complet des paramètres](/muxbay/fr/docs/settings-reference/)** — configurer le contournement des permissions et les agents par défaut.

@@ -1,5 +1,5 @@
 {
-  "name": "@byackee/agentmux",
+  "name": "muxbay",
   "version": "0.4.5",
   "description": "Manage multiple AI coding agent sessions (Claude Code, Codex, Gemini, Pi) from your browser",
   "license": "MIT",
@@ -9,14 +9,14 @@
   "author": "byackee",
   "repository": {
     "type": "git",
-    "url": "https://github.com/byackee/agentmux.git"
+    "url": "https://github.com/byackee/muxbay.git"
   },
-  "homepage": "https://github.com/byackee/agentmux",
+  "homepage": "https://github.com/byackee/muxbay",
   "bugs": {
-    "url": "https://github.com/byackee/agentmux/issues"
+    "url": "https://github.com/byackee/muxbay/issues"
   },
   "keywords": [
-    "agentmux",
+    "muxbay",
     "claude",
     "claude-code",
     "codex",
@@ -43,6 +43,7 @@
   "packageManager": "pnpm@11.5.2",
   "main": "dist-electron/main.js",
   "bin": {
+    "muxbay": "./bin/purplemux.js",
     "agentmux": "./bin/purplemux.js",
     "purplemux": "./bin/purplemux.js",
     "pmux": "./bin/purplemux.js"

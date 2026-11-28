@@ -37,7 +37,7 @@ permalink: /zh-TW/docs/workspaces-groups/index.html
 - **拖放** — 從分頁列拖曳任一分頁，直接放到側邊欄中的目標工作區上。
 - **右鍵選單** — 在分頁上按右鍵 → **移動到工作區** → 挑選目標工作區。
 
-在底層，agentmux 會呼叫 `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`，重新命名底層的 tmux 工作階段（`tmux rename-session`），並在更新兩個工作區的版面之前遷移 `StatusManager` 狀態 — 因此程序會無縫繼續運作。
+在底層，muxbay 會呼叫 `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`，重新命名底層的 tmux 工作階段（`tmux rename-session`），並在更新兩個工作區的版面之前遷移 `StatusManager` 狀態 — 因此程序會無縫繼續運作。
 
 ## 重新命名與刪除
 
@@ -70,6 +70,6 @@ permalink: /zh-TW/docs/workspaces-groups/index.html
 
 ## 下一步
 
-- **[分頁與窗格](/agentmux/zh-TW/docs/tabs-panes/)** — 分割、重新排序與拖曳分頁。
-- **[tmux 與孤立工作階段管理](/agentmux/zh-TW/docs/orphan-tmux-sessions/)** — 從 **工作階段（SESSIONS）** 側邊欄分頁救回未掛載的工作階段。
-- **[儲存與還原版面](/agentmux/zh-TW/docs/save-restore/)** — 工作區如何在瀏覽器關閉與伺服器重啟後存活。
+- **[分頁與窗格](/muxbay/zh-TW/docs/tabs-panes/)** — 分割、重新排序與拖曳分頁。
+- **[tmux 與孤立工作階段管理](/muxbay/zh-TW/docs/orphan-tmux-sessions/)** — 從 **工作階段（SESSIONS）** 側邊欄分頁救回未掛載的工作階段。
+- **[儲存與還原版面](/muxbay/zh-TW/docs/save-restore/)** — 工作區如何在瀏覽器關閉與伺服器重啟後存活。

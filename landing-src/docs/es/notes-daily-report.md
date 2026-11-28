@@ -6,7 +6,7 @@ permalink: /es/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Al final del día, **agentmux** puede leer los transcripts de tus sesiones en **Claude Code**, **Codex** y **Gemini (`agy`)** y redactar un resumen breve de una línea más un resumen en Markdown por proyecto dentro de **Notas** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
+Al final del día, **muxbay** puede leer los transcripts de tus sesiones en **Claude Code**, **Codex** y **Gemini (`agy`)** y redactar un resumen breve de una línea más un resumen en Markdown por proyecto dentro de **Notas** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
 
 ## Qué obtienes por día
 
@@ -24,7 +24,7 @@ Puedes elegir qué CLI de IA redacta los resúmenes en **Configuración (<kbd>�
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', 'El idioma sigue al de la app') %}
-Los informes se generan en el idioma configurado en **agentmux** (en los 11 idiomas admitidos). Cambia el idioma en **Configuración → General** y haz clic en **Regenerar** para reescribir un día en ese idioma.
+Los informes se generan en el idioma configurado en **muxbay** (en los 11 idiomas admitidos). Cambia el idioma en **Configuración → General** y haz clic en **Regenerar** para reescribir un día en ese idioma.
 {% endcall %}
 
 ## Almacenamiento y atajos
@@ -39,6 +39,6 @@ Todos los transcripts e informes generados permanecen locales en `~/.purplemux/`
 
 ## Siguientes pasos
 
-- **[Uso, cuotas y /stats](/agentmux/es/docs/usage-rate-limits/)** — gráficos de tokens multi-proveedor y KPIs de Valor API Est.
-- **[Guía completa de configuración](/agentmux/es/docs/settings-reference/)** — cambia el proveedor del Agente de informe diario.
-- **[Atajos de teclado](/agentmux/es/docs/keyboard-shortcuts/)** — incluido <kbd>⌘⇧E</kbd> para Notas.
+- **[Uso, cuotas y /stats](/muxbay/es/docs/usage-rate-limits/)** — gráficos de tokens multi-proveedor y KPIs de Valor API Est.
+- **[Guía completa de configuración](/muxbay/es/docs/settings-reference/)** — cambia el proveedor del Agente de informe diario.
+- **[Atajos de teclado](/muxbay/es/docs/keyboard-shortcuts/)** — incluido <kbd>⌘⇧E</kbd> para Notas.

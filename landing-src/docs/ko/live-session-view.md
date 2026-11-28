@@ -6,7 +6,7 @@ permalink: /ko/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux**의 모든 AI 에이전트 탭(**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**)은 `tmux -L purple` 내부의 실제 쉘을 기반으로 동작합니다. 작업 방식에 따라 완전히 동일한 라이브 세션을 **채팅 / 타임라인 모드**, **Raw 터미널 모드**, 또는 **나란히 보기(Side-by-side)**로 제어할 수 있습니다.
+**muxbay**의 모든 AI 에이전트 탭(**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**)은 `tmux -L purple` 내부의 실제 쉘을 기반으로 동작합니다. 작업 방식에 따라 완전히 동일한 라이브 세션을 **채팅 / 타임라인 모드**, **Raw 터미널 모드**, 또는 **나란히 보기(Side-by-side)**로 제어할 수 있습니다.
 
 ## 같은 세션을 보는 세 가지 방법
 
@@ -55,6 +55,6 @@ permalink: /ko/docs/live-session-view/index.html
 
 ## 다음으로
 
-- **[지원 에이전트 & CLI 프로필](/agentmux/ko/docs/agents-cli-profiles/)** — Claude, Codex, Gemini (`agy`), Pi, `omp` 전체 기능 매트릭스.
-- **[복사, 붙여넣기 & 컨텍스트 메뉴](/agentmux/ko/docs/clipboard-context-menus/)** — 터미널 우클릭 메뉴, HTTP 클립보드 폴백, 채팅 복사 버튼.
-- **[권한 프롬프트](/agentmux/ko/docs/permission-prompts/)** — 데스크탑이나 모바일 웹 푸시에서 툴 호출 승인 또는 거부.
+- **[지원 에이전트 & CLI 프로필](/muxbay/ko/docs/agents-cli-profiles/)** — Claude, Codex, Gemini (`agy`), Pi, `omp` 전체 기능 매트릭스.
+- **[복사, 붙여넣기 & 컨텍스트 메뉴](/muxbay/ko/docs/clipboard-context-menus/)** — 터미널 우클릭 메뉴, HTTP 클립보드 폴백, 채팅 복사 버튼.
+- **[권한 프롬프트](/muxbay/ko/docs/permission-prompts/)** — 데스크탑이나 모바일 웹 푸시에서 툴 호출 승인 또는 거부.

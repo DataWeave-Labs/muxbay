@@ -6,7 +6,7 @@ permalink: /ja/docs/clipboard-context-menus/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-ブラウザベースのターミナルからのコピーや貼り付けは、平文の HTTP（たとえば LAN IP や暗号化されていない Tailscale アドレス）上では思わぬ形で失敗しがちです。**agentmux** はクリップボード I/O、ターミナル選択、右クリックメニューをラップし、デスクトップでもモバイルでもターミナルのフォーカスを奪わずに安定したコピー＆貼り付けを提供します。
+ブラウザベースのターミナルからのコピーや貼り付けは、平文の HTTP（たとえば LAN IP や暗号化されていない Tailscale アドレス）上では思わぬ形で失敗しがちです。**muxbay** はクリップボード I/O、ターミナル選択、右クリックメニューをラップし、デスクトップでもモバイルでもターミナルのフォーカスを奪わずに安定したコピー＆貼り付けを提供します。
 
 ## キーボードショートカット
 
@@ -25,12 +25,12 @@ permalink: /ja/docs/clipboard-context-menus/index.html
 - **貼り付け**: `navigator.clipboard.readText()` が利用できないか拒否された場合、**Paste** をクリック（または <kbd>Ctrl+Shift+V</kbd> を押下）すると自動的に **貼り付けダイアログ（Paste Dialog）** が開きます。
 
 {% call callout('tip', 'Tailscale で最も快適に使うには') %}
-[Tailscale Serve](/agentmux/ja/docs/tailscale/) を使うと自動 HTTPS（`https://<machine>.<tailnet>.ts.net`）が有効になり、ネイティブの非同期クリップボード読み書きと Web Push 通知が利用できるようになります。
+[Tailscale Serve](/muxbay/ja/docs/tailscale/) を使うと自動 HTTPS（`https://<machine>.<tailnet>.ts.net`）が有効になり、ネイティブの非同期クリップボード読み書きと Web Push 通知が利用できるようになります。
 {% endcall %}
 
 ## 貼り付けダイアログ（Paste vs. Paste & Send）
 
-直接のクリップボード読み取りが許可されていない場合、またはデスクトップやモバイルでツールバーの **Paste** ボタンをクリックすると、**agentmux** は貼り付けダイアログ（`TerminalPasteDialog`）を開きます:
+直接のクリップボード読み取りが許可されていない場合、またはデスクトップやモバイルでツールバーの **Paste** ボタンをクリックすると、**muxbay** は貼り付けダイアログ（`TerminalPasteDialog`）を開きます:
 
 - **Paste**（<kbd>⌘Enter</kbd> / <kbd>Ctrl+Enter</kbd>）— Enter を送信せずにブラケットペースト（`pasteTerminalText`）でシェルにテキストをきれいに送ります。複数行コマンドや実行前に内容を確認したい場合に安全です。
 - **Paste & Send** — テキストを挿入し、末尾に改行/復帰を付加してコマンドやプロンプトを即座に実行します。
@@ -39,7 +39,7 @@ permalink: /ja/docs/clipboard-context-menus/index.html
 
 ## OSC 52 フォールバック
 
-tmux 内のリモートツール（OSC 52 を設定した `vim`、`neovim`、`less` など）はテキストをヤンクする際にターミナルエスケープシーケンスを出力します。agentmux はターミナルペインごとに最新の OSC 52 ペイロードをキャプチャします:
+tmux 内のリモートツール（OSC 52 を設定した `vim`、`neovim`、`less` など）はテキストをヤンクする際にターミナルエスケープシーケンスを出力します。muxbay はターミナルペインごとに最新の OSC 52 ペイロードをキャプチャします:
 
 - ブラウザがバックグラウンドでのクリップボード書き込みをブロックした場合、トースト通知からワンクリックでコピーできます。
 - ターミナルの右クリックメニューで現在 xterm.js の選択範囲がない場合、**Copy** は **Copy last selection** に変わり、最新の OSC 52 ペイロードをコピーします。
@@ -76,6 +76,6 @@ tmux 内のリモートツール（OSC 52 を設定した `vim`、`neovim`、`le
 
 ## 次のステップ
 
-- **[タブ・ペイン・ドラッグ＆ドロップ](/agentmux/ja/docs/tabs-panes/)** — タブの並び替えやワークスペース間でのライブタブのドラッグ。
-- **[Git Worktree と起動ダイアログ](/agentmux/ja/docs/worktrees-launch/)** — Worktree パスのコピーや初期プロンプト付きでの起動。
-- **[Tailscale アクセス](/agentmux/ja/docs/tailscale/)** — シームレスなネイティブクリップボードアクセスのために自動 HTTPS を有効化。
+- **[タブ・ペイン・ドラッグ＆ドロップ](/muxbay/ja/docs/tabs-panes/)** — タブの並び替えやワークスペース間でのライブタブのドラッグ。
+- **[Git Worktree と起動ダイアログ](/muxbay/ja/docs/worktrees-launch/)** — Worktree パスのコピーや初期プロンプト付きでの起動。
+- **[Tailscale アクセス](/muxbay/ja/docs/tailscale/)** — シームレスなネイティブクリップボードアクセスのために自動 HTTPS を有効化。

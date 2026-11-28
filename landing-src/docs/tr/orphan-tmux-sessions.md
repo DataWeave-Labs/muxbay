@@ -1,16 +1,16 @@
 ---
 title: tmux ve sahipsiz oturumlar
-description: agentmux'ın her oturumu tmux -L purple üzerinde nasıl yalıttığı, bağlı olmayan sahipsiz oturumları nasıl tespit ettiği ve güvenle bağlamanıza veya temizlemenize nasıl izin verdiği.
+description: muxbay'ın her oturumu tmux -L purple üzerinde nasıl yalıttığı, bağlı olmayan sahipsiz oturumları nasıl tespit ettiği ve güvenle bağlamanıza veya temizlemenize nasıl izin verdiği.
 eyebrow: Çalışma alanları & Terminal
 permalink: /tr/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** içindeki her terminal ve ajan sekmesi, oturumların tarayıcı yenilemeleri, ağ kopmaları ve cihaz değişimlerinde canlı kalması için yalıtılmış bir tmux sunucusu içinde çalışır. Bazen — bir çökme, manuel tmux komutu veya çalışma alanı değişikliği sonrasında — bir tmux oturumu kendisine işaret eden hiçbir sekme olmadan diskte çalışmaya devam eder. **agentmux** bu **sahipsiz (orphan) oturumları** ortaya çıkarır ve güvenle kurtarmanıza veya temizlemenize olanak tanır.
+**muxbay** içindeki her terminal ve ajan sekmesi, oturumların tarayıcı yenilemeleri, ağ kopmaları ve cihaz değişimlerinde canlı kalması için yalıtılmış bir tmux sunucusu içinde çalışır. Bazen — bir çökme, manuel tmux komutu veya çalışma alanı değişikliği sonrasında — bir tmux oturumu kendisine işaret eden hiçbir sekme olmadan diskte çalışmaya devam eder. **muxbay** bu **sahipsiz (orphan) oturumları** ortaya çıkarır ve güvenle kurtarmanıza veya temizlemenize olanak tanır.
 
 ## Yalıtılmış `purple` soketi
 
-agentmux kişisel `~/.tmux.conf` dosyanıza veya varsayılan tmux sunucunuza asla dokunmaz:
+muxbay kişisel `~/.tmux.conf` dosyanıza veya varsayılan tmux sunucunuza asla dokunmaz:
 
 - **Özel soket**: `tmux -L purple`
 - **Özel yapılandırma**: `src/config/tmux.conf` (prefix tuşu devre dışı, durum çubuğu gizli, fare etkin)
@@ -55,7 +55,7 @@ Arka uç (`/api/system/tmux-sessions`), bir oturumu sonlandırmadan önce tüm �
 `purple` soketini doğrudan shell'inizden de inceleyebilirsiniz:
 
 ```bash
-# Yalıtılmış agentmux soketindeki tüm oturumları listele
+# Yalıtılmış muxbay soketindeki tüm oturumları listele
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ Veya sunucu API'si üzerinden:
 
 ## Sıradaki adımlar
 
-- **[Düzenleri kaydet & geri yükle](/agentmux/tr/docs/save-restore/)** — etkin sekmelerin tarayıcı kapanmaları ve sunucu yeniden başlatmalarında nasıl korunduğu.
-- **[Çalışma alanları & gruplar](/agentmux/tr/docs/workspaces-groups/)** — `tmux rename-session` aracılığıyla canlı sekmeleri çalışma alanları arasında taşıma.
-- **[Mimari](/agentmux/tr/docs/architecture/)** — `node-pty`, WebSocket'ler ve `tmux -L purple`'ın nasıl bir araya geldiği.
+- **[Düzenleri kaydet & geri yükle](/muxbay/tr/docs/save-restore/)** — etkin sekmelerin tarayıcı kapanmaları ve sunucu yeniden başlatmalarında nasıl korunduğu.
+- **[Çalışma alanları & gruplar](/muxbay/tr/docs/workspaces-groups/)** — `tmux rename-session` aracılığıyla canlı sekmeleri çalışma alanları arasında taşıma.
+- **[Mimari](/muxbay/tr/docs/architecture/)** — `node-pty`, WebSocket'ler ve `tmux -L purple`'ın nasıl bir araya geldiği.

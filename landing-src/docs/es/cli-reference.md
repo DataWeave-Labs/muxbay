@@ -1,31 +1,31 @@
 ---
 title: Referencia del CLI
-description: Todos los subcomandos, tipos de panel y flags de los binarios agentmux, purplemux y pmux.
+description: Todos los subcomandos, tipos de panel y flags de los binarios muxbay, purplemux y pmux.
 eyebrow: Referencia
 permalink: /es/docs/cli-reference/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**`agentmux`** incluye tres nombres de binario equivalentes — `agentmux`, `purplemux` y `pmux` (todos pasan por `bin/purplemux.js`) — usados tanto para lanzar el servidor como para controlar pestañas y navegadores mediante scripts sobre la API HTTP local.
+**`muxbay`** incluye tres nombres de binario equivalentes — `muxbay`, `purplemux` y `pmux` (todos pasan por `bin/purplemux.js`) — usados tanto para lanzar el servidor como para controlar pestañas y navegadores mediante scripts sobre la API HTTP local.
 
 ## Dos funciones, un binario
 
 | Forma | Qué hace |
 |---|---|
-| `agentmux` / `agentmux start` | Inicia el servidor en `:8022` |
-| `agentmux <subcommand>` | Habla con la API HTTP CLI de un servidor en ejecución |
-| `purplemux ...` / `pmux ...` | Alias retrocompatibles de `agentmux ...` |
+| `muxbay` / `muxbay start` | Inicia el servidor en `:8022` |
+| `muxbay <subcommand>` | Habla con la API HTTP CLI de un servidor en ejecución |
+| `purplemux ...` / `pmux ...` | Alias retrocompatibles de `muxbay ...` |
 
 ## Iniciar el servidor
 
 ```bash
-agentmux              # por defecto en 127.0.0.1:8022
-agentmux start        # inicio explícito
-PORT=9000 agentmux    # puerto personalizado
-HOST=all agentmux     # enlazar todas las interfaces (0.0.0.0)
+muxbay              # por defecto en 127.0.0.1:8022
+muxbay start        # inicio explícito
+PORT=9000 muxbay    # puerto personalizado
+HOST=all muxbay     # enlazar todas las interfaces (0.0.0.0)
 ```
 
-Consulta [Puertos y variables de entorno](/agentmux/es/docs/ports-env-vars/) para ver todas las variables de entorno.
+Consulta [Puertos y variables de entorno](/muxbay/es/docs/ports-env-vars/) para ver todas las variables de entorno.
 
 ## Subcomandos
 
@@ -33,16 +33,16 @@ Los subcomandos leen automáticamente `~/.purplemux/port` y `~/.purplemux/cli-to
 
 | Comando | Propósito |
 |---|---|
-| `agentmux workspaces` | Listar espacios de trabajo |
-| `agentmux tab list [-w WS]` | Listar pestañas (opcionalmente filtradas a un espacio de trabajo) |
-| `agentmux tab create -w WS [-n NAME] [-t TYPE]` | Crear una nueva pestaña |
-| `agentmux tab send -w WS TAB_ID CONTENT...` | Enviar entrada a una pestaña |
-| `agentmux tab status -w WS TAB_ID` | Inspeccionar el estado de una pestaña |
-| `agentmux tab result -w WS TAB_ID` | Capturar el contenido actual del panel de la pestaña |
-| `agentmux tab close -w WS TAB_ID` | Cerrar una pestaña |
-| `agentmux tab browser ...` | Controlar una pestaña `web-browser` (solo macOS Electron) |
-| `agentmux api-guide` | Imprimir la referencia completa de la API HTTP `/api/cli/*` |
-| `agentmux help` | Mostrar ayuda de uso |
+| `muxbay workspaces` | Listar espacios de trabajo |
+| `muxbay tab list [-w WS]` | Listar pestañas (opcionalmente filtradas a un espacio de trabajo) |
+| `muxbay tab create -w WS [-n NAME] [-t TYPE]` | Crear una nueva pestaña |
+| `muxbay tab send -w WS TAB_ID CONTENT...` | Enviar entrada a una pestaña |
+| `muxbay tab status -w WS TAB_ID` | Inspeccionar el estado de una pestaña |
+| `muxbay tab result -w WS TAB_ID` | Capturar el contenido actual del panel de la pestaña |
+| `muxbay tab close -w WS TAB_ID` | Cerrar una pestaña |
+| `muxbay tab browser ...` | Controlar una pestaña `web-browser` (solo macOS Electron) |
+| `muxbay api-guide` | Imprimir la referencia completa de la API HTTP `/api/cli/*` |
+| `muxbay help` | Mostrar ayuda de uso |
 
 ### Tipos de panel de `tab create` (`-t` / `--type`)
 
@@ -62,20 +62,20 @@ Disponibles cuando el tipo de una pestaña es `web-browser` dentro de la app Ele
 
 | Subcomando | Qué devuelve |
 |---|---|
-| `agentmux tab browser url -w WS TAB_ID` | URL actual + título de página |
-| `agentmux tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | Captura PNG (`--full` captura la página completa) |
-| `agentmux tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | Entradas recientes de consola |
-| `agentmux tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | Peticiones / cuerpos de red recientes |
-| `agentmux tab browser eval -w WS TAB_ID EXPR` | Evaluar una expresión JS en la página |
+| `muxbay tab browser url -w WS TAB_ID` | URL actual + título de página |
+| `muxbay tab browser screenshot -w WS TAB_ID [-o FILE] [--full]` | Captura PNG (`--full` captura la página completa) |
+| `muxbay tab browser console -w WS TAB_ID [--since MS] [--level LEVEL]` | Entradas recientes de consola |
+| `muxbay tab browser network -w WS TAB_ID [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]` | Peticiones / cuerpos de red recientes |
+| `muxbay tab browser eval -w WS TAB_ID EXPR` | Evaluar una expresión JS en la página |
 
 ## Ejemplos
 
 ```bash
-agentmux workspaces
-agentmux tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
-agentmux tab create -w ws-MMKl07 -t codex-cli -n "fix tests"
-agentmux tab create -w ws-MMKl07 -t agy-cli -n "gemini review"
-agentmux tab send -w ws-MMKl07 tb-abc "Run the unit test suite"
+muxbay workspaces
+muxbay tab create -w ws-MMKl07 -t claude-code -n "refactor auth"
+muxbay tab create -w ws-MMKl07 -t codex-cli -n "fix tests"
+muxbay tab create -w ws-MMKl07 -t agy-cli -n "gemini review"
+muxbay tab send -w ws-MMKl07 tb-abc "Run the unit test suite"
 ```
 
 ## Autenticación (`x-pmux-token`)
@@ -88,6 +88,6 @@ El token CLI otorga control total sobre tu servidor en ejecución. Nunca lo conf
 
 ## Siguientes pasos
 
-- **[Puertos y variables de entorno](/agentmux/es/docs/ports-env-vars/)** — `PMUX_PORT`, `PMUX_TOKEN`, `LOG_LEVEL` y `HOST`.
-- **[tmux y sesiones huérfanas](/agentmux/es/docs/orphan-tmux-sessions/)** — inspecciona `tmux -L purple` directamente.
-- **[Arquitectura](/agentmux/es/docs/architecture/)** — cómo llegan las llamadas CLI a `tmux` y `node-pty`.
+- **[Puertos y variables de entorno](/muxbay/es/docs/ports-env-vars/)** — `PMUX_PORT`, `PMUX_TOKEN`, `LOG_LEVEL` y `HOST`.
+- **[tmux y sesiones huérfanas](/muxbay/es/docs/orphan-tmux-sessions/)** — inspecciona `tmux -L purple` directamente.
+- **[Arquitectura](/muxbay/es/docs/architecture/)** — cómo llegan las llamadas CLI a `tmux` y `node-pty`.

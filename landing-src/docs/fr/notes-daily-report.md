@@ -6,7 +6,7 @@ permalink: /fr/docs/notes-daily-report/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-En fin de journée, **agentmux** lit vos journaux de sessions **Claude Code**, **Codex** et **Gemini (`agy`)** pour générer un brief en une ligne ainsi qu'un rapport Markdown détaillé par projet dans **Notes** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
+En fin de journée, **muxbay** lit vos journaux de sessions **Claude Code**, **Codex** et **Gemini (`agy`)** pour générer un brief en une ligne ainsi qu'un rapport Markdown détaillé par projet dans **Notes** (<kbd>⌘⇧E</kbd> / <kbd>Ctrl+Shift+E</kbd>).
 
 ## Ce que contient chaque journée
 
@@ -24,7 +24,7 @@ Vous pouvez choisir quel CLI génère ces résumés dans **Paramètres (<kbd>⌘
 - **Gemini (`agy`)** (`agy`)
 
 {% call callout('note', 'Langue synchronisée avec l’app') %}
-Les rapports sont rédigés dans la langue active d'**agentmux** (parmi les 11 langues disponibles). Changez la langue dans **Paramètres → Général** puis cliquez sur **Régénérer** pour traduire une journée.
+Les rapports sont rédigés dans la langue active d'**muxbay** (parmi les 11 langues disponibles). Changez la langue dans **Paramètres → Général** puis cliquez sur **Régénérer** pour traduire une journée.
 {% endcall %}
 
 ## Stockage & raccourcis
@@ -39,6 +39,6 @@ Tous les transcripts et rapports générés restent en local sous `~/.purplemux/
 
 ## Pour aller plus loin
 
-- **[Usage, quotas & /stats](/agentmux/fr/docs/usage-rate-limits/)** — graphiques multi-fournisseurs et KPIs Est. API Value.
-- **[Guide complet des paramètres](/agentmux/fr/docs/settings-reference/)** — choisir l'agent de rapport quotidien.
-- **[Raccourcis clavier](/agentmux/fr/docs/keyboard-shortcuts/)** — y compris <kbd>⌘⇧E</kbd> pour Notes.
+- **[Usage, quotas & /stats](/muxbay/fr/docs/usage-rate-limits/)** — graphiques multi-fournisseurs et KPIs Est. API Value.
+- **[Guide complet des paramètres](/muxbay/fr/docs/settings-reference/)** — choisir l'agent de rapport quotidien.
+- **[Raccourcis clavier](/muxbay/fr/docs/keyboard-shortcuts/)** — y compris <kbd>⌘⇧E</kbd> pour Notes.

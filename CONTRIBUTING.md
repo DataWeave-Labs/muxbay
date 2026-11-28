@@ -1,6 +1,6 @@
-# Contributing to `agentmux`
+# Contributing to `muxbay`
 
-Thank you for helping improve **`agentmux`**! Pull requests, bug reports, documentation improvements, and feature discussions are all welcome.
+Thank you for helping improve **`muxbay`**! Pull requests, bug reports, documentation improvements, and feature discussions are all welcome.
 
 ## Prerequisites
 
@@ -12,8 +12,8 @@ Thank you for helping improve **`agentmux`**! Pull requests, bug reports, docume
 ## Local Development
 
 ```bash
-git clone https://github.com/byackee/agentmux.git
-cd agentmux
+git clone https://github.com/byackee/muxbay.git
+cd muxbay
 pnpm install --frozen-lockfile
 pnpm dev
 ```

@@ -31,10 +31,10 @@ Clique em **+** no final da barra de abas (ou pressione <kbd>⌘T</kbd> / <kbd>C
 
 ## Interações de arrastar e soltar
 
-O **agentmux** suporta arrastar e soltar em quatro superfícies:
+O **muxbay** suporta arrastar e soltar em quatro superfícies:
 
 1. **Reordenar abas em um painel** — arraste qualquer aba horizontalmente pela barra de abas.
-2. **Mover uma aba ao vivo para outro workspace** — arraste qualquer aba diretamente sobre outro workspace na barra lateral. O agentmux chama `tmux rename-session` e migra o estado do `StatusManager` para que o shell ou agente IA em execução permaneça ativo sem interrupção.
+2. **Mover uma aba ao vivo para outro workspace** — arraste qualquer aba diretamente sobre outro workspace na barra lateral. O muxbay chama `tmux rename-session` e migra o estado do `StatusManager` para que o shell ou agente IA em execução permaneça ativo sem interrupção.
 3. **Redimensionar painéis divididos** — arraste a divisória entre quaisquer dois painéis.
 4. **Organizar workspaces e configurações** — arraste workspaces para grupos na barra lateral, arraste imagens/arquivos para a barra de input do Chat/Timeline para anexar e arraste alças em **Configurações → Quick Prompts** ou **Itens da Barra Lateral** para reordenar.
 
@@ -94,6 +94,6 @@ Apenas o buffer visível de scrollback é limpo; o shell subjacente continua rod
 
 ## Próximos passos
 
-- **[Copiar, colar e menus de contexto](/agentmux/pt-BR/docs/clipboard-context-menus/)** — seleção no terminal, fallback HTTP da área de transferência, OSC 52 e Colar e Enviar.
-- **[Worktrees Git e diálogo de início](/agentmux/pt-BR/docs/worktrees-launch/)** — execute agentes paralelos em branches isoladas.
-- **[tmux e sessões órfãs](/agentmux/pt-BR/docs/orphan-tmux-sessions/)** — anexe ou limpe sessões não anexadas.
+- **[Copiar, colar e menus de contexto](/muxbay/pt-BR/docs/clipboard-context-menus/)** — seleção no terminal, fallback HTTP da área de transferência, OSC 52 e Colar e Enviar.
+- **[Worktrees Git e diálogo de início](/muxbay/pt-BR/docs/worktrees-launch/)** — execute agentes paralelos em branches isoladas.
+- **[tmux e sessões órfãs](/muxbay/pt-BR/docs/orphan-tmux-sessions/)** — anexe ou limpe sessões não anexadas.

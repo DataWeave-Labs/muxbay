@@ -6,7 +6,7 @@ permalink: /fr/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Chaque onglet d'agent IA dans **agentmux** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) s'appuie sur un vrai shell dans `tmux -L purple`. Vous pouvez piloter la même session en **mode Chat / Timeline**, en **mode Terminal brut** ou **côte à côte**.
+Chaque onglet d'agent IA dans **muxbay** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) s'appuie sur un vrai shell dans `tmux -L purple`. Vous pouvez piloter la même session en **mode Chat / Timeline**, en **mode Terminal brut** ou **côte à côte**.
 
 ## Trois modes de vue sur une même session
 
@@ -53,6 +53,6 @@ Pendant que l'agent est `busy`, la barre inférieure affiche un spinner avec tem
 
 ## Pour aller plus loin
 
-- **[Agents supportés & profils CLI](/agentmux/fr/docs/agents-cli-profiles/)** — matrice complète pour Claude, Codex, Gemini (`agy`), Pi et `omp`.
-- **[Copier-coller & menus contextuels](/agentmux/fr/docs/clipboard-context-menus/)** — menu clic droit terminal, repli HTTP et boutons Copier.
-- **[Invites de permission](/agentmux/fr/docs/permission-prompts/)** — approuver ou refuser depuis le bureau ou par Web Push mobile.
+- **[Agents supportés & profils CLI](/muxbay/fr/docs/agents-cli-profiles/)** — matrice complète pour Claude, Codex, Gemini (`agy`), Pi et `omp`.
+- **[Copier-coller & menus contextuels](/muxbay/fr/docs/clipboard-context-menus/)** — menu clic droit terminal, repli HTTP et boutons Copier.
+- **[Invites de permission](/muxbay/fr/docs/permission-prompts/)** — approuver ou refuser depuis le bureau ou par Web Push mobile.

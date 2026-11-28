@@ -1,16 +1,16 @@
 ---
 title: Sessions tmux & orphelines
-description: Comment agentmux isole chaque session sur tmux -L purple, détecte les sessions orphelines non attachées et permet de les rattacher ou nettoyer en sécurité.
+description: Comment muxbay isole chaque session sur tmux -L purple, détecte les sessions orphelines non attachées et permet de les rattacher ou nettoyer en sécurité.
 eyebrow: Espaces de travail & terminal
 permalink: /fr/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Chaque onglet de terminal ou d'agent dans **agentmux** tourne dans un serveur tmux isolé afin de survivre aux rafraîchissements du navigateur, coupures réseau et changements d'appareil. Parfois — après un crash, une commande tmux manuelle ou un changement d'espace — une session tmux continue de tourner sans qu'aucun onglet n'y soit rattaché. **agentmux** détecte ces **sessions orphelines** et vous permet de les récupérer ou de les nettoyer proprement.
+Chaque onglet de terminal ou d'agent dans **muxbay** tourne dans un serveur tmux isolé afin de survivre aux rafraîchissements du navigateur, coupures réseau et changements d'appareil. Parfois — après un crash, une commande tmux manuelle ou un changement d'espace — une session tmux continue de tourner sans qu'aucun onglet n'y soit rattaché. **muxbay** détecte ces **sessions orphelines** et vous permet de les récupérer ou de les nettoyer proprement.
 
 ## Le socket isolé `purple`
 
-agentmux ne touche jamais à votre `~/.tmux.conf` personnel ni au serveur tmux par défaut :
+muxbay ne touche jamais à votre `~/.tmux.conf` personnel ni au serveur tmux par défaut :
 
 - **Socket dédié** : `tmux -L purple`
 - **Configuration dédiée** : `src/config/tmux.conf` (touche préfixe désactivée, barre d'état masquée, souris activée)
@@ -55,7 +55,7 @@ Le backend (`/api/system/tmux-sessions`) vérifie toutes les configurations d'es
 Vous pouvez aussi inspecter le socket `purple` directement depuis un terminal :
 
 ```bash
-# Lister toutes les sessions sur le socket isolé d'agentmux
+# Lister toutes les sessions sur le socket isolé d'muxbay
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ Ou via l'API serveur :
 
 ## Pour aller plus loin
 
-- **[Sauvegarder & restaurer les mises en page](/agentmux/fr/docs/save-restore/)** — comment les onglets actifs survivent à la fermeture du navigateur et au redémarrage.
-- **[Espaces de travail & groupes](/agentmux/fr/docs/workspaces-groups/)** — déplacer des onglets actifs entre espaces via `tmux rename-session`.
-- **[Architecture](/agentmux/fr/docs/architecture/)** — articulation entre `node-pty`, WebSockets et `tmux -L purple`.
+- **[Sauvegarder & restaurer les mises en page](/muxbay/fr/docs/save-restore/)** — comment les onglets actifs survivent à la fermeture du navigateur et au redémarrage.
+- **[Espaces de travail & groupes](/muxbay/fr/docs/workspaces-groups/)** — déplacer des onglets actifs entre espaces via `tmux rename-session`.
+- **[Architecture](/muxbay/fr/docs/architecture/)** — articulation entre `node-pty`, WebSockets et `tmux -L purple`.

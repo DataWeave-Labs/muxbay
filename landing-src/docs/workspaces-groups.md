@@ -37,7 +37,7 @@ Need to reorganize tabs without restarting a long-running agent or build? You ha
 - **Drag & drop** — drag any tab from its tab bar and drop it onto the target workspace in the sidebar.
 - **Context menu** — right-click the tab → **Move to workspace** → pick the destination workspace.
 
-Under the hood, agentmux calls `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renames the underlying tmux session (`tmux rename-session`), and migrates `StatusManager` state before updating both layouts — so the process keeps running seamlessly.
+Under the hood, muxbay calls `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renames the underlying tmux session (`tmux rename-session`), and migrates `StatusManager` state before updating both layouts — so the process keeps running seamlessly.
 
 ## Rename and delete
 
@@ -70,6 +70,6 @@ Groups are purely visual organization. <kbd>⌘1</kbd> – <kbd>⌘9</kbd> still
 
 ## What's next
 
-- **[Tabs, panes & drag-drop](/agentmux/docs/tabs-panes/)** — split, reorder, and drag tabs.
-- **[Tmux & orphan sessions](/agentmux/docs/orphan-tmux-sessions/)** — recover unattached sessions from the **SESSIONS** sidebar tab.
-- **[Save & restore layouts](/agentmux/docs/save-restore/)** — how workspaces survive browser close and server reboot.
+- **[Tabs, panes & drag-drop](/muxbay/docs/tabs-panes/)** — split, reorder, and drag tabs.
+- **[Tmux & orphan sessions](/muxbay/docs/orphan-tmux-sessions/)** — recover unattached sessions from the **SESSIONS** sidebar tab.
+- **[Save & restore layouts](/muxbay/docs/save-restore/)** — how workspaces survive browser close and server reboot.

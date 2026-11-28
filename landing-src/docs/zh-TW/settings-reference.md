@@ -15,14 +15,14 @@ permalink: /zh-TW/docs/settings-reference/index.html
 - **字體大小** — **正常**、**大** 或 **特大**。
 - **行距** — **緊湊**、**正常**、**寬鬆** 或 **自訂**（可輸入數值行高）。
 - **鍵盤快速鍵** — 直接跳至互動式快速鍵速查表與按鍵繫結編輯器。
-- **版本頁尾** — 顯示目前執行的 `agentmux` 版本與 commit hash。
+- **版本頁尾** — 顯示目前執行的 `muxbay` 版本與 commit hash。
 
 ## 2. 外觀（Appearance）
 
 - **自訂 CSS** — 注入至應用程式 UI 的即時 CSS 編輯器，提供 **套用** 與 **重設** 動作。
 - **可用 CSS 變數** — 可展開的參考清單，依 **Surface（表面）**、**Text（文字）**、**Interactive（互動）**、**Border（邊框）**、**Palette（調色盤）** 與 **Semantic（語意）** token 分組（`--background`、`--sidebar`、`--primary`、`--ui-purple`、`--positive`、`--claude-active` 等）。
 
-實作範例請見 [自訂 CSS](/agentmux/zh-TW/docs/custom-css/)。
+實作範例請見 [自訂 CSS](/muxbay/zh-TW/docs/custom-css/)。
 
 ## 3. 終端機（Terminal）
 
@@ -45,7 +45,7 @@ permalink: /zh-TW/docs/settings-reference/index.html
 - 選擇 **基礎提供商**（`claude`、`codex`、`agy`、`pi`、`omp` 或 `custom`）、加入額外旗標或完整自訂指令、設定選填的 **預設 Prompt**，並啟用 **預設使用 Git worktree**。
 - 已啟用的設定檔會同時出現在一鍵 **+** 選單與 **啟動工作階段** 對話框中。
 
-詳見 [支援的代理與 CLI 設定檔](/agentmux/zh-TW/docs/agents-cli-profiles/)。
+詳見 [支援的代理與 CLI 設定檔](/muxbay/zh-TW/docs/agents-cli-profiles/)。
 
 ## 6. 通知（Notifications）
 
@@ -68,7 +68,7 @@ permalink: /zh-TW/docs/settings-reference/index.html
 
 ## 9. Tailscale
 
-- 檢視 Tailscale 安裝/連線狀態，並透過 Tailscale Serve（`tailscale serve --bg 8022`）管理遠端 HTTPS 存取。詳見 [Tailscale 存取](/agentmux/zh-TW/docs/tailscale/)。
+- 檢視 Tailscale 安裝/連線狀態，並透過 Tailscale Serve（`tailscale serve --bg 8022`）管理遠端 HTTPS 存取。詳見 [Tailscale 存取](/muxbay/zh-TW/docs/tailscale/)。
 
 ## 10. 快速 Prompts（Quick Prompts）
 
@@ -88,6 +88,6 @@ permalink: /zh-TW/docs/settings-reference/index.html
 
 ## 下一步
 
-- **[側邊欄與代理選項](/agentmux/zh-TW/docs/sidebar-options/)** — 深入瞭解快速 prompts、側邊欄連結與代理切換項目。
-- **[資料目錄](/agentmux/zh-TW/docs/data-directory/)** — 每個設定分頁背後的精確 JSON 檔案。
-- **[安全與認證](/agentmux/zh-TW/docs/security-auth/)** — 密碼雜湊、`x-pmux-token` 與安全網路繫結。
+- **[側邊欄與代理選項](/muxbay/zh-TW/docs/sidebar-options/)** — 深入瞭解快速 prompts、側邊欄連結與代理切換項目。
+- **[資料目錄](/muxbay/zh-TW/docs/data-directory/)** — 每個設定分頁背後的精確 JSON 檔案。
+- **[安全與認證](/muxbay/zh-TW/docs/security-auth/)** — 密碼雜湊、`x-pmux-token` 與安全網路繫結。

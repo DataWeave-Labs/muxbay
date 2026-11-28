@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes in **`agentmux`** since the fork from [`9018/purplemux`](https://github.com/9018/purplemux) (`4053449a`).
+All notable changes in **`muxbay`** since the fork from [`9018/purplemux`](https://github.com/9018/purplemux) (`4053449a`).
 
 ## Post-Fork Additions (`v0.4.5`)
 
@@ -15,8 +15,8 @@ All notable changes in **`agentmux`** since the fork from [`9018/purplemux`](htt
 - **Global Multi-Agent Session Search**:
   - Added live search across Claude, Codex, Gemini (`agy`), and Pi sessions by initial message, session ID, or provider name (`filterAgentSessions`).
 - **Fixes**:
-  - Fixed single-instance lock health check in [`src/lib/lock.ts`](src/lib/lock.ts) to accept `app === 'agentmux'` alongside `'purplemux'`.
-  - Updated Settings releases link in [`settings-dialog.tsx`](src/components/features/workspace/settings-dialog.tsx) to `byackee/agentmux/releases`.
+  - Fixed single-instance lock health check in [`src/lib/lock.ts`](src/lib/lock.ts) to accept `app === 'muxbay'` alongside `'purplemux'`.
+  - Updated Settings releases link in [`settings-dialog.tsx`](src/components/features/workspace/settings-dialog.tsx) to `byackee/muxbay/releases`.
 
 ### Workspace Orchestration, Worktrees & Stats Accuracy (`d6f0c4d4`)
 
@@ -43,9 +43,9 @@ All notable changes in **`agentmux`** since the fork from [`9018/purplemux`](htt
 
 ### Rebrand & MIT Attribution (`102ec73e`)
 
-- Rebranded package metadata, UI copy, manifest, and `/api/health` (`{"app":"agentmux","version":"0.4.5"}`) to **`agentmux`**.
+- Rebranded package metadata, UI copy, manifest, and `/api/health` (`{"app":"muxbay","version":"0.4.5"}`) to **`muxbay`**.
 - Updated [`LICENSE`](LICENSE) with attribution to both `subicura` (`2025`) and `byackee` (`2026`).
-- Added the `agentmux` CLI binary alongside `purplemux` and `pmux` while preserving `~/.purplemux/`, `com.purplemux.server`, and `tmux -L purple` for zero-downtime upgrades.
+- Added the `muxbay` CLI binary alongside `purplemux` and `pmux` while preserving `~/.purplemux/`, `com.purplemux.server`, and `tmux -L purple` for zero-downtime upgrades.
 
 ### Remote Browser Copy/Paste & Context Menus (`8dce0d05`)
 

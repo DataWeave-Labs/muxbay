@@ -37,7 +37,7 @@ El directorio principal es el cwd inicial de cada nuevo shell en este espacio de
 - **Arrastrar y soltar** — arrastra cualquier pestaña desde su barra de pestañas y suéltala sobre el espacio de trabajo destino en la barra lateral.
 - **Menú contextual** — clic derecho en la pestaña → **Mover al espacio de trabajo** → elige el espacio de destino.
 
-Por debajo, agentmux llama a `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renombra la sesión tmux subyacente (`tmux rename-session`) y migra el estado de `StatusManager` antes de actualizar ambas disposiciones — así que el proceso sigue ejecutándose sin cortes.
+Por debajo, muxbay llama a `POST /api/layout/pane/[paneId]/tabs/[tabId]/move-workspace`, renombra la sesión tmux subyacente (`tmux rename-session`) y migra el estado de `StatusManager` antes de actualizar ambas disposiciones — así que el proceso sigue ejecutándose sin cortes.
 
 ## Renombrar y eliminar
 
@@ -70,6 +70,6 @@ Los grupos son pura organización visual. <kbd>⌘1</kbd> – <kbd>⌘9</kbd> si
 
 ## Siguientes pasos
 
-- **[Pestañas, paneles y arrastrar](/agentmux/es/docs/tabs-panes/)** — dividir, reordenar y arrastrar pestañas.
-- **[tmux y sesiones huérfanas](/agentmux/es/docs/orphan-tmux-sessions/)** — recuperar sesiones sin adjuntar desde la pestaña **SESIONES** de la barra lateral.
-- **[Guardar y restaurar disposiciones](/agentmux/es/docs/save-restore/)** — cómo sobreviven los espacios de trabajo al cierre del navegador y reinicios del servidor.
+- **[Pestañas, paneles y arrastrar](/muxbay/es/docs/tabs-panes/)** — dividir, reordenar y arrastrar pestañas.
+- **[tmux y sesiones huérfanas](/muxbay/es/docs/orphan-tmux-sessions/)** — recuperar sesiones sin adjuntar desde la pestaña **SESIONES** de la barra lateral.
+- **[Guardar y restaurar disposiciones](/muxbay/es/docs/save-restore/)** — cómo sobreviven los espacios de trabajo al cierre del navegador y reinicios del servidor.

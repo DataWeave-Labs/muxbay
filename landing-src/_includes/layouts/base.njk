@@ -18,11 +18,11 @@
 {%- endif %}
   <title>{{ title }}</title>
   <meta name="description" content="{{ description }}" />
-  <meta name="keywords" content="agentmux, Claude Code, Codex, Gemini CLI, agy, Pi agent, tmux, terminal multiplexer, git worktree, AI coding agents, web terminal, PWA, self-hosted" />
+  <meta name="keywords" content="muxbay, Claude Code, Codex, Gemini CLI, agy, Pi agent, tmux, terminal multiplexer, git worktree, AI coding agents, web terminal, PWA, self-hosted" />
   <meta name="author" content="byackee" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="google-site-verification" content="tssCatWyGyWst-hEQanqKMArtcJTNwky98yiL_Hg1q0" />
-  <meta property="og:site_name" content="agentmux" />
+  <meta property="og:site_name" content="muxbay" />
   <meta property="og:title" content="{{ title }}" />
   <meta property="og:description" content="{{ description }}" />
   <meta property="og:type" content="website" />
@@ -32,12 +32,12 @@
   <meta property="og:image" content="{{ site.baseUrl }}/images/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="agentmux — Multi-agent tmux workspace for Claude Code, Codex, Gemini, and Pi" />
+  <meta property="og:image:alt" content="muxbay — Multi-agent tmux workspace for Claude Code, Codex, Gemini, and Pi" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{{ title }}" />
   <meta name="twitter:description" content="{{ description }}" />
   <meta name="twitter:image" content="{{ site.baseUrl }}/images/og-image.png" />
-  <meta name="twitter:image:alt" content="agentmux — Multi-agent tmux workspace" />
+  <meta name="twitter:image:alt" content="muxbay — Multi-agent tmux workspace" />
   <link rel="canonical" href="{{ canonical }}" />
 {%- for loc in site.locales %}
   <link rel="alternate" hreflang="{{ loc.hreflang }}" href="{{ site.baseUrl }}{{ loc.path }}" />
@@ -62,14 +62,14 @@
       {
         "@type": "WebSite",
         "@id": "{{ site.baseUrl }}/#website",
-        "name": "agentmux",
+        "name": "muxbay",
         "url": "{{ site.baseUrl }}/",
         "inLanguage": {{ lang | dump | safe }}
       },
       {
         "@type": "SoftwareApplication",
         "@id": "{{ site.baseUrl }}/#software",
-        "name": "agentmux",
+        "name": "muxbay",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS, Linux",
         "softwareVersion": {{ site.version | dump | safe }},
@@ -123,16 +123,16 @@
   <footer>
     <div class="foot-brand">
       <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-      <span class="wordmark"><strong>agent</strong>mux</span>
+      <span class="wordmark"><strong>mux</strong>bay</span>
       <span class="muted" style="font-weight:400; margin-left:0.4rem">MIT License</span>
       <span class="foot-tagline">Multi-agent tmux workspace · Claude · Codex · Gemini · Pi</span>
     </div>
     <div class="foot-links">
-      <a href="{% if lang and lang != 'en' %}/agentmux/{{ lang }}/docs/{% else %}/agentmux/docs/{% endif %}">Docs</a>
-      <a href="https://github.com/byackee/agentmux" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/byackee/agentmux/releases" target="_blank" rel="noopener">Releases</a>
-      <a href="https://github.com/byackee/agentmux/blob/main/README.md" target="_blank" rel="noopener">README</a>
-      <a href="https://github.com/byackee/agentmux/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="{% if lang and lang != 'en' %}/muxbay/{{ lang }}/docs/{% else %}/muxbay/docs/{% endif %}">Docs</a>
+      <a href="https://github.com/byackee/muxbay" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/byackee/muxbay/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/byackee/muxbay/blob/main/README.md" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/byackee/muxbay/issues" target="_blank" rel="noopener">Issues</a>
     </div>
   </footer>
 

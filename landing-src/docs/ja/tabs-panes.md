@@ -31,10 +31,10 @@ permalink: /ja/docs/tabs-panes/index.html
 
 ## ドラッグ＆ドロップ操作
 
-**agentmux** は 4 つのサーフェスでドラッグ＆ドロップに対応しています:
+**muxbay** は 4 つのサーフェスでドラッグ＆ドロップに対応しています:
 
 1. **ペイン内でタブを並び替え** — 任意のタブをタブバーに沿って横にドラッグします。
-2. **ライブタブを別のワークスペースへ移動** — タブをサイドバー上の別のワークスペースへ直接ドラッグします。agentmux が `tmux rename-session` を呼び出し、`StatusManager` の状態を移行するため、実行中のシェルや AI エージェントは中断なく動作し続けます。
+2. **ライブタブを別のワークスペースへ移動** — タブをサイドバー上の別のワークスペースへ直接ドラッグします。muxbay が `tmux rename-session` を呼び出し、`StatusManager` の状態を移行するため、実行中のシェルや AI エージェントは中断なく動作し続けます。
 3. **分割ペインのリサイズ** — 2 つのペイン間の境界線（ディバイダ）をドラッグします。
 4. **ワークスペースと設定の整理** — サイドバーでワークスペースをグループにドラッグしたり、チャット/タイムライン入力バーに画像・ファイルをドラッグして添付したり、**設定 → クイックプロンプト** や **サイドバー項目** でハンドルをドラッグして並び替えたりできます。
 
@@ -94,6 +94,6 @@ permalink: /ja/docs/tabs-panes/index.html
 
 ## 次のステップ
 
-- **[コピー・貼り付け・コンテキストメニュー](/agentmux/ja/docs/clipboard-context-menus/)** — ターミナル選択、HTTP クリップボードフォールバック、OSC 52、Paste & Send。
-- **[Git Worktree と起動ダイアログ](/agentmux/ja/docs/worktrees-launch/)** — 分離されたブランチで複数のエージェントを並列実行。
-- **[tmux と孤立セッション管理](/agentmux/ja/docs/orphan-tmux-sessions/)** — 未接続セッションのアタッチやクリーンアップ。
+- **[コピー・貼り付け・コンテキストメニュー](/muxbay/ja/docs/clipboard-context-menus/)** — ターミナル選択、HTTP クリップボードフォールバック、OSC 52、Paste & Send。
+- **[Git Worktree と起動ダイアログ](/muxbay/ja/docs/worktrees-launch/)** — 分離されたブランチで複数のエージェントを並列実行。
+- **[tmux と孤立セッション管理](/muxbay/ja/docs/orphan-tmux-sessions/)** — 未接続セッションのアタッチやクリーンアップ。

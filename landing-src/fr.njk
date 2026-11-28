@@ -1,10 +1,10 @@
 ---
 layout: layouts/base.njk
 lang: fr
-title: "agentmux — Multiplexeur multi-agents pour Claude Code, Codex, Gemini & Pi"
+title: "muxbay — Multiplexeur multi-agents pour Claude Code, Codex, Gemini & Pi"
 description: "Pilotez Claude Code, Codex, Gemini (agy), Pi et vos profils CLI en parallèle sur tmux avec Git worktrees isolés, timeline temps réel et PWA mobile. Open source MIT."
-canonical: https://byackee.github.io/agentmux/fr/
-ogUrl: https://byackee.github.io/agentmux/fr/
+canonical: https://byackee.github.io/muxbay/fr/
+ogUrl: https://byackee.github.io/muxbay/fr/
 ogLocale: fr_FR
 ogLocaleAlternate: en_US
 permalink: /fr/index.html
@@ -14,7 +14,7 @@ faqSchema:
   - q: "Est-ce que ça permet de suivre mes dépenses ?"
     a: "Oui. /stats consolide Claude, Codex et Gemini sur un seul écran : Valeur API estimée du jour, du mois et par projet, répartition par modèle et jauges de quota 5h/7j."
   - q: "Puis-je approuver les demandes de permissions depuis mon téléphone ?"
-    a: "Oui. agentmux intercepte les demandes de permissions et envoie des alertes Web Push pour répondre ou valider à distance."
+    a: "Oui. muxbay intercepte les demandes de permissions et envoie des alertes Web Push pour répondre ou valider à distance."
   - q: "Quels agents IA sont pris en charge ?"
     a: "Claude Code, OpenAI Codex CLI, Gemini (agy), Pi, Oh My Pi (omp), ainsi que tout CLI personnalisé via ~/.purplemux/cli-profiles.json."
   - q: "Chaque onglet peut-il travailler sur une branche Git isolée ?"
@@ -25,7 +25,7 @@ faqSchema:
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
       <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-      <span class="wordmark"><strong>agent</strong>mux</span>
+      <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
       <a href="#mobile">Mobile</a>
@@ -37,7 +37,7 @@ faqSchema:
       <a href="#faq">FAQ</a>
     </div>
     <div class="nav-spacer"></div>
-    <a href="/agentmux/fr/docs/" class="nav-docs">Docs</a>
+    <a href="/muxbay/fr/docs/" class="nav-docs">Docs</a>
     <details class="nav-lang">
       <summary aria-label="Choisir la langue">
         <span class="lang-current">FR</span>
@@ -57,7 +57,7 @@ faqSchema:
         <a href="../tr/" class="lang-opt" lang="tr" hreflang="tr">Türkçe</a>
       </div>
     </details>
-    <a href="https://github.com/byackee/agentmux" class="nav-github" data-ph-capture-attribute-cta="github" target="_blank" rel="noopener" aria-label="GitHub">
+    <a href="https://github.com/byackee/muxbay" class="nav-github" data-ph-capture-attribute-cta="github" target="_blank" rel="noopener" aria-label="GitHub">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
         <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.4-5.26 5.68.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
       </svg>
@@ -73,7 +73,7 @@ faqSchema:
         <div class="hero-text">
           <div class="hero-eyebrow">
             <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-            <span class="eyebrow-mark"><strong>agent</strong>mux</span>
+            <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">Claude · Codex · Gemini · Pi</span>
           </div>
@@ -92,8 +92,8 @@ faqSchema:
           <div class="install-block">
             <div class="install-cmd">
               <span class="prompt">$</span>
-              <span>git clone https://github.com/byackee/agentmux.git</span>
-              <button class="copy-btn" type="button" data-ph-capture-attribute-cta="copy_install" aria-label="Copier" onclick="(function(b){navigator.clipboard.writeText('git clone https://github.com/byackee/agentmux.git');b.classList.add('copied');b.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('copied');b.textContent='⧉';},1800);})(this)">⧉</button>
+              <span>git clone https://github.com/byackee/muxbay.git</span>
+              <button class="copy-btn" type="button" data-ph-capture-attribute-cta="copy_install" aria-label="Copier" onclick="(function(b){navigator.clipboard.writeText('git clone https://github.com/byackee/muxbay.git');b.classList.add('copied');b.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('copied');b.textContent='⧉';},1800);})(this)">⧉</button>
             </div>
             <a href="#install" class="btn-primary" data-ph-capture-attribute-cta="install_cta">
               Démarrer →
@@ -118,7 +118,7 @@ faqSchema:
             <div class="stack-card-inner">
               <header class="card-head">
                 <span class="card-dot busy"></span>
-                <span class="card-name">claude · agentmux</span>
+                <span class="card-name">claude · muxbay</span>
                 <span class="card-time">02:14</span>
               </header>
               <div class="card-body">
@@ -175,7 +175,7 @@ faqSchema:
         <div class="shot shot--desktop preview-desktop">
           <div class="swiper">
             <div class="swiper-wrapper">
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-busy.webp" type="image/webp" /><img src="../images/screenshot-desktop-busy.png" alt="tableau de bord agentmux sur desktop" width="2832" height="1552" fetchpriority="high" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-busy.webp" type="image/webp" /><img src="../images/screenshot-desktop-busy.png" alt="tableau de bord muxbay sur desktop" width="2832" height="1552" fetchpriority="high" decoding="async" /></picture></div>
               <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-diff.webp" type="image/webp" /><img src="../images/screenshot-desktop-diff.png" alt="" width="2832" height="1552" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
               <div class="swiper-slide"><picture><source srcset="../images/screenshot-desktop-claude.webp" type="image/webp" /><img src="../images/screenshot-desktop-claude.png" alt="" width="2832" height="1552" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
             </div>
@@ -185,7 +185,7 @@ faqSchema:
         <div class="shot shot--mobile preview-mobile">
           <div class="swiper">
             <div class="swiper-wrapper">
-              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-push.webp" type="image/webp" /><img src="../images/screenshot-mobile-push.png" alt="agentmux sur mobile" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
+              <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-push.webp" type="image/webp" /><img src="../images/screenshot-mobile-push.png" alt="muxbay sur mobile" width="1206" height="2622" loading="lazy" decoding="async" /></picture></div>
               <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-done.webp" type="image/webp" /><img src="../images/screenshot-mobile-done.png" alt="" width="1206" height="2622" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
               <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-new-tab.webp" type="image/webp" /><img src="../images/screenshot-mobile-new-tab.png" alt="" width="1206" height="2622" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
               <div class="swiper-slide"><picture><source srcset="../images/screenshot-mobile-input.webp" type="image/webp" /><img src="../images/screenshot-mobile-input.png" alt="" width="1206" height="2622" fetchpriority="low" loading="lazy" decoding="async" /></picture></div>
@@ -199,11 +199,11 @@ faqSchema:
 
     <!-- ── Why ── -->
     <section id="why">
-      <div class="eyebrow">Pourquoi agentmux</div>
+      <div class="eyebrow">Pourquoi muxbay</div>
       <h2>Chaque session, dans un tableau de bord.</h2>
       <p class="lead">
         Plus les sessions s'accumulent, plus leur état devient difficile à suivre.<br />
-        agentmux les réunit sur un seul écran pour voir <strong>ce qui tourne et là où ton input est attendu</strong> d'un coup d'œil.
+        muxbay les réunit sur un seul écran pour voir <strong>ce qui tourne et là où ton input est attendu</strong> d'un coup d'œil.
       </p>
 
       <div class="pain-highlight">
@@ -242,7 +242,7 @@ faqSchema:
             En attendant le prochain reset, le travail reste bloqué.
           </p>
           <p>
-            agentmux affiche en permanence les quotas 5 heures et 7 jours dans la sidebar.
+            muxbay affiche en permanence les quotas 5 heures et 7 jours dans la sidebar.
             Les couleurs changent à <span class="hl amber">50%</span> et <span class="hl red">80%</span>, tu ajustes ton rythme avant d'atteindre le mur.
           </p>
         </div>
@@ -254,7 +254,7 @@ faqSchema:
             <div class="mockup mockup-dashboard">
               <div class="tile">
                 <span class="indicator busy"></span>
-                <div class="meta"><span class="name">agentmux</span><span class="sub">in progress</span></div>
+                <div class="meta"><span class="name">muxbay</span><span class="sub">in progress</span></div>
               </div>
               <div class="tile">
                 <span class="indicator input"></span>
@@ -392,7 +392,7 @@ faqSchema:
         <div class="mobile-showcase">
           <picture class="shot shot--mobile">
             <source srcset="../images/mobile-push.webp" type="image/webp" />
-            <img src="../images/mobile-push.png" alt="notification push agentmux sur mobile" width="1206" height="2622" loading="lazy" decoding="async" />
+            <img src="../images/mobile-push.png" alt="notification push muxbay sur mobile" width="1206" height="2622" loading="lazy" decoding="async" />
           </picture>
         </div>
 
@@ -501,7 +501,7 @@ faqSchema:
       <div class="stats-showcase">
         <picture class="stats-screen">
           <source srcset="../images/stat.webp" type="image/webp" />
-          <img src="../images/stat.png" alt="tableau de bord d'usage agentmux" width="2068" height="1682" loading="lazy" decoding="async" />
+          <img src="../images/stat.png" alt="tableau de bord d'usage muxbay" width="2068" height="1682" loading="lazy" decoding="async" />
         </picture>
 
         <div class="stats-callout" style="--x:22%; --y:20%">
@@ -559,7 +559,7 @@ faqSchema:
             </div>
             <div class="md-collapse">∧ Collapse</div>
 
-            <div class="md-project">agentmux</div>
+            <div class="md-project">muxbay</div>
 
             <div class="md-h3">Premier jet de la landing</div>
             <ul class="md-ul">
@@ -792,7 +792,7 @@ faqSchema:
       <h2>Au-delà du contrôle à distance — un workspace unifié.</h2>
       <p class="lead">
         Le Remote Control officiel est un outil d'accès distant pour <em>continuer une session Claude Code depuis un autre appareil</em>.
-        agentmux y ajoute <em>un tableau de bord multi-session, des extensions de terminal et des analyses d'usage</em> — un environnement d'exploitation self-hosted.
+        muxbay y ajoute <em>un tableau de bord multi-session, des extensions de terminal et des analyses d'usage</em> — un environnement d'exploitation self-hosted.
       </p>
 
       <table class="compare">
@@ -800,7 +800,7 @@ faqSchema:
           <tr>
             <th>Critère</th>
             <th>Remote Control officiel</th>
-            <th>agentmux</th>
+            <th>muxbay</th>
           </tr>
         </thead>
         <tbody>
@@ -866,8 +866,8 @@ faqSchema:
           <div class="step-num">1</div>
           <div class="step-body">
             <h3>Cloner &amp; compiler</h3>
-            <p>Récupérez <code>byackee/agentmux</code>, installez les dépendances et lancez le serveur.</p>
-<pre class="code"><span class="c">$</span> git clone https://github.com/byackee/agentmux.git &amp;&amp; cd agentmux
+            <p>Récupérez <code>byackee/muxbay</code>, installez les dépendances et lancez le serveur.</p>
+<pre class="code"><span class="c">$</span> git clone https://github.com/byackee/muxbay.git &amp;&amp; cd muxbay
 <span class="c">$</span> pnpm install --frozen-lockfile &amp;&amp; pnpm build &amp;&amp; pnpm start</pre>
           </div>
         </div>
@@ -895,7 +895,7 @@ faqSchema:
           <div class="step-body">
             <h3>App native (optionnel)</h3>
             <p>Sur macOS tu peux aussi utiliser le build Electron. Apple Silicon et Intel supportés.</p>
-            <a href="https://github.com/byackee/agentmux/releases/latest" class="btn-primary" target="_blank" rel="noopener" style="margin-top:0.5rem" data-ph-capture-attribute-cta="download">
+            <a href="https://github.com/byackee/muxbay/releases/latest" class="btn-primary" target="_blank" rel="noopener" style="margin-top:0.5rem" data-ph-capture-attribute-cta="download">
               Télécharger la dernière release →
             </a>
           </div>
@@ -917,14 +917,14 @@ faqSchema:
 
         <details>
           <summary>Je peux approuver les permission prompts depuis mon téléphone ?</summary>
-          <p>Oui. agentmux intercepte les dialogues de permission Claude Code depuis le terminal et les envoie au dashboard et aux notifications mobiles.
+          <p>Oui. muxbay intercepte les dialogues de permission Claude Code depuis le terminal et les envoie au dashboard et aux notifications mobiles.
             À approuver depuis n'importe où — fini les tâches en pause.</p>
         </details>
 
         <details>
           <summary>Si mon système plante, je perds mes sessions ?</summary>
           <p>Fermer le navigateur ou perdre le réseau, ce n'est pas grave — tmux garde les sessions vivantes.
-            Même après un reboot complet, agentmux scanne le layout du workspace et <strong>restaure les sessions Claude précédentes en parallèle</strong>.
+            Même après un reboot complet, muxbay scanne le layout du workspace et <strong>restaure les sessions Claude précédentes en parallèle</strong>.
             Aucune restauration manuelle.</p>
         </details>
 
@@ -942,7 +942,7 @@ faqSchema:
 
         <details>
           <summary>Ça entre en conflit avec mes sessions tmux existantes ?</summary>
-          <p>agentmux lance une instance tmux isolée sur un socket <code>purple</code> dédié.
+          <p>muxbay lance une instance tmux isolée sur un socket <code>purple</code> dédié.
             Totalement indépendant de tes sessions tmux et de <code>~/.tmux.conf</code>.</p>
         </details>
 
@@ -954,7 +954,7 @@ faqSchema:
 
         <details>
           <summary>Y a-t-il un coût ?</summary>
-          <p>agentmux lui-même est open source sous licence MIT et gratuit. L'usage de Claude Code est facturé séparément.</p>
+          <p>muxbay lui-même est open source sous licence MIT et gratuit. L'usage de Claude Code est facturé séparément.</p>
         </details>
 
         <details>
@@ -981,10 +981,10 @@ faqSchema:
         <div class="install-block cta-install">
           <div class="install-cmd">
             <span class="prompt">$</span>
-            <span>git clone https://github.com/byackee/agentmux.git</span>
-            <button class="copy-btn" type="button" data-ph-capture-attribute-cta="copy_install" aria-label="Copier" onclick="(function(b){navigator.clipboard.writeText('git clone https://github.com/byackee/agentmux.git');b.classList.add('copied');b.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('copied');b.textContent='⧉';},1800);})(this)">⧉</button>
+            <span>git clone https://github.com/byackee/muxbay.git</span>
+            <button class="copy-btn" type="button" data-ph-capture-attribute-cta="copy_install" aria-label="Copier" onclick="(function(b){navigator.clipboard.writeText('git clone https://github.com/byackee/muxbay.git');b.classList.add('copied');b.textContent='✓';clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('copied');b.textContent='⧉';},1800);})(this)">⧉</button>
           </div>
-          <a href="https://github.com/byackee/agentmux/releases/latest" class="btn-primary" target="_blank" rel="noopener" data-ph-capture-attribute-cta="download" data-download-mac>
+          <a href="https://github.com/byackee/muxbay/releases/latest" class="btn-primary" target="_blank" rel="noopener" data-ph-capture-attribute-cta="download" data-download-mac>
             <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
               <path d="M17.05 20.28c-.98.95-2.05.88-3.08.41-1.09-.47-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.41C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
             </svg>
@@ -1001,7 +1001,7 @@ faqSchema:
           <div class="eyebrow amber">Self-hosted · open source</div>
           <h2>Sur ta machine, à toi.</h2>
           <p class="lead">
-            agentmux est un outil self-hosted qui tourne en local.
+            muxbay est un outil self-hosted qui tourne en local.
             Les données de session, réglages et historique vivent uniquement dans <code>~/.purplemux/</code> et ne quittent jamais ta machine.
             La source complète est sous licence MIT — à lire, modifier, contribuer.
           </p>

@@ -9,11 +9,11 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in **`agentmux`**, please **do not** open a public GitHub issue.
+If you discover a security vulnerability in **`muxbay`**, please **do not** open a public GitHub issue.
 
 Instead, report it privately through GitHub Security Advisories:
 
-- **GitHub Advisory**: <https://github.com/byackee/agentmux/security/advisories/new>
+- **GitHub Advisory**: <https://github.com/byackee/muxbay/security/advisories/new>
 
 Include steps to reproduce, the affected version or commit, and potential impact. We will acknowledge receipt and coordinate a fix before public disclosure.
 

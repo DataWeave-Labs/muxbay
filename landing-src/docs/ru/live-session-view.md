@@ -6,7 +6,7 @@ permalink: /ru/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Каждая вкладка AI-агента в **agentmux** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) опирается на настоящий шелл внутри `tmux -L purple`. В зависимости от задачи вы можете управлять одной и той же живой сессией в режиме **Chat / Timeline**, **Raw Terminal** или **бок о бок**.
+Каждая вкладка AI-агента в **muxbay** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) опирается на настоящий шелл внутри `tmux -L purple`. В зависимости от задачи вы можете управлять одной и той же живой сессией в режиме **Chat / Timeline**, **Raw Terminal** или **бок о бок**.
 
 ## Три способа видеть одну сессию
 
@@ -55,6 +55,6 @@ permalink: /ru/docs/live-session-view/index.html
 
 ## Что дальше
 
-- **[Поддерживаемые агенты и профили CLI](/agentmux/ru/docs/agents-cli-profiles/)** — полная матрица возможностей для Claude, Codex, Gemini (`agy`), Pi и `omp`.
-- **[Копирование, вставка и контекстные меню](/agentmux/ru/docs/clipboard-context-menus/)** — контекстные меню терминала, HTTP-буфер обмена и кнопки копирования в чате.
-- **[Запросы разрешений](/agentmux/ru/docs/permission-prompts/)** — одобрение или отклонение вызовов инструментов с десктопа или через мобильный Web Push.
+- **[Поддерживаемые агенты и профили CLI](/muxbay/ru/docs/agents-cli-profiles/)** — полная матрица возможностей для Claude, Codex, Gemini (`agy`), Pi и `omp`.
+- **[Копирование, вставка и контекстные меню](/muxbay/ru/docs/clipboard-context-menus/)** — контекстные меню терминала, HTTP-буфер обмена и кнопки копирования в чате.
+- **[Запросы разрешений](/muxbay/ru/docs/permission-prompts/)** — одобрение или отклонение вызовов инструментов с десктопа или через мобильный Web Push.

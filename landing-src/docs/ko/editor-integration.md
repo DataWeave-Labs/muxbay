@@ -77,6 +77,6 @@ https://my.coder.example/workspace?dir={folderEncoded}
 
 ## 다음으로
 
-- **[사이드바 & Claude 옵션](/agentmux/ko/docs/sidebar-options/)** — 사이드바 정렬, Claude 플래그 토글
-- **[커스텀 CSS](/agentmux/ko/docs/custom-css/)** — 시각 요소 추가 조정
-- **[Tailscale](/agentmux/ko/docs/tailscale/)** — code-server 외부 접속도 동일하게 활용
+- **[사이드바 & Claude 옵션](/muxbay/ko/docs/sidebar-options/)** — 사이드바 정렬, Claude 플래그 토글
+- **[커스텀 CSS](/muxbay/ko/docs/custom-css/)** — 시각 요소 추가 조정
+- **[Tailscale](/muxbay/ko/docs/tailscale/)** — code-server 외부 접속도 동일하게 활용

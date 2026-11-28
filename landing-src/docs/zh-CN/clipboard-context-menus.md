@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/clipboard-context-menus/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-在纯 HTTP 环境（例如局域网 IP 或未加密的 Tailscale 地址）下，从浏览器终端复制或向其中粘贴往往会以隐蔽的方式失败。**agentmux** 统一封装了剪贴板 I/O、终端文本选择和右键菜单，使桌面端和移动端的复制粘贴都稳定可靠，且不会抢走终端焦点。
+在纯 HTTP 环境（例如局域网 IP 或未加密的 Tailscale 地址）下，从浏览器终端复制或向其中粘贴往往会以隐蔽的方式失败。**muxbay** 统一封装了剪贴板 I/O、终端文本选择和右键菜单，使桌面端和移动端的复制粘贴都稳定可靠，且不会抢走终端焦点。
 
 ## 键盘快捷键
 
@@ -21,16 +21,16 @@ permalink: /zh-CN/docs/clipboard-context-menus/index.html
 
 浏览器将 `navigator.clipboard.readText()` 和异步 `writeText()` 限制在安全上下文（`https://` 或 `http://localhost`）中使用。
 
-- **复制（`src/lib/clipboard.ts`）**：在安全来源上，agentmux 使用 `navigator.clipboard.writeText()`。在纯 HTTP 来源（如 `http://192.168.x.x:8022`）上，它会在**任何 `await` 之前**同步降级到隐藏 `<textarea>` + `document.execCommand('copy')`，以保留瞬态用户激活状态，并在复制后立即将焦点恢复到终端。
+- **复制（`src/lib/clipboard.ts`）**：在安全来源上，muxbay 使用 `navigator.clipboard.writeText()`。在纯 HTTP 来源（如 `http://192.168.x.x:8022`）上，它会在**任何 `await` 之前**同步降级到隐藏 `<textarea>` + `document.execCommand('copy')`，以保留瞬态用户激活状态，并在复制后立即将焦点恢复到终端。
 - **粘贴**：当 `navigator.clipboard.readText()` 不可用或被拒绝时，点击 **粘贴**（或按 <kbd>Ctrl+Shift+V</kbd>）会自动打开 **粘贴对话框**。
 
 {% call callout('tip', '通过 Tailscale 获得最佳体验') %}
-使用 [Tailscale Serve](/agentmux/zh-CN/docs/tailscale/) 可获得自动 HTTPS（`https://<machine>.<tailnet>.ts.net`），从而解锁原生的异步剪贴板读写与 Web Push 通知。
+使用 [Tailscale Serve](/muxbay/zh-CN/docs/tailscale/) 可获得自动 HTTPS（`https://<machine>.<tailnet>.ts.net`），从而解锁原生的异步剪贴板读写与 Web Push 通知。
 {% endcall %}
 
 ## 粘贴对话框（粘贴 vs. 粘贴并发送）
 
-每当不允许直接读取剪贴板时 — 或当你在桌面端或移动端点击工具栏中的 **粘贴** 按钮时 — **agentmux** 会打开粘贴对话框（`TerminalPasteDialog`）：
+每当不允许直接读取剪贴板时 — 或当你在桌面端或移动端点击工具栏中的 **粘贴** 按钮时 — **muxbay** 会打开粘贴对话框（`TerminalPasteDialog`）：
 
 - **粘贴**（<kbd>⌘Enter</kbd> / <kbd>Ctrl+Enter</kbd>）— 通过括号粘贴（bracketed paste，`pasteTerminalText`）将文本安全发送到 shell，而不附加回车提交。适合多行命令或在执行前先检查内容。
 - **粘贴并发送** — 插入文本并自动附加换行/回车，立即执行该命令或提示词。
@@ -39,7 +39,7 @@ permalink: /zh-CN/docs/clipboard-context-menus/index.html
 
 ## OSC 52 兜底
 
-tmux 内的远程工具（例如配置了 OSC 52 的 `vim`、`neovim` 或 `less`）在复制（yank）文本时会发出终端转义序列。agentmux 会按终端窗格捕获最新的 OSC 52 载荷：
+tmux 内的远程工具（例如配置了 OSC 52 的 `vim`、`neovim` 或 `less`）在复制（yank）文本时会发出终端转义序列。muxbay 会按终端窗格捕获最新的 OSC 52 载荷：
 
 - 如果浏览器拦截了后台剪贴板写入，会弹出一条轻提示（Toast），支持一键复制。
 - 在终端右键菜单中，如果当前没有高亮任何 xterm.js 选区，**复制** 会变为 **复制上次选中内容**，并复制最近一次的 OSC 52 载荷。
@@ -76,6 +76,6 @@ tmux 内的远程工具（例如配置了 OSC 52 的 `vim`、`neovim` 或 `less`
 
 ## 下一步
 
-- **[标签页、窗格与拖拽](/agentmux/zh-CN/docs/tabs-panes/)** — 重排标签页以及在工作区之间拖拽运行中的标签页。
-- **[Git Worktree 与启动对话框](/agentmux/zh-CN/docs/worktrees-launch/)** — 复制 worktree 路径并使用初始提示词启动会话。
-- **[Tailscale 访问](/agentmux/zh-CN/docs/tailscale/)** — 启用自动 HTTPS 以获得无缝的原生剪贴板体验。
+- **[标签页、窗格与拖拽](/muxbay/zh-CN/docs/tabs-panes/)** — 重排标签页以及在工作区之间拖拽运行中的标签页。
+- **[Git Worktree 与启动对话框](/muxbay/zh-CN/docs/worktrees-launch/)** — 复制 worktree 路径并使用初始提示词启动会话。
+- **[Tailscale 访问](/muxbay/zh-CN/docs/tailscale/)** — 启用自动 HTTPS 以获得无缝的原生剪贴板体验。

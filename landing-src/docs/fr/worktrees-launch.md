@@ -6,7 +6,7 @@ permalink: /fr/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Faire travailler deux agents sur le même répertoire provoque des conflits de fichiers et brouille `git status`. **agentmux** résout ce problème avec le dialogue unifié **Lancer une session** : démarrez n'importe quel agent ou profil CLI personnalisé avec un **Prompt initial** dans son propre **worktree Git isolé**.
+Faire travailler deux agents sur le même répertoire provoque des conflits de fichiers et brouille `git status`. **muxbay** résout ce problème avec le dialogue unifié **Lancer une session** : démarrez n'importe quel agent ou profil CLI personnalisé avec un **Prompt initial** dans son propre **worktree Git isolé**.
 
 ## Le dialogue Lancer une session
 
@@ -21,7 +21,7 @@ Les lancements rapides en 1 clic du menu **+** (et du menu mobile) restent tous 
 
 Envoyer un prompt trop tôt échoue souvent si la CLI démarre encore ou attend une confirmation de confiance du dossier.
 
-agentmux met le `initialPrompt` en file d'attente côté serveur (`src/lib/initial-prompt-delivery.ts`) et attend que l'agent passe à `cliState === 'idle'` :
+muxbay met le `initialPrompt` en file d'attente côté serveur (`src/lib/initial-prompt-delivery.ts`) et attend que l'agent passe à `cliState === 'idle'` :
 
 - Il patiente automatiquement durant le démarrage et les éventuelles invites `needs-input` de confiance de dossier.
 - Dès que l'agent est prêt, le texte est injecté proprement via `tmux send-keys -l` / *bracketed paste* (`sendPromptText`), puis soumis.
@@ -69,7 +69,7 @@ Faites un clic droit sur un onglet worktree → **Push / Créer une PR…** (`Wo
 
 ## Nettoyage sécurisé à la fermeture
 
-Lorsque vous fermez un onglet doté d'un worktree, agentmux affiche le dialogue **Fermer le worktree** (`WorktreeCloseDialog`) au lieu de supprimer des fichiers à l'aveugle :
+Lorsque vous fermez un onglet doté d'un worktree, muxbay affiche le dialogue **Fermer le worktree** (`WorktreeCloseDialog`) au lieu de supprimer des fichiers à l'aveugle :
 
 1. Un contrôle en direct (`GET /api/git/worktrees?statusPath=...`) vérifie s'il existe des modifications non commitées ou des fichiers non suivis (`dirty` + nombre de fichiers modifiés).
 2. Vous choisissez l'action à effectuer :
@@ -83,6 +83,6 @@ Côté serveur, toute suppression vérifie le chemin via `isManagedWorktreePath`
 
 ## Pour aller plus loin
 
-- **[Agents supportés & profils CLI](/agentmux/fr/docs/agents-cli-profiles/)** — créer des préréglages avec `defaultPrompt` et `defaultWorktree`.
-- **[Copier-coller & menus contextuels](/agentmux/fr/docs/clipboard-context-menus/)** — copier le chemin du worktree et déplacer des onglets entre espaces.
-- **[Panneau de workflow Git](/agentmux/fr/docs/git-workflow/)** — inspecter les diffs et synchroniser directement depuis un worktree.
+- **[Agents supportés & profils CLI](/muxbay/fr/docs/agents-cli-profiles/)** — créer des préréglages avec `defaultPrompt` et `defaultWorktree`.
+- **[Copier-coller & menus contextuels](/muxbay/fr/docs/clipboard-context-menus/)** — copier le chemin du worktree et déplacer des onglets entre espaces.
+- **[Panneau de workflow Git](/muxbay/fr/docs/git-workflow/)** — inspecter les diffs et synchroniser directement depuis un worktree.

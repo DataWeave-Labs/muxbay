@@ -1,7 +1,7 @@
 module.exports = {
-  baseUrl: 'https://byackee.github.io/agentmux',
-  repoUrl: 'https://github.com/byackee/agentmux',
-  appName: 'agentmux',
+  baseUrl: 'https://byackee.github.io/muxbay',
+  repoUrl: 'https://github.com/byackee/muxbay',
+  appName: 'muxbay',
   version: '0.4.5',
   buildDate: new Date().toISOString().slice(0, 10),
   assetVersion: {

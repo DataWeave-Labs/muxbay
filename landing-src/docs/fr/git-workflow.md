@@ -49,10 +49,10 @@ En cas d'échec de synchronisation, la notification propose un bouton **Ask Agen
 
 ## Worktrees Git isolés
 
-Pour exécuter plusieurs tâches en parallèle sur le même dépôt sans conflit de fichiers, utilisez **Lancer une session…** afin de créer un **worktree Git** dédié par onglet sous `~/.purplemux/worktrees/`, avec suggestion de branche et nettoyage sécurisé à la fermeture. Voir [Worktrees Git & lancement](/agentmux/fr/docs/worktrees-launch/).
+Pour exécuter plusieurs tâches en parallèle sur le même dépôt sans conflit de fichiers, utilisez **Lancer une session…** afin de créer un **worktree Git** dédié par onglet sous `~/.purplemux/worktrees/`, avec suggestion de branche et nettoyage sécurisé à la fermeture. Voir [Worktrees Git & lancement](/muxbay/fr/docs/worktrees-launch/).
 
 ## Pour aller plus loin
 
-- **[Worktrees Git & lancement](/agentmux/fr/docs/worktrees-launch/)** — branches isolées en parallèle par onglet.
-- **[Onglets, volets & glisser-déposer](/agentmux/fr/docs/tabs-panes/)** — placer le Diff côte à côte avec un agent.
-- **[Guide complet des paramètres](/agentmux/fr/docs/settings-reference/)** — choisir votre fournisseur pour l'aide Git.
+- **[Worktrees Git & lancement](/muxbay/fr/docs/worktrees-launch/)** — branches isolées en parallèle par onglet.
+- **[Onglets, volets & glisser-déposer](/muxbay/fr/docs/tabs-panes/)** — placer le Diff côte à côte avec un agent.
+- **[Guide complet des paramètres](/muxbay/fr/docs/settings-reference/)** — choisir votre fournisseur pour l'aide Git.

@@ -36,7 +36,7 @@ module.exports = function (eleventyConfig) {
   };
 
   const docsUrlFor = (locale, tail) => {
-    const prefix = locale === 'en' ? '/agentmux/docs/' : `/agentmux/${locale}/docs/`;
+    const prefix = locale === 'en' ? '/muxbay/docs/' : `/muxbay/${locale}/docs/`;
     return prefix + tail;
   };
 
@@ -78,7 +78,7 @@ module.exports = function (eleventyConfig) {
       includes: '_includes',
       data: '_data',
     },
-    pathPrefix: '/agentmux/',
+    pathPrefix: '/muxbay/',
     markdownTemplateEngine: 'njk',
     htmlTemplateEngine: 'njk',
     templateFormats: ['njk', 'html', 'md'],

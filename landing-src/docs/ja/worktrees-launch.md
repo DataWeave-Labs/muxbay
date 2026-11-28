@@ -6,7 +6,7 @@ permalink: /ja/docs/worktrees-launch/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-同じ作業ディレクトリで 2 つのエージェントを同時に動かすと、ファイルの競合や `git status` の破綻が起きます。**agentmux** は統合された **Launch Session** ダイアログでこの問題を解決します。組み込みエージェントやカスタム CLI プロファイルを、任意の **初期プロンプト（Initial Prompt）** 付きでタブごとに分離された専用の **Git Worktree** 内で起動できます。
+同じ作業ディレクトリで 2 つのエージェントを同時に動かすと、ファイルの競合や `git status` の破綻が起きます。**muxbay** は統合された **Launch Session** ダイアログでこの問題を解決します。組み込みエージェントやカスタム CLI プロファイルを、任意の **初期プロンプト（Initial Prompt）** 付きでタブごとに分離された専用の **Git Worktree** 内で起動できます。
 
 ## Launch Session ダイアログ
 
@@ -21,7 +21,7 @@ permalink: /ja/docs/worktrees-launch/index.html
 
 新しく起動したエージェントタブにそのままプロンプトを打ち込んでも、CLI の起動途中だったりフォルダ信頼確認プロンプトで停止していたりして失敗することがよくあります。
 
-agentmux は `initialPrompt` をサーバ側（`src/lib/initial-prompt-delivery.ts`）でキューに入れ、エージェントが `cliState === 'idle'` に達するまで待機します:
+muxbay は `initialPrompt` をサーバ側（`src/lib/initial-prompt-delivery.ts`）でキューに入れ、エージェントが `cliState === 'idle'` に達するまで待機します:
 
 - 起動完了と `needs-input` のフォルダ信頼確認を自動的に待ちます。
 - 準備が整うと `tmux send-keys -l` / ブラケットペースト（`sendPromptText`）でテキストを安全に送り、続いて送信を行います。
@@ -53,7 +53,7 @@ Git リポジトリを指すワークスペース内で **Create isolated worktr
 
 ## タブを閉じる際の安全なクリーンアップ
 
-Worktree に紐づいたタブを閉じると、agentmux はファイルを黙って削除するのではなく **Worktree Close ダイアログ（`WorktreeCloseDialog`）** を開きます:
+Worktree に紐づいたタブを閉じると、muxbay はファイルを黙って削除するのではなく **Worktree Close ダイアログ（`WorktreeCloseDialog`）** を開きます:
 
 1. ライブのステータスチェック（`GET /api/git/worktrees?statusPath=...`）を実行し、未コミットの変更や未追跡ファイル（`dirty` + 変更ファイル数）を検出します。
 2. 次の操作を選択します:
@@ -67,6 +67,6 @@ Worktree に紐づいたタブを閉じると、agentmux はファイルを黙�
 
 ## 次のステップ
 
-- **[対応エージェント & CLI プロファイル](/agentmux/ja/docs/agents-cli-profiles/)** — `defaultPrompt` と `defaultWorktree` を備えた再利用可能なプリセットを作成。
-- **[コピー・貼り付け・コンテキストメニュー](/agentmux/ja/docs/clipboard-context-menus/)** — Worktree パスのコピーやワークスペース間でのタブ移動。
-- **[Git ワークフローパネル](/agentmux/ja/docs/git-workflow/)** — 任意の Worktree タブ内で差分確認と同期を実行。
+- **[対応エージェント & CLI プロファイル](/muxbay/ja/docs/agents-cli-profiles/)** — `defaultPrompt` と `defaultWorktree` を備えた再利用可能なプリセットを作成。
+- **[コピー・貼り付け・コンテキストメニュー](/muxbay/ja/docs/clipboard-context-menus/)** — Worktree パスのコピーやワークスペース間でのタブ移動。
+- **[Git ワークフローパネル](/muxbay/ja/docs/git-workflow/)** — 任意の Worktree タブ内で差分確認と同期を実行。

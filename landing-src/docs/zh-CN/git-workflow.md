@@ -49,10 +49,10 @@ Git 面板是与你的终端和智能体会话平级的一等标签页类型。�
 
 ## 独立 Git Worktree
 
-需要在同一仓库上并行执行多个任务而不发生文件冲突？使用 **启动会话…** 在 `~/.purplemux/worktrees/` 下为每个标签页启动专属的 **Git worktree**，附带分支名建议以及关闭标签页时的脏状态检查清理。详见 [Git Worktree 与启动对话框](/agentmux/zh-CN/docs/worktrees-launch/)。
+需要在同一仓库上并行执行多个任务而不发生文件冲突？使用 **启动会话…** 在 `~/.purplemux/worktrees/` 下为每个标签页启动专属的 **Git worktree**，附带分支名建议以及关闭标签页时的脏状态检查清理。详见 [Git Worktree 与启动对话框](/muxbay/zh-CN/docs/worktrees-launch/)。
 
 ## 下一步
 
-- **[Git Worktree 与启动对话框](/agentmux/zh-CN/docs/worktrees-launch/)** — 按标签页隔离的并行分支。
-- **[标签页、窗格与拖拽](/agentmux/zh-CN/docs/tabs-panes/)** — 将 Diff 面板与智能体并排放置。
-- **[完整设置指南](/agentmux/zh-CN/docs/settings-reference/)** — 配置你的 Git 协助智能体提供商。
+- **[Git Worktree 与启动对话框](/muxbay/zh-CN/docs/worktrees-launch/)** — 按标签页隔离的并行分支。
+- **[标签页、窗格与拖拽](/muxbay/zh-CN/docs/tabs-panes/)** — 将 Diff 面板与智能体并排放置。
+- **[完整设置指南](/muxbay/zh-CN/docs/settings-reference/)** — 配置你的 Git 协助智能体提供商。

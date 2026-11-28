@@ -6,7 +6,7 @@ permalink: /ru/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Упереться в лимит запросов посреди задачи неприятно. **agentmux** выводит индикаторы **5-часовых** и **7-дневных** квот для **Claude Code**, **Codex** и **Gemini (`agy`)** прямо в боковую панель и предоставляет локальный мультипровайдерный дашборд аналитики **`/stats`**.
+Упереться в лимит запросов посреди задачи неприятно. **muxbay** выводит индикаторы **5-часовых** и **7-дневных** квот для **Claude Code**, **Codex** и **Gemini (`agy`)** прямо в боковую панель и предоставляет локальный мультипровайдерный дашборд аналитики **`/stats`**.
 
 ## Индикаторы квот в боковой панели
 
@@ -59,6 +59,6 @@ permalink: /ru/docs/usage-rate-limits/index.html
 
 ## Что дальше
 
-- **[Заметки (AI-дайджест дня)](/agentmux/ru/docs/notes-daily-report/)** — итоговые Markdown-сводки за день по этим сессиям.
-- **[Поддерживаемые агенты и профили CLI](/agentmux/ru/docs/agents-cli-profiles/)** — детали настройки Claude, Codex и Gemini (`agy`).
-- **[Каталог данных](/agentmux/ru/docs/data-directory/)** — как устроено хранилище кэша `~/.purplemux/stats/`.
+- **[Заметки (AI-дайджест дня)](/muxbay/ru/docs/notes-daily-report/)** — итоговые Markdown-сводки за день по этим сессиям.
+- **[Поддерживаемые агенты и профили CLI](/muxbay/ru/docs/agents-cli-profiles/)** — детали настройки Claude, Codex и Gemini (`agy`).
+- **[Каталог данных](/muxbay/ru/docs/data-directory/)** — как устроено хранилище кэша `~/.purplemux/stats/`.

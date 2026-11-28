@@ -31,10 +31,10 @@ Cliquez sur **+** en bout de barre (ou pressez <kbd>⌘T</kbd> / <kbd>Ctrl+T</kb
 
 ## Interactions glisser-déposer (Drag & Drop)
 
-**agentmux** gère le glisser-déposer sur quatre zones :
+**muxbay** gère le glisser-déposer sur quatre zones :
 
 1. **Réordonner les onglets d'un volet** — glissez n'importe quel onglet horizontalement dans sa barre d'onglets.
-2. **Déplacer un onglet actif vers un autre espace de travail** — glissez n'importe quel onglet directement sur un autre espace dans la barre latérale. agentmux exécute `tmux rename-session` et migre l'état `StatusManager` pour que le shell ou l'agent IA continue de tourner sans interruption.
+2. **Déplacer un onglet actif vers un autre espace de travail** — glissez n'importe quel onglet directement sur un autre espace dans la barre latérale. muxbay exécute `tmux rename-session` et migre l'état `StatusManager` pour que le shell ou l'agent IA continue de tourner sans interruption.
 3. **Redimensionner les volets** — glissez la bordure entre deux volets.
 4. **Organiser espaces & réglages** — glissez des espaces entre eux pour créer des groupes, glissez des images/fichiers dans la barre de saisie Chat/Timeline pour les joindre, et réordonnez **Prompts rapides** ou **Éléments de barre latérale** par glisser-déposer.
 
@@ -88,6 +88,6 @@ Seul l'affichage visible est vidé ; le processus shell sous-jacent continue de 
 
 ## Pour aller plus loin
 
-- **[Copier-coller & menus contextuels](/agentmux/fr/docs/clipboard-context-menus/)** — sélection terminal, repli presse-papiers HTTP, OSC 52 et Coller & Envoyer.
-- **[Worktrees Git & lancement](/agentmux/fr/docs/worktrees-launch/)** — exécuter plusieurs agents en parallèle sur des branches isolées.
-- **[Sessions tmux & orphelines](/agentmux/fr/docs/orphan-tmux-sessions/)** — rattacher ou nettoyer les sessions non liées.
+- **[Copier-coller & menus contextuels](/muxbay/fr/docs/clipboard-context-menus/)** — sélection terminal, repli presse-papiers HTTP, OSC 52 et Coller & Envoyer.
+- **[Worktrees Git & lancement](/muxbay/fr/docs/worktrees-launch/)** — exécuter plusieurs agents en parallèle sur des branches isolées.
+- **[Sessions tmux & orphelines](/muxbay/fr/docs/orphan-tmux-sessions/)** — rattacher ou nettoyer les sessions non liées.

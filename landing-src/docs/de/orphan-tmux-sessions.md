@@ -1,16 +1,16 @@
 ---
 title: tmux & verwaiste Sessions
-description: Wie agentmux jede Session auf tmux -L purple isoliert, nicht zugewiesene verwaiste Sessions erkennt und dich diese sicher anhängen oder bereinigen lässt.
+description: Wie muxbay jede Session auf tmux -L purple isoliert, nicht zugewiesene verwaiste Sessions erkennt und dich diese sicher anhängen oder bereinigen lässt.
 eyebrow: Workspaces & Terminal
 permalink: /de/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Jeder Terminal- und Agenten-Tab in **agentmux** läuft in einem isolierten tmux-Server, sodass Sessions Browser-Reloads, Netzwerkabbrüche und Gerätewechsel überleben. Manchmal — nach einem Absturz, einem manuellen tmux-Befehl oder einer Workspace-Änderung — läuft eine tmux-Session auf dem System weiter, ohne dass ein Tab auf sie zeigt. **agentmux** macht diese **verwaisten Sessions** sichtbar und lässt dich sie sicher wiederherstellen oder bereinigen.
+Jeder Terminal- und Agenten-Tab in **muxbay** läuft in einem isolierten tmux-Server, sodass Sessions Browser-Reloads, Netzwerkabbrüche und Gerätewechsel überleben. Manchmal — nach einem Absturz, einem manuellen tmux-Befehl oder einer Workspace-Änderung — läuft eine tmux-Session auf dem System weiter, ohne dass ein Tab auf sie zeigt. **muxbay** macht diese **verwaisten Sessions** sichtbar und lässt dich sie sicher wiederherstellen oder bereinigen.
 
 ## Der isolierte `purple`-Socket
 
-agentmux rührt weder deine persönliche `~/.tmux.conf` noch den Standard-tmux-Server an:
+muxbay rührt weder deine persönliche `~/.tmux.conf` noch den Standard-tmux-Server an:
 
 - **Dedizierter Socket**: `tmux -L purple`
 - **Eigene Konfiguration**: `src/config/tmux.conf` (Prefix-Taste deaktiviert, Statusleiste ausgeblendet, Maus aktiviert)
@@ -55,7 +55,7 @@ Das Backend (`/api/system/tmux-sessions`) gleicht vor dem Beenden jede Session m
 Du kannst den `purple`-Socket auch direkt aus deiner Shell inspizieren:
 
 ```bash
-# Alle Sessions auf dem isolierten agentmux-Socket auflisten
+# Alle Sessions auf dem isolierten muxbay-Socket auflisten
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ Oder über die Server-API:
 
 ## Wie es weitergeht
 
-- **[Layouts speichern & wiederherstellen](/agentmux/de/docs/save-restore/)** — wie aktive Tabs das Schließen des Browsers und Server-Neustarts überleben.
-- **[Workspaces & Gruppen](/agentmux/de/docs/workspaces-groups/)** — laufende Tabs per `tmux rename-session` zwischen Workspaces verschieben.
-- **[Architektur](/agentmux/de/docs/architecture/)** — wie `node-pty`, WebSockets und `tmux -L purple` zusammenspielen.
+- **[Layouts speichern & wiederherstellen](/muxbay/de/docs/save-restore/)** — wie aktive Tabs das Schließen des Browsers und Server-Neustarts überleben.
+- **[Workspaces & Gruppen](/muxbay/de/docs/workspaces-groups/)** — laufende Tabs per `tmux rename-session` zwischen Workspaces verschieben.
+- **[Architektur](/muxbay/de/docs/architecture/)** — wie `node-pty`, WebSockets und `tmux -L purple` zusammenspielen.

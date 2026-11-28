@@ -6,7 +6,7 @@ permalink: /docs/agents-cli-profiles/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** is a multi-agent engineering cockpit. You can run **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**, and your own custom CLI tools side by side in the same workspace — and save reusable **CLI Profiles** for 1-click launching.
+**muxbay** is a multi-agent engineering cockpit. You can run **Claude Code**, **OpenAI Codex**, **Google Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**, and your own custom CLI tools side by side in the same workspace — and save reusable **CLI Profiles** for 1-click launching.
 
 ## Supported agents matrix
 
@@ -70,6 +70,6 @@ Enabled CLI Profiles appear directly in the **+** tab menu for 1-click launch, a
 
 ## What's next
 
-- **[Terminal & chat mode (timeline)](/agentmux/docs/live-session-view/)** — switch between timeline, terminal, side-by-side, and diff views.
-- **[Git worktrees & launch dialog](/agentmux/docs/worktrees-launch/)** — launch any agent or profile in an isolated branch worktree.
-- **[Complete settings guide](/agentmux/docs/settings-reference/)** — configure Skip Permission Checks and default agent providers.
+- **[Terminal & chat mode (timeline)](/muxbay/docs/live-session-view/)** — switch between timeline, terminal, side-by-side, and diff views.
+- **[Git worktrees & launch dialog](/muxbay/docs/worktrees-launch/)** — launch any agent or profile in an isolated branch worktree.
+- **[Complete settings guide](/muxbay/docs/settings-reference/)** — configure Skip Permission Checks and default agent providers.

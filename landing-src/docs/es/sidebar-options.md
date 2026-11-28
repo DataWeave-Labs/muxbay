@@ -30,7 +30,7 @@ Estos ajustes gobiernan las nuevas sesiones de agentes y ayudantes de IA lanzado
 
 ### Omitir comprobaciones de permisos
 
-Cuando está habilitado, agentmux pasa automáticamente el flag no interactivo del proveedor a las nuevas sesiones:
+Cuando está habilitado, muxbay pasa automáticamente el flag no interactivo del proveedor a las nuevas sesiones:
 
 | Agente | Flag pasado |
 |---|---|
@@ -54,6 +54,6 @@ Habilitar **Omitir comprobaciones de permisos** permite a los agentes ejecutar h
 
 ## Siguientes pasos
 
-- **[Guía completa de configuración](/agentmux/es/docs/settings-reference/)** — referencia de las 12 pestañas de Configuración.
-- **[Agentes compatibles y perfiles CLI](/agentmux/es/docs/agents-cli-profiles/)** — guarda flags por tarea y worktrees predeterminados.
-- **[Temas y fuentes](/agentmux/es/docs/themes-fonts/)** — apariencia, tamaños de fuente e interlineado personalizado.
+- **[Guía completa de configuración](/muxbay/es/docs/settings-reference/)** — referencia de las 12 pestañas de Configuración.
+- **[Agentes compatibles y perfiles CLI](/muxbay/es/docs/agents-cli-profiles/)** — guarda flags por tarea y worktrees predeterminados.
+- **[Temas y fuentes](/muxbay/es/docs/themes-fonts/)** — apariencia, tamaños de fuente e interlineado personalizado.

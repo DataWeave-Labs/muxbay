@@ -15,19 +15,19 @@ purplemux를 PWA로 설치하면 브라우저 탭이 홈 화면 아이콘으로 
 - **스플래시 스크린** — iPhone 기종별 스플래시 이미지를 포함해서 실행 전환이 자연스럽습니다.
 - **Web Push** (iOS 한정) — PWA 설치 이후에만 푸시 알림이 동작합니다.
 
-매니페스트는 `/api/manifest`에서 제공되며 `display: standalone`과 agentmux 아이콘, 테마 컬러로 등록됩니다.
+매니페스트는 `/api/manifest`에서 제공되며 `display: standalone`과 muxbay 아이콘, 테마 컬러로 등록됩니다.
 
 ## 설치 전 확인
 
-페이지가 **HTTPS**로 접근 가능해야 PWA가 동작합니다. `localhost`는 Chrome에서는 예외적으로 허용되지만 iOS Safari는 평문 HTTP에서 설치를 허용하지 않습니다. 가장 깔끔한 경로는 Tailscale Serve입니다 — [Tailscale 접속](/agentmux/ko/docs/tailscale/) 참고.
+페이지가 **HTTPS**로 접근 가능해야 PWA가 동작합니다. `localhost`는 Chrome에서는 예외적으로 허용되지만 iOS Safari는 평문 HTTP에서 설치를 허용하지 않습니다. 가장 깔끔한 경로는 Tailscale Serve입니다 — [Tailscale 접속](/muxbay/ko/docs/tailscale/) 참고.
 
 {% call callout('warning', 'iOS는 Safari 16.4 이상 필요') %}
-이전 iOS에서도 PWA 설치는 됩니다만 Web Push는 동작하지 않습니다. 푸시가 중요하다면 iOS를 먼저 업데이트하세요. 브라우저별 자세한 호환성은 [브라우저 지원](/agentmux/ko/docs/browser-support/)에 정리되어 있습니다.
+이전 iOS에서도 PWA 설치는 됩니다만 Web Push는 동작하지 않습니다. 푸시가 중요하다면 iOS를 먼저 업데이트하세요. 브라우저별 자세한 호환성은 [브라우저 지원](/muxbay/ko/docs/browser-support/)에 정리되어 있습니다.
 {% endcall %}
 
 ## iOS Safari
 
-1. **Safari**에서 agentmux URL을 엽니다 (다른 iOS 브라우저는 PWA용 홈 화면에 추가를 노출하지 않습니다).
+1. **Safari**에서 muxbay URL을 엽니다 (다른 iOS 브라우저는 PWA용 홈 화면에 추가를 노출하지 않습니다).
 2. 하단 툴바의 **공유** 아이콘을 누릅니다.
 3. 액션 시트를 아래로 스크롤해서 **홈 화면에 추가**를 선택합니다.
 4. 이름을 원하는 대로 수정하고 우측 상단의 **추가**를 누릅니다.
@@ -39,7 +39,7 @@ purplemux를 PWA로 설치하면 브라우저 탭이 홈 화면 아이콘으로 
 
 Chrome은 매니페스트를 자동 감지해서 설치 배너를 띄웁니다. 보이지 않는다면:
 
-1. **Chrome**에서 agentmux URL을 엽니다.
+1. **Chrome**에서 muxbay URL을 엽니다.
 2. 우측 상단 **⋮** 메뉴를 누릅니다.
 3. **앱 설치** (또는 **홈 화면에 추가**)를 선택합니다.
 4. 확인하면 홈 화면과 앱 서랍에 아이콘이 생깁니다.
@@ -54,12 +54,12 @@ Samsung Internet도 동일합니다 — 설치 프롬프트가 자동으로 노�
 
 ## 업데이트
 
-별도로 할 일은 없습니다. PWA는 agentmux 인스턴스가 서빙하는 같은 `index.html`을 그대로 로드하므로, purplemux를 업그레이드하면 다음 실행 시 자동으로 반영됩니다.
+별도로 할 일은 없습니다. PWA는 muxbay 인스턴스가 서빙하는 같은 `index.html`을 그대로 로드하므로, purplemux를 업그레이드하면 다음 실행 시 자동으로 반영됩니다.
 
 제거하려면 아이콘을 길게 눌러 OS 기본 삭제 동작을 사용하세요.
 
 ## 다음으로
 
-- **[웹 푸시 알림](/agentmux/ko/docs/web-push/)** — PWA 설치 이후 백그라운드 알림 켜기
-- **[Tailscale 접속](/agentmux/ko/docs/tailscale/)** — iOS가 요구하는 HTTPS URL 확보하기
-- **[브라우저 지원](/agentmux/ko/docs/browser-support/)** — 전체 호환성 매트릭스
+- **[웹 푸시 알림](/muxbay/ko/docs/web-push/)** — PWA 설치 이후 백그라운드 알림 켜기
+- **[Tailscale 접속](/muxbay/ko/docs/tailscale/)** — iOS가 요구하는 HTTPS URL 확보하기
+- **[브라우저 지원](/muxbay/ko/docs/browser-support/)** — 전체 호환성 매트릭스

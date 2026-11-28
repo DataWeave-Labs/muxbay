@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** 所保留的每一項持久狀態 — 設定、版面、CLI 設定檔、隔離的 Git worktree、工作階段歷史與快取 — 都存放在 **`~/.purplemux/`** 之下。目錄名稱沿用自 `purplemux`，讓既有環境可以零遷移平滑升級。
+**muxbay** 所保留的每一項持久狀態 — 設定、版面、CLI 設定檔、隔離的 Git worktree、工作階段歷史與快取 — 都存放在 **`~/.purplemux/`** 之下。目錄名稱沿用自 `purplemux`，讓既有環境可以零遷移平滑升級。
 
 ## 目錄一覽
 
@@ -59,7 +59,7 @@ permalink: /zh-TW/docs/data-directory/index.html
 | `cli-token` / `port` / `pmux.lock` | 32 位元組 CLI 權杖（`x-pmux-token`）、作用中連接埠、單例鎖 | `cli-token`/`port` 會自動重新產生；僅在無程序存活時刪除 `pmux.lock` |
 
 {% call callout('warning', '鎖檔注意事項') %}
-若明明沒有程序在執行，agentmux 卻因「already running」而拒絕啟動，請移除過期的 `~/.purplemux/pmux.lock` 後再試一次。
+若明明沒有程序在執行，muxbay 卻因「already running」而拒絕啟動，請移除過期的 `~/.purplemux/pmux.lock` 後再試一次。
 {% endcall %}
 
 ## `stats/`（`CACHE_VERSION = 4`）
@@ -75,17 +75,17 @@ permalink: /zh-TW/docs/data-directory/index.html
 ## `uploads/` 與 `logs/`
 
 - **`uploads/{wsId}/{tabId}/`** — 附加的圖片/檔案（`image/png`、`jpeg`、`gif`、`webp`，上限 10 MB，權限 `0600`）。超過 24 小時的檔案會在啟動時自動清理，或隨時前往 **設定 → 系統 → 附加圖片 → 立即清理**。
-- **`logs/`** — 每日 `pino-roll` 紀錄（保留 7 個檔案）。可透過 `LOG_LEVEL` / `LOG_LEVELS` 設定 — 請見 [連接埠與環境變數](/agentmux/zh-TW/docs/ports-env-vars/)。
+- **`logs/`** — 每日 `pino-roll` 紀錄（保留 7 個檔案）。可透過 `LOG_LEVEL` / `LOG_LEVELS` 設定 — 請見 [連接埠與環境變數](/muxbay/zh-TW/docs/ports-env-vars/)。
 
 ## 備份與重設
 
 ```bash
 # 備份除了即時 PID 鎖檔以外的所有內容
-tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
+tar czf muxbay-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
 
 ## 下一步
 
-- **[連接埠與環境變數](/agentmux/zh-TW/docs/ports-env-vars/)** — 控制連接埠、繫結與紀錄的環境變數。
-- **[Git Worktree 與啟動對話框](/agentmux/zh-TW/docs/worktrees-launch/)** — 如何安全地管理 `worktrees/`。
-- **[完整設定指南](/agentmux/zh-TW/docs/settings-reference/)** — 由 `config.json` 驅動的所有 UI 選項。
+- **[連接埠與環境變數](/muxbay/zh-TW/docs/ports-env-vars/)** — 控制連接埠、繫結與紀錄的環境變數。
+- **[Git Worktree 與啟動對話框](/muxbay/zh-TW/docs/worktrees-launch/)** — 如何安全地管理 `worktrees/`。
+- **[完整設定指南](/muxbay/zh-TW/docs/settings-reference/)** — 由 `config.json` 驅動的所有 UI 選項。

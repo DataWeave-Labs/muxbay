@@ -31,10 +31,10 @@ permalink: /ko/docs/tabs-panes/index.html
 
 ## 드래그 앤 드롭 상호작용
 
-**agentmux**는 네 가지 영역에서 드래그 앤 드롭을 지원합니다:
+**muxbay**는 네 가지 영역에서 드래그 앤 드롭을 지원합니다:
 
 1. **창 안에서 탭 순서 변경** — 탭 바를 따라 아무 탭이나 가로로 드래그합니다.
-2. **라이브 탭을 다른 워크스페이스로 이동** — 탭을 사이드바의 다른 워크스페이스로 바로 드래그합니다. agentmux가 `tmux rename-session`을 호출하고 `StatusManager` 상태를 마이그레이션하므로 실행 중인 쉘이나 AI 에이전트가 중단 없이 계속 살아 있습니다.
+2. **라이브 탭을 다른 워크스페이스로 이동** — 탭을 사이드바의 다른 워크스페이스로 바로 드래그합니다. muxbay가 `tmux rename-session`을 호출하고 `StatusManager` 상태를 마이그레이션하므로 실행 중인 쉘이나 AI 에이전트가 중단 없이 계속 살아 있습니다.
 3. **분할 창 크기 조정** — 두 창 사이의 구분선을 드래그합니다.
 4. **워크스페이스 & 설정 정리** — 사이드바에서 워크스페이스를 그룹으로 드래그하고, 채팅/타임라인 입력 바에 이미지/파일을 드래그해 첨부하며, **설정 → 퀵 프롬프트** 또는 **사이드바 항목**에서 그립을 드래그해 순서를 바꿉니다.
 
@@ -94,6 +94,6 @@ permalink: /ko/docs/tabs-panes/index.html
 
 ## 다음으로
 
-- **[복사, 붙여넣기 & 컨텍스트 메뉴](/agentmux/ko/docs/clipboard-context-menus/)** — 터미널 선택, HTTP 클립보드 폴백, OSC 52, 붙여넣기 후 전송.
-- **[Git 워크트리 & 실행 대화상자](/agentmux/ko/docs/worktrees-launch/)** — 격리된 브랜치에서 병렬 에이전트 실행.
-- **[tmux & 고아 세션 관리](/agentmux/ko/docs/orphan-tmux-sessions/)** — 연결되지 않은 세션 연결 또는 정리.
+- **[복사, 붙여넣기 & 컨텍스트 메뉴](/muxbay/ko/docs/clipboard-context-menus/)** — 터미널 선택, HTTP 클립보드 폴백, OSC 52, 붙여넣기 후 전송.
+- **[Git 워크트리 & 실행 대화상자](/muxbay/ko/docs/worktrees-launch/)** — 격리된 브랜치에서 병렬 에이전트 실행.
+- **[tmux & 고아 세션 관리](/muxbay/ko/docs/orphan-tmux-sessions/)** — 연결되지 않은 세션 연결 또는 정리.

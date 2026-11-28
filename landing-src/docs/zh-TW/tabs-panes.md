@@ -31,10 +31,10 @@ permalink: /zh-TW/docs/tabs-panes/index.html
 
 ## 拖放互動
 
-**agentmux** 支援橫跨四個操作面的拖放互動：
+**muxbay** 支援橫跨四個操作面的拖放互動：
 
 1. **在窗格內重新排序分頁** — 沿著分頁列水平拖曳任一分頁。
-2. **將執行中的分頁移動到其他工作區** — 直接將任一分頁拖曳到側邊欄中的目標工作區。agentmux 會呼叫 `tmux rename-session` 並遷移 `StatusManager` 狀態，讓執行中的 shell 或 AI 代理保持運作毫不中斷。
+2. **將執行中的分頁移動到其他工作區** — 直接將任一分頁拖曳到側邊欄中的目標工作區。muxbay 會呼叫 `tmux rename-session` 並遷移 `StatusManager` 狀態，讓執行中的 shell 或 AI 代理保持運作毫不中斷。
 3. **調整分割窗格大小** — 拖曳任兩個窗格之間的分隔條。
 4. **整理工作區與設定** — 在側邊欄中將工作區拖進群組、將圖片/檔案拖曳到聊天/時間軸輸入列附加，以及在 **設定 → 快速 Prompts** 或 **側邊欄項目** 中拖曳握把調整順序。
 
@@ -94,6 +94,6 @@ permalink: /zh-TW/docs/tabs-panes/index.html
 
 ## 下一步
 
-- **[複製貼上與右鍵選單](/agentmux/zh-TW/docs/clipboard-context-menus/)** — 終端機選取、HTTP 剪貼簿備援、OSC 52 與貼上並送出。
-- **[Git Worktree 與啟動對話框](/agentmux/zh-TW/docs/worktrees-launch/)** — 在隔離分支中並行執行多個代理。
-- **[tmux 與孤立工作階段管理](/agentmux/zh-TW/docs/orphan-tmux-sessions/)** — 掛載或清理未關聯的工作階段。
+- **[複製貼上與右鍵選單](/muxbay/zh-TW/docs/clipboard-context-menus/)** — 終端機選取、HTTP 剪貼簿備援、OSC 52 與貼上並送出。
+- **[Git Worktree 與啟動對話框](/muxbay/zh-TW/docs/worktrees-launch/)** — 在隔離分支中並行執行多個代理。
+- **[tmux 與孤立工作階段管理](/muxbay/zh-TW/docs/orphan-tmux-sessions/)** — 掛載或清理未關聯的工作階段。

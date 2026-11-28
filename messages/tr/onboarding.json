@@ -31,7 +31,7 @@
   "appearanceDescription": "Uygulama genelinde görüntüleme temasını seçin.",
   "skipPermissions": "İzin Kontrollerini Atla",
   "skipPermissionsDescription": "Claude, Codex ve Gemini ajanları çalıştırılırken izin istemlerini atlar.",
-  "networkDescription": "Hangi ağların agentmux'a erişebileceğini seçin. Daha sonra Ayarlar > Sistem'den değiştirilebilir.",
+  "networkDescription": "Hangi ağların muxbay'a erişebileceğini seçin. Daha sonra Ayarlar > Sistem'den değiştirilebilir.",
   "networkFootnote": "Ters proxy, tünel veya Tailscale Serve kullanıyorsanız \"Yalnızca Localhost\" yeterlidir.",
   "networkOptions": {
     "localhost": {

@@ -6,7 +6,7 @@ permalink: /docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Hitting a rate limit mid-task interrupts flow. **agentmux** pulls **5-hour** and **7-day** quota gauges for **Claude Code**, **Codex**, and **Gemini (`agy`)** straight into the sidebar and provides a local multi-provider **`/stats`** analytics dashboard.
+Hitting a rate limit mid-task interrupts flow. **muxbay** pulls **5-hour** and **7-day** quota gauges for **Claude Code**, **Codex**, and **Gemini (`agy`)** straight into the sidebar and provides a local multi-provider **`/stats`** analytics dashboard.
 
 ## Multi-provider sidebar quota gauges
 
@@ -59,6 +59,6 @@ The stats engine (`~/.purplemux/stats/cache.json`, `CACHE_VERSION = 4`) reads lo
 
 ## What's next
 
-- **[Notes (AI daily report)](/agentmux/docs/notes-daily-report/)** — end-of-day Markdown briefs generated from these sessions.
-- **[Supported agents & CLI profiles](/agentmux/docs/agents-cli-profiles/)** — setup details for Claude, Codex, and Gemini (`agy`).
-- **[Data directory](/agentmux/docs/data-directory/)** — how `~/.purplemux/stats/` caches are stored.
+- **[Notes (AI daily report)](/muxbay/docs/notes-daily-report/)** — end-of-day Markdown briefs generated from these sessions.
+- **[Supported agents & CLI profiles](/muxbay/docs/agents-cli-profiles/)** — setup details for Claude, Codex, and Gemini (`agy`).
+- **[Data directory](/muxbay/docs/data-directory/)** — how `~/.purplemux/stats/` caches are stored.

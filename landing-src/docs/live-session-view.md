@@ -6,7 +6,7 @@ permalink: /docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Every AI agent tab in **agentmux** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) is backed by a real shell inside `tmux -L purple`. Depending on how you like to work, you can drive the exact same live session in **Chat / Timeline mode**, **Raw Terminal mode**, or **Side-by-side**.
+Every AI agent tab in **muxbay** (**Claude Code**, **Codex**, **Gemini (`agy`)**, **Pi**, **Oh My Pi (`omp`)**) is backed by a real shell inside `tmux -L purple`. Depending on how you like to work, you can drive the exact same live session in **Chat / Timeline mode**, **Raw Terminal mode**, or **Side-by-side**.
 
 ## Three ways to view the same session
 
@@ -55,6 +55,6 @@ While an agent is `busy`, the bottom status bar shows an elapsed-time spinner, t
 
 ## What's next
 
-- **[Supported agents & CLI profiles](/agentmux/docs/agents-cli-profiles/)** — full feature matrix for Claude, Codex, Gemini (`agy`), Pi, and `omp`.
-- **[Copy, paste & context menus](/agentmux/docs/clipboard-context-menus/)** — terminal right-click menus, HTTP clipboard fallback, and chat copy buttons.
-- **[Permission prompts](/agentmux/docs/permission-prompts/)** — approve or deny tool calls from desktop or mobile Web Push.
+- **[Supported agents & CLI profiles](/muxbay/docs/agents-cli-profiles/)** — full feature matrix for Claude, Codex, Gemini (`agy`), Pi, and `omp`.
+- **[Copy, paste & context menus](/muxbay/docs/clipboard-context-menus/)** — terminal right-click menus, HTTP clipboard fallback, and chat copy buttons.
+- **[Permission prompts](/muxbay/docs/permission-prompts/)** — approve or deny tool calls from desktop or mobile Web Push.

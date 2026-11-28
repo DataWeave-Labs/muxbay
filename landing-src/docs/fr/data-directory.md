@@ -6,7 +6,7 @@ permalink: /fr/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Tout l'état persistant conservé par **agentmux** — paramètres, mises en page, profils CLI, worktrees Git isolés, historique de sessions et caches — se trouve sous **`~/.purplemux/`**. Ce nom est conservé depuis `purplemux` pour assurer des mises à jour sans aucune migration.
+Tout l'état persistant conservé par **muxbay** — paramètres, mises en page, profils CLI, worktrees Git isolés, historique de sessions et caches — se trouve sous **`~/.purplemux/`**. Ce nom est conservé depuis `purplemux` pour assurer des mises à jour sans aucune migration.
 
 ## Vue d'ensemble
 
@@ -59,7 +59,7 @@ Les fichiers sensibles (config, jetons, mises en page, clés VAPID, verrou) sont
 | `cli-token` / `port` / `pmux.lock` | Jeton CLI 32 octets (`x-pmux-token`), port actif, verrou PID | `cli-token`/`port` se régénèrent ; supprimer `pmux.lock` uniquement si aucun processus ne tourne |
 
 {% call callout('warning', 'Pièges du fichier verrou') %}
-Si agentmux refuse de démarrer avec « already running » alors qu'aucun processus n'est actif, supprimez `~/.purplemux/pmux.lock` et relancez.
+Si muxbay refuse de démarrer avec « already running » alors qu'aucun processus n'est actif, supprimez `~/.purplemux/pmux.lock` et relancez.
 {% endcall %}
 
 ## `stats/` (`CACHE_VERSION = 4`)
@@ -75,17 +75,17 @@ Supprimez `stats/` à tout moment pour forcer un recalcul complet.
 ## `uploads/` & `logs/`
 
 - **`uploads/{wsId}/{tabId}/`** — images jointes (`image/png`, `jpeg`, `gif`, `webp`, max 10 Mo, mode `0600`). Nettoyage auto > 24h au démarrage, ou manuel via **Paramètres → Système → Images attachées → Nettoyer maintenant**.
-- **`logs/`** — journaux quotidiens `pino-roll` (rotation sur 7 fichiers). Configurables via `LOG_LEVEL` / `LOG_LEVELS` — voir [Ports & variables d'environnement](/agentmux/fr/docs/ports-env-vars/).
+- **`logs/`** — journaux quotidiens `pino-roll` (rotation sur 7 fichiers). Configurables via `LOG_LEVEL` / `LOG_LEVELS` — voir [Ports & variables d'environnement](/muxbay/fr/docs/ports-env-vars/).
 
 ## Sauvegarde
 
 ```bash
 # Sauvegarder tout en excluant le verrou PID actif
-tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
+tar czf muxbay-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
 
 ## Pour aller plus loin
 
-- **[Ports & variables d'environnement](/agentmux/fr/docs/ports-env-vars/)** — variables contrôlant ports, écoute réseau et journaux.
-- **[Worktrees Git & lancement](/agentmux/fr/docs/worktrees-launch/)** — gestion sécurisée de `worktrees/`.
-- **[Guide complet des paramètres](/agentmux/fr/docs/settings-reference/)** — chaque option d'interface stockée dans `config.json`.
+- **[Ports & variables d'environnement](/muxbay/fr/docs/ports-env-vars/)** — variables contrôlant ports, écoute réseau et journaux.
+- **[Worktrees Git & lancement](/muxbay/fr/docs/worktrees-launch/)** — gestion sécurisée de `worktrees/`.
+- **[Guide complet des paramètres](/muxbay/fr/docs/settings-reference/)** — chaque option d'interface stockée dans `config.json`.

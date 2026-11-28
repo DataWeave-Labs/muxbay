@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/live-session-view/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** 中的每個 AI 代理分頁（**Claude Code**、**Codex**、**Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**）都由 `tmux -L purple` 內的真實 shell 驅動。依據你的工作偏好，你可以在 **聊天 / 時間軸模式**、**原始終端機模式** 或 **並排分割** 下操作完全相同的即時工作階段。
+**muxbay** 中的每個 AI 代理分頁（**Claude Code**、**Codex**、**Gemini (`agy`)**、**Pi**、**Oh My Pi (`omp`)**）都由 `tmux -L purple` 內的真實 shell 驅動。依據你的工作偏好，你可以在 **聊天 / 時間軸模式**、**原始終端機模式** 或 **並排分割** 下操作完全相同的即時工作階段。
 
 ## 檢視同一個工作階段的三種方式
 
@@ -45,7 +45,7 @@ permalink: /zh-TW/docs/live-session-view/index.html
 ## 分頁跟隨工作階段與 Pi/omp TUI 追蹤
 
 - 切換分頁會立即在時間軸顯示該分頁繫結的對話。
-- 在 **Pi** 與 **`omp`** 中，不帶 CLI 參數直接在 TUI 內執行 `/resume` 時，agentmux 會透過 `session_before_switch` hook 即時追蹤，讓時間軸自動跟隨新選取的工作階段。
+- 在 **Pi** 與 **`omp`** 中，不帶 CLI 參數直接在 TUI 內執行 `/resume` 時，muxbay 會透過 `session_before_switch` hook 即時追蹤，讓時間軸自動跟隨新選取的工作階段。
 
 ## 捲動、錨點與鍵盤控制
 
@@ -55,6 +55,6 @@ permalink: /zh-TW/docs/live-session-view/index.html
 
 ## 下一步
 
-- **[支援的代理與 CLI 設定檔](/agentmux/zh-TW/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`)、Pi 與 `omp` 的完整功能矩陣。
-- **[複製貼上與右鍵選單](/agentmux/zh-TW/docs/clipboard-context-menus/)** — 終端機右鍵選單、HTTP 剪貼簿備援與聊天複製按鈕。
-- **[權限提示](/agentmux/zh-TW/docs/permission-prompts/)** — 從桌面端或行動端 Web Push 核可或拒絕工具呼叫。
+- **[支援的代理與 CLI 設定檔](/muxbay/zh-TW/docs/agents-cli-profiles/)** — Claude、Codex、Gemini (`agy`)、Pi 與 `omp` 的完整功能矩陣。
+- **[複製貼上與右鍵選單](/muxbay/zh-TW/docs/clipboard-context-menus/)** — 終端機右鍵選單、HTTP 剪貼簿備援與聊天複製按鈕。
+- **[權限提示](/muxbay/zh-TW/docs/permission-prompts/)** — 從桌面端或行動端 Web Push 核可或拒絕工具呼叫。

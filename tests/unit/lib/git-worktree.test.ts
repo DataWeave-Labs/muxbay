@@ -40,10 +40,10 @@ describe('git-worktree helpers', () => {
   });
 
   it('enforces managed worktree path boundary against traversal', () => {
-    const root = '/tmp/agentmux-managed-root';
-    expect(isManagedWorktreePath('/tmp/agentmux-managed-root/repo/feat-1', root)).toBe(true);
-    expect(isManagedWorktreePath('/tmp/agentmux-managed-root', root)).toBe(false);
-    expect(isManagedWorktreePath('/tmp/agentmux-managed-root/../escape', root)).toBe(false);
+    const root = '/tmp/muxbay-managed-root';
+    expect(isManagedWorktreePath('/tmp/muxbay-managed-root/repo/feat-1', root)).toBe(true);
+    expect(isManagedWorktreePath('/tmp/muxbay-managed-root', root)).toBe(false);
+    expect(isManagedWorktreePath('/tmp/muxbay-managed-root/../escape', root)).toBe(false);
     expect(isManagedWorktreePath('/Users/someone/project', root)).toBe(false);
   });
 
@@ -83,7 +83,7 @@ describe('git-worktree integration with temporary git repo', () => {
   });
 
   it('creates, detects dirty state, and removes a managed git worktree', async () => {
-    const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), 'agentmux-wt-test-'));
+    const sandbox = await fs.mkdtemp(path.join(os.tmpdir(), 'muxbay-wt-test-'));
     tempDirs.push(sandbox);
 
     const repoDir = path.join(sandbox, 'repo');

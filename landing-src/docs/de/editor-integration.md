@@ -34,7 +34,7 @@ Es gibt einen wichtigen Unterschied, wie jedes Preset einen Ordner öffnet:
 - **code-server** läuft im Browser. Die URL zeigt auf den Server, den du hostest (deinen, im Netzwerk oder hinter Tailscale). Klick den EDITOR-Button, und ein neuer Tab lädt den Ordner.
 - **Lokale IDEs** (VS Code, Cursor, Windsurf, Zed) verlangen, dass die IDE auf der *Maschine, auf der der Browser läuft*, installiert ist. Der Link wird ans OS übergeben, das den registrierten Handler startet.
 
-Wenn du agentmux auf dem Handy nutzt, funktioniert nur das code-server-Preset — Handys können `vscode://`-URLs nicht in eine Desktop-App öffnen.
+Wenn du muxbay auf dem Handy nutzt, funktioniert nur das code-server-Preset — Handys können `vscode://`-URLs nicht in eine Desktop-App öffnen.
 
 ## code-server-Setup
 
@@ -51,10 +51,10 @@ code-server --port 8080
 tailscale serve --bg --https=8443 http://localhost:8080
 ```
 
-Dann im Editor-Tab die URL auf die Adresse setzen, unter der code-server erreichbar ist — `http://localhost:8080` lokal oder `https://<machine>.<tailnet>.ts.net:8443`, falls du es hinter Tailscale Serve gepackt hast. agentmux validiert, dass die URL mit `http://` oder `https://` beginnt, und hängt automatisch `?folder=<absoluter Pfad>` an.
+Dann im Editor-Tab die URL auf die Adresse setzen, unter der code-server erreichbar ist — `http://localhost:8080` lokal oder `https://<machine>.<tailnet>.ts.net:8443`, falls du es hinter Tailscale Serve gepackt hast. muxbay validiert, dass die URL mit `http://` oder `https://` beginnt, und hängt automatisch `?folder=<absoluter Pfad>` an.
 
 {% call callout('note', 'Wähl einen Port, der nicht 8022 ist') %}
-agentmux lebt schon auf `8022`. Lass code-server auf einem anderen Port laufen (das Beispiel nutzt `8080`), damit sie sich nicht streiten.
+muxbay lebt schon auf `8022`. Lass code-server auf einem anderen Port laufen (das Beispiel nutzt `8080`), damit sie sich nicht streiten.
 {% endcall %}
 
 ## Custom-URL-Template
@@ -69,7 +69,7 @@ myeditor://open?path={folderEncoded}
 https://my.coder.example/workspace?dir={folderEncoded}
 ```
 
-agentmux validiert das Template beim Speichern und weigert sich bei einem ohne Platzhalter.
+muxbay validiert das Template beim Speichern und weigert sich bei einem ohne Platzhalter.
 
 ## Den Button deaktivieren
 
@@ -77,6 +77,6 @@ Wähl **Deaktiviert**. Der Button verschwindet aus dem Workspace-Header.
 
 ## Wie es weitergeht
 
-- **[Seitenleiste & Claude-Optionen](/agentmux/de/docs/sidebar-options/)** — Sidebar-Items umsortieren, Claude-Flags umschalten.
-- **[Custom CSS](/agentmux/de/docs/custom-css/)** — weiteres visuelles Tuning.
-- **[Tailscale](/agentmux/de/docs/tailscale/)** — sicherer externer Zugriff auch für code-server.
+- **[Seitenleiste & Claude-Optionen](/muxbay/de/docs/sidebar-options/)** — Sidebar-Items umsortieren, Claude-Flags umschalten.
+- **[Custom CSS](/muxbay/de/docs/custom-css/)** — weiteres visuelles Tuning.
+- **[Tailscale](/muxbay/de/docs/tailscale/)** — sicherer externer Zugriff auch für code-server.

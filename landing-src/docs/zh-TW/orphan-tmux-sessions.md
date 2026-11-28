@@ -1,16 +1,16 @@
 ---
 title: tmux 與孤立工作階段管理
-description: agentmux 如何將每個工作階段隔離在 tmux -L purple 中、偵測未掛載的孤立工作階段，並讓你安全地掛載或清理它們。
+description: muxbay 如何將每個工作階段隔離在 tmux -L purple 中、偵測未掛載的孤立工作階段，並讓你安全地掛載或清理它們。
 eyebrow: 工作區與終端機
 permalink: /zh-TW/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** 中的每個終端機與代理分頁都執行在隔離的 tmux 伺服器內，讓工作階段在瀏覽器重新整理、網路斷線與裝置切換後依然存活。有時在當機、手動執行 tmux 指令或工作區變更之後，某個 tmux 工作階段會繼續在磁碟上執行，卻沒有任何分頁指向它。**agentmux** 會列出這些 **孤立工作階段（orphan sessions）**，讓你安全地復原或清理。
+**muxbay** 中的每個終端機與代理分頁都執行在隔離的 tmux 伺服器內，讓工作階段在瀏覽器重新整理、網路斷線與裝置切換後依然存活。有時在當機、手動執行 tmux 指令或工作區變更之後，某個 tmux 工作階段會繼續在磁碟上執行，卻沒有任何分頁指向它。**muxbay** 會列出這些 **孤立工作階段（orphan sessions）**，讓你安全地復原或清理。
 
 ## 隔離的 `purple` socket
 
-agentmux 永遠不會動到你個人的 `~/.tmux.conf` 或預設 tmux 伺服器：
+muxbay 永遠不會動到你個人的 `~/.tmux.conf` 或預設 tmux 伺服器：
 
 - **專用 socket**：`tmux -L purple`
 - **自訂設定**：`src/config/tmux.conf`（停用 prefix 鍵、隱藏狀態列、啟用滑鼠）
@@ -55,7 +55,7 @@ agentmux 永遠不會動到你個人的 `~/.tmux.conf` 或預設 tmux 伺服器�
 你也可以直接從 shell 檢查 `purple` socket：
 
 ```bash
-# 列出隔離的 agentmux socket 上的所有工作階段
+# 列出隔離的 muxbay socket 上的所有工作階段
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ tmux -L purple list-sessions
 
 ## 下一步
 
-- **[儲存與還原版面](/agentmux/zh-TW/docs/save-restore/)** — 了解作用中分頁如何在瀏覽器關閉與伺服器重啟後存活。
-- **[工作區與群組](/agentmux/zh-TW/docs/workspaces-groups/)** — 透過 `tmux rename-session` 在工作區之間移動執行中的分頁。
-- **[架構](/agentmux/zh-TW/docs/architecture/)** — `node-pty`、WebSocket 與 `tmux -L purple` 如何協同運作。
+- **[儲存與還原版面](/muxbay/zh-TW/docs/save-restore/)** — 了解作用中分頁如何在瀏覽器關閉與伺服器重啟後存活。
+- **[工作區與群組](/muxbay/zh-TW/docs/workspaces-groups/)** — 透過 `tmux rename-session` 在工作區之間移動執行中的分頁。
+- **[架構](/muxbay/zh-TW/docs/architecture/)** — `node-pty`、WebSocket 與 `tmux -L purple` 如何協同運作。

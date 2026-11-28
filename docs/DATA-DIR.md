@@ -1,6 +1,6 @@
 # `~/.purplemux/` Settings Directory
 
-All persistent state (settings, layouts, session history, caches, managed worktrees) lives under `~/.purplemux/`. **`agentmux`** keeps this directory name for zero-downtime backward compatibility with existing setups. See [CLAUDE.md §15](../CLAUDE.md) — memory/variables and `localStorage` are not used.
+All persistent state (settings, layouts, session history, caches, managed worktrees) lives under `~/.purplemux/`. **`muxbay`** keeps this directory name for zero-downtime backward compatibility with existing setups. See [CLAUDE.md §15](../CLAUDE.md) — memory/variables and `localStorage` are not used.
 
 File permissions are `0600` for anything containing a secret (config, tokens, layouts, VAPID keys, lock file). Writes go through a `tmpFile → rename` pattern plus a `withLock` promise queue (in-process) to avoid interleaved writes.
 
@@ -173,7 +173,7 @@ Shared handshake between the server and any CLI/hook that needs to reach it:
 Single-instance guard. Contains `{pid, port, startedAt}`. On startup:
 
 1. Attempt `open(LOCK_FILE, 'wx')` — if successful, we own it.
-2. If it exists, read the PID. Dead PID → reclaim. Alive but `GET /api/health` does not confirm a live server (note `/api/health` returns `{ app: 'agentmux', version }`; `lock.ts` retains legacy compatibility checks) → reclaim.
+2. If it exists, read the PID. Dead PID → reclaim. Alive but `GET /api/health` does not confirm a live server (note `/api/health` returns `{ app: 'muxbay', version }`; `lock.ts` retains legacy compatibility checks) → reclaim.
 3. Alive + healthy → abort with "already running".
 
 Released on `process.on('exit')`.
@@ -230,7 +230,7 @@ Isolated Git worktrees created per tab via the unified Launch Session dialog or 
 
 ## `stats/`
 
-Multi-provider usage statistics cache covering **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Codex**, and **Gemini (`agy`)** — `agentmux` only reads upstream session directories.
+Multi-provider usage statistics cache covering **Claude Code** (`~/.claude/projects/**/*.jsonl`), **Codex**, and **Gemini (`agy`)** — `muxbay` only reads upstream session directories.
 
 | File | Contents |
 | --- | --- |
@@ -255,6 +255,6 @@ All files here are regeneratable — deleting them just triggers a recompute on 
 | Managed Git worktrees | `worktrees/` (or clean individual branches via `git worktree prune`) |
 | Usage statistics | `stats/` |
 | Push subscriptions | `push-subscriptions.json` |
-| Stuck "already running" | `pmux.lock` (only if no `agentmux` / `purplemux` process is alive) |
+| Stuck "already running" | `pmux.lock` (only if no `muxbay` / `purplemux` process is alive) |
 
 `hooks.json`, `status-hook.sh`, `statusline.sh`, `port`, `cli-token`, `vapid-keys.json` are auto-regenerated on the next startup.

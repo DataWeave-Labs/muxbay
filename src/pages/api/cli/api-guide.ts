@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { verifyCliToken } from '@/lib/cli-token';
 
-const GUIDE = `# agentmux CLI HTTP API
+const GUIDE = `# muxbay CLI HTTP API
 
 All endpoints require header \`x-pmux-token: <PMUX_TOKEN>\`.
 

@@ -1,16 +1,16 @@
 ---
 title: tmux と孤立セッション管理
-description: agentmux が tmux -L purple で各セッションを分離し、未接続の孤立セッションを検出して安全にアタッチまたはクリーンアップする方法。
+description: muxbay が tmux -L purple で各セッションを分離し、未接続の孤立セッションを検出して安全にアタッチまたはクリーンアップする方法。
 eyebrow: ワークスペース & ターミナル
 permalink: /ja/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** のすべてのターミナルとエージェントタブは分離された tmux サーバ上で動作するため、ブラウザの更新、ネットワーク切断、デバイス切り替えをまたいでもセッションが生存し続けます。ときおり、クラッシュや手動での tmux コマンド、ワークスペース変更などの後に、どのタブからも参照されていない tmux セッションがディスク上で動き続けることがあります。**agentmux** はこれらの **孤立セッション（orphan sessions）** を可視化し、安全に復元または削除できるようにします。
+**muxbay** のすべてのターミナルとエージェントタブは分離された tmux サーバ上で動作するため、ブラウザの更新、ネットワーク切断、デバイス切り替えをまたいでもセッションが生存し続けます。ときおり、クラッシュや手動での tmux コマンド、ワークスペース変更などの後に、どのタブからも参照されていない tmux セッションがディスク上で動き続けることがあります。**muxbay** はこれらの **孤立セッション（orphan sessions）** を可視化し、安全に復元または削除できるようにします。
 
 ## 分離された `purple` ソケット
 
-agentmux はユーザー個人の `~/.tmux.conf` やデフォルトの tmux サーバには一切触れません:
+muxbay はユーザー個人の `~/.tmux.conf` やデフォルトの tmux サーバには一切触れません:
 
 - **専用ソケット**: `tmux -L purple`
 - **カスタム設定**: `src/config/tmux.conf`（プレフィックスキー無効化、ステータスバー非表示、マウス有効）
@@ -55,7 +55,7 @@ agentmux はユーザー個人の `~/.tmux.conf` やデフォルトの tmux サ�
 シェルから `purple` ソケットを直接確認することもできます:
 
 ```bash
-# 分離された agentmux ソケット上のすべてのセッションを一覧表示
+# 分離された muxbay ソケット上のすべてのセッションを一覧表示
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ tmux -L purple list-sessions
 
 ## 次のステップ
 
-- **[レイアウトの保存と復元](/agentmux/ja/docs/save-restore/)** — アクティブなタブがブラウザの終了やサーバ再起動を乗り越える仕組み。
-- **[ワークスペースとグループ](/agentmux/ja/docs/workspaces-groups/)** — `tmux rename-session` を使ったワークスペース間でのライブタブ移動。
-- **[アーキテクチャ](/agentmux/ja/docs/architecture/)** — `node-pty`、WebSocket、`tmux -L purple` の連携構造。
+- **[レイアウトの保存と復元](/muxbay/ja/docs/save-restore/)** — アクティブなタブがブラウザの終了やサーバ再起動を乗り越える仕組み。
+- **[ワークスペースとグループ](/muxbay/ja/docs/workspaces-groups/)** — `tmux rename-session` を使ったワークスペース間でのライブタブ移動。
+- **[アーキテクチャ](/muxbay/ja/docs/architecture/)** — `node-pty`、WebSocket、`tmux -L purple` の連携構造。

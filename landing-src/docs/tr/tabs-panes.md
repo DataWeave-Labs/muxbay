@@ -31,10 +31,10 @@ Başlatmak için sekme çubuğunun sonundaki **+** düğmesine tıklayın (veya 
 
 ## Sürükle & bırak etkileşimleri
 
-**agentmux** dört yüzeyde sürükle-bırak desteği sunar:
+**muxbay** dört yüzeyde sürükle-bırak desteği sunar:
 
 1. **Bir paneldeki sekmeleri yeniden sıralama** — herhangi bir sekmeyi sekme çubuğu boyunca yatay sürükleyin.
-2. **Canlı bir sekmeyi başka bir çalışma alanına taşıma** — herhangi bir sekmeyi doğrudan kenar çubuğundaki başka bir çalışma alanının üzerine sürükleyin. agentmux `tmux rename-session` çağırır ve `StatusManager` durumunu taşır; böylece çalışan shell veya yapay zeka ajanı kesintisiz canlı kalır.
+2. **Canlı bir sekmeyi başka bir çalışma alanına taşıma** — herhangi bir sekmeyi doğrudan kenar çubuğundaki başka bir çalışma alanının üzerine sürükleyin. muxbay `tmux rename-session` çağırır ve `StatusManager` durumunu taşır; böylece çalışan shell veya yapay zeka ajanı kesintisiz canlı kalır.
 3. **Bölünmüş panelleri yeniden boyutlandırma** — iki panel arasındaki bölücüyü sürükleyin.
 4. **Çalışma alanlarını & ayarları düzenleme** — çalışma alanlarını kenar çubuğunda gruplara sürükleyin, eklemek için görüntüleri/dosyaları Sohbet/Zaman Akışı girdi çubuğuna sürükleyin ve yeniden sıralamak için **Settings → Quick Prompts** veya **Sidebar Items** içindeki tutamaçları sürükleyin.
 
@@ -94,6 +94,6 @@ Yalnızca görünür kaydırma arabelleği silinir; alttaki shell çalışmaya d
 
 ## Sıradaki adımlar
 
-- **[Kopyalama, yapıştırma & bağlam menüleri](/agentmux/tr/docs/clipboard-context-menus/)** — terminal seçimi, HTTP pano yedeği, OSC 52 ve Paste & Send.
-- **[Git worktree ve başlatma penceresi](/agentmux/tr/docs/worktrees-launch/)** — paralel ajanları yalıtılmış dallarda çalıştırın.
-- **[tmux ve sahipsiz oturumlar](/agentmux/tr/docs/orphan-tmux-sessions/)** — bağlı olmayan oturumları bağlayın veya temizleyin.
+- **[Kopyalama, yapıştırma & bağlam menüleri](/muxbay/tr/docs/clipboard-context-menus/)** — terminal seçimi, HTTP pano yedeği, OSC 52 ve Paste & Send.
+- **[Git worktree ve başlatma penceresi](/muxbay/tr/docs/worktrees-launch/)** — paralel ajanları yalıtılmış dallarda çalıştırın.
+- **[tmux ve sahipsiz oturumlar](/muxbay/tr/docs/orphan-tmux-sessions/)** — bağlı olmayan oturumları bağlayın veya temizleyin.

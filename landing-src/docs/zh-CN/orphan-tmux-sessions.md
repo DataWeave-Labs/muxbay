@@ -1,16 +1,16 @@
 ---
 title: tmux 与孤立会话管理
-description: agentmux 如何将每个会话隔离在 tmux -L purple 中、检测未挂载的孤立会话，并让你安全地重新挂载或清理它们。
+description: muxbay 如何将每个会话隔离在 tmux -L purple 中、检测未挂载的孤立会话，并让你安全地重新挂载或清理它们。
 eyebrow: 工作区与终端
 permalink: /zh-CN/docs/orphan-tmux-sessions/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-**agentmux** 中的每一个终端和智能体标签页都运行在独立的 tmux 服务实例中，从而确保会话在浏览器刷新、网络断连和设备切换后依然存活。有时在服务崩溃、手动执行 tmux 命令或修改工作区之后，某些 tmux 会话会继续在磁盘上运行，却没有任何标签页指向它们。**agentmux** 会检测这些 **孤立会话（orphan sessions）**，并让你安全地恢复或清理。
+**muxbay** 中的每一个终端和智能体标签页都运行在独立的 tmux 服务实例中，从而确保会话在浏览器刷新、网络断连和设备切换后依然存活。有时在服务崩溃、手动执行 tmux 命令或修改工作区之后，某些 tmux 会话会继续在磁盘上运行，却没有任何标签页指向它们。**muxbay** 会检测这些 **孤立会话（orphan sessions）**，并让你安全地恢复或清理。
 
 ## 隔离的 `purple` 套接字
 
-agentmux 从不触碰你个人的 `~/.tmux.conf` 或默认 tmux 服务：
+muxbay 从不触碰你个人的 `~/.tmux.conf` 或默认 tmux 服务：
 
 - **专用套接字**：`tmux -L purple`
 - **自定义配置**：`src/config/tmux.conf`（禁用前缀键、隐藏状态栏、启用鼠标）
@@ -55,7 +55,7 @@ agentmux 从不触碰你个人的 `~/.tmux.conf` 或默认 tmux 服务：
 你也可以在 shell 中直接检查 `purple` 套接字：
 
 ```bash
-# 列出隔离的 agentmux 套接字上的所有会话
+# 列出隔离的 muxbay 套接字上的所有会话
 tmux -L purple list-sessions
 ```
 
@@ -67,6 +67,6 @@ tmux -L purple list-sessions
 
 ## 下一步
 
-- **[保存与恢复布局](/agentmux/zh-CN/docs/save-restore/)** — 了解活动标签页如何在浏览器关闭和服务重启后存活。
-- **[工作区与分组](/agentmux/zh-CN/docs/workspaces-groups/)** — 通过 `tmux rename-session` 在工作区之间移动运行中的标签页。
-- **[架构](/agentmux/zh-CN/docs/architecture/)** — `node-pty`、WebSocket 与 `tmux -L purple` 如何协同工作。
+- **[保存与恢复布局](/muxbay/zh-CN/docs/save-restore/)** — 了解活动标签页如何在浏览器关闭和服务重启后存活。
+- **[工作区与分组](/muxbay/zh-CN/docs/workspaces-groups/)** — 通过 `tmux rename-session` 在工作区之间移动运行中的标签页。
+- **[架构](/muxbay/zh-CN/docs/architecture/)** — `node-pty`、WebSocket 与 `tmux -L purple` 如何协同工作。

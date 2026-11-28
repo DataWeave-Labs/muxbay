@@ -6,7 +6,7 @@ permalink: /pt-BR/docs/data-directory/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Todo estado persistente que o **agentmux** mantém — configurações, layouts, perfis CLI, worktrees Git isolados, histórico de sessões e caches — vive dentro de **`~/.purplemux/`**. O nome do diretório é mantido de `purplemux` para que instalações existentes atualizem de forma limpa e sem migração.
+Todo estado persistente que o **muxbay** mantém — configurações, layouts, perfis CLI, worktrees Git isolados, histórico de sessões e caches — vive dentro de **`~/.purplemux/`**. O nome do diretório é mantido de `purplemux` para que instalações existentes atualizem de forma limpa e sem migração.
 
 ## Estrutura em resumo
 
@@ -59,7 +59,7 @@ Arquivos contendo segredos (configuração, tokens, layouts, chaves VAPID, trava
 | `cli-token` / `port` / `pmux.lock` | token CLI de 32 bytes (`x-pmux-token`), porta ativa, trava de instância única | `cli-token`/`port` regeneram; exclua `pmux.lock` apenas se não houver processo vivo |
 
 {% call callout('warning', 'Pegadinhas do arquivo de trava') %}
-Se o agentmux se recusar a iniciar dizendo "already running" quando não há nenhum processo vivo, remova o arquivo obsoleto `~/.purplemux/pmux.lock` e tente novamente.
+Se o muxbay se recusar a iniciar dizendo "already running" quando não há nenhum processo vivo, remova o arquivo obsoleto `~/.purplemux/pmux.lock` e tente novamente.
 {% endcall %}
 
 ## `stats/` (`CACHE_VERSION = 4`)
@@ -75,17 +75,17 @@ Exclua `stats/` a qualquer momento para forçar um recálculo completo.
 ## `uploads/` e `logs/`
 
 - **`uploads/{wsId}/{tabId}/`** — imagens e arquivos anexados (`image/png`, `jpeg`, `gif`, `webp`, máx. 10 MB, permissão `0600`). Arquivos com mais de 24h são limpos automaticamente na inicialização, ou a qualquer momento em **Configurações → Sistema → Imagens anexadas → Limpar agora**.
-- **`logs/`** — logs diários `pino-roll` (retenção de 7 arquivos). Configure `LOG_LEVEL` / `LOG_LEVELS` — veja [Portas e variáveis de ambiente](/agentmux/pt-BR/docs/ports-env-vars/).
+- **`logs/`** — logs diários `pino-roll` (retenção de 7 arquivos). Configure `LOG_LEVEL` / `LOG_LEVELS` — veja [Portas e variáveis de ambiente](/muxbay/pt-BR/docs/ports-env-vars/).
 
 ## Backups e reset
 
 ```bash
 # Fazer backup de tudo exceto a trava PID ativa
-tar czf agentmux-backup.tgz --exclude pmux.lock -C ~ .purplemux
+tar czf muxbay-backup.tgz --exclude pmux.lock -C ~ .purplemux
 ```
 
 ## Próximos passos
 
-- **[Portas e variáveis de ambiente](/agentmux/pt-BR/docs/ports-env-vars/)** — variáveis de ambiente controlando portas, bind e logs.
-- **[Worktrees Git e diálogo de início](/agentmux/pt-BR/docs/worktrees-launch/)** — como `worktrees/` é gerenciado com segurança.
-- **[Guia completo de configurações](/agentmux/pt-BR/docs/settings-reference/)** — cada opção da UI respaldada por `config.json`.
+- **[Portas e variáveis de ambiente](/muxbay/pt-BR/docs/ports-env-vars/)** — variáveis de ambiente controlando portas, bind e logs.
+- **[Worktrees Git e diálogo de início](/muxbay/pt-BR/docs/worktrees-launch/)** — como `worktrees/` é gerenciado com segurança.
+- **[Guia completo de configurações](/muxbay/pt-BR/docs/settings-reference/)** — cada opção da UI respaldada por `config.json`.

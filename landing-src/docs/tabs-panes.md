@@ -31,10 +31,10 @@ Click **+** at the end of the tab bar (or press <kbd>⌘T</kbd> / <kbd>Ctrl+T</k
 
 ## Drag & drop interactions
 
-**agentmux** supports drag-and-drop across four surfaces:
+**muxbay** supports drag-and-drop across four surfaces:
 
 1. **Reorder tabs in a pane** — drag any tab horizontally along its tab bar.
-2. **Move a live tab to another workspace** — drag any tab directly onto another workspace in the sidebar. agentmux calls `tmux rename-session` and migrates `StatusManager` state so the running shell or AI agent stays alive without interruption.
+2. **Move a live tab to another workspace** — drag any tab directly onto another workspace in the sidebar. muxbay calls `tmux rename-session` and migrates `StatusManager` state so the running shell or AI agent stays alive without interruption.
 3. **Resize split panes** — drag the divider between any two panes.
 4. **Organize workspaces & settings** — drag workspaces into groups in the sidebar, drag images/files onto the Chat/Timeline input bar to attach them, and drag grips in **Settings → Quick Prompts** or **Sidebar Items** to reorder.
 
@@ -94,6 +94,6 @@ Only the visible scrollback buffer is wiped; the underlying shell keeps running.
 
 ## What's next
 
-- **[Copy, paste & context menus](/agentmux/docs/clipboard-context-menus/)** — terminal selection, HTTP clipboard fallback, OSC 52, and Paste & Send.
-- **[Git worktrees & launch dialog](/agentmux/docs/worktrees-launch/)** — run parallel agents in isolated branches.
-- **[Tmux & orphan sessions](/agentmux/docs/orphan-tmux-sessions/)** — attach or clean up unattached sessions.
+- **[Copy, paste & context menus](/muxbay/docs/clipboard-context-menus/)** — terminal selection, HTTP clipboard fallback, OSC 52, and Paste & Send.
+- **[Git worktrees & launch dialog](/muxbay/docs/worktrees-launch/)** — run parallel agents in isolated branches.
+- **[Tmux & orphan sessions](/muxbay/docs/orphan-tmux-sessions/)** — attach or clean up unattached sessions.

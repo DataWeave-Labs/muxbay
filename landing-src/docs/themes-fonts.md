@@ -6,7 +6,7 @@ permalink: /docs/themes-fonts/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-agentmux ships with a single coherent look and a small set of switches: app theme, font size, and a separate terminal palette. This page covers the first two — terminal colors live on their own page.
+muxbay ships with a single coherent look and a small set of switches: app theme, font size, and a separate terminal palette. This page covers the first two — terminal colors live on their own page.
 
 ## Open Settings
 
@@ -48,7 +48,7 @@ Font size scales the **UI chrome and the terminal text**. It doesn't change:
 - Spacing — proportions are preserved
 - Code-block syntax styling
 
-If you want to tweak individual elements (e.g. only the terminal, or only the sidebar), see [Custom CSS](/agentmux/docs/custom-css/).
+If you want to tweak individual elements (e.g. only the terminal, or only the sidebar), see [Custom CSS](/muxbay/docs/custom-css/).
 
 ## Per-device, not per-browser
 
@@ -58,6 +58,6 @@ If you'd rather keep mobile and desktop different, that's not currently supporte
 
 ## What's next
 
-- **[Custom CSS](/agentmux/docs/custom-css/)** — override individual colors and spacing.
-- **[Terminal themes](/agentmux/docs/terminal-themes/)** — separate palette for xterm.js.
-- **[Keyboard shortcuts](/agentmux/docs/keyboard-shortcuts/)** — every binding in one table.
+- **[Custom CSS](/muxbay/docs/custom-css/)** — override individual colors and spacing.
+- **[Terminal themes](/muxbay/docs/terminal-themes/)** — separate palette for xterm.js.
+- **[Keyboard shortcuts](/muxbay/docs/keyboard-shortcuts/)** — every binding in one table.

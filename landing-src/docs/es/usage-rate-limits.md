@@ -6,7 +6,7 @@ permalink: /es/docs/usage-rate-limits/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Alcanzar un límite de tasa a mitad de tarea corta el flujo. **agentmux** trae medidores de cuota de **5 horas** y **7 días** para **Claude Code**, **Codex** y **Gemini (`agy`)** directamente a la barra lateral y ofrece un panel local de analíticas multi-proveedor **`/stats`**.
+Alcanzar un límite de tasa a mitad de tarea corta el flujo. **muxbay** trae medidores de cuota de **5 horas** y **7 días** para **Claude Code**, **Codex** y **Gemini (`agy`)** directamente a la barra lateral y ofrece un panel local de analíticas multi-proveedor **`/stats`**.
 
 ## Medidores de cuota multi-proveedor en la barra lateral
 
@@ -59,6 +59,6 @@ El motor de estadísticas (`~/.purplemux/stats/cache.json`, `CACHE_VERSION = 4`)
 
 ## Siguientes pasos
 
-- **[Notas (informe diario de IA)](/agentmux/es/docs/notes-daily-report/)** — resúmenes Markdown de fin de día generados a partir de estas sesiones.
-- **[Agentes compatibles y perfiles CLI](/agentmux/es/docs/agents-cli-profiles/)** — detalles de configuración para Claude, Codex y Gemini (`agy`).
-- **[Directorio de datos](/agentmux/es/docs/data-directory/)** — cómo se almacenan las cachés en `~/.purplemux/stats/`.
+- **[Notas (informe diario de IA)](/muxbay/es/docs/notes-daily-report/)** — resúmenes Markdown de fin de día generados a partir de estas sesiones.
+- **[Agentes compatibles y perfiles CLI](/muxbay/es/docs/agents-cli-profiles/)** — detalles de configuración para Claude, Codex y Gemini (`agy`).
+- **[Directorio de datos](/muxbay/es/docs/data-directory/)** — cómo se almacenan las cachés en `~/.purplemux/stats/`.
