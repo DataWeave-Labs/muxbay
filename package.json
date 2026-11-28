@@ -1,23 +1,28 @@
 {
-  "name": "purplemux",
+  "name": "agentmux",
   "version": "0.4.5",
-  "description": "Manage multiple Claude Code sessions from your browser",
+  "description": "Manage multiple AI coding agent sessions (Claude Code, Codex, Gemini, Pi) from your browser",
   "license": "MIT",
-  "author": "subicura",
+  "author": "byackee",
   "repository": {
     "type": "git",
-    "url": "https://github.com/subicura/purplemux.git"
+    "url": "https://github.com/byackee/agentmux.git"
   },
-  "homepage": "https://github.com/subicura/purplemux",
+  "homepage": "https://github.com/byackee/agentmux",
   "bugs": {
-    "url": "https://github.com/subicura/purplemux/issues"
+    "url": "https://github.com/byackee/agentmux/issues"
   },
   "keywords": [
+    "agentmux",
     "claude",
+    "claude-code",
+    "codex",
+    "gemini",
+    "agy",
+    "pi",
     "terminal",
     "multiplexer",
-    "tmux",
-    "claude-code"
+    "tmux"
   ],
   "engines": {
     "node": ">=20.0.0"
@@ -25,6 +30,7 @@
   "packageManager": "pnpm@11.5.2",
   "main": "dist-electron/main.js",
   "bin": {
+    "agentmux": "./bin/purplemux.js",
     "purplemux": "./bin/purplemux.js",
     "pmux": "./bin/purplemux.js"
   },

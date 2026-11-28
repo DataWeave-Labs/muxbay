@@ -1,48 +1,34 @@
-# purplemux
+# agentmux
 
-**Claude Code and Codex, many tasks at once. Faster.**
+**Claude Code, Codex, Gemini, and Pi — many agent sessions at once, faster.**
 
-Every session on a single screen. Uninterrupted, even on your phone.
+Every session on a single screen. Uninterrupted, even from another machine or on your phone.
 
-English | <a href="README.zh-CN.md">简体中文</a>
+![agentmux](docs/images/screenshot.png)
 
-![purplemux](docs/images/screenshot.png)
+![agentmux mobile](docs/images/screenshot-mobile.png)
 
-![purplemux mobile](docs/images/screenshot-mobile.png)
+## Why agentmux
 
-## Install
-
-```bash
-npx purplemux@latest
-```
-
-Open [http://localhost:8022](http://localhost:8022) in your browser. Done.
-
-> Requires Node.js 20+ and tmux. macOS or Linux.
-
-Prefer a native app? Grab the macOS Electron build from the [latest release](https://github.com/9018/purplemux/releases/latest) (`.dmg` for Apple Silicon & Intel).
-
-Deploying from source (agent-friendly guide): see [DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-## Why purplemux
-
-- **Multi-session dashboard** — See working/needs-input status for every Claude Code, Codex, Pi, and omp session at a glance
+- **Multi-agent dashboard** — Run and monitor Claude Code, Codex, **Gemini (`agy`)**, Pi, and omp sessions side by side with real-time status (`working`, `needs-input`, `ready-for-review`)
+- **Gemini (`agy`) integration** — Native Gemini tabs, live transcript timeline, workspace session lists, sidebar 5h/7d quota gauges (from `~/.cache/antigravity-quota-gauge/latest.json`), `/stats` token analytics, Git Help Agent, Daily Reports, and `⌘⇧G` / `Ctrl+Shift+G` quick switch
+- **Remote browser copy/paste & context menus** — Right-click context menus for terminals and tabs (`Shift+Right-Click` for the native browser menu), synchronous clipboard fallback for non-secure HTTP origins (LAN / Tailscale IP) preserving terminal focus, OSC 52 toast copy fallback, cross-OS `⌘C` / `Ctrl+Shift+C` / `Ctrl+Shift+V` shortcuts, Paste / Paste & Send modal, and accessible copy buttons on timeline code blocks & messages
 - **Pi & omp support** — Native panels for [pi-coding-agent](https://github.com/earendil-works/pi-coding-agent) and Oh My Pi; chat timelines, session lists, countdown timers, and `--resume` / `--session` relaunch all work in-tab
-- **Session-follows-tab** — Switch tabs and the chat pane immediately shows the right session; in-app `/resume` (TUI, no cmdline args) is tracked via `session_before_switch` hooks, and session detection prefers explicit flags over cwd heuristics
-- **Rate limit monitoring** — 5-hour / 7-day remaining usage with reset countdown
+- **Session-follows-tab** — Switch tabs and the chat pane immediately shows the right session; in-app `/resume` tracking and explicit session detection
+- **Rate limit monitoring** — 5-hour / 7-day remaining usage with reset countdown for Claude, Codex, and Gemini
 - **Push notifications** — Desktop and mobile alerts when a task finishes or needs input
 - **Mobile & multi-device** — Reach the same session from a phone, tablet, or another desktop
-- **Live session view** — No more scrolling CLI output. Progress is organized as a timeline
+- **Live session view** — No more scrolling raw CLI output. Progress is organized as a structured timeline
 
 Plus
 
-- **Uninterrupted sessions** — Built on tmux. Close the browser and everything stays put. Reconnect and your tabs, panels, and directories are exactly where you left them
-- **Self-hosted & open source** — Code and session data never leave your machine. No external servers
+- **Uninterrupted sessions** — Built on tmux (`-L purple`). Close the browser and everything stays put. Reconnect and your tabs, panels, and directories are exactly where you left them
+- **Self-hosted & open source** — Code and session data stay on your machine
 - **Encrypted remote access** — HTTPS from anywhere via Tailscale
 
 ## How it differs from the official Remote Control
 
-> The official Remote Control focuses on single-session remote control. Use purplemux when you need multi-session management, push notifications, and persistent sessions.
+> The official Remote Control focuses on single-session remote control. Use agentmux when you need multi-session, multi-agent management, push notifications, and persistent sessions.
 
 ## Features
 
@@ -127,32 +113,21 @@ npm i -g @openai/codex
 brew install --cask codex
 ```
 
-### npx (fastest)
-
-```bash
-npx purplemux@latest
-```
-
-### Global install
-
-```bash
-npm install -g purplemux
-purplemux
-```
-
 ### CLI examples
 
 ```bash
-purplemux tab create -w WS -t codex-cli -n "fix auth"
-purplemux tab create -w WS -t agent-sessions
+agentmux tab create -w WS -t codex-cli -n "fix auth"
+agentmux tab create -w WS -t agy-cli -n "gemini task"
+agentmux tab create -w WS -t agent-sessions
 ```
 
 ### Run from source
 
 ```bash
-git clone git@github.com:9018/purplemux.git
-cd purplemux
-pnpm install
+git clone https://github.com/byackee/agentmux.git
+cd agentmux
+pnpm install --frozen-lockfile
+pnpm build
 pnpm start
 ```
 
@@ -211,6 +186,8 @@ The default is HTTP. Always use HTTPS when exposing the app externally:
 
 ### Data directory (`~/.purplemux/`)
 
+To keep full backward compatibility with existing setups, `agentmux` stores its local runtime state in `~/.purplemux/`.
+
 | File | Description |
 |---|---|
 | `config.json` | Authentication (hashed) and app settings |
@@ -263,6 +240,6 @@ The default is HTTP. Always use HTTPS when exposing the app externally:
 
 **Auto recovery** — On server start, restores previous Claude sessions via `claude --resume {sessionId}`. Codex sessions can be resumed from the session list or with `codex resume {sessionId}`.
 
-## License
+## Credits & License
 
-[MIT](LICENSE)
+`agentmux` originated from [`purplemux`](https://github.com/9018/purplemux) (originally created by [`subicura`](https://github.com/subicura/purplemux)) and is distributed under the [MIT License](LICENSE).
