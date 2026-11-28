@@ -1,85 +1,139 @@
-# agentmux
+<div align="center">
 
-**Multi-agent tmux workspace for Claude Code, Codex, Gemini (`agy`), Pi, and custom CLI profiles — from one browser tab, desktop app, or phone.**
+<img src="docs/images/banner.svg" alt="agentmux — Multi-agent tmux workspace" width="100%" />
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node.js >=20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Platform: macOS | Linux](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux-lightgrey)](#supported-platforms)
-[![Agents: Claude · Codex · Gemini · Pi](https://img.shields.io/badge/Agents-Claude%20%C2%B7%20Codex%20%C2%B7%20Gemini%20%C2%B7%20Pi-7c3aed)](#supported-agents)
+<h3>Run Claude Code, Codex, Gemini (<code>agy</code>), Pi, and custom CLIs side by side — persistent, live-streamed, and reachable from any device.</h3>
 
-Every agent session on one screen — persistent inside isolated `tmux` (`-L purple`), live-streamed as a structured timeline, and reachable from any device.
+<p>
+  <img alt="Platform macOS | Linux" src="https://img.shields.io/badge/Platform-macOS%20%7C%20Linux-0f172a?style=flat-square&logo=apple&logoColor=white" />
+  <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js-20%2B-3fb7a3?style=flat-square&logo=nodedotjs&logoColor=white" />
+  <img alt="tmux -L purple" src="https://img.shields.io/badge/tmux--L-purple-1bb91f?style=flat-square&logo=tmux&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Next.js%2016-3178c6?style=flat-square&logo=typescript&logoColor=white" />
+  <img alt="11 Languages" src="https://img.shields.io/badge/i18n-11%20Languages-7c3aed?style=flat-square" />
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-b39dff?style=flat-square" /></a>
+</p>
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
+<p>
+  <a href="#-what-agentmux-does">Features</a> ·
+  <a href="#-supported-agents">Agents</a> ·
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-cli-and-shortcuts">CLI &amp; Shortcuts</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-documentation">Docs</a> ·
+  <a href="#-security">Security</a> ·
+  <a href="#-license">License</a>
+</p>
 
-<details>
-<summary>Table of Contents</summary>
+<p>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-- [What's New in `agentmux`](#whats-new-in-agentmux)
-- [Supported Agents](#supported-agents)
-- [Quick Start](#quick-start)
-- [Features](#features)
-- [Remote Access (Tailscale Serve)](#remote-access-tailscale-serve)
-- [Security](#security)
-- [Architecture & Data Directory](#architecture--data-directory)
-- [Documentation](#documentation)
-- [Development & Testing](#development--testing)
-- [Credits & License](#credits--license)
-
-</details>
-
-![agentmux](docs/images/screenshot.png)
-
-![agentmux mobile](docs/images/screenshot-mobile.png)
-
----
-
-## What's New in `agentmux`
-
-`agentmux` is an actively extended fork of [`purplemux`](https://github.com/9018/purplemux) focused on multi-provider orchestration, isolated parallel branches, and rock-solid remote browser ergonomics:
-
-- **Gemini (`agy`) native integration** — Dedicated `agy-cli` panels, live transcript timeline, workspace session lists, sidebar 5h/7d quota gauges (`~/.cache/antigravity-quota-gauge/latest.json`), `/stats` token analytics & aggregated multi-provider view, Git Help Agent & Daily Reports support, and `⌘⇧G` / `Ctrl+Shift+G` quick switch.
-- **Isolated Git Worktrees per tab** — Spin up an agent session in its own managed worktree (`~/.purplemux/worktrees/<repo>-<hash>/<slug>-<id>`) on a new or existing base branch, inspect its `GitBranch` badge or copy the worktree path from the tab, and clean up safely with a dirty-check close dialog (keep vs. remove, optional force & branch deletion).
-- **Unified Launch Session dialog & Initial Prompt delivery** — Start an agent with an optional initial prompt delivered server-side via `tmux send-keys -l` / bracketed paste as soon as `cliState === 'idle'` (automatically waiting through startup and `needs-input` folder trust prompts), while preserving every 1-click quick launch.
-- **Configurable CLI Profiles** — Save reusable presets (`id`, `name`, `baseProvider`, `command`, `defaultPrompt`, `defaultWorktree`, `enabled`) in `~/.purplemux/cli-profiles.json`, edit them in **Settings → CLI Profiles**, and launch them in one click from the `+` menu or mobile dialog.
-- **Cross-Workspace Tab Drag-and-Drop** — Drag any tab directly onto another workspace in the sidebar (or right-click a tab → **Move to workspace**) without interrupting the running `tmux` session (`tmux rename-session`).
-- **Orphan Tmux Session Detection & Cleanup** — The sidebar `SESSIONS` tab surfaces an amber badge whenever detached `pt-*` or unattached tmux sessions exist on the `purple` socket, with one-click **Attach**, **Kill**, and **Clean all** controls.
-- **Remote Browser Copy/Paste & Context Menus** — Right-click context menus on terminals (`Shift+Right-Click` preserved for the native browser menu) and tabs (**Rename**, **Move to workspace**, **Copy terminal output…**, **Close tab**, **Close other tabs**), synchronous clipboard fallback on non-HTTPS LAN / Tailscale HTTP origins preserving terminal focus, OSC 52 toast fallback, `⌘C` / `Ctrl+Shift+C` / `Ctrl+Shift+V` shortcuts, a **Paste / Paste & Send** dialog, and accessible copy buttons on timeline code blocks & messages.
-- **Accurate `/stats` Usage Analytics** — Cross-file `usageId` deduplication (`CACHE_VERSION = 4`), local timezone bucketing, filtering of tool-result-only user turns, and clear **Est. API Value** labeling noting that figures estimate public API rates rather than flat-rate subscription spend.
+</div>
 
 ---
 
-## Supported Agents
+**`agentmux`** turns your browser, macOS desktop app, or phone into a multi-agent engineering cockpit. Every session lives inside an isolated `tmux -L purple` server, streams progress into a structured timeline, runs on its own Git worktree when needed, and stays intact across disconnects and devices.
 
-| Agent | Live Timeline | Rate Limits / Quota | Session Resume | Git Worktrees | Initial Prompt |
-|---|---|---|---|---|---|
-| **Claude Code** | ✅ (`~/.claude/projects/`) | ✅ 5h / 7d | ✅ One-click & auto-resume | ✅ | ✅ |
-| **Codex** | ✅ (`~/.codex/sessions/`) | ✅ 5h / 7d | ✅ List, resume & GPTWork shared | ✅ | ✅ |
-| **Gemini (`agy`)** | ✅ Transcript timeline | ✅ 5h / 7d (`antigravity-quota-gauge`) | ✅ Session list & `⌘⇧G` | ✅ | ✅ |
-| **Pi / Oh My Pi (`omp`)** | ✅ (`~/.pi/`, `~/.omp/`) | ✅ | ✅ `--resume` / `--session` + TUI `/resume` | ✅ | ✅ |
-| **Custom CLI Profiles** | Terminal view (or base provider) | Depends on `baseProvider` | Depends on command | ✅ Optional default | ✅ `defaultPrompt` |
+<table>
+  <tr>
+    <td width="72%" valign="top">
+      <img src="docs/images/screenshot.png" alt="agentmux desktop workspace" width="100%" />
+      <p align="center"><sub><strong>Desktop workspace</strong> — split terminals, live agent timelines, sidebar quota gauges, and Git diff</sub></p>
+    </td>
+    <td width="28%" valign="top">
+      <img src="docs/images/screenshot-mobile.png" alt="agentmux mobile PWA" width="100%" />
+      <p align="center"><sub><strong>Mobile PWA</strong> — full terminal, timeline &amp; push alerts</sub></p>
+    </td>
+  </tr>
+</table>
 
-> **Why not just single-session remote control?** Official remote control tools focus on driving one CLI session at a time. `agentmux` is built for running many heterogeneous agents concurrently across branches and workspaces, with unified notifications and persistent tmux backing.
+## ✨ What agentmux does
 
----
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>🤖 Multi-agent cockpit</h4>
+      Run <strong>Claude Code</strong>, <strong>Codex</strong>, <strong>Gemini (<code>agy</code>)</strong>, <strong>Pi</strong>, <strong>Oh My Pi (<code>omp</code>)</strong>, and custom CLIs side by side with deterministic real-time state (<code>busy</code>, <code>needs-input</code>, <code>ready-for-review</code>).
+    </td>
+    <td width="50%" valign="top">
+      <h4>✨ Native Gemini (<code>agy</code>) support</h4>
+      Dedicated <code>agy-cli</code> panels, live transcript timeline, workspace sessions, sidebar 5h/7d quota bars, <code>/stats</code> analytics, Git Help Agent, Daily Reports, <code>⌘⇧G</code> quick switch, and <code>--dangerously-skip-permissions</code>.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>🌿 Isolated Git worktrees per tab</h4>
+      Launch agent tabs in isolated branches under <code>~/.purplemux/worktrees/</code> with a base-branch picker, <code>GitBranch</code> badge, one-click path copy, and a dirty-checked cleanup dialog on tab close.
+    </td>
+    <td valign="top">
+      <h4>🚀 Launch dialog &amp; initial prompts</h4>
+      Keep every 1-click quick launch or open the unified Launch Session dialog with an optional initial prompt — delivered cleanly server-side once <code>cliState === 'idle'</code> (waiting past trust prompts).
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>🧩 Configurable CLI profiles</h4>
+      Save reusable command presets (<code>baseProvider</code>, <code>command</code>, <code>defaultPrompt</code>, <code>defaultWorktree</code>) in <code>~/.purplemux/cli-profiles.json</code>, edit in <strong>Settings → CLI Profiles</strong>, and launch in one click.
+    </td>
+    <td valign="top">
+      <h4>🔀 Cross-workspace drag &amp; drop</h4>
+      Drag any tab directly onto another workspace in the sidebar — or right-click → <strong>Move to workspace</strong> — while keeping the live session running via <code>tmux rename-session</code>.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>🧹 Orphan tmux session management</h4>
+      The sidebar <strong>SESSIONS</strong> tab flags unattached sessions on the <code>purple</code> socket with an amber badge and lets you <strong>Attach</strong>, <strong>Kill</strong>, or <strong>Clean all</strong> (with a <code>409</code> guard on active tabs).
+    </td>
+    <td valign="top">
+      <h4>📋 Remote clipboard &amp; context menus</h4>
+      Right-click menus on terminals (<code>Shift+Right-Click</code> keeps native menu) and tabs, HTTP LAN/Tailscale sync copy fallback preserving focus, OSC 52 toast fallback, <strong>Paste / Paste &amp; Send</strong> modal, and code-block copy buttons.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h4>📊 Live timeline, quotas &amp; <code>/stats</code></h4>
+      Structured conversation turns, tool calls, permission prompts, 5h/7d reset timers, and multi-provider <code>/stats</code> (Claude + Codex + Gemini) with cross-file deduplication and <strong>Est. API Value</strong> KPIs.
+    </td>
+    <td valign="top">
+      <h4>📱 Mobile PWA, Web Push &amp; Git diff</h4>
+      Installable PWA with Web Push alerts, cross-device sync, 11 languages, side-by-side Git diff/history/sync with 1-click Ask Agent, plus an embedded Electron web preview panel.
+    </td>
+  </tr>
+</table>
 
-## Quick Start
+> [!TIP]
+> **Why `agentmux` instead of single-session remote control?** Official remote control tools handle one session at a time. `agentmux` orchestrates multiple concurrent agents across parallel Git branches and workspaces, backed by persistent `tmux` sessions and push notifications.
 
-### Requirements
+## 🤖 Supported Agents
 
-- **macOS 13+** or **Linux**
-- **[Node.js](https://nodejs.org/) 20+**
-- **[tmux](https://github.com/tmux/tmux)**
-- **[pnpm](https://pnpm.io/)** (`pnpm@11.5.2`)
+| Agent | Live Timeline | 5h / 7d Quotas | Session Resume | Git Worktrees | Initial Prompt | Skip Permissions Flag |
+|---|---|---|---|---|---|---|
+| **Claude Code** | ✅ `~/.claude/projects/` | ✅ Statusline | ✅ 1-click &amp; auto | ✅ | ✅ | `--dangerously-skip-permissions` |
+| **Codex** | ✅ `~/.codex/sessions/` | ✅ Built-in | ✅ List &amp; GPTWork | ✅ | ✅ | `--yolo` |
+| **Gemini (`agy`)** | ✅ Transcript JSONL | ✅ `antigravity-quota-gauge` | ✅ List &amp; `⌘⇧G` | ✅ | ✅ | `--dangerously-skip-permissions` |
+| **Pi / `omp`** | ✅ `~/.pi/`, `~/.omp/` | ✅ | ✅ `--resume` &amp; TUI | ✅ | ✅ | — |
+| **Custom Profiles** | Terminal (or base UI) | Via `baseProvider` | Via command | ✅ Optional default | ✅ `defaultPrompt` | Custom command |
 
-### Supported platforms
+## 🧰 Requirements
 
-| Platform | Status | Notes |
+| | Requirement | Notes |
 |---|---|---|
-| macOS (Apple Silicon / Intel) | ✅ | Web UI + Electron desktop app |
-| Linux | ✅ | Web UI / server (no Electron packaging) |
-| Windows | ❌ | Not supported |
+| 💻 **Operating System** | **macOS 13+** or **Linux** | Windows is not supported (requires POSIX PTY + tmux) |
+| 🛠️ **Runtime** | **[Node.js](https://nodejs.org/) 20+** | Built &amp; tested with `pnpm@11.5.2` |
+| 🖥️ **Multiplexer** | **[tmux](https://github.com/tmux/tmux)** | Runs isolated on `-L purple` (does not touch `~/.tmux.conf`) |
+| 🤖 **Agent CLIs** | At least one installed CLI | Claude Code, Codex, Gemini (`agy`), Pi, or `omp` |
+| 🌐 **Optional extras** | Tailscale, Electron, `antigravity-quota-gauge` | Tailscale for external HTTPS; Gemini quota file at `~/.cache/antigravity-quota-gauge/latest.json` |
 
-### Run from source
+| Platform | Web UI &amp; Server | Desktop App (Electron) | Mobile PWA / Web Push |
+|---|---|---|---|
+| **macOS** (Apple Silicon / Intel) | ✅ | ✅ | ✅ |
+| **Linux** (Ubuntu, Debian, Kali, Arch…) | ✅ | ❌ | ✅ |
+| **Windows** | ❌ | ❌ | ❌ (connect remotely as a client) |
+
+## 🚀 Quick Start
+
+### 1. Clone, build &amp; launch from source
 
 ```bash
 git clone https://github.com/byackee/agentmux.git
@@ -89,17 +143,22 @@ pnpm build
 pnpm start
 ```
 
-Open [http://localhost:8022](http://localhost:8022) and set your login password on first boot.
+> [!TIP]
+> Running in development? Use `pnpm dev` for Next.js + WebSocket hot reload on port `8022`.
 
-For hot-reload development:
+### 2. Open the dashboard
 
-```bash
-pnpm dev
-```
+| Interface | URL | Notes |
+|---|---|---|
+| 🖥️ **Workspace Dashboard** | <http://localhost:8022> | Creates your scrypt login password on first visit |
+| 📊 **Usage Analytics** | <http://localhost:8022/stats> | Token breakdowns, 5h/7d quotas &amp; AI daily reports |
+| 🩺 **Health Check** | <http://localhost:8022/api/health> | Returns `{"app":"agentmux","version":"0.4.5"}` |
 
-### Install agent CLIs
+> [!IMPORTANT]
+> On onboarding (or under **Settings → Agent**), you can enable **Skip Permission Checks** to automatically pass `--dangerously-skip-permissions` to **Claude** &amp; **Gemini (`agy`)** and `--yolo` to **Codex**. Only enable this on trusted repositories.
 
-Required only for the providers you want to launch:
+<details>
+<summary>📦 Installing optional Agent CLIs (Claude Code, Codex, Gemini, Pi)</summary>
 
 ```bash
 # Claude Code
@@ -113,11 +172,13 @@ npm i -g @openai/codex
 brew install --cask codex
 ```
 
-Gemini (`agy-cli`), Pi (`pi`), and Oh My Pi (`omp`) are detected automatically when installed in your `PATH`.
+Gemini (`agy`), Pi (`pi`), and Oh My Pi (`omp`) are detected automatically when available in your `PATH`.
 
-### CLI examples
+</details>
 
-`agentmux`, `purplemux`, and `pmux` all point to `./bin/purplemux.js` for backward compatibility:
+## ⌨️ CLI and Shortcuts
+
+`agentmux`, `purplemux`, and `pmux` all map to `./bin/purplemux.js` for backward compatibility.
 
 ```bash
 agentmux tab create -w WS -t claude-code -n "refactor auth"
@@ -126,164 +187,139 @@ agentmux tab create -w WS -t agy-cli -n "gemini task"
 agentmux tab create -w WS -t agent-sessions
 ```
 
----
+| Shortcut / Gesture | Action |
+|---|---|
+| `⌘⇧G` / `Ctrl+Shift+G` | Switch or launch **Gemini (`agy`)** in the active tab |
+| `⌘C` / `Ctrl+Shift+C` | Copy terminal selection (with non-HTTPS HTTP fallback preserving focus) |
+| `Ctrl+Shift+V` | Paste into terminal via HTTP-safe dialog / clipboard read |
+| `Right-Click` (terminal) | Terminal context menu (*Copy*, *Paste*, *Select All*, *Copy output…*, *Clear*) |
+| `Shift+Right-Click` (terminal) | Native browser context menu |
+| `Right-Click` (tab) / `Drag → Sidebar` | **Rename**, **Move to workspace**, **Copy terminal output…**, **Close** |
 
-## Features
+## 🌐 Remote Access
 
-### Workspace, Terminals & Sessions
-
-- **Persistent tmux isolation** — Every session runs on an isolated `tmux -L purple` socket with no prefix key or status bar. Close the browser or switch devices and reconnect to the exact same panels, processes, and directories.
-- **Split panels & tab drag-and-drop** — Horizontal/vertical resizable splits, tab drag reordering, right-click tab actions (**Rename**, **Copy terminal output…**, **Close**, **Close others**), and **cross-workspace tab drag-and-drop** in the sidebar (or **Move to workspace** submenu).
-- **Isolated Git worktrees** — Launch sessions in isolated branches under `~/.purplemux/worktrees/` with base-branch selection, branch badge indicators, quick path copy, and dirty-state-aware removal when closing a tab.
-- **Unified Launch Session & CLI Profiles** — One-click launch from the `+` menu, or open the Launch Session modal for initial prompt + worktree options. Define custom CLI profiles in **Settings → CLI Profiles** (`~/.purplemux/cli-profiles.json`).
-- **Orphan tmux detection** — Identify and re-attach or kill unattached tmux sessions directly from the sidebar `SESSIONS` tab (`NotificationSheet`), complete with an amber count badge and a `409` safety guard on attached sessions.
-- **Git workflow panel** — Side-by-side or unified syntax-highlighted diff, inline hunk expansion, paginated commit history, and fetch / pull / push with ahead/behind counts. On merge conflict or dirty pull failure, ask Claude, Codex, or Gemini in one click.
-- **Embedded web browser panel** — Inspect local dev servers alongside terminals (Electron), controllable via CLI with a built-in device viewport emulator.
-
-### Agent Integration, Timeline & Analytics
-
-- **Real-time work state (`cliState`)** — Unified `busy`, `needs-input`, `ready-for-review`, `idle`, `unknown`, and `inactive` states driven by agent hooks (`SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`/`PostCompact`) and process/JSONL observers.
-- **Structured live timeline** — Follow conversation turns, tool calls, permission prompts, and thinking blocks without scrolling raw ANSI output. **Session-follows-tab** keeps the timeline synced even across in-app `/resume` switches.
-- **Rate limit gauges** — Live 5-hour / 7-day quota bars and reset countdowns for Claude, Codex, and Gemini (`agy`).
-- **Usage analytics (`/stats`)** — Token usage, daily activity, per-project breakdowns, AI daily reports, and aggregated multi-provider view (`Claude + Codex + Gemini`) with deduplicated cache entries and **Est. API Value** KPIs.
-- **Quick prompts, attachments & history** — Save one-click prompts, drop/upload images (`~/.purplemux/uploads/`) to pass paths straight into agent chats (desktop & mobile), and reuse per-workspace message history.
-
-### Remote UX, Mobile & Security
-
-- **Clipboard ergonomics over HTTP or HTTPS** — Seamless copy/paste on local LAN or Tailscale IP HTTP origins via synchronous `execCommand('copy')` + OSC 52 toast fallback without stealing terminal focus, plus a **Paste / Paste & Send** dialog and copy buttons on markdown/timeline blocks.
-- **Mobile & PWA** — Responsive touch-friendly terminal and timeline, Add-to-Home-Screen PWA support, and Web Push alerts when tasks complete or request permission.
-- **Real-time multi-device sync & i18n** — Changes broadcast immediately across connected clients via `/api/sync`. UI translated into **11 languages** (`en`, `ko`, `ja`, `zh-CN`, `zh-TW`, `fr`, `de`, `es`, `pt-BR`, `ru`, `tr`).
-
-### Shared GPTWork Codex sessions
-
-`agentmux` can attach to a Codex runtime started by GPTWork instead of spawning a duplicate Codex process. Enable the tmux transport in GPTWork:
-
-```dotenv
-GPTWORK_CODEX_TUI_TRANSPORT=tmux
-```
-
-Both tools share the isolated `tmux -L purple` server. GPTWork writes a manifest under `.gptwork/codex-sessions/manifests/`; opening the matching `pt-gptwork-*` session reads the native Codex binding and attaches to the live PTY while keeping native logs under `~/.codex/sessions/**/*.jsonl`. A shared filesystem lease serializes short writes so neither app interleaves input, and closing a shared tab never kills GPTWork's tmux session. See [docs/SHARED-CODEX.md](docs/SHARED-CODEX.md) for setup and troubleshooting.
-
----
-
-## Remote Access (Tailscale Serve)
-
-Expose your dashboard over WireGuard-encrypted HTTPS with automatic certificates:
+Use **Tailscale Serve** for instant WireGuard-encrypted HTTPS with automatic certificates (required by browsers for Web Push and native async clipboard):
 
 ```bash
 tailscale serve --bg 8022
 ```
 
-Access at `https://<machine>.<tailnet>.ts.net`. To stop serving:
+Access your workspace from any phone or laptop at `https://<machine>.<tailnet>.ts.net`. Stop serving anytime with:
 
 ```bash
 tailscale serve --bg off 8022
 ```
 
----
+### Shared GPTWork Codex sessions
 
-## Security
+`agentmux` can attach directly to a Codex runtime spawned by GPTWork without launching a second process. Enable tmux transport in GPTWork (`GPTWORK_CODEX_TUI_TRANSPORT=tmux`): both tools share `tmux -L purple` via `pt-gptwork-*` manifests and a serialized filesystem write lease. Closing a shared tab never kills GPTWork's tmux session. See [docs/SHARED-CODEX.md](docs/SHARED-CODEX.md).
 
-- **Password authentication** — Configure your password on first visit. Passwords are hashed with `scrypt` and saved with `0600` permissions in `~/.purplemux/config.json`. Delete `config.json` and restart to re-run onboarding.
-- **HTTPS for external access** — The server defaults to local HTTP on port `8022`. When exposing externally, front it with **Tailscale Serve** or a reverse proxy (**Nginx** / **Caddy**) configured to forward WebSocket `Upgrade` and `Connection` headers.
-- **Local-only hooks & CLI auth** — Internal CLI and hook calls require the generated 32-byte hex `x-pmux-token` from `~/.purplemux/cli-token` (`timingSafeEqual`).
+## 🏗️ Architecture
 
----
+```mermaid
+flowchart TB
+    Client["Browser / Mobile PWA / Electron<br/>(xterm.js · Timeline · Status · Multi-device Sync)"]
+    Server["Node.js Server :8022<br/>(dist/server.js + Next.js standalone)"]
+    Pty["node-pty<br/>Binary WS + Backpressure"]
+    Watch["JSONL Watcher<br/>Live Transcripts &amp; /stats v4"]
+    Status["StatusManager<br/>Hooks + Process Tree + Prompt Queue"]
+    Git["Git &amp; Worktrees<br/>Diff · Sync · CLI Profiles"]
+    Tmux["tmux -L purple<br/>pt-ws-* · Orphan Detection · rename-session"]
+    Agents["Agent CLIs<br/>Claude · Codex · Gemini (agy) · Pi / omp · Custom"]
 
-## Architecture & Data Directory
-
-```
-┌────────────────────────────────────────────────────────────────────┐
-│  Browser / Mobile / Electron                                       │
-│  ┌───────────┐  ┌──────────┐  ┌──────────┐  ┌───────────────────┐  │
-│  │  xterm.js │  │ Timeline │  │  Status  │  │ Multi-device Sync │  │
-│  │  Terminal │  │          │  │          │  │                   │  │
-│  └─────┬─────┘  └────┬─────┘  └────┬─────┘  └─────────┬─────────┘  │
-└────────┼─────────────┼─────────────┼──────────────────┼────────────┘
-         │ ws          │ ws          │ ws               │ ws
-         │ /terminal   │ /timeline   │ /status          │ /sync
-         ▼             ▼             ▼                  ▼
-┌────────────────────────────────────────────────────────────────────┐
-│  Node.js Server (:8022) — dist/server.js + Next.js standalone      │
-│  ┌──────────┐  ┌───────────────┐  ┌──────────────┐  ┌───────────┐  │
-│  │ node-pty │  │ JSONL Watcher │  │ Status Mgr   │  │ Git / CLI │  │
-│  │ PTY ↔ WS │  │ Parse & Push  │  │ Hooks + Poll │  │ Worktrees │  │
-│  └────┬─────┘  └───────┬───────┘  └──────┬───────┘  └─────┬─────┘  │
-└───────┼────────────────┼─────────────────┼────────────────┼────────┘
-        ▼                ▼                 ▼                ▼
-┌────────────────────────────────────────────────────────────────────┐
-│  System                                                            │
-│  tmux (-L purple)             Agent CLIs & Profiles                │
-│  ┌───────────┐ ┌───────────┐  ┌──────────────────────────────────┐ │
-│  │ pt-ws-... │ │ pt-ws-... │  │ Claude   ~/.claude/projects/     │ │
-│  │ (shell)   │ │ (worktree)│  │ Codex    ~/.codex/sessions/      │ │
-│  └───────────┘ └───────────┘  │ Gemini   agy hooks + sessions    │ │
-│                               │ Pi / omp ~/.pi/, ~/.omp/         │ │
-│                               │ Custom   ~/.purplemux/cli-profiles│ │
-│                               └──────────────────────────────────┘ │
-└────────────────────────────────────────────────────────────────────┘
+    Client <-->|"WS /api/terminal · /timeline · /status · /sync"| Server
+    Server --> Pty
+    Server --> Watch
+    Server --> Status
+    Server --> Git
+    Pty --> Tmux
+    Tmux --> Agents
+    Watch -.->|"reads logs"| Agents
+    Status -.->|"HTTP /api/status/hook"| Agents
 ```
 
-- **Terminal I/O** — `xterm.js` connects to `node-pty` over binary WebSocket frames with flow backpressure (`1MB` pause / `256KB` resume) and shared lease coordination for GPTWork Codex tabs.
-- **Status detection** — Agent hooks (`POST /api/status/hook`) deliver deterministic state updates through `deriveStateFromEvent`, backed by process-tree and JSONL tail monitoring.
-- **Auto recovery** — Restores active agent bindings on startup (`claude --resume {id}`, Codex / Pi / Gemini session lists).
+- **Terminal I/O &amp; Persistence** — `xterm.js` streams over binary WebSockets (`MSG_STDIN`, `MSG_STDOUT`, `MSG_RESIZE`, `MSG_HEARTBEAT`, `MSG_WEB_STDIN`) with flow backpressure (`1MB` pause / `256KB` resume) into `tmux -L purple`.
+- **Deterministic Work State** — Hooks (`SessionStart`, `UserPromptSubmit`, `Notification`, `Stop`, `PreCompact`) drive `deriveStateFromEvent` monotonically, preventing stale polls from overwriting newer turns.
+- **Data Compatibility** — All persistent state remains in **`~/.purplemux/`** (`0600` atomic `tmp → rename` writes) so existing setups upgrade cleanly with zero data migration.
 
-### Data directory (`~/.purplemux/`)
+> [!NOTE]
+> **`/stats` API-Value Estimates**: Usage cards in `/stats` display **Est. API Value** — token counts evaluated at public API rates for comparison across Claude, Codex, and Gemini. If you use a flat-rate subscription, this estimates equivalent API consumption rather than your monthly bill.
 
-To guarantee zero-downtime compatibility with existing installations, `agentmux` keeps runtime state under `~/.purplemux/`:
+<details>
+<summary>🗂️ Inside <code>~/.purplemux/</code> (complete runtime state summary)</summary>
 
 | Path | Description |
 |---|---|
-| `config.json` | Hashed authentication password, HMAC secret, UI/terminal/editor preferences |
-| `workspaces.json` | Workspace index, active workspace, sidebar collapse/width |
-| `workspaces/{wsId}/layout.json` | Per-workspace pane/tab tree (`worktree`, `profileId`, `agentState`, `cliState`) |
-| `cli-profiles.json` | Custom CLI profile presets managed via **Settings → CLI Profiles** |
-| `worktrees/{repo}-{hash}/{slug}-{id}/` | Managed isolated Git worktrees created per tab |
-| `stats/` | Deduplicated usage cache (`cache.json` v4), uptime cache, AI daily reports |
+| `config.json` | scrypt-hashed password, HMAC secret, UI/terminal/editor preferences, `dangerouslySkipPermissions` |
+| `workspaces.json` | Workspace index, active workspace, sidebar state |
+| `workspaces/{wsId}/layout.json` | Recursive pane/tab tree (`worktree`, `profileId`, `agentState`, `cliState`) |
+| `cli-profiles.json` | Custom CLI profiles managed in **Settings → CLI Profiles** |
+| `worktrees/{repo}-{hash}/{slug}-{id}/` | Managed isolated Git worktrees per tab |
+| `stats/` | Deduplicated `/stats` cache (`cache.json` v4), uptime cache, AI daily reports |
 | `quick-prompts.json` / `sidebar-items.json` | Custom quick prompts and sidebar customizations |
-| `vapid-keys.json` / `push-subscriptions.json` | Auto-generated Web Push VAPID keys and browser subscriptions |
-| `hooks.json`, `status-hook.sh`, `statusline.sh` | Generated Claude Code hook config and helper scripts |
-| `cli-token`, `port`, `pmux.lock`, `logs/`, `uploads/` | Auth token, active port, single-instance lock, pino logs, uploaded images |
+| `hooks.json`, `status-hook.sh`, `statusline.sh`, `agy-hook.sh` | Generated agent hook configurations and scripts |
+| `vapid-keys.json` / `push-subscriptions.json` | Auto-generated Web Push VAPID keys and subscriptions |
+| `cli-token`, `port`, `pmux.lock`, `logs/`, `uploads/` | Internal CLI token, port file, instance lock, pino-roll logs, image uploads |
 
-See [docs/DATA-DIR.md](docs/DATA-DIR.md) for the complete schema and reset guide.
+</details>
 
----
+## 📚 Documentation
 
-## Documentation
-
-| Document | Contents |
+| Topic | Guides |
 |---|---|
-| [CHANGELOG.md](CHANGELOG.md) | Summary of all post-fork `agentmux` additions and fixes |
-| [docs/DATA-DIR.md](docs/DATA-DIR.md) | Complete `~/.purplemux/` layout, schemas, and reset procedures |
-| [docs/TMUX.md](docs/TMUX.md) | `tmux -L purple` wrapper, binary WS protocol, cross-workspace D&D, orphan detection |
-| [docs/STATUS.md](docs/STATUS.md) | Deterministic `cliState` state machine, hooks, initial prompt delivery, notifications |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Source installation, systemd / LaunchAgent setup, build chain guarantees |
-| [docs/SHARED-CODEX.md](docs/SHARED-CODEX.md) | Sharing `pt-gptwork-*` Codex sessions across GPTWork and `agentmux` |
+| **Release Notes** | [CHANGELOG.md](CHANGELOG.md) — Everything added &amp; improved since the `purplemux` fork |
+| **Core Architecture** | [Data Directory (`~/.purplemux/`)](docs/DATA-DIR.md) · [tmux Backend &amp; Orphans](docs/TMUX.md) · [Work-State &amp; Hooks](docs/STATUS.md) |
+| **Operations &amp; Integrations** | [Deployment Guide (systemd &amp; LaunchAgent)](docs/DEPLOYMENT.md) · [Shared GPTWork Codex Sessions](docs/SHARED-CODEX.md) |
 
----
+## 🛠️ Development
 
-## Development & Testing
+| Command | Purpose |
+|---|---|
+| `pnpm dev` | Start Next.js + WebSocket dev server on `:8022` |
+| `pnpm tsc --noEmit` | Run full TypeScript compiler check |
+| `pnpm lint` | Run ESLint across the codebase |
+| `pnpm test` | Run the Vitest unit test suite |
+| `pnpm build` | Build production bundle (`next build` → `post-build.js` → `tsup`) |
 
-```bash
-pnpm dev             # Start Next.js + WebSocket dev server (:8022)
-pnpm tsc --noEmit    # Full TypeScript check
-pnpm lint            # ESLint
-pnpm test            # Run Vitest unit suite
-pnpm build           # Production build (next build + post-build.js + tsup)
-```
-
-### Log levels
-
-Override global logging with `LOG_LEVEL` (default `info`), or filter specific modules with `LOG_LEVELS` (`trace`, `debug`, `info`, `warn`, `error`, `fatal`):
+<details>
+<summary>🪵 Debug logging with <code>LOG_LEVEL</code> and <code>LOG_LEVELS</code></summary>
 
 ```bash
+# Global log level (trace | debug | info | warn | error | fatal)
 LOG_LEVEL=debug pnpm dev
+
+# Per-module filtering
 LOG_LEVELS=hooks=debug pnpm dev
 LOG_LEVELS=hooks=debug,status=warn,tmux=trace pnpm dev
 ```
 
+</details>
+
+## 🔒 Security
+
+- 🔑 **Strong local auth** — Passwords are hashed with `scrypt` inside `~/.purplemux/config.json` (`0600`). Delete `config.json` and restart to reset onboarding.
+- 🛡️ **Token-authenticated internal hooks** — Local hook &amp; CLI APIs validate the 32-byte `x-pmux-token` via `timingSafeEqual`.
+- 🔐 **HTTPS for remote access** — Always front external access with **Tailscale Serve** or **Nginx / Caddy** forwarding WebSocket `Upgrade` &amp; `Connection` headers.
+
+> [!CAUTION]
+> Never expose port `8022` over unencrypted HTTP to the public internet, and never commit `~/.purplemux/config.json`, `cli-token`, or `vapid-keys.json`.
+
+## 📜 License
+
+`agentmux` is a fork of [`purplemux`](https://github.com/9018/purplemux) (originally created by [`subicura`](https://github.com/subicura/purplemux)) and is distributed under the **[MIT License](LICENSE)**.
+
+| ✅ Permitted | ⚠️ Condition |
+|---|---|
+| Commercial &amp; personal use, modification, distribution, and private hosting | Preserve the MIT copyright &amp; license notices in [LICENSE](LICENSE) (`subicura` &amp; `byackee`) |
+
+All post-fork `agentmux` capabilities — Gemini (`agy`) integration, isolated Git worktrees, initial prompt delivery, configurable CLI profiles, cross-workspace tab drag-and-drop, orphan tmux detection, and remote clipboard/context menus — are clean-room MIT implementations.
+
 ---
 
-## Credits & License
+<div align="center">
 
-`agentmux` originated as a fork of [`purplemux`](https://github.com/9018/purplemux) (originally created by [`subicura`](https://github.com/subicura/purplemux)) and is distributed under the [MIT License](LICENSE). All post-fork features in `agentmux` (Gemini integration, isolated Git worktrees, initial prompt launch, configurable CLI profiles, cross-workspace tab drag-and-drop, orphan tmux management, and remote browser clipboard/context menus) are clean-room implementations licensed under MIT.
+Built for multi-agent terminal workflows · Originated from [`9018/purplemux`](https://github.com/9018/purplemux) &amp; [`subicura/purplemux`](https://github.com/subicura/purplemux)
+
+⭐ Star [`byackee/agentmux`](https://github.com/byackee/agentmux) if managing multiple agents in one workspace saves you time!
+
+</div>
