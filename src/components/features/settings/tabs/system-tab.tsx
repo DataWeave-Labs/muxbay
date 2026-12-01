@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ImageIcon, Network, RotateCcw, Trash2 } from 'lucide-react';
+import { ImageIcon, Network, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
 import isElectron from '@/hooks/use-is-electron';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import useConfigStore from '@/hooks/use-config-store';
+import type { ITrustedCommandEntry } from '@/lib/trusted-commands-store';
 
 interface IServerLaunchAgentStatus {
   supported: boolean;
@@ -52,6 +53,61 @@ const SystemTab = () => {
   const [isCleaningUploads, setIsCleaningUploads] = useState(false);
   const [startupStatus, setStartupStatus] = useState<IServerLaunchAgentStatus | null>(null);
   const [startupBusy, setStartupBusy] = useState(false);
+  const [trustedCommands, setTrustedCommands] = useState<ITrustedCommandEntry[]>([]);
+  const [revokingKey, setRevokingKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/trusted-commands')
+      .then((res) => (res.ok ? (res.json() as Promise<{ entries?: ITrustedCommandEntry[] }>) : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.entries)) {
+          setTrustedCommands(data.entries);
+        }
+      })
+      .catch(() => {
+        // ignore fetch failures
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleRevokeTrustedCommand = async (key: string) => {
+    setRevokingKey(key);
+    try {
+      const res = await fetch('/api/trusted-commands', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setTrustedCommands((prev) => prev.filter((item) => item.key !== key));
+      toast.success(t('trustedCommandsRevoked'));
+    } catch {
+      toast.error(tc('error'));
+    } finally {
+      setRevokingKey(null);
+    }
+  };
+
+  const handleClearTrustedCommands = async () => {
+    setRevokingKey('__all__');
+    try {
+      const res = await fetch('/api/trusted-commands', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clearAll: true }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setTrustedCommands([]);
+      toast.success(t('trustedCommandsCleared'));
+    } catch {
+      toast.error(tc('error'));
+    } finally {
+      setRevokingKey(null);
+    }
+  };
 
   const electronStartupAPI = getElectronStartupAPI();
   const isMacElectron = isElectron && electronStartupAPI?.platform === 'darwin';
@@ -246,6 +302,64 @@ const SystemTab = () => {
           {t('cleanAttachedImages')}
         </Button>
       </div>
+
+      {trustedCommands.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">{t('trustedCommands')}</p>
+                <p className="text-sm text-muted-foreground">{t('trustedCommandsDescription')}</p>
+              </div>
+            </div>
+            {trustedCommands.length > 1 && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="shrink-0"
+                disabled={revokingKey !== null}
+                onClick={handleClearTrustedCommands}
+              >
+                {t('trustedCommandsClearAll')}
+              </Button>
+            )}
+          </div>
+          <div className="space-y-2">
+            {trustedCommands.map((entry) => (
+              <div
+                key={entry.key}
+                className="flex flex-col gap-2 rounded-md border bg-background px-3 py-2.5 md:flex-row md:items-center md:justify-between"
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded bg-muted px-1.5 py-0.5 font-medium text-foreground">
+                      {entry.kind === 'worktree-post-create'
+                        ? t('commandApprovalWorktreeKind')
+                        : t('commandApprovalStatuslineKind')}
+                    </span>
+                    <span className="truncate font-mono text-muted-foreground" title={entry.scopePath}>
+                      {entry.scopePath}
+                    </span>
+                  </div>
+                  <p className="truncate font-mono text-xs text-foreground" title={entry.command}>
+                    {entry.command}
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  disabled={revokingKey !== null}
+                  onClick={() => handleRevokeTrustedCommand(entry.key)}
+                >
+                  {t('trustedCommandsRevoke')}
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>

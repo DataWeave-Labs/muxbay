@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "更改密码",
     "changePasswordDescription": "新密码将使用SHA-512哈希后保存。",
-    "newPasswordPlaceholder": "输入新密码（至少4个字符）",
-    "passwordPlaceholder": "输入密码（至少4个字符）",
+    "newPasswordPlaceholder": "输入新密码（至少8个字符）",
+    "passwordPlaceholder": "输入密码（至少8个字符）",
     "resetHint": "要重置，请删除~/.purplemux/config.json文件并{action}。",
     "restartServer": "重启服务器",
     "restartApp": "退出并重启应用",
     "savedRestart": "已保存。{action}后生效。",
     "restartServerAction": "重启服务器",
-    "restartAppAction": "重启应用"
+    "restartAppAction": "重启应用",
+    "currentPassword": "当前密码",
+    "currentPasswordPlaceholder": "输入当前密码",
+    "currentPasswordIncorrect": "当前密码不正确。",
+    "currentPasswordRequired": "需要输入当前密码。"
   },
   "notification": {
     "enable": "启用通知",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "终止所有tmux会话并{action}。在需要应用设置更改时使用。",
     "tmuxResetConfirm": "所有正在运行的终端进程将被终止。是否继续？",
     "restartServer": "重启服务器",
-    "restartApp": "重启应用"
+    "restartApp": "重启应用",
+    "commandApprovalTitle": "批准项目命令",
+    "commandApprovalDescription": "项目配置请求运行本地 Shell 命令。请仅批准来自受信任项目的命令。",
+    "commandApprovalWorktreeKind": "Worktree 创建后钩子",
+    "commandApprovalStatuslineKind": "项目状态栏命令",
+    "commandApprovalScope": "仓库",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "命令",
+    "commandApprovalQueue": "另有 {count} 项待处理",
+    "commandApprovalDismiss": "忽略",
+    "commandApprovalApprove": "批准并信任",
+    "commandApprovalApproved": "命令已批准并加入信任列表",
+    "commandApprovalPostCreateError": "已批准，但创建后钩子执行失败：{error}",
+    "trustedCommands": "受信任的项目命令",
+    "trustedCommandsDescription": "已批准自动执行的项目钩子和状态栏命令。",
+    "trustedCommandsRevoke": "撤销",
+    "trustedCommandsRevoked": "已撤销受信任的命令",
+    "trustedCommandsClearAll": "全部清除",
+    "trustedCommandsCleared": "已清除所有受信任的命令"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI未安装",

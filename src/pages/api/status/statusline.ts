@@ -8,6 +8,10 @@ import { writeProviderRateLimits } from '@/lib/rate-limits-cache';
 import { writeSessionStats, readSessionStats } from '@/lib/session-stats';
 import { broadcastSessionStats } from '@/lib/timeline-server';
 import { createLogger } from '@/lib/logger';
+import {
+  isTrustedProjectCommand,
+  registerPendingCommandApproval,
+} from '@/lib/trusted-commands-store';
 import type { ISessionStats } from '@/types/timeline';
 
 const log = createLogger('statusline');
@@ -42,21 +46,46 @@ interface IClaudeStatusInput {
   exceeds_200k_tokens?: boolean;
 }
 
-const readUserStatusLineCommand = async (input: IClaudeStatusInput): Promise<string | null> => {
-  const projectDir = input.workspace?.project_dir;
-  const candidates: string[] = [];
-  if (projectDir) {
-    candidates.push(path.join(projectDir, '.claude', 'settings.local.json'));
-    candidates.push(path.join(projectDir, '.claude', 'settings.json'));
-  }
-  candidates.push(path.join(os.homedir(), '.claude', 'settings.json'));
+interface IUserStatusLineCommand {
+  command: string;
+  source: 'project' | 'global';
+  scopePath: string;
+}
 
-  for (const file of candidates) {
+const readUserStatusLineCommand = async (input: IClaudeStatusInput): Promise<IUserStatusLineCommand | null> => {
+  const projectDir = input.workspace?.project_dir;
+  const candidates: Array<{ file: string; source: 'project' | 'global'; scopePath: string }> = [];
+  if (projectDir) {
+    candidates.push({
+      file: path.join(projectDir, '.claude', 'settings.local.json'),
+      source: 'project',
+      scopePath: projectDir,
+    });
+    candidates.push({
+      file: path.join(projectDir, '.claude', 'settings.json'),
+      source: 'project',
+      scopePath: projectDir,
+    });
+  }
+  const homeDir = os.homedir();
+  candidates.push({
+    file: path.join(homeDir, '.claude', 'settings.json'),
+    source: 'global',
+    scopePath: homeDir,
+  });
+
+  for (const candidate of candidates) {
     try {
-      const raw = await fs.readFile(file, 'utf-8');
+      const raw = await fs.readFile(candidate.file, 'utf-8');
       const parsed = JSON.parse(raw);
       const cmd = parsed?.statusLine?.command;
-      if (typeof cmd === 'string' && cmd.trim()) return cmd;
+      if (typeof cmd === 'string' && cmd.trim()) {
+        return {
+          command: cmd,
+          source: candidate.source,
+          scopePath: candidate.scopePath,
+        };
+      }
     } catch {
       // missing or invalid; try next
     }
@@ -209,7 +238,19 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   try {
     const userCmd = await readUserStatusLineCommand(input);
     if (userCmd) {
-      const out = await runUserCommand(userCmd, JSON.stringify(input), req);
+      if (userCmd.source === 'project') {
+        const trusted = await isTrustedProjectCommand('statusline', userCmd.scopePath, userCmd.command);
+        if (!trusted) {
+          registerPendingCommandApproval({
+            kind: 'statusline',
+            scopePath: userCmd.scopePath,
+            command: userCmd.command,
+          });
+          log.warn({ scopePath: userCmd.scopePath }, 'Blocked untrusted project statusLine.command (awaiting approval)');
+          return res.status(204).end();
+        }
+      }
+      const out = await runUserCommand(userCmd.command, JSON.stringify(input), req);
       return res.status(200).send(out);
     }
   } catch (err) {

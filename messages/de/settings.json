@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "Passwort ändern",
     "changePasswordDescription": "Neue Passwörter werden vor dem Speichern mit SHA-512 gehasht.",
-    "newPasswordPlaceholder": "Neues Passwort eingeben (mind. 4 Zeichen)",
-    "passwordPlaceholder": "Passwort eingeben (mind. 4 Zeichen)",
+    "newPasswordPlaceholder": "Neues Passwort eingeben (mind. 8 Zeichen)",
+    "passwordPlaceholder": "Passwort eingeben (mind. 8 Zeichen)",
     "resetHint": "Zum Zurücksetzen ~/.purplemux/config.json löschen und {action}.",
     "restartServer": "den Server neustarten",
     "restartApp": "die App beenden und neu starten",
     "savedRestart": "Gespeichert. Änderungen werden nach {action} wirksam.",
     "restartServerAction": "Server-Neustart",
-    "restartAppAction": "App-Neustart"
+    "restartAppAction": "App-Neustart",
+    "currentPassword": "Aktuelles Passwort",
+    "currentPasswordPlaceholder": "Aktuelles Passwort eingeben",
+    "currentPasswordIncorrect": "Das aktuelle Passwort ist falsch.",
+    "currentPasswordRequired": "Das aktuelle Passwort ist erforderlich."
   },
   "notification": {
     "enable": "Benachrichtigungen aktivieren",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "Beendet alle tmux-Sitzungen und {action}. Verwende diese Option, wenn Einstellungsänderungen angewendet werden müssen.",
     "tmuxResetConfirm": "Alle laufenden Terminal-Prozesse werden beendet. Fortfahren?",
     "restartServer": "startet den Server neu",
-    "restartApp": "startet die App neu"
+    "restartApp": "startet die App neu",
+    "commandApprovalTitle": "Projektbefehl genehmigen",
+    "commandApprovalDescription": "Eine Projektkonfiguration möchte einen lokalen Shell-Befehl ausführen. Genehmigen Sie nur Befehle aus vertrauenswürdigen Projekten.",
+    "commandApprovalWorktreeKind": "Worktree-Post-Create-Hook",
+    "commandApprovalStatuslineKind": "Projekt-Statuszeilenbefehl",
+    "commandApprovalScope": "Repository",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "Befehl",
+    "commandApprovalQueue": "+{count} weitere ausstehend",
+    "commandApprovalDismiss": "Verwerfen",
+    "commandApprovalApprove": "Genehmigen & Vertrauen",
+    "commandApprovalApproved": "Befehl genehmigt und als vertrauenswürdig gespeichert",
+    "commandApprovalPostCreateError": "Genehmigt, aber der Post-Create-Hook ist fehlgeschlagen: {error}",
+    "trustedCommands": "Vertrauenswürdige Projektbefehle",
+    "trustedCommandsDescription": "Für die automatische Ausführung genehmigte Projekt-Hooks und Statuszeilenbefehle.",
+    "trustedCommandsRevoke": "Widerrufen",
+    "trustedCommandsRevoked": "Vertrauenswürdiger Befehl widerrufen",
+    "trustedCommandsClearAll": "Alle löschen",
+    "trustedCommandsCleared": "Alle vertrauenswürdigen Befehle gelöscht"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI ist nicht installiert",

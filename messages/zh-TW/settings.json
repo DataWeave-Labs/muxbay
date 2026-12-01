@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "變更密碼",
     "changePasswordDescription": "新密碼會以 SHA-512 雜湊後儲存。",
-    "newPasswordPlaceholder": "輸入新密碼（至少 4 個字元）",
-    "passwordPlaceholder": "輸入密碼（至少 4 個字元）",
+    "newPasswordPlaceholder": "輸入新密碼（至少 8 個字元）",
+    "passwordPlaceholder": "輸入密碼（至少 8 個字元）",
     "resetHint": "若要重設，請刪除 ~/.purplemux/config.json 並{action}。",
     "restartServer": "重新啟動伺服器",
     "restartApp": "關閉並重新啟動應用程式",
     "savedRestart": "已儲存。變更將在{action}後生效。",
     "restartServerAction": "重新啟動伺服器",
-    "restartAppAction": "重新啟動應用程式"
+    "restartAppAction": "重新啟動應用程式",
+    "currentPassword": "目前密碼",
+    "currentPasswordPlaceholder": "輸入目前密碼",
+    "currentPasswordIncorrect": "目前密碼不正確。",
+    "currentPasswordRequired": "需要輸入目前密碼。"
   },
   "notification": {
     "enable": "啟用通知",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "終止所有 tmux 工作階段並{action}。設定變更需要套用時使用。",
     "tmuxResetConfirm": "所有執行中的終端機處理程序將被終止。確定繼續？",
     "restartServer": "重新啟動伺服器",
-    "restartApp": "重新啟動應用程式"
+    "restartApp": "重新啟動應用程式",
+    "commandApprovalTitle": "核准專案命令",
+    "commandApprovalDescription": "專案設定要求執行本機 Shell 命令。請僅核准來自受信任專案的命令。",
+    "commandApprovalWorktreeKind": "Worktree 建立後掛鉤",
+    "commandApprovalStatuslineKind": "專案狀態列命令",
+    "commandApprovalScope": "儲存庫",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "命令",
+    "commandApprovalQueue": "另有 {count} 項待處理",
+    "commandApprovalDismiss": "略過",
+    "commandApprovalApprove": "核准並信任",
+    "commandApprovalApproved": "已核准並將命令加入信任清單",
+    "commandApprovalPostCreateError": "已核准，但建立後掛鉤執行失敗：{error}",
+    "trustedCommands": "受信任的專案命令",
+    "trustedCommandsDescription": "已核准自動執行的專案掛鉤與狀態列命令。",
+    "trustedCommandsRevoke": "撤銷",
+    "trustedCommandsRevoked": "已撤銷受信任的命令",
+    "trustedCommandsClearAll": "全部清除",
+    "trustedCommandsCleared": "已清除所有受信任的命令"
   },
   "tailscale": {
     "notInstalled": "尚未安裝 Tailscale CLI",

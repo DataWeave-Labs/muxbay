@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "Şifre Değiştir",
     "changePasswordDescription": "Yeni şifreler kaydedilmeden önce SHA-512 ile hashlenir.",
-    "newPasswordPlaceholder": "Yeni şifre girin (en az 4 karakter)",
-    "passwordPlaceholder": "Şifre girin (en az 4 karakter)",
+    "newPasswordPlaceholder": "Yeni şifre girin (en az 8 karakter)",
+    "passwordPlaceholder": "Şifre girin (en az 8 karakter)",
     "resetHint": "Sıfırlamak için ~/.purplemux/config.json dosyasını silin ve {action}.",
     "restartServer": "sunucuyu yeniden başlatın",
     "restartApp": "uygulamadan çıkıp yeniden başlatın",
     "savedRestart": "Kaydedildi. Değişiklikler {action} sonrasında uygulanacaktır.",
     "restartServerAction": "sunucu yeniden başlatma",
-    "restartAppAction": "uygulama yeniden başlatma"
+    "restartAppAction": "uygulama yeniden başlatma",
+    "currentPassword": "Mevcut Şifre",
+    "currentPasswordPlaceholder": "Mevcut şifreyi girin",
+    "currentPasswordIncorrect": "Mevcut şifre yanlış.",
+    "currentPasswordRequired": "Mevcut şifre gereklidir."
   },
   "notification": {
     "enable": "Bildirimleri Etkinleştir",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "Tüm tmux oturumlarını sonlandırır ve {action}. Ayar değişikliklerinin uygulanması gerektiğinde kullanın.",
     "tmuxResetConfirm": "Çalışan tüm terminal işlemleri sonlandırılacak. Devam edilsin mi?",
     "restartServer": "sunucuyu yeniden başlatır",
-    "restartApp": "uygulamayı yeniden başlatır"
+    "restartApp": "uygulamayı yeniden başlatır",
+    "commandApprovalTitle": "Proje komutunu onayla",
+    "commandApprovalDescription": "Bir proje yapılandırması yerel bir kabuk komutu çalıştırmak istiyor. Yalnızca güvendiğiniz projelerin komutlarını onaylayın.",
+    "commandApprovalWorktreeKind": "Worktree oluşturma sonrası kancası",
+    "commandApprovalStatuslineKind": "Proje durum satırı komutu",
+    "commandApprovalScope": "Depo",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "Komut",
+    "commandApprovalQueue": "+{count} bekleyen daha",
+    "commandApprovalDismiss": "Reddet",
+    "commandApprovalApprove": "Onayla ve Güven",
+    "commandApprovalApproved": "Komut onaylandı ve güvenilir olarak kaydedildi",
+    "commandApprovalPostCreateError": "Onaylandı ancak oluşturma sonrası kancası başarısız oldu: {error}",
+    "trustedCommands": "Güvenilen Proje Komutları",
+    "trustedCommandsDescription": "Otomatik çalıştırma için onaylanmış proje kancaları ve durum satırı komutları.",
+    "trustedCommandsRevoke": "İptal et",
+    "trustedCommandsRevoked": "Güvenilen komut iptal edildi",
+    "trustedCommandsClearAll": "Tümünü temizle",
+    "trustedCommandsCleared": "Tüm güvenilen komutlar temizlendi"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI yüklü değil",

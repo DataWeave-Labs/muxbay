@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "Changer le mot de passe",
     "changePasswordDescription": "Les nouveaux mots de passe sont hachés en SHA-512 avant enregistrement.",
-    "newPasswordPlaceholder": "Saisissez un nouveau mot de passe (4 car. min.)",
-    "passwordPlaceholder": "Saisissez un mot de passe (4 car. min.)",
+    "newPasswordPlaceholder": "Saisissez un nouveau mot de passe (8 car. min.)",
+    "passwordPlaceholder": "Saisissez un mot de passe (8 car. min.)",
     "resetHint": "Pour réinitialiser, supprimez ~/.purplemux/config.json et {action}.",
     "restartServer": "redémarrez le serveur",
     "restartApp": "quittez et redémarrez l'application",
     "savedRestart": "Enregistré. Les modifications prendront effet après le {action}.",
     "restartServerAction": "redémarrage du serveur",
-    "restartAppAction": "redémarrage de l'application"
+    "restartAppAction": "redémarrage de l'application",
+    "currentPassword": "Mot de passe actuel",
+    "currentPasswordPlaceholder": "Saisissez le mot de passe actuel",
+    "currentPasswordIncorrect": "Le mot de passe actuel est incorrect.",
+    "currentPasswordRequired": "Le mot de passe actuel est requis."
   },
   "notification": {
     "enable": "Activer les notifications",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "Termine toutes les sessions tmux et {action}. Utilisez cette option lorsque des modifications de paramètres doivent être appliquées.",
     "tmuxResetConfirm": "Tous les processus en cours dans le terminal seront arrêtés. Continuer ?",
     "restartServer": "redémarre le serveur",
-    "restartApp": "redémarre l'application"
+    "restartApp": "redémarre l'application",
+    "commandApprovalTitle": "Approuver la commande du projet",
+    "commandApprovalDescription": "Un dépôt ou une configuration de projet souhaite exécuter une commande shell locale. N'approuvez que des projets de confiance.",
+    "commandApprovalWorktreeKind": "Hook post-création de worktree",
+    "commandApprovalStatuslineKind": "Commande de barre d'état du projet",
+    "commandApprovalScope": "Dépôt",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "Commande",
+    "commandApprovalQueue": "+{count} en attente",
+    "commandApprovalDismiss": "Ignorer",
+    "commandApprovalApprove": "Approuver et faire confiance",
+    "commandApprovalApproved": "Commande approuvée et mémorisée",
+    "commandApprovalPostCreateError": "Approuvée, mais le hook post-création a échoué : {error}",
+    "trustedCommands": "Commandes de projet approuvées",
+    "trustedCommandsDescription": "Hooks de projet et commandes de barre d'état autorisés à s'exécuter automatiquement.",
+    "trustedCommandsRevoke": "Révoquer",
+    "trustedCommandsRevoked": "Commande approuvée révoquée",
+    "trustedCommandsClearAll": "Tout effacer",
+    "trustedCommandsCleared": "Toutes les commandes approuvées ont été effacées"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI n'est pas installé",

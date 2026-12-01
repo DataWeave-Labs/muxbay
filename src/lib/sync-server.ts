@@ -1,5 +1,6 @@
 import { WebSocket } from 'ws';
 import { createLogger } from '@/lib/logger';
+import type { IPendingCommandApproval } from '@/lib/trusted-commands-store';
 
 const log = createLogger('sync');
 
@@ -21,21 +22,32 @@ export interface ISystemToastEvent {
   action?: TSystemToastAction;
 }
 
-type TSyncEvent =
+export type TSyncEvent =
   | { type: 'workspace' }
   | { type: 'layout'; workspaceId: string }
   | { type: 'config' }
+  | { type: 'command-approval-required'; approval: IPendingCommandApproval }
+  | { type: 'command-approval-resolved'; key: string }
   | ISystemToastEvent;
+
+type TSyncReconnectHook = (send: (event: TSyncEvent) => void) => void;
 
 const g = globalThis as unknown as {
   __ptSyncClients?: Set<WebSocket>;
   __ptPendingToasts?: Map<string, ISystemToastEvent>;
+  __ptSyncReconnectHooks?: Set<TSyncReconnectHook>;
 };
 if (!g.__ptSyncClients) g.__ptSyncClients = new Set();
 if (!g.__ptPendingToasts) g.__ptPendingToasts = new Map();
+if (!g.__ptSyncReconnectHooks) g.__ptSyncReconnectHooks = new Set();
 
 const clients = g.__ptSyncClients;
 const pendingToasts = g.__ptPendingToasts;
+const reconnectHooks = g.__ptSyncReconnectHooks;
+
+export const registerSyncReconnectHook = (hook: TSyncReconnectHook): void => {
+  reconnectHooks.add(hook);
+};
 
 const sendToOne = (ws: WebSocket, payload: string) => {
   if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < BACKPRESSURE_LIMIT) {
@@ -47,6 +59,14 @@ export const handleSyncConnection = (ws: WebSocket) => {
   clients.add(ws);
   for (const toast of pendingToasts.values()) {
     sendToOne(ws, JSON.stringify(toast));
+  }
+  const sendEvent = (event: TSyncEvent) => sendToOne(ws, JSON.stringify(event));
+  for (const hook of reconnectHooks) {
+    try {
+      hook(sendEvent);
+    } catch {
+      // ignore reconnect hook error
+    }
   }
   ws.on('close', () => clients.delete(ws));
   ws.on('error', (err) => {

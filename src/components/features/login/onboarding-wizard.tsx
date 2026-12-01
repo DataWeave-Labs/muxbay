@@ -183,7 +183,7 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
 
   const canProceed = () => {
     if (step === 'password') {
-      return password.length >= 4 && password === confirmPassword;
+      return password.length >= 8 && password === confirmPassword;
     }
     return true;
   };
@@ -194,7 +194,7 @@ const OnboardingWizard = ({ onComplete, hostEnvLocked = false }: IOnboardingWiza
   };
 
   const handlePasswordNext = () => {
-    if (password.length < 4) {
+    if (password.length < 8) {
       setError(t('passwordMinLength'));
       return;
     }

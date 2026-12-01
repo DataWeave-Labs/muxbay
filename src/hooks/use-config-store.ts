@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { TEditorPreset } from '@/lib/editor-url';
 import type { TToastPosition } from '@/lib/toast-position';
 import type { TGitAskProvider, TNoteSummaryProvider } from '@/lib/config-store';
+import { DEFAULT_NETWORK_ACCESS } from '@/lib/network-access';
 import { DEFAULT_LINE_HEIGHT } from '@/lib/terminal-line-height';
 
 export type { TToastPosition } from '@/lib/toast-position';
@@ -77,7 +78,7 @@ interface IConfigState {
   setToastDuration: (duration: number) => void;
   setToastPositionDesktop: (position: TToastPosition) => void;
   setToastPositionMobile: (position: TToastPosition) => void;
-  changePassword: (password: string) => void;
+  changePassword: (password: string, currentPassword?: string) => Promise<{ ok: boolean; error?: string }>;
   setLocale: (locale: string) => void;
   setCustomCSS: (css: string) => void;
   setFontSize: (fontSize: string) => void;
@@ -108,7 +109,7 @@ const initialConfig = {
   lineHeightCustom: DEFAULT_LINE_HEIGHT,
   terminalKeyBar: 'auto' as TTerminalKeyBar,
   systemResourcesEnabled: false,
-  networkAccess: 'all' as TNetworkAccess,
+  networkAccess: DEFAULT_NETWORK_ACCESS,
   hostEnvLocked: false,
   bindHostIsLocal: false,
 };
@@ -235,9 +236,37 @@ const useConfigStore = create<IConfigState>((set, get) => ({
     saveConfig({ toastPositionMobile: position });
   },
 
-  changePassword: (password) => {
-    set({ hasAuthPassword: true });
-    saveConfig({ authPassword: password });
+  changePassword: async (password, currentPassword) => {
+    try {
+      const payload: Record<string, unknown> = { authPassword: password };
+      if (currentPassword !== undefined) {
+        payload.currentPassword = currentPassword;
+      }
+      const res = await fetch('/api/config', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        let errorMessage = 'Failed to update password.';
+        try {
+          const data = (await res.json()) as { error?: string };
+          if (typeof data.error === 'string' && data.error) {
+            errorMessage = data.error;
+          }
+        } catch {
+          // ignore malformed error payload
+        }
+        return { ok: false, error: errorMessage };
+      }
+      set({ hasAuthPassword: true });
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Failed to update password.',
+      };
+    }
   },
 
   setLocale: (locale) => {

@@ -4,7 +4,9 @@ import useWorkspaceStore from '@/hooks/use-workspace-store';
 import { useLayoutStore, collectPanes } from '@/hooks/use-layout';
 import useTabStore from '@/hooks/use-tab-store';
 import useWorkspaceLayoutStore from '@/hooks/use-workspace-layout-store';
+import useTrustedCommandStore from '@/hooks/use-trusted-command-store';
 import type { ILayoutData } from '@/types/terminal';
+import type { IPendingCommandApproval } from '@/lib/trusted-commands-store';
 
 const RECONNECT_DELAY = 3000;
 
@@ -98,6 +100,14 @@ const useSync = () => {
             const duration = typeof data.durationMs === 'number' ? data.durationMs : undefined;
             const action = isSystemToastAction(data.action) ? data.action : undefined;
             showSystemToast(data.key, variant, data.message, duration, action);
+          }
+
+          if (data.type === 'command-approval-required' && data.approval && typeof data.approval.key === 'string') {
+            useTrustedCommandStore.getState().addPending(data.approval as IPendingCommandApproval);
+          }
+
+          if (data.type === 'command-approval-resolved' && typeof data.key === 'string') {
+            useTrustedCommandStore.getState().removePending(data.key);
           }
 
           if (data.type === 'layout') {

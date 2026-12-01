@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "Alterar Senha",
     "changePasswordDescription": "Novas senhas sao criptografadas com SHA-512 antes de salvar.",
-    "newPasswordPlaceholder": "Digite a nova senha (min 4 caracteres)",
-    "passwordPlaceholder": "Digite a senha (min 4 caracteres)",
+    "newPasswordPlaceholder": "Digite a nova senha (min 8 caracteres)",
+    "passwordPlaceholder": "Digite a senha (min 8 caracteres)",
     "resetHint": "Para redefinir, exclua ~/.purplemux/config.json e {action}.",
     "restartServer": "reinicie o servidor",
     "restartApp": "feche e reinicie o aplicativo",
     "savedRestart": "Salvo. As alteracoes serao aplicadas apos {action}.",
     "restartServerAction": "reiniciar o servidor",
-    "restartAppAction": "reiniciar o aplicativo"
+    "restartAppAction": "reiniciar o aplicativo",
+    "currentPassword": "Senha atual",
+    "currentPasswordPlaceholder": "Digite a senha atual",
+    "currentPasswordIncorrect": "A senha atual esta incorreta.",
+    "currentPasswordRequired": "A senha atual e obrigatoria."
   },
   "notification": {
     "enable": "Ativar Notificacoes",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "Encerra todas as sessoes tmux e {action}. Use quando alteracoes nas configuracoes precisarem ser aplicadas.",
     "tmuxResetConfirm": "Todos os processos em execucao no terminal serao encerrados. Continuar?",
     "restartServer": "reinicia o servidor",
-    "restartApp": "reinicia o aplicativo"
+    "restartApp": "reinicia o aplicativo",
+    "commandApprovalTitle": "Aprovar comando do projeto",
+    "commandApprovalDescription": "Uma configuracao de projeto quer executar um comando shell local. Aprove apenas comandos de projetos confiaveis.",
+    "commandApprovalWorktreeKind": "Hook pos-criacao de worktree",
+    "commandApprovalStatuslineKind": "Comando de barra de status do projeto",
+    "commandApprovalScope": "Repositorio",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "Comando",
+    "commandApprovalQueue": "+{count} pendente(s)",
+    "commandApprovalDismiss": "Ignorar",
+    "commandApprovalApprove": "Aprovar e confiar",
+    "commandApprovalApproved": "Comando aprovado e adicionado como confiavel",
+    "commandApprovalPostCreateError": "Aprovado, mas o hook pos-criacao falhou: {error}",
+    "trustedCommands": "Comandos de projeto confiaveis",
+    "trustedCommandsDescription": "Hooks de projeto e comandos da barra de status aprovados para execucao automatica.",
+    "trustedCommandsRevoke": "Revogar",
+    "trustedCommandsRevoked": "Comando confiavel revogado",
+    "trustedCommandsClearAll": "Limpar tudo",
+    "trustedCommandsCleared": "Todos os comandos confiaveis foram removidos"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI nao esta instalado",

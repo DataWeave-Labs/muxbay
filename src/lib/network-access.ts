@@ -2,7 +2,7 @@ import os from 'os';
 
 export type TNetworkAccess = 'localhost' | 'tailscale' | 'all';
 
-export const DEFAULT_NETWORK_ACCESS: TNetworkAccess = 'all';
+export const DEFAULT_NETWORK_ACCESS: TNetworkAccess = 'localhost';
 
 interface ICidr {
   addr: Buffer;

@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "Изменить пароль",
     "changePasswordDescription": "Новые пароли хешируются с помощью SHA-512 перед сохранением.",
-    "newPasswordPlaceholder": "Введите новый пароль (мин. 4 символа)",
-    "passwordPlaceholder": "Введите пароль (мин. 4 символа)",
+    "newPasswordPlaceholder": "Введите новый пароль (мин. 8 символа)",
+    "passwordPlaceholder": "Введите пароль (мин. 8 символа)",
     "resetHint": "Для сброса удалите ~/.purplemux/config.json и {action}.",
     "restartServer": "перезапустите сервер",
     "restartApp": "закройте и перезапустите приложение",
     "savedRestart": "Сохранено. Изменения вступят в силу после {action}.",
     "restartServerAction": "перезапуска сервера",
-    "restartAppAction": "перезапуска приложения"
+    "restartAppAction": "перезапуска приложения",
+    "currentPassword": "Текущий пароль",
+    "currentPasswordPlaceholder": "Введите текущий пароль",
+    "currentPasswordIncorrect": "Неверный текущий пароль.",
+    "currentPasswordRequired": "Необходимо ввести текущий пароль."
   },
   "notification": {
     "enable": "Включить уведомления",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "Завершает все сессии tmux и {action}. Используйте, когда нужно применить изменённые настройки.",
     "tmuxResetConfirm": "Все запущенные терминальные процессы будут завершены. Продолжить?",
     "restartServer": "перезапускает сервер",
-    "restartApp": "перезапускает приложение"
+    "restartApp": "перезапускает приложение",
+    "commandApprovalTitle": "Разрешить команду проекта",
+    "commandApprovalDescription": "Конфигурация проекта запрашивает запуск локальной команды оболочки. Разрешайте только команды из доверенных проектов.",
+    "commandApprovalWorktreeKind": "Хук после создания worktree",
+    "commandApprovalStatuslineKind": "Команда строки состояния проекта",
+    "commandApprovalScope": "Репозиторий",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "Команда",
+    "commandApprovalQueue": "Ещё {count} в очереди",
+    "commandApprovalDismiss": "Отклонить",
+    "commandApprovalApprove": "Разрешить и доверять",
+    "commandApprovalApproved": "Команда одобрена и добавлена в доверенные",
+    "commandApprovalPostCreateError": "Одобрено, но хук после создания завершился с ошибкой: {error}",
+    "trustedCommands": "Доверенные команды проектов",
+    "trustedCommandsDescription": "Хуки проектов и команды строки состояния, которым разрешён автоматический запуск.",
+    "trustedCommandsRevoke": "Отозвать",
+    "trustedCommandsRevoked": "Доверенная команда отозвана",
+    "trustedCommandsClearAll": "Очистить все",
+    "trustedCommandsCleared": "Все доверенные команды удалены"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI не установлен",

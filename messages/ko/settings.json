@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "비밀번호 변경",
     "changePasswordDescription": "새 비밀번호를 입력하면 SHA-512로 해싱되어 저장됩니다.",
-    "newPasswordPlaceholder": "새 비밀번호 입력 (4자 이상)",
-    "passwordPlaceholder": "비밀번호 입력 (4자 이상)",
+    "newPasswordPlaceholder": "새 비밀번호 입력 (8자 이상)",
+    "passwordPlaceholder": "비밀번호 입력 (8자 이상)",
     "resetHint": "초기화하려면 ~/.purplemux/config.json 파일을 삭제하고 {action}하세요.",
     "restartServer": "서버를 재시작",
     "restartApp": "앱을 종료 후 재시작",
     "savedRestart": "저장되었습니다. {action} 후 적용됩니다.",
     "restartServerAction": "서버 재시작",
-    "restartAppAction": "앱 종료 후 재시작"
+    "restartAppAction": "앱 종료 후 재시작",
+    "currentPassword": "현재 비밀번호",
+    "currentPasswordPlaceholder": "현재 비밀번호 입력",
+    "currentPasswordIncorrect": "현재 비밀번호가 올바르지 않습니다.",
+    "currentPasswordRequired": "현재 비밀번호를 입력하세요."
   },
   "notification": {
     "enable": "알림 활성화",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "tmux 세션을 모두 종료하고 {action}합니다. 설정 변경 후 적용이 필요할 때 사용합니다.",
     "tmuxResetConfirm": "실행 중인 모든 터미널 프로세스가 종료됩니다. 계속하시겠습니까?",
     "restartServer": "서버를 재시작",
-    "restartApp": "앱을 재시작"
+    "restartApp": "앱을 재시작",
+    "commandApprovalTitle": "프로젝트 명령 승인",
+    "commandApprovalDescription": "프로젝트 설정이 로컬 셸 명령을 실행하려고 합니다. 신뢰할 수 있는 프로젝트의 명령만 승인하세요.",
+    "commandApprovalWorktreeKind": "Worktree 생성 후 훅",
+    "commandApprovalStatuslineKind": "프로젝트 상태 표시줄 명령",
+    "commandApprovalScope": "저장소",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "명령어",
+    "commandApprovalQueue": "+{count}건 대기 중",
+    "commandApprovalDismiss": "무시",
+    "commandApprovalApprove": "승인 및 신뢰",
+    "commandApprovalApproved": "명령을 승인하고 신뢰 목록에 저장했습니다",
+    "commandApprovalPostCreateError": "승인되었지만 생성 후 훅 실행에 실패했습니다: {error}",
+    "trustedCommands": "신뢰된 프로젝트 명령",
+    "trustedCommandsDescription": "자동 실행이 승인된 프로젝트 훅 및 상태 표시줄 명령입니다.",
+    "trustedCommandsRevoke": "해제",
+    "trustedCommandsRevoked": "신뢰된 명령이 해제되었습니다",
+    "trustedCommandsClearAll": "모두 지우기",
+    "trustedCommandsCleared": "모든 신뢰된 명령을 지웠습니다"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI가 설치되어 있지 않습니다",

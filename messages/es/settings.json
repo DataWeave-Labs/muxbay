@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "Cambiar contraseña",
     "changePasswordDescription": "Las nuevas contraseñas se guardan con hash SHA-512.",
-    "newPasswordPlaceholder": "Introduce nueva contraseña (mín. 4 caracteres)",
-    "passwordPlaceholder": "Introduce contraseña (mín. 4 caracteres)",
+    "newPasswordPlaceholder": "Introduce nueva contraseña (mín. 8 caracteres)",
+    "passwordPlaceholder": "Introduce contraseña (mín. 8 caracteres)",
     "resetHint": "Para restablecer, elimina ~/.purplemux/config.json y {action}.",
     "restartServer": "reinicia el servidor",
     "restartApp": "cierra y reinicia la aplicación",
     "savedRestart": "Guardado. Se aplicará después de {action}.",
     "restartServerAction": "reiniciar el servidor",
-    "restartAppAction": "reiniciar la aplicación"
+    "restartAppAction": "reiniciar la aplicación",
+    "currentPassword": "Contraseña actual",
+    "currentPasswordPlaceholder": "Introduce tu contraseña actual",
+    "currentPasswordIncorrect": "La contraseña actual es incorrecta.",
+    "currentPasswordRequired": "Se requiere la contraseña actual."
   },
   "notification": {
     "enable": "Activar notificaciones",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "Termina todas las sesiones de tmux y {action}. Úsalo cuando necesites aplicar cambios de configuración.",
     "tmuxResetConfirm": "Todos los procesos de terminal en ejecución serán terminados. ¿Continuar?",
     "restartServer": "reinicia el servidor",
-    "restartApp": "reinicia la aplicación"
+    "restartApp": "reinicia la aplicación",
+    "commandApprovalTitle": "Aprobar comando del proyecto",
+    "commandApprovalDescription": "Una configuración de proyecto quiere ejecutar un comando de shell local. Aprueba solo comandos de proyectos de confianza.",
+    "commandApprovalWorktreeKind": "Hook post-creación de worktree",
+    "commandApprovalStatuslineKind": "Comando de línea de estado del proyecto",
+    "commandApprovalScope": "Repositorio",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "Comando",
+    "commandApprovalQueue": "+{count} más pendientes",
+    "commandApprovalDismiss": "Descartar",
+    "commandApprovalApprove": "Aprobar y confiar",
+    "commandApprovalApproved": "Comando aprobado y añadido a confianza",
+    "commandApprovalPostCreateError": "Aprobado, pero falló el hook post-creación: {error}",
+    "trustedCommands": "Comandos de proyecto de confianza",
+    "trustedCommandsDescription": "Hooks de proyecto y comandos de línea de estado aprobados para ejecución automática.",
+    "trustedCommandsRevoke": "Revocar",
+    "trustedCommandsRevoked": "Comando de confianza revocado",
+    "trustedCommandsClearAll": "Borrar todo",
+    "trustedCommandsCleared": "Todos los comandos de confianza eliminados"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI no está instalado",

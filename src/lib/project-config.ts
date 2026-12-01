@@ -3,6 +3,10 @@ import path from 'node:path';
 import { execFile as execFileCb } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createLogger } from '@/lib/logger';
+import {
+  isTrustedProjectCommand,
+  registerPendingCommandApproval,
+} from '@/lib/trusted-commands-store';
 
 const execFile = promisify(execFileCb);
 const log = createLogger('project-config');
@@ -24,8 +28,29 @@ export interface IProjectWorktreeHookResult {
   copiedFiles: string[];
   skippedFiles: string[];
   postCreateRan: boolean;
+  postCreatePendingApproval?: boolean;
   postCreateError?: string;
 }
+
+export const runProjectWorktreePostCreate = async (
+  worktreeDir: string,
+  postCreate: string,
+): Promise<{ ran: boolean; error?: string }> => {
+  const shell = process.env.SHELL || '/bin/sh';
+  try {
+    await execFile(shell, ['-c', postCreate], {
+      cwd: worktreeDir,
+      timeout: POST_CREATE_TIMEOUT_MS,
+      maxBuffer: 512 * 1024,
+    });
+    log.info(`Executed worktree.postCreate hook in ${worktreeDir}`);
+    return { ran: true };
+  } catch (err) {
+    const error = err instanceof Error ? err.message : String(err);
+    log.warn(`worktree.postCreate hook failed in ${worktreeDir}: ${error}`);
+    return { ran: false, error };
+  }
+};
 
 export const isSafeRelativeCopyPath = (relPath: string): boolean => {
   if (typeof relPath !== 'string') return false;
@@ -201,21 +226,24 @@ export const applyProjectWorktreeHooks = async (
   }
 
   let postCreateRan = false;
+  let postCreatePendingApproval = false;
   let postCreateError: string | undefined;
   const postCreate = config.worktree?.postCreate;
   if (postCreate) {
-    const shell = process.env.SHELL || '/bin/sh';
-    try {
-      await execFile(shell, ['-c', postCreate], {
-        cwd: worktreeReal,
-        timeout: POST_CREATE_TIMEOUT_MS,
-        maxBuffer: 512 * 1024,
+    const trusted = await isTrustedProjectCommand('worktree-post-create', repoReal, postCreate);
+    if (!trusted) {
+      postCreatePendingApproval = true;
+      registerPendingCommandApproval({
+        kind: 'worktree-post-create',
+        scopePath: repoReal,
+        command: postCreate,
+        worktreeDir: worktreeReal,
       });
-      postCreateRan = true;
-      log.info(`Executed worktree.postCreate hook in ${worktreeReal}`);
-    } catch (err) {
-      postCreateError = err instanceof Error ? err.message : String(err);
-      log.warn(`worktree.postCreate hook failed in ${worktreeReal}: ${postCreateError}`);
+      log.warn(`Blocked untrusted worktree.postCreate hook in ${repoReal} (awaiting approval)`);
+    } else {
+      const execResult = await runProjectWorktreePostCreate(worktreeReal, postCreate);
+      postCreateRan = execResult.ran;
+      postCreateError = execResult.error;
     }
   }
 
@@ -224,6 +252,7 @@ export const applyProjectWorktreeHooks = async (
     copiedFiles,
     skippedFiles,
     postCreateRan,
+    ...(postCreatePendingApproval ? { postCreatePendingApproval: true } : {}),
     ...(postCreateError ? { postCreateError } : {}),
   };
 };

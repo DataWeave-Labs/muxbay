@@ -101,7 +101,7 @@ const SCRYPT_KEYLEN = 64;
 const SCRYPT_SALT_LEN = 16;
 const SCRYPT_PREFIX = 'scrypt:';
 
-export const MIN_PASSWORD_LENGTH = 4;
+export const MIN_PASSWORD_LENGTH = 8;
 
 export const isHashedPassword = (value: string | undefined | null): boolean =>
   typeof value === 'string' && value.startsWith(SCRYPT_PREFIX);

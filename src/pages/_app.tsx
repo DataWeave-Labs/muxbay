@@ -14,6 +14,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { ThemeProvider, useTheme } from "next-themes";
 import { Toaster } from "sonner";
 import AppErrorBoundary from "@/components/layout/app-error-boundary";
+import TrustedCommandApprovalDialog from "@/components/layout/trusted-command-approval-dialog";
 import useTerminalTheme from "@/hooks/use-terminal-theme";
 import useAgentStatus from "@/hooks/use-agent-status";
 import useNativeNotification from "@/hooks/use-native-notification";
@@ -247,6 +248,7 @@ export default function App({ Component, pageProps }: TAppPropsWithLayout) {
           <FontSizeSync />
           <CustomCSSSync />
           {showAgentStatus && <AgentStatusProvider />}
+          {showAgentStatus && <TrustedCommandApprovalDialog />}
           <ThemedToaster />
         </main>
       </ThemeProvider>

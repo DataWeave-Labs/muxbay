@@ -1,5 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getConfig, updateConfig, hashPassword, generateSecret, MIN_PASSWORD_LENGTH } from '@/lib/config-store';
+import {
+  getConfig,
+  updateConfig,
+  hashPassword,
+  verifyPassword,
+  isHashedPassword,
+  generateSecret,
+  MIN_PASSWORD_LENGTH,
+} from '@/lib/config-store';
 import type { IConfigData } from '@/lib/config-store';
 import type { TNetworkAccess } from '@/lib/network-access';
 import { isBoundToLocalhostOnly, updateAccessFromConfig } from '@/lib/access-filter';
@@ -95,6 +103,18 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     }
 
     if (typeof updates.authPassword === 'string' && updates.authPassword) {
+      const existing = await getConfig();
+      if (isHashedPassword(existing.authPassword)) {
+        const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+        if (!currentPassword) {
+          return res.status(400).json({ error: 'Current password is required.' });
+        }
+        const matches = await verifyPassword(currentPassword, existing.authPassword!);
+        if (!matches) {
+          return res.status(403).json({ error: 'Current password is incorrect.' });
+        }
+      }
+
       const hashed = await hashPassword(updates.authPassword as string);
       const secret = generateSecret();
       updates.authPassword = hashed;

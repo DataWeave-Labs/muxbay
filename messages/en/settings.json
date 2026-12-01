@@ -104,14 +104,18 @@
   "auth": {
     "changePassword": "Change Password",
     "changePasswordDescription": "New passwords are hashed with SHA-512 before saving.",
-    "newPasswordPlaceholder": "Enter new password (min 4 chars)",
-    "passwordPlaceholder": "Enter password (min 4 chars)",
+    "newPasswordPlaceholder": "Enter new password (min 8 chars)",
+    "passwordPlaceholder": "Enter password (min 8 chars)",
     "resetHint": "To reset, delete ~/.purplemux/config.json and {action}.",
     "restartServer": "restart the server",
     "restartApp": "quit and restart the app",
     "savedRestart": "Saved. Changes will apply after {action}.",
     "restartServerAction": "server restart",
-    "restartAppAction": "app restart"
+    "restartAppAction": "app restart",
+    "currentPassword": "Current Password",
+    "currentPasswordPlaceholder": "Enter current password",
+    "currentPasswordIncorrect": "Current password is incorrect.",
+    "currentPasswordRequired": "Current password is required."
   },
   "notification": {
     "enable": "Enable Notifications",
@@ -184,7 +188,25 @@
     "tmuxResetDescription": "Terminates all tmux sessions and {action}. Use when settings changes need to be applied.",
     "tmuxResetConfirm": "All running terminal processes will be terminated. Continue?",
     "restartServer": "restarts the server",
-    "restartApp": "restarts the app"
+    "restartApp": "restarts the app",
+    "commandApprovalTitle": "Approve project command",
+    "commandApprovalDescription": "A repository or project configuration wants to run a local shell command. Only approve commands from projects you trust.",
+    "commandApprovalWorktreeKind": "Worktree post-create hook",
+    "commandApprovalStatuslineKind": "Project status line command",
+    "commandApprovalScope": "Repository",
+    "commandApprovalWorktree": "Worktree",
+    "commandApprovalCommand": "Command",
+    "commandApprovalQueue": "+{count} more pending",
+    "commandApprovalDismiss": "Dismiss",
+    "commandApprovalApprove": "Approve & Trust",
+    "commandApprovalApproved": "Command approved and trusted",
+    "commandApprovalPostCreateError": "Approved, but post-create hook failed: {error}",
+    "trustedCommands": "Trusted Project Commands",
+    "trustedCommandsDescription": "Project hooks and status line commands approved for automatic execution.",
+    "trustedCommandsRevoke": "Revoke",
+    "trustedCommandsRevoked": "Trusted command revoked",
+    "trustedCommandsClearAll": "Clear all",
+    "trustedCommandsCleared": "All trusted commands cleared"
   },
   "tailscale": {
     "notInstalled": "Tailscale CLI is not installed",

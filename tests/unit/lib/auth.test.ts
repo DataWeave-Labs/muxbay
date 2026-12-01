@@ -54,7 +54,9 @@ describe('auth & credentials', () => {
 
   beforeEach(async () => {
     vi.resetModules();
-    delete (globalThis as Record<string, unknown>).__ptLoginFailures;
+    const g = globalThis as Record<string, unknown>;
+    delete g.__ptLoginFailures;
+    delete g.__ptConfigContentCache;
     mockHome.value = await fs.mkdtemp(path.join(os.tmpdir(), 'muxbay-auth-test-'));
     process.env.NEXTAUTH_SECRET = 'test-nextauth-secret-key-at-least-32-chars!!';
   });
@@ -63,7 +65,9 @@ describe('auth & credentials', () => {
     process.env.NEXTAUTH_SECRET = origSecret;
     process.env.AUTH_PASSWORD = origAuthPass;
     process.env.INIT_PASSWORD = origInitPass;
-    delete (globalThis as Record<string, unknown>).__ptLoginFailures;
+    const g = globalThis as Record<string, unknown>;
+    delete g.__ptLoginFailures;
+    delete g.__ptConfigContentCache;
     if (mockHome.value) {
       await fs.rm(mockHome.value, { recursive: true, force: true });
       mockHome.value = '';
@@ -78,7 +82,7 @@ describe('auth & credentials', () => {
       isHashedPassword,
     } = await import('@/lib/config-store');
 
-    expect(MIN_PASSWORD_LENGTH).toBeGreaterThanOrEqual(4);
+    expect(MIN_PASSWORD_LENGTH).toBe(8);
     const hash = await hashPassword('s3cret-pass');
     expect(isHashedPassword(hash)).toBe(true);
     expect(await verifyPassword('s3cret-pass', hash)).toBe(true);
@@ -188,5 +192,62 @@ describe('auth & credentials', () => {
     );
     expect(okRes.statusCode).toBe(200);
     expect(String(okRes.headers['set-cookie'])).toContain('session-token=');
+  });
+
+  it('defaults networkAccess to localhost and verifies currentPassword on password rotation', async () => {
+    const { DEFAULT_NETWORK_ACCESS } = await import('@/lib/network-access');
+    expect(DEFAULT_NETWORK_ACCESS).toBe('localhost');
+
+    const { hashPassword, updateConfig, initConfigStore, verifyPassword, getConfig } =
+      await import('@/lib/config-store');
+    const { default: configHandler } = await import('@/pages/api/config');
+
+    await initConfigStore();
+    // Simulate legacy 4-char stored password hash
+    const legacyHash = await hashPassword('1234');
+    await updateConfig({ authPassword: legacyHash });
+
+    // Missing currentPassword -> 400
+    const missingRes = createMockRes();
+    await configHandler(
+      { method: 'PATCH', body: { authPassword: 'new-strong-password' } } as unknown as NextApiRequest,
+      missingRes.res,
+    );
+    expect(missingRes.statusCode).toBe(400);
+
+    // Wrong currentPassword -> 403
+    const wrongRes = createMockRes();
+    await configHandler(
+      {
+        method: 'PATCH',
+        body: { authPassword: 'new-strong-password', currentPassword: 'wrong' },
+      } as unknown as NextApiRequest,
+      wrongRes.res,
+    );
+    expect(wrongRes.statusCode).toBe(403);
+
+    // Short new password (< 8) -> 400 even with valid currentPassword
+    const shortRes = createMockRes();
+    await configHandler(
+      {
+        method: 'PATCH',
+        body: { authPassword: 'short', currentPassword: '1234' },
+      } as unknown as NextApiRequest,
+      shortRes.res,
+    );
+    expect(shortRes.statusCode).toBe(400);
+
+    // Valid legacy 4-char currentPassword + >=8-char new password -> 200
+    const rotateRes = createMockRes();
+    await configHandler(
+      {
+        method: 'PATCH',
+        body: { authPassword: 'new-strong-password', currentPassword: '1234' },
+      } as unknown as NextApiRequest,
+      rotateRes.res,
+    );
+    expect(rotateRes.statusCode).toBe(200);
+    const updated = await getConfig();
+    expect(await verifyPassword('new-strong-password', updated.authPassword!)).toBe(true);
   });
 });
