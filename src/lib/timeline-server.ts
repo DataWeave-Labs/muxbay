@@ -79,6 +79,7 @@ interface IFileWatcher {
   pendingBuffer: string;
   connections: Set<WebSocket>;
   debounceTimer: ReturnType<typeof setTimeout> | null;
+  retryTimer: ReturnType<typeof setTimeout> | null;
   retryCount: number;
   sessionName: string;
   provider: IAgentProvider;
@@ -117,7 +118,11 @@ const canSend = (ws: WebSocket): boolean =>
 
 const sendJson = (ws: WebSocket, msg: TTimelineServerMessage) => {
   if (canSend(ws)) {
-    ws.send(JSON.stringify(msg));
+    try {
+      ws.send(JSON.stringify(msg));
+    } catch {
+      // ignore send errors on closing socket
+    }
   }
 };
 
@@ -352,11 +357,18 @@ const startFileWatch = (fw: IFileWatcher) => {
     });
 
     fw.watcher.on('error', () => {
+      if (!fileWatchers.has(fw.jsonlPath)) return;
       if (fw.retryCount < MAX_WATCHER_RETRIES) {
         fw.retryCount++;
         if (fw.watcher) fw.watcher.close();
         fw.watcher = null;
-        setTimeout(() => startFileWatch(fw), 1000);
+        if (fw.retryTimer) clearTimeout(fw.retryTimer);
+        fw.retryTimer = setTimeout(() => {
+          fw.retryTimer = null;
+          if (fileWatchers.get(fw.jsonlPath) === fw) {
+            startFileWatch(fw);
+          }
+        }, 1000);
       } else {
         broadcastToWatcher(fw.jsonlPath, {
           type: 'timeline:error',
@@ -375,6 +387,7 @@ const removeFileWatcher = (jsonlPath: string) => {
   if (!fw) return;
   if (fw.watcher) fw.watcher.close();
   if (fw.debounceTimer) clearTimeout(fw.debounceTimer);
+  if (fw.retryTimer) clearTimeout(fw.retryTimer);
   fw.codexParser?.dispose();
   fileWatchers.delete(jsonlPath);
 };
@@ -463,6 +476,7 @@ const subscribeToFile = async (
       pendingBuffer: '',
       connections: new Set(),
       debounceTimer: null,
+      retryTimer: null,
       retryCount: 0,
       sessionName,
       provider,
@@ -487,6 +501,12 @@ const subscribeToFile = async (
         ? await readTailPiEntries(jsonlPath, MAX_INIT_ENTRIES)
         : await readTailEntries(jsonlPath, MAX_INIT_ENTRIES);
 
+  if (ws.readyState !== WebSocket.OPEN || fileWatchers.get(jsonlPath) !== fw) {
+    fw.connections.delete(ws);
+    if (fw.connections.size === 0) removeFileWatcher(jsonlPath);
+    return undefined;
+  }
+
   if (result.errorCount > 0) {
     sendJson(ws, {
       type: 'timeline:error',
@@ -505,6 +525,12 @@ const subscribeToFile = async (
 
   const resolvedSessionId = sessionId ?? provider.sessionIdFromJsonlPath(jsonlPath) ?? '';
   const sessionStats = await readTimelineSessionStats(jsonlPath, resolvedSessionId, Boolean(fw.codexParser), fw.piMode, fw.agyMode);
+
+  if (ws.readyState !== WebSocket.OPEN || fileWatchers.get(jsonlPath) !== fw) {
+    fw.connections.delete(ws);
+    if (fw.connections.size === 0) removeFileWatcher(jsonlPath);
+    return undefined;
+  }
 
   sendJson(ws, {
     type: 'timeline:init',
@@ -780,31 +806,30 @@ export const handleTimelineConnection = async (ws: WebSocket, request: IncomingM
     return;
   }
 
-  const panePid = await getSessionPanePid(sessionName);
-  if (!panePid) {
-    sendEmptyInit(ws);
-    ws.close(1000, 'Cannot resolve pane pid');
-    return;
-  }
-
   let lastHeartbeat = Date.now();
-
-  const heartbeatTimer = setInterval(() => {
-    if (Date.now() - lastHeartbeat > HEARTBEAT_TIMEOUT) {
-      ws.close(1001, 'Heartbeat timeout');
-      return;
-    }
-    if (ws.readyState === WebSocket.OPEN) {
-      ws.ping();
-    }
-  }, HEARTBEAT_INTERVAL);
-
   const conn: ITimelineConnection = {
     ws,
     sessionName,
-    panePid,
+    panePid: 0,
     provider,
-    heartbeatTimer,
+    heartbeatTimer: setInterval(() => {
+      if (Date.now() - lastHeartbeat > HEARTBEAT_TIMEOUT) {
+        cleanup(conn);
+        try {
+          ws.terminate();
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      if (ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.ping();
+        } catch {
+          // ignore
+        }
+      }
+    }, HEARTBEAT_INTERVAL),
     lastHeartbeat,
     currentJsonlPath: null,
     cleaned: false,
@@ -817,7 +842,27 @@ export const handleTimelineConnection = async (ws: WebSocket, request: IncomingM
     conn.lastHeartbeat = lastHeartbeat;
   });
 
+  ws.on('close', () => cleanup(conn));
+  ws.on('error', (err) => {
+    log.error(`websocket error: ${err.message}`);
+    cleanup(conn);
+  });
+
+  const panePid = await getSessionPanePid(sessionName);
+  if (conn.cleaned || ws.readyState !== WebSocket.OPEN) {
+    cleanup(conn);
+    return;
+  }
+  if (!panePid) {
+    sendEmptyInit(ws);
+    ws.close(1000, 'Cannot resolve pane pid');
+    cleanup(conn);
+    return;
+  }
+  conn.panePid = panePid;
+
   ws.on('message', async (raw) => {
+    if (conn.cleaned) return;
     try {
       const msg = JSON.parse(raw.toString());
       if (msg.type === 'timeline:subscribe' && msg.jsonlPath) {
@@ -848,12 +893,6 @@ export const handleTimelineConnection = async (ws: WebSocket, request: IncomingM
     } catch (err) {
       log.error(`message handler error: ${err instanceof Error ? err.message : err}`);
     }
-  });
-
-  ws.on('close', () => cleanup(conn));
-  ws.on('error', (err) => {
-    log.error(`websocket error: ${err.message}`);
-    cleanup(conn);
   });
 
   const hintSessionId = url.searchParams.get('agentSessionId') ?? url.searchParams.get('claudeSessionId');

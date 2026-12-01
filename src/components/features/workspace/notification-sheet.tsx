@@ -307,8 +307,16 @@ const SessionHistoryItem = ({
   if (compact) {
     return (
       <div
+        role="button"
+        tabIndex={0}
         className="rounded px-2 py-1.5 transition-colors hover:bg-muted cursor-pointer"
         onClick={onClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick?.();
+          }
+        }}
       >
         <div className="flex items-center justify-between gap-2">
           {entry.prompt ? (
@@ -332,6 +340,8 @@ const SessionHistoryItem = ({
 
   return (
     <div
+      role={isActiveSession ? undefined : 'button'}
+      tabIndex={isActiveSession ? undefined : 0}
       className={cn(
         'flex items-start gap-3 rounded-md px-3 py-2.5 transition-colors',
         isActiveSession
@@ -339,6 +349,12 @@ const SessionHistoryItem = ({
           : 'hover:bg-muted cursor-pointer',
       )}
       onClick={isActiveSession ? undefined : onClick}
+      onKeyDown={isActiveSession ? undefined : (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.();
+        }
+      }}
     >
       <span className="mt-1 shrink-0">
         {icon ?? (entry.cancelled
@@ -406,6 +422,8 @@ const NotificationItem = ({
 
   return (
     <div
+      role={isActiveTab ? undefined : 'button'}
+      tabIndex={isActiveTab ? undefined : 0}
       className={cn(
         'flex items-start gap-3 rounded-md px-3 py-2.5 transition-colors',
         isActiveTab
@@ -413,6 +431,12 @@ const NotificationItem = ({
           : 'hover:bg-muted cursor-pointer',
       )}
       onClick={isActiveTab ? undefined : () => onNavigate?.(item.workspaceId, item.tabId)}
+      onKeyDown={isActiveTab ? undefined : (e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onNavigate?.(item.workspaceId, item.tabId);
+        }
+      }}
     >
       <span className="mt-1 shrink-0">
         {variant === 'done' ? (
@@ -835,6 +859,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
                             {hasOlder && (
                               <button
                                 type="button"
+                                aria-expanded={isExpanded}
                                 className="mt-1 flex w-full items-center gap-1 py-0.5 pl-9 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
                                 onClick={() => toggleExpanded(group.groupKey)}
                               >

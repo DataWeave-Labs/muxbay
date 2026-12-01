@@ -209,66 +209,66 @@ const migrateFromTabs = async (): Promise<IWorkspacesData | null> => {
   }
 };
 
-export const initWorkspaceStore = async (): Promise<void> => {
-  await fs.mkdir(path.join(BASE_DIR, 'workspaces'), { recursive: true });
+export const initWorkspaceStore = async (): Promise<void> =>
+  withLock(async () => {
+    await fs.mkdir(path.join(BASE_DIR, 'workspaces'), { recursive: true });
 
-  let data = await readWorkspacesFile();
+    let data = await readWorkspacesFile();
 
-  if (!data) {
-    const layoutExists = await fs.access(LEGACY_LAYOUT_FILE).then(() => true).catch(() => false);
-    if (layoutExists) {
-      data = await migrateFromPhase4();
-    } else {
-      const tabsExists = await fs.access(LEGACY_TABS_FILE).then(() => true).catch(() => false);
-      if (tabsExists) {
-        data = await migrateFromTabs();
+    if (!data) {
+      const layoutExists = await fs.access(LEGACY_LAYOUT_FILE).then(() => true).catch(() => false);
+      if (layoutExists) {
+        data = await migrateFromPhase4();
+      } else {
+        const tabsExists = await fs.access(LEGACY_TABS_FILE).then(() => true).catch(() => false);
+        if (tabsExists) {
+          data = await migrateFromTabs();
+        }
       }
     }
-  }
 
-  if (!data) {
-    const state = emptyState();
-    await writeWorkspacesFile(state);
-    data = state;
-    log.info('Initial workspaces.json created');
-  }
-
-  if (data.workspaces.length === 0) {
-    return;
-  }
-
-  const allTmuxSessions = await listSessions();
-
-  for (const ws of data.workspaces) {
-    const layoutFile = resolveLayoutFile(ws.id);
-    let layout = await readLayoutFile(layoutFile);
-
-    if (!layout) {
-      log.warn(`Workspace '${ws.name}': layout.json corrupted, reset to default pane`);
-      layout = await createDefaultLayout(ws.id, ws.directories[0]);
-      await writeLayoutFile(layout, layoutFile);
-      continue;
+    if (!data) {
+      const state = emptyState();
+      await writeWorkspacesFile(state);
+      data = state;
+      log.info('Initial workspaces.json created');
     }
 
-    const wsTabs = collectAllTabs(layout.root);
-    const wsSessionNames = wsTabs.map((t) => t.sessionName);
+    if (data.workspaces.length === 0) {
+      return;
+    }
 
-    const wsPrefix = `pt-${ws.id}-`;
-    const relevantTmuxSessions = allTmuxSessions.filter(
-      (s) => wsSessionNames.includes(s) || s.startsWith(wsPrefix),
-    );
+    const allTmuxSessions = await listSessions();
 
-    try {
-      const changed = await crossCheckLayout(layout, relevantTmuxSessions, ws.id, ws.directories[0]);
-      if (changed) {
+    for (const ws of data.workspaces) {
+      const layoutFile = resolveLayoutFile(ws.id);
+      let layout = await readLayoutFile(layoutFile);
+
+      if (!layout) {
+        log.warn(`Workspace '${ws.name}': layout.json corrupted, reset to default pane`);
+        layout = await createDefaultLayout(ws.id, ws.directories[0]);
         await writeLayoutFile(layout, layoutFile);
+        continue;
       }
-    } catch (err) {
-      log.error(`Workspace '${ws.name}': tmux consistency check failed: ${err instanceof Error ? err.message : err}`);
-    }
 
-  }
-};
+      const wsTabs = collectAllTabs(layout.root);
+      const wsSessionNames = wsTabs.map((t) => t.sessionName);
+
+      const wsPrefix = `pt-${ws.id}-`;
+      const relevantTmuxSessions = allTmuxSessions.filter(
+        (s) => wsSessionNames.includes(s) || s.startsWith(wsPrefix),
+      );
+
+      try {
+        const changed = await crossCheckLayout(layout, relevantTmuxSessions, ws.id, ws.directories[0]);
+        if (changed) {
+          await writeLayoutFile(layout, layoutFile);
+        }
+      } catch (err) {
+        log.error(`Workspace '${ws.name}': tmux consistency check failed: ${err instanceof Error ? err.message : err}`);
+      }
+    }
+  });
 
 export const getWorkspaces = async (): Promise<{
   workspaces: IWorkspace[];

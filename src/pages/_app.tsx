@@ -6,22 +6,14 @@ import type { ReactElement, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import "dayjs/locale/ko";
-import "dayjs/locale/ja";
-import "dayjs/locale/zh-cn";
-import "dayjs/locale/es";
-import "dayjs/locale/de";
-import "dayjs/locale/fr";
-import "dayjs/locale/pt-br";
-import "dayjs/locale/zh-tw";
-import "dayjs/locale/ru";
-import "dayjs/locale/tr";
 import type { NextPage } from "next";
 import type { AppProps } from "next/app";
 import Head from "next/head";
+import { useRouter } from "next/router";
 import { NextIntlClientProvider } from "next-intl";
 import { ThemeProvider, useTheme } from "next-themes";
 import { Toaster } from "sonner";
+import AppErrorBoundary from "@/components/layout/app-error-boundary";
 import useTerminalTheme from "@/hooks/use-terminal-theme";
 import useAgentStatus from "@/hooks/use-agent-status";
 import useNativeNotification from "@/hooks/use-native-notification";
@@ -32,6 +24,30 @@ import useWorkspaceStore from "@/hooks/use-workspace-store";
 import useConfigStore from "@/hooks/use-config-store";
 import { setMessages } from "@/lib/i18n";
 import { MESSAGE_NAMESPACES } from "@/lib/message-namespaces";
+
+dayjs.extend(relativeTime);
+
+const DAYJS_LOCALE_LOADERS: Record<string, () => Promise<unknown>> = {
+  ko: () => import("dayjs/locale/ko"),
+  ja: () => import("dayjs/locale/ja"),
+  "zh-CN": () => import("dayjs/locale/zh-cn"),
+  es: () => import("dayjs/locale/es"),
+  de: () => import("dayjs/locale/de"),
+  fr: () => import("dayjs/locale/fr"),
+  "pt-BR": () => import("dayjs/locale/pt-br"),
+  "zh-TW": () => import("dayjs/locale/zh-tw"),
+  ru: () => import("dayjs/locale/ru"),
+  tr: () => import("dayjs/locale/tr"),
+};
+
+const DAYJS_LOCALE_MAP: Record<string, string> = {
+  "zh-CN": "zh-cn",
+  "pt-BR": "pt-br",
+  "zh-TW": "zh-tw",
+};
+
+const PRE_AUTH_OR_ERROR_ROUTES = new Set(["/login", "/reset", "/tools-required", "/404", "/500", "/_error"]);
+const EMPTY_MESSAGES: Record<string, Record<string, unknown>> = {};
 
 export type TNextPageWithLayout<P = object, IP = P> = NextPage<P, IP> & {
   getLayout?: (page: ReactElement) => ReactNode;
@@ -139,6 +155,7 @@ const ElectronTitlebar = ({ isElectron }: { isElectron: boolean }) => {
 };
 
 export default function App({ Component, pageProps }: TAppPropsWithLayout) {
+  const router = useRouter();
   const storeHydrated = useRef(false);
   if (!storeHydrated.current && pageProps.initialWorkspace) {
     storeHydrated.current = true;
@@ -150,15 +167,16 @@ export default function App({ Component, pageProps }: TAppPropsWithLayout) {
   const [messages, setMessagesState] = useState<Record<string, Record<string, unknown>> | null>(
     pageProps.messages ?? null,
   );
-  const loadedLocaleRef = useRef<string | null>(null);
-
-  if (pageProps.messages && loadedLocaleRef.current === null) {
-    loadedLocaleRef.current = locale;
-    setMessages({ [locale]: pageProps.messages });
-  }
+  const loadedLocaleRef = useRef<string | null>(pageProps.messages ? locale : null);
 
   useEffect(() => {
-    if (loadedLocaleRef.current === locale) return;
+    if (pageProps.messages) {
+      setMessages({ [locale]: pageProps.messages });
+    }
+  }, [pageProps.messages, locale]);
+
+  useEffect(() => {
+    if (loadedLocaleRef.current === locale && messages) return;
     let cancelled = false;
     Promise.all(MESSAGE_NAMESPACES.map((ns) => import(`../../messages/${locale}/${ns}.json`))).then((modules) => {
       if (cancelled) return;
@@ -166,12 +184,22 @@ export default function App({ Component, pageProps }: TAppPropsWithLayout) {
       loadedLocaleRef.current = locale;
       setMessagesState(msgs);
       setMessages({ [locale]: msgs });
-    });
+    }).catch(() => {});
     return () => { cancelled = true; };
-  }, [locale]);
+  }, [locale, messages]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    const loader = DAYJS_LOCALE_LOADERS[locale];
+    if (!loader) {
+      dayjs.locale("en");
+      return;
+    }
+    let cancelled = false;
+    loader().then(() => {
+      if (!cancelled) dayjs.locale(DAYJS_LOCALE_MAP[locale] ?? locale);
+    }).catch(() => {});
+    return () => { cancelled = true; };
   }, [locale]);
 
   useEffect(() => {
@@ -201,27 +229,24 @@ export default function App({ Component, pageProps }: TAppPropsWithLayout) {
     };
   }, []);
 
-  dayjs.extend(relativeTime);
-  const dayjsLocaleMap: Record<string, string> = { 'zh-CN': 'zh-cn', 'pt-BR': 'pt-br', 'zh-TW': 'zh-tw' };
-  dayjs.locale(dayjsLocaleMap[locale] ?? locale);
-
   const getLayout = Component.getLayout ?? ((page) => page);
-
-  if (!messages) return null;
+  const showAgentStatus = !PRE_AUTH_OR_ERROR_ROUTES.has(router.pathname);
 
   return (
-    <NextIntlClientProvider locale={locale} timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone} messages={messages}>
+    <NextIntlClientProvider locale={locale} timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone} messages={messages ?? EMPTY_MESSAGES}>
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
         <Head>
-          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+          <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         </Head>
         <main className="font-sans antialiased">
           <ElectronTitlebar isElectron={!!pageProps.isElectron} />
-          {getLayout(<Component {...pageProps} />)}
+          <AppErrorBoundary fullPage>
+            {getLayout(<Component {...pageProps} />)}
+          </AppErrorBoundary>
           <TerminalThemeSync />
           <FontSizeSync />
           <CustomCSSSync />
-          <AgentStatusProvider />
+          {showAgentStatus && <AgentStatusProvider />}
           <ThemedToaster />
         </main>
       </ThemeProvider>

@@ -49,26 +49,43 @@ for (const { src, dest } of copies) {
 // re-exports the real one via require('<name>'). At runtime Node resolves
 // '<name>' by walking up the directory tree — in web mode that lands at the
 // consumer's top-level install, in electron mode at standalone/node_modules.
+const extractPackageName = (target, fallbackName) => {
+  const normalized = target.replace(/\\/g, '/');
+  const match = normalized.match(/(?:^|\/)node_modules\/(@[^/]+\/[^/]+|[^/]+)$/);
+  if (match) return match[1];
+  return path.basename(target) || fallbackName;
+};
+
+const shimTurbopackDir = (dir, scopePrefix = '') => {
+  let count = 0;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (!entry.isSymbolicLink() && entry.isDirectory() && entry.name.startsWith('@') && !scopePrefix) {
+      count += shimTurbopackDir(fullPath, `${entry.name}/`);
+      continue;
+    }
+    if (!entry.isSymbolicLink()) continue;
+    const target = fs.readlinkSync(fullPath);
+    const pkgName = `${scopePrefix}${entry.name}`;
+    const realName = extractPackageName(target, pkgName);
+    fs.rmSync(fullPath, { force: true });
+    fs.mkdirSync(fullPath, { recursive: true });
+    fs.writeFileSync(
+      path.join(fullPath, 'package.json'),
+      JSON.stringify({ name: pkgName, main: 'index.js' }, null, 2),
+    );
+    fs.writeFileSync(
+      path.join(fullPath, 'index.js'),
+      `module.exports = require(${JSON.stringify(realName)});\n`,
+    );
+    count++;
+  }
+  return count;
+};
+
 const turbopackExternals = path.join(standalone, '.next', 'node_modules');
 if (fs.existsSync(turbopackExternals)) {
-  let shimmed = 0;
-  for (const entry of fs.readdirSync(turbopackExternals, { withFileTypes: true })) {
-    if (!entry.isSymbolicLink()) continue;
-    const link = path.join(turbopackExternals, entry.name);
-    const target = fs.readlinkSync(link);
-    const realName = path.basename(target);
-    fs.rmSync(link, { force: true });
-    fs.mkdirSync(link);
-    fs.writeFileSync(
-      path.join(link, 'package.json'),
-      JSON.stringify({ name: entry.name, main: 'index.js' }, null, 2),
-    );
-    fs.writeFileSync(
-      path.join(link, 'index.js'),
-      `module.exports = require('${realName}');\n`,
-    );
-    shimmed++;
-  }
+  const shimmed = shimTurbopackDir(turbopackExternals);
   if (shimmed > 0) {
     console.log(`[post-build] shimmed ${shimmed} Turbopack external symlinks`);
   }
@@ -173,6 +190,18 @@ const dynamicPackages = ['pino-roll', 'pino-pretty'];
 const visited = new Set();
 for (const pkg of dynamicPackages) {
   ensureWithDeps(pkg, visited);
+}
+
+if (process.platform === 'darwin') {
+  const ptyPrebuilds = path.join(standaloneModules, 'node-pty', 'prebuilds');
+  if (fs.existsSync(ptyPrebuilds)) {
+    for (const entry of fs.readdirSync(ptyPrebuilds, { withFileTypes: true })) {
+      if (entry.isDirectory() && (entry.name.startsWith('win32-') || entry.name.startsWith('linux-'))) {
+        fs.rmSync(path.join(ptyPrebuilds, entry.name), { recursive: true, force: true });
+        console.log(`[post-build] stripped non-darwin prebuild: node-pty/prebuilds/${entry.name}`);
+      }
+    }
+  }
 }
 
 console.log('[post-build] node_modules patching done');

@@ -594,12 +594,16 @@ const getChildPidsOf = async (parentPids: number[]): Promise<number[]> => {
   }
 };
 
+const MAX_DESCENDANT_DEPTH = 16;
+
 const getDescendantPids = async (rootPid: number): Promise<number[]> => {
   const all: number[] = [];
+  const visited = new Set<number>([rootPid]);
   let frontier = [rootPid];
-  while (frontier.length > 0) {
-    const children = await getChildPidsOf(frontier);
+  for (let depth = 0; depth < MAX_DESCENDANT_DEPTH && frontier.length > 0; depth++) {
+    const children = (await getChildPidsOf(frontier)).filter((pid) => !visited.has(pid));
     if (children.length === 0) break;
+    for (const pid of children) visited.add(pid);
     all.push(...children);
     frontier = children;
   }

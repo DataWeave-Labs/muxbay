@@ -3,6 +3,7 @@ import { createReadStream, type Stats } from 'fs';
 import path from 'path';
 import readline from 'readline';
 import { createLogger } from '@/lib/logger';
+import { setBoundedMap } from '@/lib/session-meta-cache';
 import { isWithinPeriod } from './period-filter';
 import { shortenCwd } from './daily-report-builder';
 import { extractAgyUserText } from '@/lib/session-parser-agy';
@@ -287,11 +288,11 @@ const getCachedTranscriptStats = async (
 
   try {
     const stats = await parseAgyTranscriptFile(jsonlPath, stat, sessionIdOverride, cwdOverride);
-    cache.set(jsonlPath, { stats, mtimeMs: stat.mtimeMs, cachedAt: Date.now() });
+    setBoundedMap(cache, jsonlPath, { stats, mtimeMs: stat.mtimeMs, cachedAt: Date.now() }, 500);
     return stats;
   } catch (err) {
     log.warn({ err: err instanceof Error ? err.message : err, jsonlPath }, 'agy transcript parse failed');
-    cache.set(jsonlPath, { stats: null, mtimeMs: stat.mtimeMs, cachedAt: Date.now() });
+    setBoundedMap(cache, jsonlPath, { stats: null, mtimeMs: stat.mtimeMs, cachedAt: Date.now() }, 500);
     return null;
   }
 };

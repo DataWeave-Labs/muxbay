@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import type { GetServerSideProps } from 'next';
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { BarChart3, AlertCircle, RefreshCw } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
@@ -36,6 +36,7 @@ const SectionError = ({ onRetry, message }: { onRetry: () => void; message: stri
 
 const StatsPage = () => {
   const t = useTranslations('stats');
+  const locale = useLocale();
 
   useBrowserTitle(t('title'));
 
@@ -102,7 +103,7 @@ const StatsPage = () => {
               <h2 className="text-sm font-medium text-muted-foreground">{t('overview')}</h2>
               {overview?.computedAt && (
                 <span className="text-xs text-muted-foreground/60">
-                  {t('asOf', { date: new Date(overview.computedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) })}
+                  {t('asOf', { date: new Date(overview.computedAt).toLocaleString(locale, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) })}
                 </span>
               )}
             </div>

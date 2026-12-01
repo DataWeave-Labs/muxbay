@@ -80,6 +80,19 @@ class StatusManager {
   private lastRateLimits: IRateLimitsCache | null = null;
   private jsonlWatchers = new Map<string, { watcher: FSWatcher; jsonlPath: string; debounceTimer: ReturnType<typeof setTimeout> | null }>();
   private compactStaleTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
+  private pollInflight: Promise<void> | null = null;
+  private pollPending = false;
+  private scanInflight: Promise<void> | null = null;
+
+  private scheduleTimer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
+    const timer = setTimeout(() => {
+      this.pendingTimers.delete(timer);
+      fn();
+    }, ms);
+    this.pendingTimers.add(timer);
+    return timer;
+  }
 
   async init(): Promise<void> {
     if (this.initialized) return;
@@ -246,7 +259,16 @@ class StatusManager {
   }
 
   async rescan(): Promise<void> {
-    await this.scanAll();
+    if (this.scanInflight) return this.scanInflight;
+    this.scanInflight = (async () => {
+      if (this.pollInflight) {
+        await this.pollInflight.catch(() => {});
+      }
+      await this.scanAll();
+    })().finally(() => {
+      this.scanInflight = null;
+    });
+    return this.scanInflight;
   }
 
   startPolling(): void {
@@ -268,6 +290,25 @@ class StatusManager {
   }
 
   async poll(): Promise<void> {
+    if (this.scanInflight) {
+      await this.scanInflight.catch(() => {});
+    }
+    if (this.pollInflight) {
+      this.pollPending = true;
+      return this.pollInflight;
+    }
+    this.pollInflight = (async () => {
+      do {
+        this.pollPending = false;
+        await this.runPoll();
+      } while (this.pollPending && this.initialized);
+    })().finally(() => {
+      this.pollInflight = null;
+    });
+    return this.pollInflight;
+  }
+
+  private async runPoll(): Promise<void> {
     const { workspaces } = await getWorkspaces();
     const panesInfo = await getAllPanesInfo();
     const knownTabIds = new Set<string>();
@@ -489,10 +530,11 @@ class StatusManager {
     }
 
     if (newState === 'ready-for-review' && entry.jsonlPath) {
-      const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-      delay(500).then(() => this.saveSessionHistory(tabId, entry, prevBusySince, false)).catch((err) => {
-        log.warn('Failed to save session history: %s', err);
-      });
+      this.scheduleTimer(() => {
+        this.saveSessionHistory(tabId, entry, prevBusySince, false).catch((err) => {
+          log.warn('Failed to save session history: %s', err);
+        });
+      }, 500);
     }
 
     if (newState === 'ready-for-review' && !opts.silent) {
@@ -719,7 +761,7 @@ class StatusManager {
         }).catch(() => {});
       };
       refreshSnippet();
-      setTimeout(() => {
+      this.scheduleTimer(() => {
         refreshSnippet(true);
       }, 500);
     }
@@ -955,7 +997,7 @@ class StatusManager {
       this.broadcastUpdate(tabId, entry);
     }
     for (const delay of LAUNCH_READY_POLL_DELAYS_MS) {
-      setTimeout(() => {
+      this.scheduleTimer(() => {
         this.poll().catch((err) => {
           log.error({ err, tabId }, 'Launch readiness poll error');
         });
@@ -1172,8 +1214,18 @@ class StatusManager {
   }
 
   shutdown(): void {
+    this.initialized = false;
+    this.pollPending = false;
     this.stopPolling();
     this.rateLimitsWatcher?.stop();
+    for (const timer of this.pendingTimers) {
+      clearTimeout(timer);
+    }
+    this.pendingTimers.clear();
+    for (const timer of this.compactStaleTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.compactStaleTimers.clear();
     for (const tabId of [...this.jsonlWatchers.keys()]) {
       this.stopJsonlWatch(tabId);
     }

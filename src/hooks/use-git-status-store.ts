@@ -155,9 +155,13 @@ const useGitStatusStore = create<IGitStatusState>((set, get) => ({
     try {
       const statusParams = new URLSearchParams({ tmuxSession });
       if (opts?.force) statusParams.set('force', 'true');
-      const statusRes = await fetch(`/api/git/status?${statusParams.toString()}`, {
-        cache: 'no-store',
-      });
+      const branchParams = new URLSearchParams({ tmuxSession });
+      if (opts?.force) branchParams.set('force', 'true');
+
+      const [statusRes, branchRes] = await Promise.all([
+        fetch(`/api/git/status?${statusParams.toString()}`, { cache: 'no-store' }),
+        fetch(`/api/git/branch?${branchParams.toString()}`, { cache: 'no-store' }).catch(() => null),
+      ]);
 
       if (!statusRes.ok) {
         throw new Error(`status-${statusRes.status}`);
@@ -178,18 +182,13 @@ const useGitStatusStore = create<IGitStatusState>((set, get) => ({
       }
 
       let branch: string | null = null;
-      try {
-        const branchParams = new URLSearchParams({ tmuxSession });
-        if (opts?.force) branchParams.set('force', 'true');
-        const branchRes = await fetch(`/api/git/branch?${branchParams.toString()}`, {
-          cache: 'no-store',
-        });
-        if (branchRes.ok) {
+      if (branchRes?.ok) {
+        try {
           const branchData = await branchRes.json() as { branch: string | null };
           branch = branchData.branch;
+        } catch {
+          branch = null;
         }
-      } catch {
-        branch = null;
       }
 
       if (get().requestSeq !== requestSeq) return;

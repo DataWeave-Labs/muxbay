@@ -80,6 +80,7 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
   const fitAddonRef = useRef<FitAddon | null>(null);
   const writeQueueRef = useRef<Uint8Array[]>([]);
   const isWritingRef = useRef(false);
+  const writeRafRef = useRef<number | null>(null);
   const lastOsc52TextRef = useRef('');
   const [isReady, setIsReady] = useState(false);
   const t = useTranslations('terminal');
@@ -95,7 +96,8 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
     if (!isWritingRef.current) {
       isWritingRef.current = true;
       const flush = () => {
-        requestAnimationFrame(() => {
+        writeRafRef.current = requestAnimationFrame(() => {
+          writeRafRef.current = null;
           const terminal = terminalInstance.current;
           const queue = writeQueueRef.current;
           if (!terminal || queue.length === 0) {
@@ -190,7 +192,7 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
     let cleanupDragClipboard: (() => void) | null = null;
     let pendingDeferredWrite: IDeferredClipboardWrite | null = null;
 
-    loadFonts().then(() => {
+    loadFonts().catch(() => {}).then(() => {
       if (disposed) return;
 
       const terminal = new Terminal({
@@ -442,6 +444,12 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
       disposed = true;
       setIsReady(false);
       cancelAnimationFrame(resizeRaf);
+      if (writeRafRef.current !== null) {
+        cancelAnimationFrame(writeRafRef.current);
+        writeRafRef.current = null;
+      }
+      writeQueueRef.current = [];
+      isWritingRef.current = false;
       clearTimeout(reFitTimer);
       resizeObserver?.disconnect();
       cleanupTouch?.();

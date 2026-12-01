@@ -18,7 +18,9 @@ const PROJECTS_DIR = path.join(
 const MAX_CONCURRENCY = 10;
 const MAX_FIRST_MESSAGE_LENGTH = 200;
 
-const metaCache = createMetaCache();
+const gMeta = globalThis as unknown as { __ptClaudeSessionMetaCache?: ReturnType<typeof createMetaCache> };
+if (!gMeta.__ptClaudeSessionMetaCache) gMeta.__ptClaudeSessionMetaCache = createMetaCache();
+const metaCache = gMeta.__ptClaudeSessionMetaCache;
 
 export const cwdToProjectPath = (cwd: string): string => {
   const projectName = toClaudeProjectName(cwd);

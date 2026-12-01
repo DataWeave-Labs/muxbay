@@ -6,6 +6,7 @@ import readline from 'readline';
 import { execFile } from 'child_process';
 import { getShellPath } from '@/lib/preflight';
 import { getConfig, type TNoteSummaryProvider } from '@/lib/config-store';
+import { atomicWriteJson } from '@/lib/atomic-fs';
 import { extractAgyUserText } from '@/lib/session-parser-agy';
 import { resolveAgyDir } from '@/lib/providers/agy/session-detection';
 import { collectJsonlFiles } from './stats-cache';
@@ -39,12 +40,7 @@ export const readAllCachedReports = async (): Promise<Record<string, IDailyRepor
 };
 
 const writeCachedReport = async (report: IDailyReportDay): Promise<void> => {
-  await fs.mkdir(CACHE_DIR, { recursive: true });
-  await fs.writeFile(
-    path.join(CACHE_DIR, `${report.date}.json`),
-    JSON.stringify(report, null, 2),
-    'utf-8',
-  );
+  await atomicWriteJson(path.join(CACHE_DIR, `${report.date}.json`), report, { mode: 0o600, pretty: true });
 };
 
 // --- Session data extraction ---
@@ -78,9 +74,11 @@ const extractSessionsForDate = async (targetDate: string): Promise<ISessionData[
     let toolCount = 0;
     let cwd = '';
 
+    let stream: ReturnType<typeof createReadStream> | null = null;
+    let rl: readline.Interface | null = null;
     try {
-      const stream = createReadStream(filePath, { encoding: 'utf-8' });
-      const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+      stream = createReadStream(filePath, { encoding: 'utf-8' });
+      rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
 
       for await (const line of rl) {
         if (!line.trim()) continue;
@@ -142,6 +140,9 @@ const extractSessionsForDate = async (targetDate: string): Promise<ISessionData[
       }
     } catch {
       // file read error
+    } finally {
+      rl?.close();
+      stream?.destroy();
     }
 
     if (timestamps.length > 0 && userMessages.length > 0) {
@@ -191,9 +192,11 @@ const extractCodexSessionsForDate = async (targetDate: string): Promise<ISession
     let toolCount = 0;
     let cwd = '';
 
+    let stream: ReturnType<typeof createReadStream> | null = null;
+    let rl: readline.Interface | null = null;
     try {
-      const stream = createReadStream(filePath, { encoding: 'utf-8' });
-      const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+      stream = createReadStream(filePath, { encoding: 'utf-8' });
+      rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
 
       for await (const line of rl) {
         if (!line.trim()) continue;
@@ -236,6 +239,9 @@ const extractCodexSessionsForDate = async (targetDate: string): Promise<ISession
       }
     } catch {
       // file read error
+    } finally {
+      rl?.close();
+      stream?.destroy();
     }
 
     if (timestamps.length > 0 && userMessages.length > 0) {
@@ -292,9 +298,11 @@ const extractAgySessionsForDate = async (targetDate: string): Promise<ISessionDa
     const timestamps: string[] = [];
     let toolCount = 0;
 
+    let stream: ReturnType<typeof createReadStream> | null = null;
+    let rl: readline.Interface | null = null;
     try {
-      const stream = createReadStream(filePath, { encoding: 'utf-8' });
-      const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+      stream = createReadStream(filePath, { encoding: 'utf-8' });
+      rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
 
       for await (const line of rl) {
         if (!line.trim()) continue;
@@ -327,6 +335,9 @@ const extractAgySessionsForDate = async (targetDate: string): Promise<ISessionDa
       }
     } catch {
       // file read error
+    } finally {
+      rl?.close();
+      stream?.destroy();
     }
 
     if (timestamps.length > 0 && userMessages.length > 0) {

@@ -4,6 +4,7 @@ import path from 'path';
 import os from 'os';
 import readline from 'readline';
 import { createLogger } from '@/lib/logger';
+import { setBoundedMap } from '@/lib/session-meta-cache';
 import { isWithinPeriod } from './period-filter';
 import { calculateOpenAICost } from '@/lib/openai-tokens';
 import { shortenCwd } from './daily-report-builder';
@@ -434,11 +435,11 @@ const getCachedSessionStats = async (jsonlPath: string): Promise<ICodexSessionSt
 
   try {
     const stats = await parseCodexJsonlFile(jsonlPath, stat);
-    cache.set(jsonlPath, { stats, mtimeMs: stat.mtimeMs, cachedAt: Date.now() });
+    setBoundedMap(cache, jsonlPath, { stats, mtimeMs: stat.mtimeMs, cachedAt: Date.now() }, 500);
     return stats;
   } catch (err) {
     log.warn({ err: err instanceof Error ? err.message : err, jsonlPath }, 'codex jsonl parse failed');
-    cache.set(jsonlPath, { stats: null, mtimeMs: stat.mtimeMs, cachedAt: Date.now() });
+    setBoundedMap(cache, jsonlPath, { stats: null, mtimeMs: stat.mtimeMs, cachedAt: Date.now() }, 500);
     return null;
   }
 };

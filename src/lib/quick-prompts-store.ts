@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
+import { atomicWriteJson, createGlobalLock } from '@/lib/atomic-fs';
 
 interface IQuickPrompt {
   id: string;
@@ -67,10 +68,10 @@ const buildData = (file: IQuickPromptsFile): IQuickPromptsData => {
   return { builtins, custom, order };
 };
 
-const writeQuickPrompts = async (data: IQuickPromptsFile): Promise<void> => {
-  await fs.mkdir(BASE_DIR, { recursive: true });
-  await fs.writeFile(FILE_PATH, JSON.stringify(data, null, 2), { mode: 0o600 });
-};
+const withLock = createGlobalLock('__ptQuickPromptsLock');
+
+const writeQuickPrompts = async (data: IQuickPromptsFile): Promise<void> =>
+  withLock(() => atomicWriteJson(FILE_PATH, data, { mode: 0o600, pretty: true }));
 
 export { readQuickPrompts, writeQuickPrompts, BUILTIN_PROMPTS };
 export type { IQuickPrompt, IQuickPromptsFile, IQuickPromptsData };

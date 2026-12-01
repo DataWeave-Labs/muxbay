@@ -58,7 +58,7 @@ export const getProcessArgs = async (
 
 export const getProcessStartTimeMs = async (
   pid: number | string,
-  options?: { timeoutMs?: number },
+  _options?: { timeoutMs?: number },
 ): Promise<number | null> => {
   try {
     const [stat, procStat] = await Promise.all([

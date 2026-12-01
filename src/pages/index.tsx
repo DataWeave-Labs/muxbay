@@ -12,7 +12,7 @@ import type { ISidebarItemsData } from '@/lib/sidebar-items-store';
 import type { IWorkspaceInitialData } from '@/hooks/use-workspace-store';
 import type { IConfigInitialData } from '@/hooks/use-config-store';
 import { initTerminalTheme } from '@/hooks/use-terminal-theme';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTheme } from 'next-themes';
 import useIsMobile from '@/hooks/use-is-mobile';
 import useBrowserTitle from '@/hooks/use-browser-title';
@@ -54,8 +54,13 @@ const Index = ({ initialConfig, initialQuickPrompts, initialSidebarItems }: IInd
     }
   }, [initialConfig, setTheme]);
 
+  const swrValue = useMemo(
+    () => ({ fallback: { '/api/quick-prompts': initialQuickPrompts, '/api/sidebar-items': initialSidebarItems } }),
+    [initialQuickPrompts, initialSidebarItems],
+  );
+
   return (
-    <SWRConfig value={{ fallback: { '/api/quick-prompts': initialQuickPrompts, '/api/sidebar-items': initialSidebarItems } }}>
+    <SWRConfig value={swrValue}>
       <Head>
         <title>muxbay</title>
       </Head>

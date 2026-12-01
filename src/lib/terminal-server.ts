@@ -33,6 +33,8 @@ const HEARTBEAT_TIMEOUT = Math.max(
 );
 const BACKPRESSURE_HIGH = 1024 * 1024;
 const BACKPRESSURE_LOW = 256 * 1024;
+const MAX_THROTTLE_BUFFER_BYTES = 512 * 1024;
+const MAX_CODEX_LEASE_RETRIES = 200;
 const THROTTLE_WINDOW_MS = 500;
 const THROTTLE_FLUSH_INTERVAL_MS = 250;
 
@@ -134,9 +136,14 @@ export const resumeSession = (sessionName: string): void => {
 };
 
 export const resizeSessionPty = (sessionName: string, cols: number, rows: number): void => {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows) || cols <= 0 || rows <= 0) return;
   for (const conn of connections.values()) {
     if (conn.sessionName === sessionName && !conn.cleaned) {
-      conn.pty.resize(cols, rows);
+      try {
+        conn.pty.resize(Math.floor(cols), Math.floor(rows));
+      } catch {
+        // PTY may have exited
+      }
       return;
     }
   }
@@ -220,11 +227,14 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   });
 
   if (clientId) {
-    connections.forEach((conn) => {
-      if (conn.clientId === clientId && !conn.cleaned) {
+    connections.forEach((existingConn, existingWs) => {
+      if (existingConn.clientId === clientId && !existingConn.cleaned) {
         log.debug(`replacing existing connection for clientId: ${clientId}`);
-        conn.detaching = true;
-        cleanup(conn);
+        existingConn.detaching = true;
+        cleanup(existingConn);
+        if (existingWs.readyState === WebSocket.OPEN || existingWs.readyState === WebSocket.CONNECTING) {
+          existingWs.close(1000, 'Replaced by new connection');
+        }
       }
     });
   }
@@ -272,7 +282,38 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     return { type: data[0], payload: data.slice(1) };
   };
 
+  const writeToPty = (data: string) => {
+    if (conn?.cleaned || !ptyProcess) return;
+    try {
+      ptyProcess.write(data);
+    } catch {
+      // ignore writes to exited pty
+    }
+  };
+
+  const writeWithOptionalLease = async (data: string) => {
+    if (conn?.cleaned) return;
+    if (!sharedInputId) {
+      writeToPty(data);
+      return;
+    }
+    for (let attempt = 0; attempt < MAX_CODEX_LEASE_RETRIES; attempt++) {
+      if (conn?.cleaned) return;
+      try {
+        await sharedInputLease.withLease(sharedInputId, async () => {
+          writeToPty(data);
+        });
+        return;
+      } catch (error) {
+        if ((error as { code?: string })?.code !== 'codex_session_input_busy') throw error;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+    }
+    log.warn(`codex input lease timed out after ${MAX_CODEX_LEASE_RETRIES} retries`);
+  };
+
   const handleMessage = (raw: Buffer | ArrayBuffer) => {
+    if (conn?.cleaned || ws.readyState !== WebSocket.OPEN) return;
     const msg = parseMessage(raw);
     if (!msg) return;
 
@@ -287,46 +328,21 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     switch (msg.type) {
       case MSG_STDIN: {
         const data = textDecoder.decode(msg.payload);
-        sharedInputQueue = sharedInputQueue.then(async () => {
-          if (!sharedInputId) {
-            ptyProcess?.write(data);
-            return;
-          }
-          for (;;) {
-            try {
-              await sharedInputLease.withLease(sharedInputId, async () => {
-                ptyProcess?.write(data);
-              });
-              return;
-            } catch (error) {
-              if ((error as { code?: string })?.code !== 'codex_session_input_busy') throw error;
-              await new Promise((resolve) => setTimeout(resolve, 25));
-            }
-          }
-        }).catch((error) => log.warn(`shared input write failed: ${error instanceof Error ? error.message : error}`));
+        sharedInputQueue = sharedInputQueue
+          .then(() => writeWithOptionalLease(data))
+          .catch((error) => log.warn(`shared input write failed: ${error instanceof Error ? error.message : error}`));
         break;
       }
       case MSG_WEB_STDIN: {
         const data = textDecoder.decode(msg.payload);
-        webStdinQueue = webStdinQueue.then(() => exitCopyMode(sessionName)).catch(() => {}).then(() => {
-          sharedInputQueue = sharedInputQueue.then(async () => {
-            if (!sharedInputId) {
-              ptyProcess?.write(data);
-              return;
-            }
-            for (;;) {
-              try {
-                await sharedInputLease.withLease(sharedInputId, async () => {
-                  ptyProcess?.write(data);
-                });
-                return;
-              } catch (error) {
-                if ((error as { code?: string })?.code !== 'codex_session_input_busy') throw error;
-                await new Promise((resolve) => setTimeout(resolve, 25));
-              }
-            }
-          }).catch((error) => log.warn(`shared web input write failed: ${error instanceof Error ? error.message : error}`));
-        });
+        webStdinQueue = webStdinQueue
+          .then(() => exitCopyMode(sessionName))
+          .catch(() => {})
+          .then(() => {
+            sharedInputQueue = sharedInputQueue
+              .then(() => writeWithOptionalLease(data))
+              .catch((error) => log.warn(`shared web input write failed: ${error instanceof Error ? error.message : error}`));
+          });
         break;
       }
       case MSG_RESIZE: {
@@ -340,11 +356,19 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
               conn.currentCols = newCols;
               conn.currentRows = newRows;
               if (!conn.capturePaused) {
-                ptyProcess.resize(newCols, newRows);
+                try {
+                  ptyProcess.resize(newCols, newRows);
+                } catch {
+                  // ignore resize on exited pty
+                }
                 if (sizeChanged) startThrottleWindow('resize');
               }
             } else {
-              ptyProcess.resize(newCols, newRows);
+              try {
+                ptyProcess.resize(newCols, newRows);
+              } catch {
+                // ignore resize on exited pty
+              }
             }
           }
         }
@@ -352,7 +376,13 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
       }
       case MSG_HEARTBEAT: {
         lastHeartbeat = Date.now();
-        ws.send(new Uint8Array([MSG_HEARTBEAT]));
+        if (ws.readyState === WebSocket.OPEN) {
+          try {
+            ws.send(new Uint8Array([MSG_HEARTBEAT]));
+          } catch {
+            // ignore send error on closing socket
+          }
+        }
         break;
       }
       case MSG_KILL_SESSION: {
@@ -413,7 +443,10 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     currentRows = urlRows > 0 ? urlRows : (pending.resize?.rows || 24);
     try {
       await createSession(sessionName, currentCols, currentRows);
-      if (ws.readyState !== WebSocket.OPEN) return;
+      if (ws.readyState !== WebSocket.OPEN) {
+        killSession(sessionName).catch(() => {});
+        return;
+      }
       ptyProcess = attachToSession(sessionName, currentCols, currentRows);
     } catch (err) {
       log.error(`tmux session creation failed: ${err instanceof Error ? err.message : err}`);
@@ -425,7 +458,21 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   if (pending.resize && pending.resize.cols > 0 && pending.resize.rows > 0) {
     currentCols = pending.resize.cols;
     currentRows = pending.resize.rows;
-    ptyProcess.resize(currentCols, currentRows);
+    try {
+      ptyProcess.resize(currentCols, currentRows);
+    } catch {
+      try {
+        if ('destroy' in ptyProcess) {
+          (ptyProcess as pty.IPty & { destroy: () => void }).destroy();
+        } else {
+          ptyProcess.kill();
+        }
+      } catch {
+        // ignore
+      }
+      ws.close(1011, 'Session resize failed');
+      return;
+    }
   }
 
   const heartbeatTimer = setInterval(() => {
@@ -461,21 +508,28 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   const ptyPid = ptyProcess.pid;
 
   const sendStdout = (data: string) => {
-    ws.send(encodeStdout(data));
+    if (conn.cleaned || ws.readyState !== WebSocket.OPEN) return;
+    try {
+      ws.send(encodeStdout(data));
+    } catch {
+      return;
+    }
 
     if (ws.bufferedAmount > BACKPRESSURE_HIGH && !conn.backpressurePaused) {
       conn.backpressurePaused = true;
-      ptyProcess!.pause();
+      try { ptyProcess!.pause(); } catch { /* ignore */ }
     } else if (ws.bufferedAmount < BACKPRESSURE_LOW && conn.backpressurePaused) {
       conn.backpressurePaused = false;
-      ptyProcess!.resume();
+      try { ptyProcess!.resume(); } catch { /* ignore */ }
     }
   };
 
   const flushThrottleBuffer = () => {
+    if (conn.cleaned || ws.readyState !== WebSocket.OPEN) return;
     if (conn.throttleBuffer.length === 0) return;
-    sendStdout(conn.throttleBuffer);
+    const chunk = conn.throttleBuffer;
     conn.throttleBuffer = '';
+    sendStdout(chunk);
   };
 
   // tmux pane reflow는 새 사이즈로 재렌더링하면서 중간 frame들을 빠르게 보냄.
@@ -509,6 +563,13 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
 
       if (Date.now() < conn.throttleUntil) {
         conn.throttleBuffer += data;
+        if (conn.throttleBuffer.length >= MAX_THROTTLE_BUFFER_BYTES) {
+          if (!conn.backpressurePaused) {
+            conn.backpressurePaused = true;
+            try { ptyProcess!.pause(); } catch { /* ignore */ }
+          }
+          flushThrottleBuffer();
+        }
         return;
       }
       sendStdout(data);

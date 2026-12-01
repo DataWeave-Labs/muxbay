@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
+import { atomicWriteJson, createGlobalLock } from '@/lib/atomic-fs';
 
 interface ISidebarItem {
   id: string;
@@ -51,10 +52,10 @@ const buildData = (file: ISidebarItemsFile): ISidebarItemsData => {
   return { builtins, custom, order };
 };
 
-const writeSidebarItems = async (data: ISidebarItemsFile): Promise<void> => {
-  await fs.mkdir(BASE_DIR, { recursive: true });
-  await fs.writeFile(FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');
-};
+const withLock = createGlobalLock('__ptSidebarItemsLock');
+
+const writeSidebarItems = async (data: ISidebarItemsFile): Promise<void> =>
+  withLock(() => atomicWriteJson(FILE_PATH, data, { mode: 0o600, pretty: true }));
 
 export { readSidebarItems, writeSidebarItems, BUILTIN_ITEMS };
 export type { ISidebarItem, ISidebarItemsFile, ISidebarItemsData };

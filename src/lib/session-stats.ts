@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { existsSync } from 'fs';
+import { atomicWriteJson, createGlobalLock } from '@/lib/atomic-fs';
 import { createLogger } from '@/lib/logger';
 import type { ISessionStats } from '@/types/timeline';
 
@@ -32,15 +33,13 @@ export const readSessionStats = async (sessionId: string): Promise<ISessionStats
   }
 };
 
+const withStatsLock = createGlobalLock('__ptSessionStatsLock');
+
 const writeRaw = async (stats: ISessionStats): Promise<void> => {
-  await fs.mkdir(SESSION_STATS_DIR, { recursive: true });
   const target = statsFilePath(stats.sessionId);
-  const tmp = `${target}.tmp`;
   try {
-    await fs.writeFile(tmp, JSON.stringify(stats), { mode: 0o600 });
-    await fs.rename(tmp, target);
+    await atomicWriteJson(target, stats, { mode: 0o600 });
   } catch (err) {
-    await fs.unlink(tmp).catch(() => {});
     log.debug({ err }, 'failed to write session stats');
   }
 };
@@ -50,8 +49,10 @@ export const updateSessionStats = async (
   patch: Partial<ISessionStats>,
 ): Promise<void> => {
   if (!isValidSessionId(sessionId)) return;
-  const existing = (await readSessionStats(sessionId)) ?? { sessionId };
-  await writeRaw({ ...existing, ...patch, sessionId });
+  await withStatsLock(async () => {
+    const existing = (await readSessionStats(sessionId)) ?? { sessionId };
+    await writeRaw({ ...existing, ...patch, sessionId });
+  });
 };
 
 export const writeSessionStats = (stats: ISessionStats): Promise<void> =>

@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { z } from 'zod';
 import { getSessionCwd, hasSession, sendRawKeys } from '@/lib/tmux';
 import { findSharedCodexSession } from '@/lib/providers/codex/shared-session';
 import { createCodexInputLease } from '@/lib/providers/codex/input-lease';
@@ -6,17 +7,22 @@ import { createLogger } from '@/lib/logger';
 
 const log = createLogger('tmux');
 
+const SendInputSchema = z.object({
+  session: z.string().min(1),
+  input: z.string().min(1),
+});
+
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { session, input } = req.body as { session?: string; input?: string };
-
-  if (!session || !input) {
+  const parsed = SendInputSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
     return res.status(400).json({ error: 'session and input parameters required' });
   }
+  const { session, input } = parsed.data;
 
   const exists = await hasSession(session);
   if (!exists) {

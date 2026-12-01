@@ -56,9 +56,11 @@ const parseJsonlStream = async (
   const sessions = new Map<string, IRawSessionAgg>();
   let cwd = '';
 
+  let stream: ReturnType<typeof createReadStream> | null = null;
+  let rl: readline.Interface | null = null;
   try {
-    const stream = createReadStream(filePath, { encoding: 'utf-8' });
-    const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+    stream = createReadStream(filePath, { encoding: 'utf-8' });
+    rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
 
     for await (const line of rl) {
       if (!line.trim()) continue;
@@ -128,6 +130,9 @@ const parseJsonlStream = async (
     }
   } catch {
     // file read error
+  } finally {
+    rl?.close();
+    stream?.destroy();
   }
 
   if (cwd) {
@@ -165,9 +170,11 @@ const parseJsonlTimestampsByDay = async (
 ): Promise<Map<string, Map<string, number[]>>> => {
   const days = new Map<string, Map<string, number[]>>();
 
+  let stream: ReturnType<typeof createReadStream> | null = null;
+  let rl: readline.Interface | null = null;
   try {
-    const stream = createReadStream(filePath, { encoding: 'utf-8' });
-    const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
+    stream = createReadStream(filePath, { encoding: 'utf-8' });
+    rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
 
     for await (const line of rl) {
       if (!line.trim()) continue;
@@ -206,6 +213,9 @@ const parseJsonlTimestampsByDay = async (
     }
   } catch {
     // file read error
+  } finally {
+    rl?.close();
+    stream?.destroy();
   }
 
   return days;

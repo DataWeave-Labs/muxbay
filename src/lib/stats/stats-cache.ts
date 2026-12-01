@@ -266,15 +266,19 @@ const readCache = async (): Promise<IStatsFileCache | null> => {
   }
 };
 
+import { atomicWriteJson } from '@/lib/atomic-fs';
+
 const writeCache = async (cache: IStatsFileCache): Promise<void> => {
-  await fs.mkdir(CACHE_DIR, { recursive: true });
-  await fs.writeFile(CACHE_PATH, JSON.stringify(cache), 'utf-8');
+  await atomicWriteJson(CACHE_PATH, cache, { mode: 0o600 });
 };
 
 // --- In-memory cache for hot path ---
 
 const MEMORY_TTL = 300_000;
-let memoryCache: { data: IStatsCache; expiresAt: number } | null = null;
+const gStats = globalThis as unknown as {
+  __ptStatsCacheMemory?: { data: IStatsCache; expiresAt: number } | null;
+  __ptStatsCacheInflight?: Promise<IStatsCache> | null;
+};
 
 // --- Main: build or update cache, return IStatsCache ---
 
@@ -334,11 +338,7 @@ const computeMissingDays = async (targetDates: Set<string>): Promise<Map<string,
   return merged;
 };
 
-export const getStatsCache = async (): Promise<IStatsCache> => {
-  if (memoryCache && Date.now() < memoryCache.expiresAt) {
-    return memoryCache.data;
-  }
-
+const buildStatsCacheInternal = async (): Promise<IStatsCache> => {
   const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
   const today = dayjs().format('YYYY-MM-DD');
 
@@ -386,8 +386,22 @@ export const getStatsCache = async (): Promise<IStatsCache> => {
   const todayData = newDays.get(today) ?? null;
   const result = buildStatsCache(cache, today, todayData);
 
-  memoryCache = { data: result, expiresAt: Date.now() + MEMORY_TTL };
+  gStats.__ptStatsCacheMemory = { data: result, expiresAt: Date.now() + MEMORY_TTL };
   return result;
+};
+
+export const getStatsCache = async (): Promise<IStatsCache> => {
+  if (gStats.__ptStatsCacheMemory && Date.now() < gStats.__ptStatsCacheMemory.expiresAt) {
+    return gStats.__ptStatsCacheMemory.data;
+  }
+  if (gStats.__ptStatsCacheInflight) {
+    return gStats.__ptStatsCacheInflight;
+  }
+
+  gStats.__ptStatsCacheInflight = buildStatsCacheInternal().finally(() => {
+    gStats.__ptStatsCacheInflight = null;
+  });
+  return gStats.__ptStatsCacheInflight;
 };
 
 const buildStatsCache = (

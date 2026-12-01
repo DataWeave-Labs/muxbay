@@ -20,14 +20,22 @@ const useSystemResources = (intervalMs = 3000) => {
     if (!api) return;
 
     let mounted = true;
+    let currentController: AbortController | null = null;
 
     const poll = async () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      currentController?.abort();
+      const controller = new AbortController();
+      currentController = controller;
       try {
         const [metrics, tmux] = await Promise.all([
           api.getSystemResources(),
-          fetch('/api/system/tmux-sessions').then((r) => r.json()) as Promise<{ count: number }>,
+          fetch('/api/system/tmux-sessions', { signal: controller.signal }).then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json() as Promise<{ count: number }>;
+          }),
         ]);
-        if (mounted) {
+        if (mounted && !controller.signal.aborted) {
           setResources({
             cpu: metrics.cpu,
             memory: metrics.memory,
@@ -41,10 +49,16 @@ const useSystemResources = (intervalMs = 3000) => {
 
     poll();
     const timer = setInterval(poll, intervalMs);
+    const onVisibilityChange = () => {
+      if (!document.hidden) void poll();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       mounted = false;
+      currentController?.abort();
       clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [intervalMs]);
 

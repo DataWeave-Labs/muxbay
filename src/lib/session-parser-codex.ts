@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { createLogger } from '@/lib/logger';
+import { addBoundedSet } from '@/lib/session-meta-cache';
 import { uploadPathToImageUrl } from '@/lib/uploads-store';
 import type {
   IIncrementalResult,
@@ -41,8 +42,7 @@ const SUMMARY_PREVIEW_LIMIT = 100;
 const TRUNCATED_SUFFIX_TEMPLATE = (total: number) => `\n[... truncated, total ${total} bytes]`;
 
 const warnOnce = (key: string, payload: Record<string, unknown>, message: string) => {
-  if (WARN_DEDUP.has(key)) return;
-  WARN_DEDUP.add(key);
+  if (!addBoundedSet(WARN_DEDUP, key, 200)) return;
   log.warn(payload, message);
 };
 

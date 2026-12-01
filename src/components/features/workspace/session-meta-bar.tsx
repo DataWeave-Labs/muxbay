@@ -73,6 +73,8 @@ const SessionMetaBar = ({ meta, sessionName, sessionId, jsonlPath }: ISessionMet
       <div
         className="flex cursor-pointer items-center justify-between px-4 py-1.5 hover:bg-muted/30"
         role="button"
+        aria-expanded={isExpanded}
+        aria-label={meta.title || 'Session metadata'}
         tabIndex={0}
         onClick={toggleExpanded}
         onKeyDown={(e) => {

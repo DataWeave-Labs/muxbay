@@ -4,6 +4,7 @@ import path from 'path';
 import os from 'os';
 import readline from 'readline';
 import { createLogger } from '@/lib/logger';
+import { addBoundedSet, setBoundedMap } from '@/lib/session-meta-cache';
 import { readCodexSessionStats } from '@/lib/stats/jsonl-parser-codex';
 
 const log = createLogger('codex-session-list');
@@ -41,8 +42,7 @@ const truncateMessage = (text: string): string =>
   text.length <= MAX_FIRST_MESSAGE_LENGTH ? text : text.slice(0, MAX_FIRST_MESSAGE_LENGTH) + '…';
 
 const warnOnce = (key: string, payload: Record<string, unknown>) => {
-  if (META_DEDUP_LOG_KEYS.has(key)) return;
-  META_DEDUP_LOG_KEYS.add(key);
+  if (!addBoundedSet(META_DEDUP_LOG_KEYS, key, 200)) return;
   log.warn(payload, 'codex session meta failed');
 };
 
@@ -170,7 +170,7 @@ const getCachedEntry = async (jsonlPath: string): Promise<ICodexSessionEntry | n
           totalTokens: stats.totalTokens > 0 ? stats.totalTokens : null,
         }
       : { ...entry, lastActivityAt: stat.mtimeMs };
-    cache.set(jsonlPath, { entry: enriched, mtime: stat.mtimeMs, cachedAt: Date.now() });
+    setBoundedMap(cache, jsonlPath, { entry: enriched, mtime: stat.mtimeMs, cachedAt: Date.now() }, 500);
     return enriched;
   } catch (err) {
     warnOnce(`parse:${jsonlPath}`, { jsonlPath, err: err instanceof Error ? err.message : err });

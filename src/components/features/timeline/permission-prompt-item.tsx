@@ -77,7 +77,6 @@ const PermissionPromptItem = ({ sessionName, tabId, silent = false }: IPermissio
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- dep 변경 시 상태 리셋 후 재fetch가 이 이펙트의 목적
     setLocalSelected(null);
     setPrompt(EMPTY_PROMPT);
     setPhase('loading');

@@ -13,9 +13,17 @@ import { parseSemanticVersion } from '@/lib/process-utils';
 
 const execFile = promisify(execFileCb);
 const CMD_TIMEOUT = 5000;
+const RUNTIME_CACHE_TTL = 30_000;
+const PREFLIGHT_CACHE_TTL = 1_000;
 
-let shellPathCache: string | null = null;
-let shellPathPromise: Promise<string> | null = null;
+const g = globalThis as unknown as {
+  __ptShellPathCache?: string | null;
+  __ptShellPathPromise?: Promise<string> | null;
+  __ptRuntimeCache?: { result: IRuntimePreflightResult; checkedAt: number } | null;
+  __ptRuntimeInflight?: Promise<IRuntimePreflightResult> | null;
+  __ptPreflightCache?: { result: IPreflightResult; checkedAt: number } | null;
+  __ptPreflightInflight?: Promise<IPreflightResult> | null;
+};
 
 const defaultShell = () => os.userInfo().shell || resolveDefaultShell();
 
@@ -38,19 +46,19 @@ const resolveShellPathAsync = async (): Promise<string> => {
 };
 
 export const initShellPath = async (): Promise<void> => {
-  shellPathCache = await resolveShellPathAsync();
+  g.__ptShellPathCache = await resolveShellPathAsync();
 };
 
 export const getShellPath = async (): Promise<string> => {
-  if (shellPathCache) return shellPathCache;
-  if (!shellPathPromise) {
-    shellPathPromise = resolveShellPathAsync().then((result) => {
-      shellPathCache = result;
-      shellPathPromise = null;
+  if (g.__ptShellPathCache) return g.__ptShellPathCache;
+  if (!g.__ptShellPathPromise) {
+    g.__ptShellPathPromise = resolveShellPathAsync().then((result) => {
+      g.__ptShellPathCache = result;
+      g.__ptShellPathPromise = null;
       return result;
     });
   }
-  return shellPathPromise;
+  return g.__ptShellPathPromise;
 };
 const MIN_TMUX_VERSION = 2.9;
 
@@ -93,7 +101,7 @@ const checkClt = async (): Promise<{ installed: boolean }> => {
 };
 
 export const getPreflightStatus = async (): Promise<IPreflightResult> => {
-  shellPathCache = await resolveShellPathAsync();
+  await getShellPath();
   const [tmux, git] = await Promise.all([
     checkTool('tmux', ['-V'], parseSemanticVersion),
     checkTool('git', ['--version'], parseSemanticVersion),
@@ -120,36 +128,28 @@ export const getPreflightStatus = async (): Promise<IPreflightResult> => {
   return result;
 };
 
-const RUNTIME_CACHE_TTL = 30_000;
-let runtimeCache: { result: IRuntimePreflightResult; checkedAt: number } | null = null;
-let inflightRequest: Promise<IRuntimePreflightResult> | null = null;
-
-const PREFLIGHT_CACHE_TTL = 1_000;
-let preflightCache: { result: IPreflightResult; checkedAt: number } | null = null;
-let preflightInflight: Promise<IPreflightResult> | null = null;
-
 export const getCachedPreflightStatus = async (): Promise<IPreflightResult> => {
-  if (preflightCache && Date.now() - preflightCache.checkedAt < PREFLIGHT_CACHE_TTL) {
-    return preflightCache.result;
+  if (g.__ptPreflightCache && Date.now() - g.__ptPreflightCache.checkedAt < PREFLIGHT_CACHE_TTL) {
+    return g.__ptPreflightCache.result;
   }
-  if (preflightInflight) return preflightInflight;
+  if (g.__ptPreflightInflight) return g.__ptPreflightInflight;
 
-  preflightInflight = getPreflightStatus()
+  g.__ptPreflightInflight = getPreflightStatus()
     .then((result) => {
-      preflightCache = { result, checkedAt: Date.now() };
-      preflightInflight = null;
+      g.__ptPreflightCache = { result, checkedAt: Date.now() };
+      g.__ptPreflightInflight = null;
       return result;
     })
     .catch((err) => {
-      preflightInflight = null;
+      g.__ptPreflightInflight = null;
       throw err;
     });
 
-  return preflightInflight;
+  return g.__ptPreflightInflight;
 };
 
 export const getRuntimePreflightStatus = async (): Promise<IRuntimePreflightResult> => {
-  shellPathCache = await resolveShellPathAsync();
+  await getShellPath();
   const [tmux, git, claudeFull, codex, pi, omp, agy] = await Promise.all([
     checkTool('tmux', ['-V'], parseSemanticVersion),
     checkTool('git', ['--version'], parseSemanticVersion),
@@ -181,27 +181,29 @@ export const getRuntimePreflightStatus = async (): Promise<IRuntimePreflightResu
 };
 
 export const getCachedRuntimePreflight = async (): Promise<IRuntimePreflightResult> => {
-  if (runtimeCache && Date.now() - runtimeCache.checkedAt < RUNTIME_CACHE_TTL) {
-    return runtimeCache.result;
+  if (g.__ptRuntimeCache && Date.now() - g.__ptRuntimeCache.checkedAt < RUNTIME_CACHE_TTL) {
+    return g.__ptRuntimeCache.result;
   }
-  if (inflightRequest) return inflightRequest;
+  if (g.__ptRuntimeInflight) return g.__ptRuntimeInflight;
 
-  inflightRequest = getRuntimePreflightStatus()
+  g.__ptRuntimeInflight = getRuntimePreflightStatus()
     .then((result) => {
-      runtimeCache = { result, checkedAt: Date.now() };
-      inflightRequest = null;
+      g.__ptRuntimeCache = { result, checkedAt: Date.now() };
+      g.__ptRuntimeInflight = null;
       return result;
     })
     .catch((err) => {
-      inflightRequest = null;
+      g.__ptRuntimeInflight = null;
       throw err;
     });
 
-  return inflightRequest;
+  return g.__ptRuntimeInflight;
 };
 
 export const invalidateRuntimeCache = (): void => {
-  runtimeCache = null;
-  inflightRequest = null;
+  g.__ptRuntimeCache = null;
+  g.__ptRuntimeInflight = null;
+  g.__ptShellPathCache = null;
+  g.__ptShellPathPromise = null;
   invalidateCodexPreflight();
 };

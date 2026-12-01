@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
+import { atomicWriteJson, createGlobalLock } from '@/lib/atomic-fs';
 
 export type TKeybindingOverride = string | null;
 
@@ -10,6 +11,7 @@ export interface IKeybindingsFile {
 
 const BASE_DIR = path.join(os.homedir(), '.purplemux');
 const FILE_PATH = path.join(BASE_DIR, 'keybindings.json');
+const withLock = createGlobalLock('__ptKeybindingsLock');
 
 const EMPTY: IKeybindingsFile = { overrides: {} };
 
@@ -34,34 +36,36 @@ export const readKeybindings = async (): Promise<IKeybindingsFile> => {
   }
 };
 
-export const writeKeybindings = async (data: IKeybindingsFile): Promise<void> => {
-  await fs.mkdir(BASE_DIR, { recursive: true });
-  await fs.writeFile(FILE_PATH, JSON.stringify(sanitize(data), null, 2), {
-    encoding: 'utf-8',
-    mode: 0o600,
-  });
+const writeKeybindingsUnlocked = async (data: IKeybindingsFile): Promise<void> => {
+  await atomicWriteJson(FILE_PATH, sanitize(data), { mode: 0o600, pretty: true });
 };
+
+export const writeKeybindings = async (data: IKeybindingsFile): Promise<void> =>
+  withLock(() => writeKeybindingsUnlocked(data));
 
 export const setKeybinding = async (
   id: string,
   key: TKeybindingOverride,
-): Promise<IKeybindingsFile> => {
-  const data = await readKeybindings();
-  data.overrides[id] = key;
-  await writeKeybindings(data);
-  return data;
-};
+): Promise<IKeybindingsFile> =>
+  withLock(async () => {
+    const data = await readKeybindings();
+    data.overrides[id] = key;
+    await writeKeybindingsUnlocked(data);
+    return data;
+  });
 
 export const resetKeybinding = async (
   id: string,
-): Promise<IKeybindingsFile> => {
-  const data = await readKeybindings();
-  delete data.overrides[id];
-  await writeKeybindings(data);
-  return data;
-};
+): Promise<IKeybindingsFile> =>
+  withLock(async () => {
+    const data = await readKeybindings();
+    delete data.overrides[id];
+    await writeKeybindingsUnlocked(data);
+    return data;
+  });
 
-export const resetAllKeybindings = async (): Promise<IKeybindingsFile> => {
-  await writeKeybindings(EMPTY);
-  return EMPTY;
-};
+export const resetAllKeybindings = async (): Promise<IKeybindingsFile> =>
+  withLock(async () => {
+    await writeKeybindingsUnlocked(EMPTY);
+    return EMPTY;
+  });

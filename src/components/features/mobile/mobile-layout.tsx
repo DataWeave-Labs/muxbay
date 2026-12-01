@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import AppHeader from '@/components/layout/app-header';
 import MobileNavigationSheet from '@/components/features/mobile/mobile-navigation-sheet';
@@ -6,9 +7,13 @@ import MobileWorkspaceTabBar from '@/components/features/mobile/mobile-workspace
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import { useLayoutStore, collectPanes } from '@/hooks/use-layout';
 import { navigateToTab } from '@/hooks/use-layout';
-import SettingsDialog from '@/components/features/workspace/settings-dialog';
 import useMobileLayoutActions from '@/hooks/use-mobile-layout-actions';
 import type { ILayoutData, IPaneNode } from '@/types/terminal';
+
+const SettingsDialog = dynamic(
+  () => import('@/components/features/workspace/settings-dialog'),
+  { ssr: false },
+);
 
 interface IMobileLayoutProps {
   children: ReactNode;
@@ -184,7 +189,7 @@ const MobileLayout = ({ children }: IMobileLayoutProps) => {
         onCreateWorkspace={handleCreateWorkspace}
         onOpenSettings={() => setSettingsOpen(true)}
       />
-      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+      {settingsOpen && <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />}
     </>
   );
 };

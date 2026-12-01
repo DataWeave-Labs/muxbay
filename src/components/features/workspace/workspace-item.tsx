@@ -104,8 +104,15 @@ const WorkspaceItem = ({
         }}
         onClick={handleClick}
         onDoubleClick={startEditing}
+        onKeyDown={(e) => {
+          if (!isEditing && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            handleClick();
+          }
+        }}
         role="button"
         aria-current={isActive ? 'true' : undefined}
+        aria-label={workspace.name}
         tabIndex={0}
         render={<div />}
       >

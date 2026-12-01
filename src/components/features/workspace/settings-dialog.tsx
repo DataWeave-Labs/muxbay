@@ -383,6 +383,7 @@ const AppearanceTab = () => {
         <button
           type="button"
           className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+          aria-expanded={showVars}
           onClick={() => setShowVars(!showVars)}
         >
           <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', showVars && 'rotate-180')} />
@@ -426,6 +427,7 @@ const ThemeGrid = ({
       <button
         key={t.id}
         type="button"
+        aria-pressed={selectedId === t.id}
         onClick={() => onSelect(t.id)}
         className={cn(
           'flex flex-col gap-2 rounded-lg border p-3 text-left transition-colors',
@@ -1056,7 +1058,7 @@ const AuthTab = () => {
             value={localPassword}
             onChange={(e) => handlePasswordChange(e.target.value)}
           />
-          <Button variant="outline" size="icon" className="shrink-0" onClick={() => handlePasswordChange(randomHex(8))}>
+          <Button variant="outline" size="icon" className="shrink-0" aria-label={t('changePassword')} onClick={() => handlePasswordChange(randomHex(8))}>
             <Dices className="h-4 w-4" />
           </Button>
         </div>
@@ -1358,6 +1360,7 @@ const SettingsDialog = ({ open, onOpenChange }: ISettingsDialogProps) => {
                 <Button
                   key={item.id}
                   variant="ghost"
+                  aria-current={activeTab === item.id ? 'page' : undefined}
                   onClick={() => setActiveTab(item.id)}
                   className={cn(
                     'shrink-0 justify-start gap-2 whitespace-nowrap px-3 py-2 text-sm font-medium md:gap-3',

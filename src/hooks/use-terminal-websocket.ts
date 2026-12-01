@@ -15,6 +15,7 @@ import { shouldPromptMobileReloadRecovery } from '@/lib/ws-reload-recovery';
 const RECONNECT_DELAYS = [1000, 2000, 4000, 8000, 16000];
 const MAX_RETRIES = 5;
 const HEARTBEAT_INTERVAL = 30_000;
+const HEARTBEAT_TIMEOUT = 10_000;
 const CLIENT_ID_PREFIX = 'pt-ws-cid-';
 
 const getOrCreateClientId = (sessionName: string): string => {
@@ -48,6 +49,7 @@ const useTerminalWebSocket = ({
 
   const wsRef = useRef<WebSocket | null>(null);
   const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const heartbeatTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryCountRef = useRef(0);
   const sessionNameRef = useRef('');
@@ -64,6 +66,10 @@ const useTerminalWebSocket = ({
     if (heartbeatRef.current) {
       clearInterval(heartbeatRef.current);
       heartbeatRef.current = null;
+    }
+    if (heartbeatTimeoutRef.current) {
+      clearTimeout(heartbeatTimeoutRef.current);
+      heartbeatTimeoutRef.current = null;
     }
     if (retryTimerRef.current) {
       clearTimeout(retryTimerRef.current);
@@ -102,12 +108,26 @@ const useTerminalWebSocket = ({
         heartbeatRef.current = setInterval(() => {
           if (ws.readyState === WebSocket.OPEN) {
             ws.send(encodeHeartbeat());
+            if (heartbeatTimeoutRef.current) {
+              clearTimeout(heartbeatTimeoutRef.current);
+            }
+            heartbeatTimeoutRef.current = setTimeout(() => {
+              heartbeatTimeoutRef.current = null;
+              if (connectIdRef.current !== connectId) return;
+              if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+                ws.close(4000, 'heartbeat timeout');
+              }
+            }, HEARTBEAT_TIMEOUT);
           }
         }, HEARTBEAT_INTERVAL);
       };
 
       ws.onmessage = (event: MessageEvent) => {
         if (connectIdRef.current !== connectId) return;
+        if (heartbeatTimeoutRef.current) {
+          clearTimeout(heartbeatTimeoutRef.current);
+          heartbeatTimeoutRef.current = null;
+        }
         const { type, payload } = decodeMessage(event.data as ArrayBuffer);
 
         switch (type) {

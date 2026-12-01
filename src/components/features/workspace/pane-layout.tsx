@@ -168,9 +168,7 @@ const PaneLayout = (props: IPaneLayoutProps) => {
 
   return (
     <div ref={rootRef} className="h-full w-full bg-terminal-bg">
-      {/* eslint-disable-next-line react-hooks/refs -- groupRefsMap is a stable cache for imperative handles, never drives re-renders */}
       {renderNode(root, [])}
-      {/* eslint-disable-next-line react-hooks/refs -- stable container cache for portals, value never changes reactively */}
       {panes.map((pane) =>
         createPortal(
           <PaneContainer

@@ -162,12 +162,12 @@ const useStats = (): IUseStatsReturn => {
   const [initializing, setInitializing] = useState(false);
   const [fileCount, setFileCount] = useState(0);
 
-  const [prevRouterPeriod, setPrevRouterPeriod] = useState<string | undefined>(undefined);
   const routerPeriodRaw = router.isReady ? String(router.query.period ?? '') : undefined;
-  if (routerPeriodRaw !== undefined && routerPeriodRaw !== prevRouterPeriod) {
-    setPrevRouterPeriod(routerPeriodRaw);
-    setPeriodState(parsePeriodParam(router.query.period));
-  }
+  useEffect(() => {
+    if (routerPeriodRaw !== undefined) {
+      setPeriodState(parsePeriodParam(routerPeriodRaw));
+    }
+  }, [routerPeriodRaw]);
 
   const setPeriod = useCallback((p: TPeriod) => {
     setPeriodState(p);
@@ -188,6 +188,7 @@ const useStats = (): IUseStatsReturn => {
 
     fetchJson<IOverviewResponse>(`/api/stats/overview${q}`, signal)
       .then((data) => {
+        if (signal.aborted) return;
         setInitializing(false);
         dispatch({ type: 'OVERVIEW_OK', data });
         if (period === 'all') dispatch({ type: 'ALL_OVERVIEW_OK', data });
@@ -196,32 +197,32 @@ const useStats = (): IUseStatsReturn => {
 
     if (period !== 'all') {
       fetchJson<IOverviewResponse>('/api/stats/overview?period=all', signal)
-        .then((data) => dispatch({ type: 'ALL_OVERVIEW_OK', data }))
+        .then((data) => { if (!signal.aborted) dispatch({ type: 'ALL_OVERVIEW_OK', data }); })
         .catch((e) => { if (!signal.aborted) dispatch({ type: 'ALL_OVERVIEW_ERR', error: e.message }); });
     }
 
     fetchJson<IProjectsResponse>(`/api/stats/projects${q}`, signal)
-      .then((data) => dispatch({ type: 'PROJECTS_OK', data }))
+      .then((data) => { if (!signal.aborted) dispatch({ type: 'PROJECTS_OK', data }); })
       .catch((e) => { if (!signal.aborted) dispatch({ type: 'PROJECTS_ERR', error: e.message }); });
 
     fetchJson<ISessionsResponse>(`/api/stats/sessions${q}`, signal)
-      .then((data) => dispatch({ type: 'SESSIONS_OK', data }))
+      .then((data) => { if (!signal.aborted) dispatch({ type: 'SESSIONS_OK', data }); })
       .catch((e) => { if (!signal.aborted) dispatch({ type: 'SESSIONS_ERR', error: e.message }); });
 
     fetchJson<IFacetsResponse>(`/api/stats/facets${q}`, signal)
-      .then((data) => dispatch({ type: 'FACETS_OK', data }))
+      .then((data) => { if (!signal.aborted) dispatch({ type: 'FACETS_OK', data }); })
       .catch((e) => { if (!signal.aborted) dispatch({ type: 'FACETS_ERR', error: e.message }); });
 
     fetchJson<IHistoryResponse>(`/api/stats/history${q}&limit=10`, signal)
-      .then((data) => dispatch({ type: 'HISTORY_OK', data }))
+      .then((data) => { if (!signal.aborted) dispatch({ type: 'HISTORY_OK', data }); })
       .catch((e) => { if (!signal.aborted) dispatch({ type: 'HISTORY_ERR', error: e.message }); });
 
     fetchJson<IUptimeResponse>('/api/stats/uptime', signal)
-      .then((data) => dispatch({ type: 'UPTIME_OK', data }))
+      .then((data) => { if (!signal.aborted) dispatch({ type: 'UPTIME_OK', data }); })
       .catch((e) => { if (!signal.aborted) dispatch({ type: 'UPTIME_ERR', error: e.message }); });
 
     fetchJson<IAggregatedStatsResponse>(`/api/stats/aggregated${q}`, signal)
-      .then((data) => dispatch({ type: 'AGGREGATED_OK', data }))
+      .then((data) => { if (!signal.aborted) dispatch({ type: 'AGGREGATED_OK', data }); })
       .catch((e) => { if (!signal.aborted) dispatch({ type: 'AGGREGATED_ERR', error: e.message }); });
 
     return () => controller.abort();

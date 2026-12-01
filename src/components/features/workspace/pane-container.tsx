@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useMemo, memo } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { Group, Panel, Separator, type GroupImperativeHandle } from 'react-resizable-panels';
 import { ChevronDown, ChevronUp, Plus, TerminalSquare } from 'lucide-react';
@@ -42,8 +43,17 @@ import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-p
 import WebInputBar from '@/components/features/workspace/web-input-bar';
 import QuickPromptBar from '@/components/features/workspace/quick-prompt-bar';
 import ConnectionStatus from '@/components/features/workspace/connection-status';
-import WebBrowserPanel from '@/components/features/workspace/web-browser-panel';
-import DiffPanel from '@/components/features/workspace/diff-panel';
+import AppErrorBoundary from '@/components/layout/app-error-boundary';
+
+const WebBrowserPanel = dynamic(
+  () => import('@/components/features/workspace/web-browser-panel'),
+  { ssr: false },
+);
+
+const DiffPanel = dynamic(
+  () => import('@/components/features/workspace/diff-panel'),
+  { ssr: false },
+);
 import PaneDisconnectedOverlay from '@/components/features/workspace/pane-disconnected-overlay';
 import PaneAgentModePrompt from '@/components/features/workspace/pane-agent-mode-prompt';
 import { isAgentModePromptSuppressed, suppressAgentModePrompt } from '@/lib/agent-mode-prompt-storage';
@@ -1550,22 +1560,26 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
         onDrop={isWebBrowser || isDiff || isAgentSessionList ? undefined : handleTerminalDrop}
       >
         {isWebBrowser && activeTabId && (
-          <WebBrowserPanel
-            key={activeTabId}
-            tabId={activeTabId}
-            initialUrl={activeTab?.webUrl}
-            onUrlChange={handleWebUrlChange}
-          />
+          <AppErrorBoundary label="Web Browser">
+            <WebBrowserPanel
+              key={activeTabId}
+              tabId={activeTabId}
+              initialUrl={activeTab?.webUrl}
+              onUrlChange={handleWebUrlChange}
+            />
+          </AppErrorBoundary>
         )}
 
         {isDiff && activeTab && (
-          <DiffPanel
-            key={activeTab.sessionName}
-            sessionName={activeTab.sessionName}
-            onSendToAgent={handleSendToAgent}
-            settings={diffSettings}
-            onSettingsChange={updateDiffSettings}
-          />
+          <AppErrorBoundary label="Diff">
+            <DiffPanel
+              key={activeTab.sessionName}
+              sessionName={activeTab.sessionName}
+              onSendToAgent={handleSendToAgent}
+              settings={diffSettings}
+              onSettingsChange={updateDiffSettings}
+            />
+          </AppErrorBoundary>
         )}
 
         {isAgentSessionList && activeTab && !showInitialLoading && (

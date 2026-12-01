@@ -5,11 +5,18 @@ interface IDocumentProps extends DocumentInitialProps {
   activeWorkspaceId: string;
   sidebarWidth: number;
   sidebarCollapsed: boolean;
+  htmlLocale: string;
 }
+
+const SKIP_WORKSPACES_ROUTES = new Set(['/login', '/404', '/_error', '/500', '/reset', '/tools-required']);
 
 class MyDocument extends Document<IDocumentProps> {
   static async getInitialProps(ctx: DocumentContext): Promise<IDocumentProps> {
     const initialProps = await Document.getInitialProps(ctx);
+    const htmlLocale = ctx.locale || 'en';
+    if (SKIP_WORKSPACES_ROUTES.has(ctx.pathname)) {
+      return { ...initialProps, activeWorkspaceId: '', sidebarWidth: 240, sidebarCollapsed: false, htmlLocale };
+    }
     try {
       const wsData = await getWorkspaces();
       return {
@@ -17,9 +24,10 @@ class MyDocument extends Document<IDocumentProps> {
         activeWorkspaceId: wsData.activeWorkspaceId ?? '',
         sidebarWidth: wsData.sidebarWidth,
         sidebarCollapsed: wsData.sidebarCollapsed,
+        htmlLocale,
       };
     } catch {
-      return { ...initialProps, activeWorkspaceId: '', sidebarWidth: 240, sidebarCollapsed: false };
+      return { ...initialProps, activeWorkspaceId: '', sidebarWidth: 240, sidebarCollapsed: false, htmlLocale };
     }
   }
 
@@ -29,15 +37,13 @@ class MyDocument extends Document<IDocumentProps> {
     const effectiveWidth = sidebarCollapsed ? 0 : sidebarWidth;
     const effectiveMinWidth = sidebarCollapsed ? 0 : 160;
 
-    const serverActiveWs = JSON.stringify(this.props.activeWorkspaceId || '');
+    const serverActiveWs = JSON.stringify(this.props.activeWorkspaceId || '').replace(/</g, '\\u003c');
     const initScript = `window.__SB__=(function(){var s=sessionStorage,l=localStorage,t=l.getItem("sidebar-tab"),a=s.getItem("active-ws")||${serverActiveWs};return{w:${sidebarWidth},c:${sidebarCollapsed},t:t==="sessions"?"sessions":"workspace",a:a||""}})()`;
 
     return (
-      <Html lang="en" suppressHydrationWarning>
+      <Html lang={this.props.htmlLocale || 'en'} suppressHydrationWarning>
         <Head>
           <link rel="preload" as="font" type="font/woff2" href="/fonts/PretendardVariable.woff2" crossOrigin="anonymous" />
-          <link rel="preload" as="font" type="font/woff2" href="/fonts/MesloLGLDZNerdFont-Regular.woff2" crossOrigin="anonymous" />
-          <link rel="preload" as="font" type="font/woff2" href="/fonts/MesloLGLDZNerdFont-Bold.woff2" crossOrigin="anonymous" />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
           <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+JP:wght@100..900&display=swap';document.head.appendChild(l)})()` }} />

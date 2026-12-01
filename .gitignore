@@ -56,3 +56,6 @@ next-env.d.ts
 
 # isolated feature worktrees
 .worktrees/
+
+# oh-my-claudecode / local agent scratch state
+.omc/

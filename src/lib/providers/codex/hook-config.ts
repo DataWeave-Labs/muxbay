@@ -9,7 +9,10 @@ import { createLogger } from '@/lib/logger';
 const log = createLogger('codex-config');
 
 const TOAST_KEY_CONFIG_PARSE = 'codexConfigParseFailed';
-const g = globalThis as unknown as { __ptCodexConfigToastShown?: boolean };
+const g = globalThis as unknown as {
+  __ptCodexConfigToastShown?: boolean;
+  __ptCodexHookConfigCache?: { mtimeMs: number; entries: IUserHookEntries } | null;
+};
 
 const USER_CONFIG_PATH = path.join(os.homedir(), '.codex', 'config.toml');
 
@@ -58,18 +61,18 @@ interface IUserHookEntries {
   parseError: boolean;
 }
 
-let cache: { mtimeMs: number; entries: IUserHookEntries } | null = null;
-
 const readUserHookEntries = async (): Promise<IUserHookEntries> => {
   let stat: { mtimeMs: number };
   try {
     stat = await fs.stat(USER_CONFIG_PATH);
   } catch {
-    cache = null;
+    g.__ptCodexHookConfigCache = null;
     return { byEvent: new Map(), parseError: false };
   }
 
-  if (cache && cache.mtimeMs === stat.mtimeMs) return cache.entries;
+  if (g.__ptCodexHookConfigCache && g.__ptCodexHookConfigCache.mtimeMs === stat.mtimeMs) {
+    return g.__ptCodexHookConfigCache.entries;
+  }
 
   const raw = await fs.readFile(USER_CONFIG_PATH, 'utf-8');
   const byEvent = new Map<TCodexHookEvent, ICodexHookEntry[]>();
@@ -95,7 +98,7 @@ const readUserHookEntries = async (): Promise<IUserHookEntries> => {
   }
 
   const result: IUserHookEntries = { byEvent, parseError };
-  cache = { mtimeMs: stat.mtimeMs, entries: result };
+  g.__ptCodexHookConfigCache = { mtimeMs: stat.mtimeMs, entries: result };
   return result;
 };
 
@@ -163,5 +166,5 @@ export const buildCodexHookFlagsString = async (): Promise<string> => {
 };
 
 export const __resetCodexHookConfigCache = (): void => {
-  cache = null;
+  g.__ptCodexHookConfigCache = null;
 };

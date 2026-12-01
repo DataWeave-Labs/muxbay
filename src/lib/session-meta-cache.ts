@@ -9,6 +9,35 @@ interface ICacheEntry {
 }
 
 const CACHE_TTL = 30_000;
+const DEFAULT_MAX_CACHE_SIZE = 500;
+
+export const setBoundedMap = <K, V>(
+  map: Map<K, V>,
+  key: K,
+  value: V,
+  maxSize = DEFAULT_MAX_CACHE_SIZE,
+): void => {
+  if (map.has(key)) map.delete(key);
+  map.set(key, value);
+  if (map.size > maxSize) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
+  }
+};
+
+export const addBoundedSet = <T>(
+  set: Set<T>,
+  value: T,
+  maxSize = 200,
+): boolean => {
+  if (set.has(value)) return false;
+  if (set.size >= maxSize) {
+    const oldest = set.values().next().value;
+    if (oldest !== undefined) set.delete(oldest);
+  }
+  set.add(value);
+  return true;
+};
 
 const composeKey = (providerId: TMetaCacheProviderId, sessionId: string): string =>
   `${providerId}:${sessionId}`;
@@ -35,7 +64,7 @@ export const createMetaCache = (): IMetaCache => {
   };
 
   const set = (providerId: TMetaCacheProviderId, sessionId: string, meta: ISessionMeta, mtime: number) => {
-    store.set(composeKey(providerId, sessionId), { meta, mtime, cachedAt: Date.now() });
+    setBoundedMap(store, composeKey(providerId, sessionId), { meta, mtime, cachedAt: Date.now() });
   };
 
   const isStale = (providerId: TMetaCacheProviderId, sessionId: string, currentMtime: number): boolean => {

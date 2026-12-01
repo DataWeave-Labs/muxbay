@@ -1,12 +1,22 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { Plus, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Spinner from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import AppErrorBoundary from '@/components/layout/app-error-boundary';
 import type { IDiffSettings, ITab, TPanelType } from '@/types/terminal';
-import WebBrowserPanel from '@/components/features/workspace/web-browser-panel';
-import DiffPanel from '@/components/features/workspace/diff-panel';
+
+const WebBrowserPanel = dynamic(
+  () => import('@/components/features/workspace/web-browser-panel'),
+  { ssr: false },
+);
+
+const DiffPanel = dynamic(
+  () => import('@/components/features/workspace/diff-panel'),
+  { ssr: false },
+);
 import useTerminal from '@/hooks/use-terminal';
 import useTerminalWebSocket from '@/hooks/use-terminal-websocket';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
@@ -938,22 +948,26 @@ const MobileSurfaceView = ({
       }}
     >
       {isWebBrowser && activeTabId && (
-        <WebBrowserPanel
-          key={activeTabId}
-          tabId={activeTabId}
-          initialUrl={activeTab?.webUrl}
-          onUrlChange={handleWebUrlChange}
-        />
+        <AppErrorBoundary label="Web Browser">
+          <WebBrowserPanel
+            key={activeTabId}
+            tabId={activeTabId}
+            initialUrl={activeTab?.webUrl}
+            onUrlChange={handleWebUrlChange}
+          />
+        </AppErrorBoundary>
       )}
 
       {isDiff && activeTab && (
-        <DiffPanel
-          key={activeTab.sessionName}
-          sessionName={activeTab.sessionName}
-          onSendToAgent={handleSendToAgent}
-          settings={diffSettings}
-          onSettingsChange={onUpdateDiffSettings}
-        />
+        <AppErrorBoundary label="Diff">
+          <DiffPanel
+            key={activeTab.sessionName}
+            sessionName={activeTab.sessionName}
+            onSendToAgent={handleSendToAgent}
+            settings={diffSettings}
+            onSettingsChange={onUpdateDiffSettings}
+          />
+        </AppErrorBoundary>
       )}
 
       {isAgentSessionList && activeTab && (

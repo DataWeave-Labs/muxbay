@@ -8,31 +8,55 @@ const POST_RESTORE_DELAY_MS = 300;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const g = globalThis as unknown as { __ptCaptureLocks?: Map<string, Promise<void>> };
+if (!g.__ptCaptureLocks) g.__ptCaptureLocks = new Map();
+
+const withCaptureLock = async <T>(sessionName: string, fn: () => Promise<T>): Promise<T> => {
+  const locks = g.__ptCaptureLocks!;
+  let release: () => void;
+  const next = new Promise<void>((r) => {
+    release = r;
+  });
+  const prev = locks.get(sessionName) ?? Promise.resolve();
+  locks.set(sessionName, next);
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release!();
+    if (locks.get(sessionName) === next) {
+      locks.delete(sessionName);
+    }
+  }
+};
+
 export const capturePaneAtWidth = async (
   sessionName: string,
   cols: number,
   rows: number,
-): Promise<string | null> => {
-  const current = getActiveSessionSize(sessionName);
+): Promise<string | null> =>
+  withCaptureLock(sessionName, async () => {
+    const current = getActiveSessionSize(sessionName);
 
-  if (current && current.cols > NARROW_COLS_THRESHOLD && current.rows >= rows) {
-    return capturePaneContentWithHistory(sessionName, SCROLLBACK_LINES);
-  }
+    if (current && current.cols > NARROW_COLS_THRESHOLD && current.rows >= rows) {
+      return capturePaneContentWithHistory(sessionName, SCROLLBACK_LINES);
+    }
 
-  const orig = pauseSession(sessionName);
-  if (!orig) return capturePaneContent(sessionName);
+    const orig = pauseSession(sessionName);
+    if (!orig) return capturePaneContent(sessionName);
 
-  try {
-    resizeSessionPty(
-      sessionName,
-      Math.max(current?.cols ?? 0, cols),
-      Math.max(current?.rows ?? 0, rows),
-    );
-    await sleep(PRE_CAPTURE_DELAY_MS);
-    return await capturePaneContent(sessionName);
-  } finally {
-    resizeSessionPty(sessionName, orig.cols, orig.rows);
-    await sleep(POST_RESTORE_DELAY_MS);
-    resumeSession(sessionName);
-  }
-};
+    try {
+      resizeSessionPty(
+        sessionName,
+        Math.max(current?.cols ?? 0, cols),
+        Math.max(current?.rows ?? 0, rows),
+      );
+      await sleep(PRE_CAPTURE_DELAY_MS);
+      return await capturePaneContent(sessionName);
+    } finally {
+      const latest = getActiveSessionSize(sessionName) ?? orig;
+      resizeSessionPty(sessionName, latest.cols, latest.rows);
+      await sleep(POST_RESTORE_DELAY_MS);
+      resumeSession(sessionName);
+    }
+  });

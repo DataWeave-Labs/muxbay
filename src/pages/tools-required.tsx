@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useTranslations } from 'next-intl';
 import Head from 'next/head';
@@ -6,13 +7,17 @@ import type { GetServerSideProps } from 'next';
 import { AlertTriangle, Check, Circle, Download, Loader2, RefreshCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AppLogo from '@/components/layout/app-logo';
-import InstallDialog from '@/components/features/login/install-dialog';
 import CodexInstallGuideDialog from '@/components/features/login/codex-install-guide-dialog';
 import OpenAIIcon from '@/components/icons/openai-icon';
 import { useRuntimePreflight } from '@/hooks/use-runtime-preflight';
 import { isRuntimeOk } from '@/types/preflight';
 import type { IRuntimePreflightResult } from '@/types/preflight';
 import { sanitizeRelativeRedirectPath } from '@/lib/url-safety';
+
+const InstallDialog = dynamic(
+  () => import('@/components/features/login/install-dialog'),
+  { ssr: false },
+);
 
 const getNextInstall = (
   status: IRuntimePreflightResult,

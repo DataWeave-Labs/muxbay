@@ -1,9 +1,9 @@
 import fs from 'fs/promises';
-import path from 'path';
 import { RATE_LIMITS_FILE } from '@/lib/statusline-script';
+import { atomicWriteJson, createGlobalLock } from '@/lib/atomic-fs';
 import type { IRateLimitsCache, IRateLimitsData, TRateLimitsProvider } from '@/types/status';
 
-let writeQueue: Promise<void> = Promise.resolve();
+const withWriteLock = createGlobalLock('__ptRateLimitsWriteQueue');
 
 export const readRateLimitsCache = async (): Promise<Partial<IRateLimitsCache>> => {
   try {
@@ -22,20 +22,14 @@ export const readRateLimitsCache = async (): Promise<Partial<IRateLimitsCache>> 
 export const writeProviderRateLimits = async (
   provider: TRateLimitsProvider,
   data: IRateLimitsData,
-): Promise<IRateLimitsCache> => {
-  const write = async (): Promise<IRateLimitsCache> => {
+): Promise<IRateLimitsCache> =>
+  withWriteLock(async () => {
     const cache = await readRateLimitsCache();
     const next: IRateLimitsCache = {
       ...cache,
       ts: data.ts,
       [provider]: data,
     };
-    await fs.mkdir(path.dirname(RATE_LIMITS_FILE), { recursive: true });
-    await fs.writeFile(RATE_LIMITS_FILE, JSON.stringify(next));
+    await atomicWriteJson(RATE_LIMITS_FILE, next, { mode: 0o600 });
     return next;
-  };
-
-  const result = writeQueue.then(write, write);
-  writeQueue = result.then(() => undefined, () => undefined);
-  return result;
-};
+  });

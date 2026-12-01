@@ -53,18 +53,6 @@ const parseTimestamp = (raw: unknown): number | null => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-const readFirstLine = async (jsonlPath: string): Promise<string | null> => {
-  const stream = createReadStream(jsonlPath, { encoding: 'utf-8' });
-  const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
-  try {
-    for await (const line of rl) return line;
-    return null;
-  } finally {
-    rl.close();
-    stream.destroy();
-  }
-};
-
 const readPiSessionMeta = async (jsonlPath: string): Promise<IPiSessionMeta | null> => {
   // omp/pi session files may open with a "title" record before the session
   // record; scan the first N lines instead of assuming line 1 is the session.

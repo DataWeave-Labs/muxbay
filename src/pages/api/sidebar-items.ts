@@ -1,6 +1,18 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { z } from 'zod';
 import { readSidebarItems, writeSidebarItems } from '@/lib/sidebar-items-store';
-import type { ISidebarItemsFile } from '@/lib/sidebar-items-store';
+
+const SidebarItemsSchema = z.object({
+  custom: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    icon: z.string(),
+    url: z.string(),
+    enabled: z.boolean(),
+  })),
+  disabledBuiltinIds: z.array(z.string()),
+  order: z.array(z.string()),
+});
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method === 'GET') {
@@ -9,11 +21,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   if (req.method === 'PUT') {
-    const body = req.body as ISidebarItemsFile;
-    if (!Array.isArray(body.custom) || !Array.isArray(body.disabledBuiltinIds) || !Array.isArray(body.order)) {
+    const parsed = SidebarItemsSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
       return res.status(400).json({ error: 'Invalid format' });
     }
-    await writeSidebarItems(body);
+    await writeSidebarItems(parsed.data);
     return res.status(200).json({ success: true });
   }
 

@@ -36,7 +36,7 @@ const CopyButton = ({ text }: { text: string }) => {
   };
 
   return (
-    <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={handleCopy}>
+    <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" aria-label={copied ? 'Copied' : 'Copy'} onClick={handleCopy}>
       {copied ? <Check className="h-3 w-3 text-positive" /> : <Copy className="h-3 w-3" />}
     </Button>
   );
@@ -166,7 +166,7 @@ const TailscaleSettings = () => {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">{t('deviceInfo')}</p>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setLoading(true); fetchStatus(); }}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Refresh Tailscale status" onClick={() => { setLoading(true); fetchStatus(); }}>
             <RefreshCw className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -256,6 +256,7 @@ const TailscaleSettings = () => {
                           size="icon"
                           className="h-7 w-7 text-destructive hover:text-destructive"
                           disabled={actionLoading !== null}
+                          aria-label={`Remove port ${entry.httpsPort}`}
                           onClick={() => handleRemove(entry.httpsPort)}
                         >
                           {actionLoading === `remove-${entry.httpsPort}` ? (

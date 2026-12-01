@@ -1,7 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { z } from 'zod';
 import { verifyCliToken } from '@/lib/cli-token';
 import { findTab } from '@/lib/cli-utils';
 import { sendBracketedPaste, hasSession } from '@/lib/tmux';
+
+const SendBodySchema = z.object({
+  content: z.string().min(1),
+});
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
@@ -18,19 +23,24 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(400).json({ error: 'workspaceId is required' });
   }
 
-  const { content } = req.body as { content?: string };
-  if (!content) {
+  const parsed = SendBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
     return res.status(400).json({ error: 'content is required' });
   }
+  const { content } = parsed.data;
 
-  const found = await findTab(workspaceId, tabId);
-  if (!found) return res.status(404).json({ error: 'Tab not found' });
+  try {
+    const found = await findTab(workspaceId, tabId);
+    if (!found) return res.status(404).json({ error: 'Tab not found' });
 
-  const alive = await hasSession(found.tab.sessionName);
-  if (!alive) return res.status(409).json({ error: 'Tab session is not running' });
+    const alive = await hasSession(found.tab.sessionName);
+    if (!alive) return res.status(409).json({ error: 'Tab session is not running' });
 
-  await sendBracketedPaste(found.tab.sessionName, content);
-  return res.status(200).json({ status: 'sent' });
+    await sendBracketedPaste(found.tab.sessionName, content);
+    return res.status(200).json({ status: 'sent' });
+  } catch {
+    return res.status(500).json({ error: 'Failed to send input' });
+  }
 };
 
 export default handler;

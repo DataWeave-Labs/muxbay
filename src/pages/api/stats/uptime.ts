@@ -7,6 +7,7 @@ import { parseTimestampsByDay } from '@/lib/stats/jsonl-parser';
 import { parseCodexTimestampsByDay } from '@/lib/stats/jsonl-parser-codex';
 import { parseAgyTimestampsByDay } from '@/lib/stats/jsonl-parser-agy';
 import { getCached, setCached } from '@/lib/stats/cache';
+import { atomicWriteJson } from '@/lib/atomic-fs';
 import type { IUptimeResponse, IStreak, IStreakDay } from '@/types/stats';
 
 const SLOT_MS = 60 * 1000;
@@ -33,8 +34,7 @@ const readDiskCache = async (): Promise<IUptimeDiskCache | null> => {
 };
 
 const writeDiskCache = async (cache: IUptimeDiskCache): Promise<void> => {
-  await fsPromises.mkdir(CACHE_DIR, { recursive: true });
-  await fsPromises.writeFile(CACHE_PATH, JSON.stringify(cache), 'utf-8');
+  await atomicWriteJson(CACHE_PATH, cache, { mode: 0o600 });
 };
 
 const computeResponse = (

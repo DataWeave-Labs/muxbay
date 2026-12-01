@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Download, Eye, EyeOff, Globe, ListChecks, Lock, Loader2, Network, RefreshCcw, Terminal, Bot, Sun, Moon, Monitor, X } from 'lucide-react';
@@ -11,9 +12,13 @@ import { cn } from '@/lib/utils';
 import { TERMINAL_THEMES, DEFAULT_THEME_IDS } from '@/lib/terminal-themes';
 import type { ITerminalThemeColors } from '@/lib/terminal-themes';
 import AppLogo from '@/components/layout/app-logo';
-import InstallDialog from '@/components/features/login/install-dialog';
 import { usePreflight } from '@/hooks/use-preflight';
 import useConfigStore from '@/hooks/use-config-store';
+
+const InstallDialog = dynamic(
+  () => import('@/components/features/login/install-dialog'),
+  { ssr: false },
+);
 
 type TStep = 'preflight' | 'password' | 'language' | 'appearance' | 'theme' | 'claude' | 'network' | 'complete';
 type TAppTheme = 'dark' | 'light' | 'system';

@@ -84,18 +84,19 @@ const SortableItem = ({ item, onEdit, onDelete, onToggle }: ISortableItemProps) 
         <p className="truncate font-mono text-xs text-muted-foreground">{item.url}</p>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => onEdit(item)}>
+        <Button variant="ghost" size="sm" className="h-7 w-7 p-0" aria-label={`Edit ${item.name}`} onClick={() => onEdit(item)}>
           <Pencil className="h-3.5 w-3.5" />
         </Button>
         <Button
           variant="ghost"
           size="sm"
           className="h-7 w-7 p-0 text-ui-red hover:text-ui-red/80"
+          aria-label={`Delete ${item.name}`}
           onClick={() => onDelete(item.id)}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </Button>
-        <Switch checked={item.enabled} onCheckedChange={(v) => onToggle(item.id, v)} />
+        <Switch checked={item.enabled} aria-label={`Toggle ${item.name}`} onCheckedChange={(v) => onToggle(item.id, v)} />
       </div>
     </div>
   );

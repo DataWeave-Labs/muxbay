@@ -33,6 +33,7 @@ const useSessionList = ({
   const [error, setError] = useState<string | null>(null);
 
   const isLoadingMoreRef = useRef(false);
+  const fetchAbortRef = useRef<AbortController | null>(null);
 
   const [prevTmuxSession, setPrevTmuxSession] = useState(tmuxSession);
   if (tmuxSession !== prevTmuxSession) {
@@ -45,10 +46,15 @@ const useSessionList = ({
   }
 
   const cwdRef = useRef(cwd);
-  cwdRef.current = cwd;
+  useEffect(() => {
+    cwdRef.current = cwd;
+  }, [cwd]);
 
   const fetchSessions = useCallback(async () => {
     if (!tmuxSession) return;
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
     setIsLoading(true);
     setError(null);
 
@@ -57,16 +63,20 @@ const useSessionList = ({
       if (cwdRef.current) {
         url += `&cwd=${encodeURIComponent(cwdRef.current)}`;
       }
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: controller.signal });
       if (!res.ok) throw new Error('세션 목록을 불러올 수 없습니다');
       const data = await res.json();
+      if (controller.signal.aborted) return;
       setSessions(data.sessions);
       setTotal(data.total);
       setHasMore(data.hasMore);
     } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
       setError(err instanceof Error ? err.message : '세션 목록을 불러올 수 없습니다');
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [tmuxSession]);
 
@@ -74,12 +84,16 @@ const useSessionList = ({
     if (enabled) {
       fetchSessions();
     }
+    return () => {
+      fetchAbortRef.current?.abort();
+    };
   }, [enabled, fetchSessions]);
 
   const prevCwdRef = useRef(cwd);
   useEffect(() => {
     if (prevCwdRef.current !== cwd) {
       prevCwdRef.current = cwd;
+      cwdRef.current = cwd;
       if (enabled) {
         fetchSessions();
       }
@@ -97,9 +111,11 @@ const useSessionList = ({
 
     try {
       const offset = sessions.length;
-      const res = await fetch(
-        `/api/timeline/sessions?tmuxSession=${encodeURIComponent(tmuxSession)}&limit=${DEFAULT_LIMIT}&offset=${offset}`,
-      );
+      let url = `/api/timeline/sessions?tmuxSession=${encodeURIComponent(tmuxSession)}&limit=${DEFAULT_LIMIT}&offset=${offset}`;
+      if (cwdRef.current) {
+        url += `&cwd=${encodeURIComponent(cwdRef.current)}`;
+      }
+      const res = await fetch(url);
       if (!res.ok) return;
       const data = await res.json();
       setSessions((prev) => [...prev, ...data.sessions]);

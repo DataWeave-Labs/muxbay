@@ -124,6 +124,8 @@ const ToolCallItem = ({ entry, result }: IToolCallItemProps) => {
       {hasDiff && (
         <>
           <button
+            type="button"
+            aria-expanded={isDiffOpen}
             className="ml-4 mt-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setIsDiffOpen((prev) => !prev)}
           >

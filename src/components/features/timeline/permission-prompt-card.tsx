@@ -235,7 +235,6 @@ const PermissionPromptCard = ({ tabId, sessionName, className }: IPermissionProm
         toast.success(t(messageKey), { duration: 1500 });
         pendingKeyRef.current = null;
       }
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- 카드 unmount 동기화
       setIsSending(false);
       setShowDetails(false);
     }
@@ -243,7 +242,6 @@ const PermissionPromptCard = ({ tabId, sessionName, className }: IPermissionProm
 
   useEffect(() => {
     if (!isVisible) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 새 권한 요청 도착 시 깜박임 트리거
     setIntroPulse(true);
     const id = window.setTimeout(() => setIntroPulse(false), 900);
     return () => window.clearTimeout(id);

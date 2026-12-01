@@ -95,10 +95,12 @@ const MobileWorkspaceTabBar = ({
           return (
             <button
               key={item.tabId}
+              type="button"
               ref={isActive ? activeRef : undefined}
               className="flex h-8 w-8 shrink-0 items-center justify-center"
               onClick={() => onSelect(item.workspaceId, item.paneId, item.tabId)}
               aria-current={isActive ? 'true' : undefined}
+              aria-label={item.panelType}
             >
               <span
                 className={cn(

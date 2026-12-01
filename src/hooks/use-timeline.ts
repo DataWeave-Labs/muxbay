@@ -89,15 +89,25 @@ const useTimeline = ({
   const jsonlPathRef = useRef<string | null>(null);
   const startByteOffsetRef = useRef(0);
   const isLoadingMoreRef = useRef(false);
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const prevSessionNameRef = useRef(sessionName);
+
+  const clearPendingTimers = useCallback(() => {
+    for (const t of timersRef.current) {
+      clearTimeout(t);
+    }
+    timersRef.current.clear();
+  }, []);
 
   const getCliStateRef = useRef(getCliState);
   useEffect(() => {
     getCliStateRef.current = getCliState;
   }, [getCliState]);
 
-  const [prevSessionName, setPrevSessionName] = useState(sessionName);
-  if (sessionName !== prevSessionName) {
-    setPrevSessionName(sessionName);
+  useEffect(() => {
+    if (prevSessionNameRef.current === sessionName) return;
+    prevSessionNameRef.current = sessionName;
+    clearPendingTimers();
     setWsInitReceived(false);
     setAgentProcess(null);
     setAgentInstalled(true);
@@ -111,7 +121,9 @@ const useTimeline = ({
     setJsonlPath(null);
     jsonlPathRef.current = null;
     startByteOffsetRef.current = 0;
-  }
+  }, [sessionName, clearPendingTimers]);
+
+  useEffect(() => () => clearPendingTimers(), [clearPendingTimers]);
 
   const isLoading = !wsInitReceived && entries.length === 0;
 
@@ -156,6 +168,7 @@ const useTimeline = ({
   const handleAppend = useCallback((newEntries: ITimelineEntry[]) => {
     setEntries((prev) => {
       const updated = [...prev];
+      const seenIds = new Set(updated.map((e) => e.id));
       for (const entry of newEntries) {
         if (entry.type === 'user-message') {
           const target = normalizeUserMessageText(entry.text);
@@ -165,6 +178,7 @@ const useTimeline = ({
           if (pendingIdx !== -1) {
             const pending = updated[pendingIdx] as ITimelineEntry & { type: 'user-message' };
             updated[pendingIdx] = { ...entry, id: pending.id };
+            seenIds.add(entry.id);
             continue;
           }
         }
@@ -186,6 +200,8 @@ const useTimeline = ({
             }
           }
         }
+        if (seenIds.has(entry.id)) continue;
+        seenIds.add(entry.id);
         updated.push(entry);
       }
       return updated;
@@ -206,8 +222,16 @@ const useTimeline = ({
     };
     setEntries((prev) => [...prev, pendingEntry]);
 
+    const scheduleTimer = (fn: () => void, ms: number) => {
+      const timer = setTimeout(() => {
+        timersRef.current.delete(timer);
+        fn();
+      }, ms);
+      timersRef.current.add(timer);
+    };
+
     if (options?.attachmentPlaceholder) {
-      setTimeout(() => {
+      scheduleTimer(() => {
         setEntries((prev) =>
           prev.filter(
             (e) => !(e.id === id && e.type === 'user-message' && e.pending === true && e.attachmentPlaceholder === true),
@@ -215,10 +239,10 @@ const useTimeline = ({
         );
       }, ATTACHMENT_PLACEHOLDER_TIMEOUT_MS);
     } else if (options?.autoHide !== false) {
-      setTimeout(() => {
+      scheduleTimer(() => {
         if (getCliStateRef.current?.() !== 'busy') return;
         setEntries((prev) =>
-          prev.some((e) => e.id !== id)
+          prev.some((e) => e.id === id)
             ? prev.map((e) =>
                 e.id === id && e.type === 'user-message' && e.pending === true
                   ? { ...e, fadingOut: true }
@@ -226,9 +250,9 @@ const useTimeline = ({
               )
             : prev,
         );
-        setTimeout(() => {
+        scheduleTimer(() => {
           setEntries((prev) => {
-            if (!prev.some((e) => e.id !== id)) return prev;
+            if (!prev.some((e) => e.id === id)) return prev;
             return prev.filter(
               (e) => !(e.id === id && e.type === 'user-message' && e.pending === true),
             );
