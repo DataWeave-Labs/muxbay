@@ -902,7 +902,7 @@ const MobileSurfaceView = ({
 
   const noTabs = tabs.length === 0;
   const ready = isWebBrowser || isDiff || isAgentSessionList || (isReady && status === 'connected' && !noTabs);
-  const showAgentKeyBar = shouldShowTerminalKeyBar({
+  const showAgentKeyBar = isAgentPanel && shouldShowTerminalKeyBar({
     panelType,
     hasTabs: !noTabs,
     keyBarMode,
@@ -1075,6 +1075,7 @@ const MobileSurfaceView = ({
           terminalConnected={status === 'connected'}
           wsId={layoutWsId ?? undefined}
           tabId={activeTabId ?? undefined}
+          showKeyBar={keyBarMode !== 'never'}
         />
       )}
 
