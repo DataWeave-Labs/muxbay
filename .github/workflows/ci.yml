@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -22,4 +25,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm tsc --noEmit
+      - run: pnpm exec tsc -p electron/tsconfig.json --noEmit
       - run: pnpm test
+      - run: pnpm build
+      - run: pnpm build:electron:main
+      - run: pnpm build:landing

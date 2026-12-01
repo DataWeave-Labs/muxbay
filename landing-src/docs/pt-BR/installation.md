@@ -91,12 +91,12 @@ Se você usa o app de macOS, ative **Configurações → Geral → Iniciar no lo
 Para uma instalação via CLI, embrulhe num launchd (macOS) ou systemd (Linux). Uma unit mínima do systemd fica assim:
 
 ```ini
-# ~/.config/systemd/user/purplemux.service
+# ~/.config/systemd/user/muxbay.service
 [Unit]
 Description=muxbay
 
 [Service]
-ExecStart=/usr/local/bin/purplemux
+ExecStart=/usr/local/bin/muxbay
 Restart=on-failure
 
 [Install]

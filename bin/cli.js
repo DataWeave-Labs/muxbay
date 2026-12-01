@@ -350,6 +350,10 @@ const main = async () => {
   }
 };
 
-main().catch((err) => {
-  die(err.message || String(err));
-});
+if (!process.env.VITEST) {
+  main().catch((err) => {
+    die(err.message || String(err));
+  });
+}
+
+module.exports = { parseCliArgs };

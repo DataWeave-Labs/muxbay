@@ -62,7 +62,7 @@ pnpm dev
 
 ## 포트와 환경변수
 
-purplemux는 **8022** 포트에서 listen합니다 (web + ssh 합성, 농담). `PORT`로 바꿀 수 있습니다:
+muxbay는 **8022** 포트에서 listen합니다 (web + ssh 합성, 농담). `PORT`로 바꿀 수 있습니다:
 
 ```bash
 PORT=9000 muxbay
@@ -91,12 +91,12 @@ macOS 앱을 쓴다면 **설정 → 일반 → 로그인 시 실행**을 켜기�
 CLI 설치라면 launchd (macOS) 또는 systemd (Linux)로 감싸면 됩니다. 최소 systemd 유닛 예시:
 
 ```ini
-# ~/.config/systemd/user/purplemux.service
+# ~/.config/systemd/user/muxbay.service
 [Unit]
 Description=muxbay
 
 [Service]
-ExecStart=/usr/local/bin/purplemux
+ExecStart=/usr/local/bin/muxbay
 Restart=on-failure
 
 [Install]

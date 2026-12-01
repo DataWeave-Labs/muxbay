@@ -25,7 +25,7 @@ npx muxbay@latest
 
 想用原生应用?可从[最新发布](https://github.com/DataWeave-Labs/muxbay/releases/latest)下载 macOS Electron 版(适用于 Apple Silicon 与 Intel 的 `.dmg`)。
 
-## 为什么选择 purplemux
+## 为什么选择 muxbay
 
 - **多会话仪表盘** — 一眼掌握所有 Claude Code、Codex、Pi 与 omp 会话的「运行中 / 等待输入」状态
 - **Pi 与 omp 原生支持** — 为 pi-coding-agent 与 Oh My Pi 提供专属面板:聊天时间线、会话列表、状态倒计时、`--resume` / `--session` 重开全部可用
@@ -43,7 +43,7 @@ npx muxbay@latest
 
 ## 与官方 Remote Control 的区别
 
-> 官方 Remote Control 专注于单一会话的远程控制。当你需要多会话管理、推送通知与会话持久化时,请使用 purplemux。
+> 官方 Remote Control 专注于单一会话的远程控制。当你需要多会话管理、推送通知与会话持久化时,请使用 muxbay。
 
 ## 功能
 
@@ -55,7 +55,7 @@ npx muxbay@latest
 - **终端主题** — 深色 / 浅色模式,多种配色主题
 - **工作区 & 分组** — 以工作区为单位保存 / 恢复面板布局、标签与工作目录。通过拖拽将工作区组织为分组进行管理
 - **Git 工作流** — 支持 Side-by-side / Line-by-line 切换与语法高亮,以及行内 hunk 展开、分页历史标签。可从面板直接 fetch / pull / push (含 ahead/behind 指示) — 同步失败时 (dirty worktree、冲突) 一键 Ask Claude 或 Codex
-- **内置浏览器面板** — 在终端旁嵌入浏览器查看开发结果 (Electron)。可通过 `purplemux` CLI 控制,并内置设备模拟器切换视口
+- **内置浏览器面板** — 在终端旁嵌入浏览器查看开发结果 (Electron)。可通过 `muxbay` CLI 控制,并内置设备模拟器切换视口
 - **智能体标签** — 从新建标签菜单启动 Claude、Codex 或统一会话列表
 
 ### Claude Code 与 Codex 集成

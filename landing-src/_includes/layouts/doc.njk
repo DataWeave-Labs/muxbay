@@ -9,12 +9,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ title }} — muxbay docs</title>
-  <meta name="description" content="{{ description }}" />
+  <meta name="description" content="{{ description or title }}" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="google-site-verification" content="tssCatWyGyWst-hEQanqKMArtcJTNwky98yiL_Hg1q0" />
   <meta property="og:site_name" content="muxbay" />
   <meta property="og:title" content="{{ title }} — muxbay docs" />
-  <meta property="og:description" content="{{ description }}" />
+  <meta property="og:description" content="{{ description or title }}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{{ site.baseUrl }}{{ page.url }}" />
   <meta property="og:image" content="{{ site.baseUrl }}/images/og-image.png" />
@@ -22,7 +22,7 @@
 {%- for l in locales %}
   <link rel="alternate" hreflang="{{ l.htmlLang }}" href="{{ site.baseUrl }}{{ page.url | localizeDocsUrl(l.code) | replace('/muxbay', '') }}" />
 {%- endfor %}
-  <link rel="alternate" hreflang="x-default" href="{{ site.baseUrl }}/docs/" />
+  <link rel="alternate" hreflang="x-default" href="{{ site.baseUrl }}{{ page.url | localizeDocsUrl('en') | replace('/muxbay', '') }}" />
   <link rel="icon" href="/muxbay/images/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/muxbay/images/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/muxbay/images/favicon-16x16.png" />

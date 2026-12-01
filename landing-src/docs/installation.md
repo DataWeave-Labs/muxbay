@@ -91,12 +91,12 @@ If you use the macOS app, enable **Settings → General → Launch at login**. N
 For a CLI install, wrap it in launchd (macOS) or systemd (Linux). A minimal systemd unit looks like:
 
 ```ini
-# ~/.config/systemd/user/purplemux.service
+# ~/.config/systemd/user/muxbay.service
 [Unit]
 Description=muxbay
 
 [Service]
-ExecStart=/usr/local/bin/purplemux
+ExecStart=/usr/local/bin/muxbay
 Restart=on-failure
 
 [Install]

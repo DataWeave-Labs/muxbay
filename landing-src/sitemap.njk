@@ -8,7 +8,6 @@ eleventyExcludeFromCollections: true
 {%- for loc in site.locales %}
   <url>
     <loc>{{ site.baseUrl }}{{ loc.path }}</loc>
-    <lastmod>{{ site.buildDate }}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>{% if loc.isRoot or loc.code == 'fr' %}1.0{% else %}0.9{% endif %}</priority>
 {%- for alt in site.locales %}
@@ -17,18 +16,28 @@ eleventyExcludeFromCollections: true
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ site.baseUrl }}/" />
   </url>
 {%- endfor %}
+{%- for loc in site.locales %}
+  {%- set docsIdxPath = '/docs/' if loc.code == 'en' else '/' + loc.code + '/docs/' %}
   <url>
-    <loc>{{ site.baseUrl }}/docs/</loc>
-    <lastmod>{{ site.buildDate }}</lastmod>
+    <loc>{{ site.baseUrl }}{{ docsIdxPath }}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+{%- for alt in site.locales %}
+    {%- set altIdxPath = '/docs/' if alt.code == 'en' else '/' + alt.code + '/docs/' %}
+    <xhtml:link rel="alternate" hreflang="{{ alt.hreflang }}" href="{{ site.baseUrl }}{{ altIdxPath }}" />
+{%- endfor %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ site.baseUrl }}/docs/" />
   </url>
+{%- endfor %}
 {%- for doc in collections.docs %}
   <url>
     <loc>{{ site.baseUrl }}{{ doc.url }}</loc>
-    <lastmod>{{ site.buildDate }}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+{%- for alt in site.locales %}
+    <xhtml:link rel="alternate" hreflang="{{ alt.hreflang }}" href="{{ site.baseUrl }}{{ doc.url | localizeDocsUrl(alt.code) | replace('/muxbay', '') }}" />
+{%- endfor %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ site.baseUrl }}{{ doc.url | localizeDocsUrl('en') | replace('/muxbay', '') }}" />
   </url>
 {%- endfor %}
 </urlset>

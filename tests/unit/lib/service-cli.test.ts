@@ -9,7 +9,16 @@ const {
   buildLaunchdPlist,
   buildSystemdUnit,
   resolveServicePaths,
+  runServiceCli,
 } = require('../../../bin/service.js') as typeof import('../../../bin/service.js');
+
+const { parseCliArgs } = require('../../../bin/cli.js') as {
+  parseCliArgs: (
+    args: string[],
+    valueFlags?: string[],
+    boolFlags?: string[],
+  ) => { values: Record<string, string>; booleans: Set<string>; positionals: string[] };
+};
 
 describe('muxbay service CLI helpers', () => {
   it('resolves launchd path on macOS and systemd path on Linux', () => {
@@ -56,5 +65,62 @@ describe('muxbay service CLI helpers', () => {
     expect(unit).toContain('ExecStart=/usr/bin/node /srv/muxbay/dist/server.js');
     expect(unit).toContain('Environment=PORT=8022');
     expect(unit).toContain('WantedBy=default.target');
+  });
+
+  it('rejects invalid ports and control characters, and escapes systemd % specifiers & spaces', () => {
+    expect(() =>
+      buildSystemdUnit({
+        nodePath: '/usr/bin/node',
+        serverScript: '/srv/muxbay/dist/server.js',
+        workingDir: '/srv/muxbay',
+        port: '0',
+      }),
+    ).toThrow(/Port out of range/);
+
+    expect(() =>
+      buildSystemdUnit({
+        nodePath: '/usr/bin/node',
+        serverScript: '/srv/muxbay/dist/server.js',
+        workingDir: '/srv/muxbay',
+        port: '99999',
+      }),
+    ).toThrow(/Port out of range/);
+
+    expect(() =>
+      buildSystemdUnit({
+        nodePath: '/usr/bin/node',
+        serverScript: '/srv/muxbay/dist/server.js',
+        workingDir: '/srv/muxbay\nExecStart=/bin/evil',
+        port: '8022',
+      }),
+    ).toThrow(/control characters/);
+
+    const escaped = buildSystemdUnit({
+      nodePath: '/opt/my node/bin/node',
+      serverScript: '/srv/100%safe/server.js',
+      workingDir: '/srv/muxbay',
+      port: '8022',
+    });
+    expect(escaped).toContain('ExecStart="/opt/my node/bin/node" /srv/100%%safe/server.js');
+
+    expect(runServiceCli(['help'])).toBe(0);
+    expect(() =>
+      runServiceCli(['install', '--port', 'abc'], {
+        platform: 'linux',
+        serverScript: '/nonexistent/server.js',
+      }),
+    ).toThrow();
+  });
+
+  it('parses CLI bool flags, value flags, = assignment, and -- end-of-options cleanly', () => {
+    const parsed = parseCliArgs(
+      ['tab', '--json', '--name=my tab', '--port', '9000', '--', '--literal'],
+      ['--name', '--port'],
+      ['--json'],
+    );
+    expect(parsed.booleans.has('--json')).toBe(true);
+    expect(parsed.values['--name']).toBe('my tab');
+    expect(parsed.values['--port']).toBe('9000');
+    expect(parsed.positionals).toEqual(['tab', '--literal']);
   });
 });

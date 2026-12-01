@@ -20,8 +20,8 @@ from source** (forked from [`9018/purplemux`](https://github.com/9018/purplemux)
 | Runtime state | `~/.purplemux/` (`cli-token`, `port`, `logs/`) | CLI-token, port file, pino JSON logs |
 
 ```
-browser ─▶ purplemux (dist/server.js, port 8022) ─▶ tmux -L purple (pt-ws-* sessions)
-              │                                          │
+browser ─▶ muxbay (dist/server.js, port 8022) ─▶ tmux -L purple (pt-ws-* sessions)
+              │                                       │
               └── ◀ hooks ◀── pi/omp --extension (send session/agent events)
 ```
 
@@ -93,7 +93,7 @@ sleep 4
 systemctl --user is-active purplemux-8022   # → active
 
 # 6) Health check
-curl -s http://127.0.0.1:8022/api/health          # → {"app":"muxbay","version":"0.4.5"}
+curl -s http://127.0.0.1:8022/api/health          # → {"app":"muxbay","version":"0.5.1"}
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8022/login   # → 200
 ```
 
@@ -205,11 +205,11 @@ service unit already points at it; keep `WorkingDirectory` in sync.
 ### Ready-to-use update prompt (for agents)
 
 Paste the following into an agent session to update an already-deployed
-machine. Repository: `git@github.com:9018/purplemux.git`.
+machine. Repository: `https://github.com/DataWeave-Labs/muxbay.git`.
 
 ```
-【任务】部署本机 purplemux 到最新 commit，并保持服务可用。
-仓库：git@github.com:9018/purplemux.git
+【任务】部署本机 muxbay 到最新 commit，并保持服务可用。
+仓库：https://github.com/DataWeave-Labs/muxbay.git
 
 1. cd <repo> && git pull（如需要 rebase/ff 以外的操作，先展示方案让我决策，不要自作主张）
 2. pnpm install（依赖有变化时必需，否则可略）
@@ -244,7 +244,7 @@ machine. Repository: `git@github.com:9018/purplemux.git`.
 
 ## 9. Layout maps & debugging endpoints
 
-- `/api/health` — returns `{"app":"muxbay","version":"0.4.5"}`.
+- `/api/health` — returns `{"app":"muxbay","version":"0.5.1"}`.
 - `/api/layout` — serialized layout (tabs, panes) persisted under
   `~/.purplemux/workspaces/{wsId}/layout.json`.
 - `/api/status` (WS) — live tab state; `status:sync` snapshot.

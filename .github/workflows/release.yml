@@ -5,6 +5,9 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: read
+
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -25,6 +28,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm tsc --noEmit
+      - run: pnpm exec tsc -p electron/tsconfig.json --noEmit
       - run: pnpm test
 
       - name: Verify tag matches package.json version
@@ -56,7 +60,6 @@ jobs:
 
       - run: npm install -g npm@latest
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
 
       - name: Debug OIDC token claims
         run: |

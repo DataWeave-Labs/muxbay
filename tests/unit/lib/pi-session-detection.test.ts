@@ -47,36 +47,44 @@ describe('Pi session detection', () => {
 
   it('returns the most recently modified Pi session for a cwd across nested directories', async () => {
     const sessionsRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-pi-sessions-'));
-    const projectCwd = '/tmp/project-a';
-    const oldPath = path.join(sessionsRoot, '--tmp-project-a--', 'old.jsonl');
-    const latestPath = path.join(sessionsRoot, '--tmp-project-a--', 'nested', 'latest.jsonl');
-    const otherPath = path.join(sessionsRoot, '--tmp-project-b--', 'other.jsonl');
+    try {
+      const projectCwd = '/tmp/project-a';
+      const oldPath = path.join(sessionsRoot, '--tmp-project-a--', 'old.jsonl');
+      const latestPath = path.join(sessionsRoot, '--tmp-project-a--', 'nested', 'latest.jsonl');
+      const otherPath = path.join(sessionsRoot, '--tmp-project-b--', 'other.jsonl');
 
-    await writeSession(oldPath, 'old-session', projectCwd, '2026-07-29T01:00:00.000Z');
-    await writeSession(latestPath, 'latest-session', projectCwd, '2026-07-29T02:00:00.000Z');
-    await writeSession(otherPath, 'other-session', '/tmp/project-b', '2026-07-29T03:00:00.000Z');
-    await fs.utimes(oldPath, new Date('2026-07-29T01:00:00.000Z'), new Date('2026-07-29T01:00:00.000Z'));
-    await fs.utimes(latestPath, new Date('2026-07-29T04:00:00.000Z'), new Date('2026-07-29T04:00:00.000Z'));
-    await fs.utimes(otherPath, new Date('2026-07-29T05:00:00.000Z'), new Date('2026-07-29T05:00:00.000Z'));
+      await writeSession(oldPath, 'old-session', projectCwd, '2026-07-29T01:00:00.000Z');
+      await writeSession(latestPath, 'latest-session', projectCwd, '2026-07-29T02:00:00.000Z');
+      await writeSession(otherPath, 'other-session', '/tmp/project-b', '2026-07-29T03:00:00.000Z');
+      await fs.utimes(oldPath, new Date('2026-07-29T01:00:00.000Z'), new Date('2026-07-29T01:00:00.000Z'));
+      await fs.utimes(latestPath, new Date('2026-07-29T04:00:00.000Z'), new Date('2026-07-29T04:00:00.000Z'));
+      await fs.utimes(otherPath, new Date('2026-07-29T05:00:00.000Z'), new Date('2026-07-29T05:00:00.000Z'));
 
-    const session = await findLatestPiSessionForCwd(projectCwd, { sessionsRoot });
+      const session = await findLatestPiSessionForCwd(projectCwd, { sessionsRoot });
 
-    expect(session).toMatchObject({
-      sessionId: 'latest-session',
-      jsonlPath: latestPath,
-      cwd: projectCwd,
-      startedAt: Date.parse('2026-07-29T02:00:00.000Z'),
-    });
+      expect(session).toMatchObject({
+        sessionId: 'latest-session',
+        jsonlPath: latestPath,
+        cwd: projectCwd,
+        startedAt: Date.parse('2026-07-29T02:00:00.000Z'),
+      });
+    } finally {
+      await fs.rm(sessionsRoot, { recursive: true, force: true });
+    }
   });
 
   it('resolves a Pi session by header id even when the filename does not contain it', async () => {
     const sessionsRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-pi-session-id-'));
-    const jsonlPath = path.join(sessionsRoot, '--tmp-project-a--', 'timestamped-name.jsonl');
-    await writeSession(jsonlPath, 'target-session', '/tmp/project-a', '2026-07-29T03:00:00.000Z');
+    try {
+      const jsonlPath = path.join(sessionsRoot, '--tmp-project-a--', 'timestamped-name.jsonl');
+      await writeSession(jsonlPath, 'target-session', '/tmp/project-a', '2026-07-29T03:00:00.000Z');
 
-    const session = await findPiSessionById('target-session', { sessionsRoot });
+      const session = await findPiSessionById('target-session', { sessionsRoot });
 
-    expect(session?.sessionId).toBe('target-session');
-    expect(session?.jsonlPath).toBe(jsonlPath);
+      expect(session?.sessionId).toBe('target-session');
+      expect(session?.jsonlPath).toBe(jsonlPath);
+    } finally {
+      await fs.rm(sessionsRoot, { recursive: true, force: true });
+    }
   });
 });

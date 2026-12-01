@@ -91,12 +91,12 @@ macOS アプリを使っているなら、**設定 → 一般 → ログイン�
 CLI インストールの場合、launchd (macOS) または systemd (Linux) でラップします。最小限の systemd ユニットの例:
 
 ```ini
-# ~/.config/systemd/user/purplemux.service
+# ~/.config/systemd/user/muxbay.service
 [Unit]
 Description=muxbay
 
 [Service]
-ExecStart=/usr/local/bin/purplemux
+ExecStart=/usr/local/bin/muxbay
 Restart=on-failure
 
 [Install]

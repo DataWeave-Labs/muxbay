@@ -91,12 +91,12 @@ LOG_LEVELS=hooks=debug,status=warn muxbay
 對於 CLI 安裝，可用 launchd（macOS）或 systemd（Linux）包裝。一個最精簡的 systemd unit 看起來像這樣：
 
 ```ini
-# ~/.config/systemd/user/purplemux.service
+# ~/.config/systemd/user/muxbay.service
 [Unit]
 Description=muxbay
 
 [Service]
-ExecStart=/usr/local/bin/purplemux
+ExecStart=/usr/local/bin/muxbay
 Restart=on-failure
 
 [Install]

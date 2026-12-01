@@ -39,7 +39,7 @@ Das Binary ist außerdem als `pmux` verfügbar — kürzer.
 
 Lade die aktuelle `.dmg` von [Releases](https://github.com/DataWeave-Labs/muxbay/releases/latest) — Builds für Apple Silicon und Intel sind verfügbar. Auto-Update ist eingebaut.
 
-Die App enthält Node, tmux und den purplemux-Server und ergänzt:
+Die App enthält Node, tmux und den muxbay-Server und ergänzt:
 
 - Ein Menüleisten-Symbol mit Server-Status
 - Native Benachrichtigungen (getrennt von Web Push)
@@ -91,12 +91,12 @@ Wenn du die macOS-App nutzt, aktiviere **Einstellungen → Allgemein → Beim Lo
 Bei einer CLI-Installation packst du den Start in launchd (macOS) oder systemd (Linux). Eine minimale systemd-Unit sieht so aus:
 
 ```ini
-# ~/.config/systemd/user/purplemux.service
+# ~/.config/systemd/user/muxbay.service
 [Unit]
 Description=muxbay
 
 [Service]
-ExecStart=/usr/local/bin/purplemux
+ExecStart=/usr/local/bin/muxbay
 Restart=on-failure
 
 [Install]

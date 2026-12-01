@@ -91,12 +91,12 @@ LOG_LEVELS=hooks=debug,status=warn muxbay
 При CLI-установке оберните в launchd (macOS) или systemd (Linux). Минимальная systemd-юнит:
 
 ```ini
-# ~/.config/systemd/user/purplemux.service
+# ~/.config/systemd/user/muxbay.service
 [Unit]
 Description=muxbay
 
 [Service]
-ExecStart=/usr/local/bin/purplemux
+ExecStart=/usr/local/bin/muxbay
 Restart=on-failure
 
 [Install]

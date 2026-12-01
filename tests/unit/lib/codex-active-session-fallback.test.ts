@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockHome = vi.hoisted(() => ({ value: '' }));
 const processUtils = vi.hoisted(() => ({
@@ -60,6 +60,13 @@ describe('codex active session detection fallback', () => {
     vi.resetModules();
     vi.clearAllMocks();
     mockHome.value = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-codex-home-'));
+  });
+
+  afterEach(async () => {
+    if (mockHome.value) {
+      await fs.rm(mockHome.value, { recursive: true, force: true });
+      mockHome.value = '';
+    }
   });
 
   it('does not attach the latest cwd session unless cwd fallback is explicit', async () => {
