@@ -70,8 +70,25 @@ const withLock = async <T>(fn: () => Promise<T>): Promise<T> => {
 export const generatePaneId = (): string => `pane-${nanoid(6)}`;
 export const generateTabId = (): string => `tab-${nanoid(6)}`;
 
+const SAFE_WS_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+
+export const isSafeWorkspaceId = (wsId: unknown): wsId is string =>
+  typeof wsId === 'string' && SAFE_WS_ID_RE.test(wsId);
+
+export const assertSafeWorkspaceId = (wsId: string): string => {
+  if (!isSafeWorkspaceId(wsId)) {
+    throw new Error(`Invalid workspace ID: ${String(wsId)}`);
+  }
+  const root = path.resolve(BASE_DIR, 'workspaces');
+  const resolved = path.resolve(root, wsId);
+  if (!resolved.startsWith(root + path.sep)) {
+    throw new Error(`Invalid workspace path: ${wsId}`);
+  }
+  return resolved;
+};
+
 export const resolveLayoutDir = (wsId: string): string =>
-  path.join(BASE_DIR, 'workspaces', wsId);
+  assertSafeWorkspaceId(wsId);
 
 export const resolveLayoutFile = (wsId: string): string =>
   path.join(resolveLayoutDir(wsId), 'layout.json');

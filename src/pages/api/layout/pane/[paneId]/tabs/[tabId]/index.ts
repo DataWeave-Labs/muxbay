@@ -3,6 +3,7 @@ import { removeTabFromPane, restartTabSession, patchTab } from '@/lib/layout-sto
 import { getActiveWorkspaceId } from '@/lib/workspace-store';
 import { getStatusManager } from '@/lib/status-manager';
 import { createLogger } from '@/lib/logger';
+import { isSafeHttpUrl } from '@/lib/url-safety';
 import type { ITab } from '@/types/terminal';
 
 const log = createLogger('layout');
@@ -78,7 +79,12 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       if (title !== undefined) patch.title = title;
       if (cwd !== undefined) patch.cwd = cwd;
       if (lastCommand !== undefined) patch.lastCommand = lastCommand;
-      if (webUrl !== undefined) patch.webUrl = webUrl;
+      if (webUrl !== undefined) {
+        if (webUrl !== '' && !isSafeHttpUrl(webUrl)) {
+          return res.status(400).json({ error: 'webUrl must be a valid http(s) URL' });
+        }
+        patch.webUrl = webUrl;
+      }
       if (terminalRatio !== undefined) {
         if (typeof terminalRatio !== 'number' || !Number.isFinite(terminalRatio)) {
           return res.status(400).json({ error: 'terminalRatio must be a number' });

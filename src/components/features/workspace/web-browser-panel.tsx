@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight, RotateCw, Globe, Smartphone, Monitor, RotateCcw, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import isElectron from '@/hooks/use-is-electron';
+import { isSafeHttpUrl } from '@/lib/url-safety';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 interface IElectronWebview extends HTMLElement {
@@ -82,11 +83,14 @@ interface IWebBrowserPanelProps {
 const ensureProtocol = (input: string): string => {
   const trimmed = input.trim();
   if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return isSafeHttpUrl(trimmed) ? trimmed : '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return '';
   if (/^localhost(:|\/|$)/.test(trimmed) || /^(\d{1,3}\.){3}\d{1,3}(:|\/|$)/.test(trimmed)) {
-    return `http://${trimmed}`;
+    const candidate = `http://${trimmed}`;
+    return isSafeHttpUrl(candidate) ? candidate : '';
   }
-  return `https://${trimmed}`;
+  const candidate = `https://${trimmed}`;
+  return isSafeHttpUrl(candidate) ? candidate : '';
 };
 
 const checkSameOrigin = (iframe: HTMLIFrameElement): boolean => {
@@ -120,7 +124,9 @@ const saveLastViewedUrl = (configuredUrl: string, currentUrl: string) => {
 
 const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelProps) => {
   const t = useTranslations('webBrowser');
-  const resolvedUrl = initialUrl ? (getLastViewedUrl(initialUrl) ?? initialUrl) : '';
+  const safeInitial = initialUrl && isSafeHttpUrl(initialUrl) ? initialUrl : '';
+  const cachedUrl = safeInitial ? getLastViewedUrl(safeInitial) : null;
+  const resolvedUrl = cachedUrl && isSafeHttpUrl(cachedUrl) ? cachedUrl : safeInitial;
   const [url, setUrl] = useState(resolvedUrl);
   const [addressValue, setAddressValue] = useState(resolvedUrl);
   const [canNavigate, setCanNavigate] = useState(isElectron);

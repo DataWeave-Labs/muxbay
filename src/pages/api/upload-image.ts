@@ -15,17 +15,35 @@ const readBody = (req: NextApiRequest): Promise<Buffer> =>
   new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let total = 0;
+    let settled = false;
     req.on('data', (chunk: Buffer) => {
       total += chunk.length;
       if (total > MAX_BYTES) {
+        settled = true;
         reject(new Error('payload too large'));
         req.destroy();
         return;
       }
       chunks.push(chunk);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
+    req.on('end', () => {
+      if (!settled) {
+        settled = true;
+        resolve(Buffer.concat(chunks));
+      }
+    });
+    req.on('close', () => {
+      if (!settled && !req.complete) {
+        settled = true;
+        reject(new Error('client closed connection'));
+      }
+    });
+    req.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    });
   });
 
 const headerString = (value: string | string[] | undefined): string | undefined => {
@@ -62,12 +80,20 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const wsId = headerString(req.headers['x-pmux-ws-id']);
   const tabId = headerString(req.headers['x-pmux-tab-id']);
   const originalName = headerString(req.headers['x-pmux-filename']);
+  let decodedName: string | undefined;
+  if (originalName) {
+    try {
+      decodedName = decodeURIComponent(originalName);
+    } catch {
+      return res.status(400).json({ error: 'Invalid x-pmux-filename header' });
+    }
+  }
 
   try {
     const saved = await saveImage({
       data: body,
       mime,
-      originalName: originalName ? decodeURIComponent(originalName) : undefined,
+      originalName: decodedName,
       wsId,
       tabId,
     });

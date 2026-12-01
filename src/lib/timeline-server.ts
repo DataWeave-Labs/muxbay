@@ -232,6 +232,7 @@ const readInitForCodex = async (
 };
 
 const processFileChange = async (fw: IFileWatcher) => {
+  if (!fileWatchers.has(fw.jsonlPath)) return;
   if (fw.processing) {
     fw.pendingChange = true;
     return;
@@ -334,9 +335,11 @@ const processFileChange = async (fw: IFileWatcher) => {
     }
   } finally {
     fw.processing = false;
-    if (fw.pendingChange) {
+    if (fw.pendingChange && fileWatchers.has(fw.jsonlPath)) {
       fw.pendingChange = false;
-      processFileChange(fw);
+      processFileChange(fw).catch((err) => {
+        log.debug(`processFileChange retry failed: ${err instanceof Error ? err.message : err}`);
+      });
     }
   }
 };

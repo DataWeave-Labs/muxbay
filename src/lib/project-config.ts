@@ -48,6 +48,48 @@ const isPathStrictlyInside = (candidate: string, parentDir: string): boolean => 
   return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
 };
 
+const copySafeWithinRepo = async (
+  srcPath: string,
+  destPath: string,
+  repoReal: string,
+  worktreeReal: string,
+): Promise<boolean> => {
+  const stat = await fs.lstat(srcPath);
+  const srcReal = stat.isSymbolicLink() ? await fs.realpath(srcPath) : srcPath;
+  if (!isPathStrictlyInside(srcReal, repoReal)) {
+    log.warn(`Skipping symlink pointing outside repo root: "${srcPath}"`);
+    return false;
+  }
+
+  const destParentReal = await fs.realpath(path.dirname(destPath));
+  if (destParentReal !== worktreeReal && !isPathStrictlyInside(destParentReal, worktreeReal)) {
+    log.warn(`Skipping destination escaping worktree: "${destPath}"`);
+    return false;
+  }
+
+  const realStat = await fs.stat(srcReal);
+  if (realStat.isDirectory()) {
+    await fs.mkdir(destPath, { recursive: true });
+    const entries = await fs.readdir(srcReal);
+    for (const entry of entries) {
+      await copySafeWithinRepo(
+        path.join(srcReal, entry),
+        path.join(destPath, entry),
+        repoReal,
+        worktreeReal,
+      );
+    }
+    return true;
+  }
+
+  if (realStat.isFile()) {
+    await fs.copyFile(srcReal, destPath);
+    return true;
+  }
+
+  return false;
+};
+
 export const loadProjectConfig = async (
   repoRoot: string,
 ): Promise<{ config: IProjectConfig; configPath: string } | null> => {
@@ -146,8 +188,12 @@ export const applyProjectWorktreeHooks = async (
 
     try {
       await fs.mkdir(path.dirname(destCandidate), { recursive: true });
-      await fs.cp(srcReal, destCandidate, { recursive: true, dereference: true });
-      copiedFiles.push(relPath);
+      const copied = await copySafeWithinRepo(srcReal, destCandidate, repoReal, worktreeReal);
+      if (copied) {
+        copiedFiles.push(relPath);
+      } else {
+        skippedFiles.push(rawRelPath);
+      }
     } catch (err) {
       log.warn(`Failed to copy "${relPath}" to worktree: ${err instanceof Error ? err.message : String(err)}`);
       skippedFiles.push(rawRelPath);

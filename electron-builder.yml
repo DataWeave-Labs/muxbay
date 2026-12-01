@@ -24,8 +24,8 @@ mac:
 
 publish:
   provider: github
-  owner: subicura
-  repo: purplemux
+  owner: DataWeave-Labs
+  repo: muxbay
 
 dmg:
   contents:
@@ -40,7 +40,6 @@ files:
   - dist-electron/**/*
   - dist/**/*
   - .next/standalone/**/*
-  - public/**/*
   - src/config/tmux.conf
   - "!node_modules"
   - "!**/*.map"

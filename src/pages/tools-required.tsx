@@ -12,6 +12,7 @@ import OpenAIIcon from '@/components/icons/openai-icon';
 import { useRuntimePreflight } from '@/hooks/use-runtime-preflight';
 import { isRuntimeOk } from '@/types/preflight';
 import type { IRuntimePreflightResult } from '@/types/preflight';
+import { sanitizeRelativeRedirectPath } from '@/lib/url-safety';
 
 const getNextInstall = (
   status: IRuntimePreflightResult,
@@ -34,7 +35,7 @@ const getNextInstall = (
 const ToolsRequiredPage = () => {
   const t = useTranslations('toolsRequired');
   const router = useRouter();
-  const from = (router.query.from as string) || '/';
+  const from = sanitizeRelativeRedirectPath(router.query.from, '/');
   const { status, checking, recheck } = useRuntimePreflight();
   const [installTarget, setInstallTarget] = useState<{ command: string; label: string } | null>(null);
   const [codexGuideOpen, setCodexGuideOpen] = useState(false);

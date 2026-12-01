@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getConfig, updateConfig, hashPassword, generateSecret } from '@/lib/config-store';
+import { getConfig, updateConfig, hashPassword, generateSecret, MIN_PASSWORD_LENGTH } from '@/lib/config-store';
 import type { IConfigData } from '@/lib/config-store';
 import type { TNetworkAccess } from '@/lib/network-access';
 import { isBoundToLocalhostOnly, updateAccessFromConfig } from '@/lib/access-filter';
@@ -79,16 +79,31 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(400).json({ error: 'toastDuration must be a number between 1000 and 60000.' });
     }
 
+    if ('customCSS' in updates) {
+      if (typeof updates.customCSS !== 'string' || updates.customCSS.length > 200_000) {
+        return res.status(400).json({ error: 'customCSS must be a string up to 200,000 characters.' });
+      }
+    }
+
+    if ('authPassword' in updates) {
+      if (typeof updates.authPassword !== 'string') {
+        return res.status(400).json({ error: 'authPassword must be a string.' });
+      }
+      if (updates.authPassword.length > 0 && updates.authPassword.length < MIN_PASSWORD_LENGTH) {
+        return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` });
+      }
+    }
+
     if (typeof updates.authPassword === 'string' && updates.authPassword) {
       const hashed = await hashPassword(updates.authPassword as string);
       const secret = generateSecret();
       updates.authPassword = hashed;
       updates.authSecret = secret;
 
-      await updateConfig(updates as Partial<Omit<IConfigData, 'updatedAt'>>);
-
-      process.env.AUTH_PASSWORD = hashed;
-      process.env.NEXTAUTH_SECRET = secret;
+      await updateConfig(updates as Partial<Omit<IConfigData, 'updatedAt'>>, () => {
+        process.env.AUTH_PASSWORD = hashed;
+        process.env.NEXTAUTH_SECRET = secret;
+      });
     } else {
       delete updates.authPassword;
       await updateConfig(updates as Partial<Omit<IConfigData, 'updatedAt'>>);

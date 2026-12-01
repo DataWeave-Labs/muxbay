@@ -16,6 +16,8 @@ interface IAuthCredentials {
   init: boolean;
 }
 
+export const isInitMode = (): boolean => Boolean(process.env.INIT_PASSWORD);
+
 const consumeInitPasswordEnv = (): string | null => {
   const value = process.env.INIT_PASSWORD;
   if (!value) return null;

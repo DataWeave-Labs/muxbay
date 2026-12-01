@@ -316,7 +316,15 @@ export const readTailPiEntries = async (
   filePath: string,
   maxEntries: number,
 ): Promise<IChunkReadResult> => {
-  const content = await fs.readFile(filePath, 'utf-8');
+  let content: string;
+  try {
+    content = await fs.readFile(filePath, 'utf-8');
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+      return { entries: [], startByteOffset: 0, fileSize: 0, hasMore: false, errorCount: 0 };
+    }
+    throw err;
+  }
   const parsed = parsePiContent(content);
   const startIndex = Math.max(0, parsed.entries.length - maxEntries);
   const startByteOffset = parsed.entryLineOffsets[startIndex] ?? 0;

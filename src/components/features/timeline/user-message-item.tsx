@@ -6,17 +6,25 @@ import type { ITimelineUserMessage } from '@/types/timeline';
 
 const PENDING_FADE_DELAY_MS = 3000;
 
+const SAFE_IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
+
 const openImageInNewTab = (src: string) => {
   const match = src.match(/^data:([^;]+);base64,(.+)$/);
   if (!match) {
-    window.open(src, '_blank', 'noopener,noreferrer');
+    if (src.startsWith('/api/uploads/') || /^https?:\/\//i.test(src)) {
+      window.open(src, '_blank', 'noopener,noreferrer');
+    }
     return;
   }
   const [, mime, b64] = match;
+  const normalizedMime = mime.trim().toLowerCase();
+  if (!SAFE_IMAGE_MIMES.has(normalizedMime)) {
+    return;
+  }
   const bytes = atob(b64);
   const buf = new Uint8Array(bytes.length);
   for (let i = 0; i < bytes.length; i++) buf[i] = bytes.charCodeAt(i);
-  const blobUrl = URL.createObjectURL(new Blob([buf], { type: mime }));
+  const blobUrl = URL.createObjectURL(new Blob([buf], { type: normalizedMime }));
   window.open(blobUrl, '_blank', 'noopener,noreferrer');
   setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
 };

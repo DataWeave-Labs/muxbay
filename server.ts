@@ -27,7 +27,7 @@ import { getCurrentSpec, initAccessFilter, isRequestAllowed, setBoundHost } from
 import { initShellPath } from './src/lib/preflight';
 import { cleanupExpiredUploads } from './src/lib/uploads-store';
 import { cleanupOrphanSessionStats } from './src/lib/session-stats';
-import { createLogger } from './src/lib/logger';
+import { createLogger, flushLogs } from './src/lib/logger';
 import pkg from './package.json';
 
 const log = createLogger('server');
@@ -41,20 +41,36 @@ const verifyWebSocketAuth = async (request: IncomingMessage): Promise<boolean> =
 
 const WS_PATHS = new Set(['/api/terminal', '/api/timeline', '/api/sync', '/api/status', '/api/install']);
 
+const WS_MAX_PAYLOAD = 4 * 1024 * 1024;
+
+const isAllowedWsOrigin = (request: IncomingMessage): boolean => {
+  const origin = request.headers.origin;
+  if (!origin) return true;
+  const host = request.headers.host;
+  if (!host) return false;
+  try {
+    const originUrl = new URL(origin);
+    if (originUrl.protocol !== 'http:' && originUrl.protocol !== 'https:') return false;
+    return originUrl.host.toLowerCase() === host.toLowerCase();
+  } catch {
+    return false;
+  }
+};
+
 const createWsServers = () => {
-  const wss = new WebSocketServer({ noServer: true });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
   wss.on('connection', handleConnection);
 
-  const timelineWss = new WebSocketServer({ noServer: true });
+  const timelineWss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
   timelineWss.on('connection', handleTimelineConnection);
 
-  const syncWss = new WebSocketServer({ noServer: true });
+  const syncWss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
   syncWss.on('connection', handleSyncConnection);
 
-  const statusWss = new WebSocketServer({ noServer: true });
+  const statusWss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
   statusWss.on('connection', handleStatusConnection);
 
-  const installWss = new WebSocketServer({ noServer: true });
+  const installWss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD });
   installWss.on('connection', handleInstallConnection);
 
   return { wss, timelineWss, syncWss, statusWss, installWss };
@@ -95,12 +111,19 @@ const handleWsUpgrade = (
 
 const NO_AUTH_WS_PATHS = new Set(['/api/install']);
 
-const shutdownWs = async () => {
+const shutdownWs = async (wsServers: ReturnType<typeof createWsServers>) => {
   gracefulTimelineShutdown();
   gracefulSyncShutdown();
   gracefulStatusShutdown();
   gracefulInstallShutdown();
   await gracefulShutdown();
+  for (const srv of Object.values(wsServers)) {
+    try {
+      srv.close();
+    } catch {
+      // ignore
+    }
+  }
 };
 
 // --- Production: HTTP proxy to Next.js standalone ---
@@ -117,6 +140,9 @@ const proxyRequest = (req: IncomingMessage, res: ServerResponse, internalPort: n
     (proxyRes) => {
       res.writeHead(proxyRes.statusCode!, proxyRes.headers);
       proxyRes.pipe(res);
+      res.on('close', () => {
+        if (!res.writableEnded) proxyRes.destroy();
+      });
     },
   );
   proxyReq.on('error', () => {
@@ -124,6 +150,9 @@ const proxyRequest = (req: IncomingMessage, res: ServerResponse, internalPort: n
       res.writeHead(502);
       res.end('Bad Gateway');
     }
+  });
+  req.on('close', () => {
+    if (!req.complete) proxyReq.destroy();
   });
   req.pipe(proxyReq);
 };
@@ -140,6 +169,8 @@ const proxyUpgrade = (req: IncomingMessage, socket: import('stream').Duplex, hea
   });
   proxySocket.on('error', () => socket.destroy());
   socket.on('error', () => proxySocket.destroy());
+  proxySocket.on('close', () => { if (!socket.destroyed) socket.destroy(); });
+  socket.on('close', () => { if (!proxySocket.destroyed) proxySocket.destroy(); });
 };
 
 const getFreePort = (): Promise<number> =>
@@ -211,6 +242,84 @@ const rejectSocket = (socket: import('stream').Duplex) => {
   socket.destroy();
 };
 
+const attachServerLifecycle = (
+  server: import('http').Server,
+  wsServers: ReturnType<typeof createWsServers>,
+  port: number,
+  fallbackUpgrade: (req: IncomingMessage, socket: import('stream').Duplex, head: Buffer) => void,
+  allowNextDevHmr: boolean,
+) => {
+  server.on('upgrade', async (request, socket, head) => {
+    try {
+      if (!isRequestAllowed(request.socket.remoteAddress) || !isAllowedWsOrigin(request)) {
+        rejectSocket(socket);
+        return;
+      }
+      const url = new URL(request.url ?? '', `http://localhost:${port}`);
+
+      if (allowNextDevHmr && url.pathname.startsWith('/_next/')) {
+        fallbackUpgrade(request, socket, head);
+        return;
+      }
+
+      if (NO_AUTH_WS_PATHS.has(url.pathname)) {
+        handleWsUpgrade(wsServers, request, socket, head, port);
+        return;
+      }
+
+      const authenticated = await verifyWebSocketAuth(request);
+      if (!authenticated) {
+        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+        socket.destroy();
+        return;
+      }
+
+      if (WS_PATHS.has(url.pathname)) {
+        handleWsUpgrade(wsServers, request, socket, head, port);
+      } else {
+        fallbackUpgrade(request, socket, head);
+      }
+    } catch {
+      try {
+        socket.write('HTTP/1.1 400 Bad Request\r\n\r\n');
+      } catch {
+        // ignore
+      }
+      socket.destroy();
+    }
+  });
+
+  let shuttingDown = false;
+  const shutdown = async () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    releaseLock();
+    await removePortFile();
+    await shutdownWs(wsServers);
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+      server.closeAllConnections?.();
+      setTimeout(resolve, 1000).unref();
+    });
+    flushLogs();
+  };
+
+  let exiting = false;
+  const exitGracefully = async () => {
+    if (exiting) return;
+    exiting = true;
+    try {
+      await shutdown();
+    } finally {
+      process.exit(0);
+    }
+  };
+  process.on('SIGTERM', exitGracefully);
+  process.on('SIGINT', exitGracefully);
+
+  return shutdown;
+};
+
 const startDev = async (port: number, appDir: string, bindHost: string): Promise<IStartResult> => {
   const app = next({ dev: true, dir: appDir });
   const handle = app.getRequestHandler();
@@ -227,120 +336,66 @@ const startDev = async (port: number, appDir: string, bindHost: string): Promise
   });
 
   const wsServers = createWsServers();
-
-  server.on('upgrade', async (request, socket, head) => {
-    if (!isRequestAllowed(request.socket.remoteAddress)) {
-      rejectSocket(socket);
-      return;
-    }
-    const url = new URL(request.url ?? '', `http://localhost:${port}`);
-
-    if (url.pathname.startsWith('/_next/')) {
-      upgrade(request, socket, head);
-      return;
-    }
-
-    if (NO_AUTH_WS_PATHS.has(url.pathname)) {
-      handleWsUpgrade(wsServers, request, socket, head, port);
-      return;
-    }
-
-    const authenticated = await verifyWebSocketAuth(request);
-    if (!authenticated) {
-      socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
-      socket.destroy();
-      return;
-    }
-
-    if (WS_PATHS.has(url.pathname)) {
-      handleWsUpgrade(wsServers, request, socket, head, port);
-    } else {
-      upgrade(request, socket, head);
-    }
-  });
-
-  const shutdown = async () => {
-    releaseLock();
-    await removePortFile();
-    server.close();
-    await shutdownWs();
-  };
-
-  const exitGracefully = async () => {
-    await shutdown();
-    process.exit(0);
-  };
-  process.on('SIGTERM', exitGracefully);
-  process.on('SIGINT', exitGracefully);
+  const shutdown = attachServerLifecycle(server, wsServers, port, upgrade, true);
 
   const actualPort = await listenWithFallback(server, port, bindHost);
   return { port: actualPort, shutdown };
 };
 
+const standaloneGlobal = globalThis as unknown as { __ptStandalonePort?: number };
+
 const startProd = async (port: number, appDir: string, bindHost: string): Promise<IStartResult> => {
-  const internalPort = await getFreePort();
+  let internalPort = standaloneGlobal.__ptStandalonePort;
+  let needsStart = true;
 
-  const savedPort = process.env.PORT;
-  process.env.PORT = String(internalPort);
-  process.env.HOSTNAME = '127.0.0.1';
+  if (internalPort) {
+    try {
+      await waitForPort(internalPort, 500);
+      needsStart = false;
+    } catch {
+      internalPort = undefined;
+    }
+  }
 
-  const standaloneDir = process.env.__PMUX_APP_DIR_UNPACKED || appDir;
-  const standalonePath = path.join(standaloneDir, '.next', 'standalone', 'server.js');
-  require(standalonePath); // eslint-disable-line @typescript-eslint/no-require-imports
+  if (needsStart) {
+    internalPort = await getFreePort();
+    const savedPort = process.env.PORT;
+    const savedHostname = process.env.HOSTNAME;
+    const savedCwd = process.cwd();
+    process.env.PORT = String(internalPort);
+    process.env.HOSTNAME = '127.0.0.1';
 
-  process.env.PORT = savedPort;
+    const standaloneDir = process.env.__PMUX_APP_DIR_UNPACKED || appDir;
+    const standalonePath = path.join(standaloneDir, '.next', 'standalone', 'server.js');
+    require(standalonePath); // eslint-disable-line @typescript-eslint/no-require-imports
 
-  await waitForPort(internalPort);
+    process.env.PORT = savedPort;
+    if (savedHostname === undefined) delete process.env.HOSTNAME;
+    else process.env.HOSTNAME = savedHostname;
+    try { process.chdir(savedCwd); } catch { /* ignore */ }
+
+    await waitForPort(internalPort);
+    standaloneGlobal.__ptStandalonePort = internalPort;
+  }
+
+  const resolvedInternalPort = internalPort!;
 
   const server = createServer((req, res) => {
     if (!isRequestAllowed(req.socket.remoteAddress)) {
       rejectRequest(res);
       return;
     }
-    proxyRequest(req, res, internalPort);
+    proxyRequest(req, res, resolvedInternalPort);
   });
 
   const wsServers = createWsServers();
-
-  server.on('upgrade', async (request, socket, head) => {
-    if (!isRequestAllowed(request.socket.remoteAddress)) {
-      rejectSocket(socket);
-      return;
-    }
-    const url = new URL(request.url ?? '', `http://localhost:${port}`);
-
-    if (NO_AUTH_WS_PATHS.has(url.pathname)) {
-      handleWsUpgrade(wsServers, request, socket, head, port);
-      return;
-    }
-
-    const authenticated = await verifyWebSocketAuth(request);
-    if (!authenticated) {
-      socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
-      socket.destroy();
-      return;
-    }
-
-    if (WS_PATHS.has(url.pathname)) {
-      handleWsUpgrade(wsServers, request, socket, head, port);
-    } else {
-      proxyUpgrade(request, socket, head, internalPort);
-    }
-  });
-
-  const shutdown = async () => {
-    releaseLock();
-    await removePortFile();
-    server.close();
-    await shutdownWs();
-  };
-
-  const exitGracefully = async () => {
-    await shutdown();
-    process.exit(0);
-  };
-  process.on('SIGTERM', exitGracefully);
-  process.on('SIGINT', exitGracefully);
+  const shutdown = attachServerLifecycle(
+    server,
+    wsServers,
+    port,
+    (req, socket, head) => proxyUpgrade(req, socket, head, resolvedInternalPort),
+    false,
+  );
 
   const actualPort = await listenWithFallback(server, port, bindHost);
   return { port: actualPort, shutdown };
@@ -390,7 +445,7 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
       type: 'system-toast',
       key: 'codexHookInstallFailed',
       variant: 'warning',
-      message: 'Codex hook 설치 실패. codex 상태가 정확하지 않을 수 있습니다.',
+      message: 'Codex hook installation failed. Codex status may be inaccurate.',
       durationMs: 8000,
     });
   }

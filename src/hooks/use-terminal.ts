@@ -41,7 +41,7 @@ const openExternalUrl = (uri: string) => {
   if (isElectron) {
     (window as unknown as Record<string, { openExternal: (url: string) => void }>).electronAPI.openExternal(uri);
   } else {
-    window.open(uri, '_blank');
+    window.open(uri, '_blank', 'noopener,noreferrer');
   }
 };
 

@@ -410,7 +410,7 @@ export const sendKeys = async (
   await exitCopyMode(sessionName);
   await execFile(
     'tmux',
-    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, command, 'Enter'],
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '--', command, 'Enter'],
     { timeout: CMD_TIMEOUT },
   );
 };
@@ -426,7 +426,7 @@ export const sendKeysSeparated = async (
   await exitCopyMode(sessionName);
   await execFile(
     'tmux',
-    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, text],
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '--', text],
     { timeout: CMD_TIMEOUT },
   );
   await sleep(50);
@@ -444,7 +444,7 @@ export const sendRawKeys = async (
   await exitCopyMode(sessionName);
   await execFile(
     'tmux',
-    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, keys],
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '--', keys],
     { timeout: CMD_TIMEOUT },
   );
 };

@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { readMessageHistory, addMessageHistory, deleteMessageHistory } from '@/lib/message-history-store';
+import { isSafeWorkspaceId } from '@/lib/layout-store';
 import { createLogger } from '@/lib/logger';
 
 const log = createLogger('message-history');
@@ -7,7 +8,7 @@ const log = createLogger('message-history');
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method === 'GET') {
     const wsId = req.query.wsId as string | undefined;
-    if (!wsId) return res.status(400).json({ error: 'wsId is required' });
+    if (!isSafeWorkspaceId(wsId)) return res.status(400).json({ error: 'Valid wsId is required' });
 
     const entries = await readMessageHistory(wsId);
     return res.status(200).json({ entries });
@@ -15,7 +16,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
   if (req.method === 'POST') {
     const { wsId, message } = req.body as { wsId?: string; message?: string };
-    if (!wsId) return res.status(400).json({ error: 'wsId is required' });
+    if (!isSafeWorkspaceId(wsId)) return res.status(400).json({ error: 'Valid wsId is required' });
     if (!message?.trim()) return res.status(400).json({ error: 'message is required' });
 
     try {
@@ -29,7 +30,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
   if (req.method === 'DELETE') {
     const { wsId, id } = req.body as { wsId?: string; id?: string };
-    if (!wsId) return res.status(400).json({ error: 'wsId is required' });
+    if (!isSafeWorkspaceId(wsId)) return res.status(400).json({ error: 'Valid wsId is required' });
     if (!id) return res.status(400).json({ error: 'id is required' });
 
     try {

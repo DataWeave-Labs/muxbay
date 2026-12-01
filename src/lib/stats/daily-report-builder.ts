@@ -381,6 +381,9 @@ const callClaudeCli = async (input: string, systemPrompt: string): Promise<strin
         resolve(stdout.trim());
       },
     );
+    child.stdin?.on('error', () => {
+      // ignore EPIPE if process exits early
+    });
     child.stdin?.write(`${systemPrompt}\n\n${input}`);
     child.stdin?.end();
   });

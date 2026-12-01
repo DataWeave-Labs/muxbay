@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { moveTabBetweenWorkspaces } from '@/lib/layout-store';
+import { isSafeWorkspaceId, moveTabBetweenWorkspaces } from '@/lib/layout-store';
 import { getActiveWorkspaceId } from '@/lib/workspace-store';
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -9,8 +9,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const wsId = (req.query.workspace as string) || await getActiveWorkspaceId();
-  if (!wsId) {
-    return res.status(400).json({ error: 'No workspace found' });
+  if (!isSafeWorkspaceId(wsId)) {
+    return res.status(400).json({ error: 'Valid workspace required' });
   }
 
   const paneId = req.query.paneId as string;
@@ -21,7 +21,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     ? body.targetPaneId.trim()
     : undefined;
 
-  if (!targetWorkspaceId || targetWorkspaceId === wsId) {
+  if (!isSafeWorkspaceId(targetWorkspaceId) || targetWorkspaceId === wsId) {
     return res.status(400).json({ error: 'Valid targetWorkspaceId required' });
   }
 

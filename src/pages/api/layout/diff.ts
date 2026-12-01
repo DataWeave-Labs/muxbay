@@ -161,12 +161,14 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     const untrackedFiles = statusOut
       .split('\n')
       .filter((line) => line.startsWith('??'))
-      .map((line) => line.slice(3).trim());
+      .map((line) => line.slice(3).trim())
+      .filter(Boolean)
+      .slice(0, 200);
 
     let fullDiff = diff;
     for (const file of untrackedFiles) {
       try {
-        const { stdout: fileDiff } = await execFile('git', ['diff', '--no-index', '/dev/null', file], { cwd, timeout: CMD_TIMEOUT });
+        const { stdout: fileDiff } = await execFile('git', ['diff', '--no-index', '--', '/dev/null', file], { cwd, timeout: CMD_TIMEOUT });
         fullDiff += fileDiff;
       } catch (err: unknown) {
         if (err && typeof err === 'object' && 'stdout' in err) {

@@ -1,20 +1,18 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-const handler = (req: NextApiRequest, res: NextApiResponse) => {
-  const proto = req.headers['x-forwarded-proto'] || 'http';
-  const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
-  const startUrl = `${proto}://${host}/`;
-
+const handler = (_req: NextApiRequest, res: NextApiResponse) => {
   const manifest = {
+    id: '/',
     name: 'muxbay',
     short_name: 'muxbay',
-    start_url: startUrl,
+    start_url: '/',
+    scope: '/',
     display: 'standalone',
     theme_color: '#131313',
     background_color: '#131313',
     icons: [
-      { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
     ],
   };
 

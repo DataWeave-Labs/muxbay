@@ -64,26 +64,70 @@ const readUserStatusLineCommand = async (input: IClaudeStatusInput): Promise<str
   return null;
 };
 
-const runUserCommand = (cmd: string, input: string): Promise<string> =>
+const STATUSLINE_TIMEOUT_MS = 5_000;
+
+const runUserCommand = (cmd: string, input: string, req: NextApiRequest): Promise<string> =>
   new Promise((resolve, reject) => {
     const child = spawn('sh', ['-c', cmd], { stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
+    let settled = false;
+
+    const killChild = () => {
+      try { child.kill('SIGKILL'); } catch { /* ignore */ }
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      killChild();
+      reject(new Error('statusLine command timed out'));
+    }, STATUSLINE_TIMEOUT_MS);
+
+    const onReqClose = () => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        killChild();
+        resolve(stdout);
+      }
+    };
+    req.on('close', onReqClose);
+
     child.stdout.on('data', (d: Buffer) => {
       stdout += d.toString();
     });
     child.stderr.on('data', (d: Buffer) => {
       stderr += d.toString();
     });
-    child.on('error', reject);
+    child.stdin.on('error', () => {
+      // ignore EPIPE if process exits before stdin write finishes
+    });
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      req.off('close', onReqClose);
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    });
     child.on('close', (code) => {
+      clearTimeout(timer);
+      req.off('close', onReqClose);
       if (code !== 0 && stderr) {
         log.debug({ code, stderr }, 'user statusLine exited non-zero');
       }
-      resolve(stdout);
+      if (!settled) {
+        settled = true;
+        resolve(stdout);
+      }
     });
-    child.stdin.write(input);
-    child.stdin.end();
+    try {
+      child.stdin.write(input);
+      child.stdin.end();
+    } catch {
+      // ignore write error on closing stdin
+    }
   });
 
 const writeRateLimitsIfPresent = async (input: IClaudeStatusInput): Promise<void> => {
@@ -165,7 +209,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   try {
     const userCmd = await readUserStatusLineCommand(input);
     if (userCmd) {
-      const out = await runUserCommand(userCmd, JSON.stringify(input));
+      const out = await runUserCommand(userCmd, JSON.stringify(input), req);
       return res.status(200).send(out);
     }
   } catch (err) {

@@ -109,8 +109,8 @@ export const ensureHookSettings = async (port: number): Promise<IEnsureHookSetti
 
   await fs.writeFile(PORT_FILE, String(port), { mode: 0o600 });
 
-  await writeManagedScript(HOOK_SCRIPT, HOOK_SCRIPT_CONTENT, 0o755);
-  await writeManagedScript(STATUSLINE_SCRIPT_PATH, STATUSLINE_SCRIPT_CONTENT, 0o755);
+  await writeManagedScript(HOOK_SCRIPT, HOOK_SCRIPT_CONTENT, 0o700);
+  await writeManagedScript(STATUSLINE_SCRIPT_PATH, STATUSLINE_SCRIPT_CONTENT, 0o700);
 
   let codexHookInstallFailed = false;
   try {

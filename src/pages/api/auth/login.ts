@@ -4,23 +4,51 @@ import { signSessionToken, buildCookieHeader, isSecureRequest } from '@/lib/auth
 
 const MAX_FAILURES = 16;
 const WINDOW_MS = 15 * 60 * 1000;
+const MAX_TRACKED_IPS = 1000;
 
-let failures = { count: 0, firstAt: 0 };
+interface IFailureEntry {
+  count: number;
+  resetAt: number;
+}
 
-const isRateLimited = (): boolean => {
-  if (failures.count === 0) return false;
-  if (Date.now() - failures.firstAt > WINDOW_MS) {
-    failures = { count: 0, firstAt: 0 };
-    return false;
+const g = globalThis as unknown as {
+  __ptLoginFailures?: Map<string, IFailureEntry>;
+};
+if (!g.__ptLoginFailures) g.__ptLoginFailures = new Map();
+const failuresMap = g.__ptLoginFailures;
+
+const getClientKey = (req: NextApiRequest): string =>
+  req.socket?.remoteAddress || 'unknown';
+
+const pruneExpiredFailures = (now: number) => {
+  for (const [k, v] of failuresMap.entries()) {
+    if (now >= v.resetAt) failuresMap.delete(k);
   }
-  return failures.count >= MAX_FAILURES;
+  while (failuresMap.size >= MAX_TRACKED_IPS) {
+    const oldest = failuresMap.keys().next().value;
+    if (oldest === undefined) break;
+    failuresMap.delete(oldest);
+  }
 };
 
-const recordFailure = () => {
-  if (failures.count === 0 || Date.now() - failures.firstAt > WINDOW_MS) {
-    failures = { count: 1, firstAt: Date.now() };
+const isRateLimited = (key: string): boolean => {
+  const entry = failuresMap.get(key);
+  if (!entry) return false;
+  if (Date.now() >= entry.resetAt) {
+    failuresMap.delete(key);
+    return false;
+  }
+  return entry.count >= MAX_FAILURES;
+};
+
+const recordFailure = (key: string) => {
+  const now = Date.now();
+  const entry = failuresMap.get(key);
+  if (!entry || now >= entry.resetAt) {
+    pruneExpiredFailures(now);
+    failuresMap.set(key, { count: 1, resetAt: now + WINDOW_MS });
   } else {
-    failures.count++;
+    entry.count++;
   }
 };
 
@@ -30,19 +58,24 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  if (isRateLimited()) {
+  const clientKey = getClientKey(req);
+  if (isRateLimited(clientKey)) {
     return res.status(429).json({ error: 'Too many login attempts. Please try again later.' });
   }
 
   const { password } = req.body ?? {};
+  if (typeof password !== 'string') {
+    return res.status(400).json({ error: 'Password must be a string.' });
+  }
+
   const storedHash = process.env.AUTH_PASSWORD;
 
   if (!password || !storedHash || !(await verifyPassword(password, storedHash))) {
-    recordFailure();
+    recordFailure(clientKey);
     return res.status(401).json({ error: 'Invalid password.' });
   }
 
-  failures = { count: 0, firstAt: 0 };
+  failuresMap.delete(clientKey);
 
   const token = await signSessionToken();
   const secure = isSecureRequest(req);

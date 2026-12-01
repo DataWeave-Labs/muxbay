@@ -67,3 +67,11 @@ export const createLogger = (module: string): pino.Logger => {
   child.level = GROUP_LEVELS[module] ?? DEFAULT_LEVEL;
   return child;
 };
+
+export const flushLogs = (): void => {
+  try {
+    (rootLogger as pino.Logger & { flush?: () => void }).flush?.();
+  } catch {
+    // ignore
+  }
+};

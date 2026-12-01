@@ -1,11 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { needsSetup, updateConfig, generateSecret, hashPassword } from '@/lib/config-store';
+import { needsSetup, updateConfig, generateSecret, hashPassword, MIN_PASSWORD_LENGTH } from '@/lib/config-store';
+import { isInitMode } from '@/lib/auth-credentials';
 import { updateAccessFromConfig } from '@/lib/access-filter';
 import { verifyRequestSession } from '@/lib/auth';
 
-let setupLock: Promise<void> = Promise.resolve();
-
-const isInitMode = () => !!process.env.INIT_PASSWORD;
+const g = globalThis as unknown as { __ptSetupLock?: Promise<void> };
+if (!g.__ptSetupLock) g.__ptSetupLock = Promise.resolve();
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method === 'GET') {
@@ -21,6 +21,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     if (!authPassword || typeof authPassword !== 'string') {
       return res.status(400).json({ error: 'Password is required.' });
     }
+    if (authPassword.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` });
+    }
 
     const VALID_NETWORK_ACCESS = ['localhost', 'tailscale', 'all'] as const;
     const resolvedNetworkAccess = (VALID_NETWORK_ACCESS as readonly string[]).includes(networkAccess)
@@ -29,8 +32,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
     let release: () => void;
     const next = new Promise<void>((r) => { release = r; });
-    const prev = setupLock;
-    setupLock = next;
+    const prev = g.__ptSetupLock!;
+    g.__ptSetupLock = next;
     await prev;
 
     try {
@@ -46,23 +49,26 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       const hashedPassword = await hashPassword(authPassword);
       const authSecret = generateSecret();
 
-      await updateConfig({
-        authPassword: hashedPassword,
-        authSecret,
-        locale: locale || 'en',
-        appTheme: appTheme || 'dark',
-        terminalTheme,
-        dangerouslySkipPermissions: dangerouslySkipPermissions ?? false,
-        ...(resolvedNetworkAccess ? { networkAccess: resolvedNetworkAccess } : {}),
-      });
+      await updateConfig(
+        {
+          authPassword: hashedPassword,
+          authSecret,
+          locale: locale || 'en',
+          appTheme: appTheme || 'dark',
+          terminalTheme,
+          dangerouslySkipPermissions: dangerouslySkipPermissions ?? false,
+          ...(resolvedNetworkAccess ? { networkAccess: resolvedNetworkAccess } : {}),
+        },
+        () => {
+          process.env.AUTH_PASSWORD = hashedPassword;
+          process.env.NEXTAUTH_SECRET = authSecret;
+          delete process.env.INIT_PASSWORD;
+        },
+      );
 
       if (resolvedNetworkAccess) {
         updateAccessFromConfig(resolvedNetworkAccess);
       }
-
-      process.env.AUTH_PASSWORD = hashedPassword;
-      process.env.NEXTAUTH_SECRET = authSecret;
-      delete process.env.INIT_PASSWORD;
 
       return res.status(200).json({ ok: true });
     } finally {

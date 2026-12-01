@@ -1,6 +1,6 @@
 import { capturePristineEnv } from './pristine-env';
 import { applyResolvedShellEnv } from './shell-env';
-import { app, BrowserWindow, shell, Menu, ipcMain, session, screen, Notification, nativeTheme, dialog, type IpcMainInvokeEvent } from 'electron';
+import { app, autoUpdater as nativeAutoUpdater, BrowserWindow, shell, Menu, ipcMain, session, screen, Notification, nativeTheme, dialog, type IpcMainInvokeEvent } from 'electron';
 import { autoUpdater, type UpdateInfo, type ProgressInfo } from 'electron-updater';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -63,7 +63,36 @@ interface IAppConfig {
   recentRemoteUrls?: string[];
   windowState?: IWindowState;
   appTheme?: string;
+  editorUrl?: string;
 }
+
+const isHttpUrl = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const BASE_EXTERNAL_SCHEMES = new Set([
+  'http:',
+  'https:',
+  'mailto:',
+  'vscode:',
+  'vscode-insiders:',
+  'cursor:',
+  'windsurf:',
+  'zed:',
+]);
 
 const MAX_RECENT_REMOTE_URLS = 10;
 
@@ -359,10 +388,10 @@ const showServerPrompt = (
       minimizable: false,
       maximizable: false,
       backgroundColor: '#09090b',
-      webPreferences: { nodeIntegration: false, contextIsolation: true },
+      webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true },
     });
 
-    const escaped = (currentUrl || 'https://').replace(/"/g, '&quot;');
+    const escaped = escapeHtml(currentUrl || 'https://');
     const m = mt();
     const recentJson = JSON.stringify(recent).replace(/</g, '\\u003c');
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${m.serverConnection}</title><style>
@@ -509,6 +538,8 @@ const windows = new Set<BrowserWindow>();
 let lastFocusedWindow: BrowserWindow | null = null;
 let serverShutdown: (() => Promise<void>) | null = null;
 let isQuitting = false;
+let isInstallingUpdate = false;
+let bootstrappingPromise: Promise<void> | null = null;
 let serverConfig: IServerConfig = { mode: 'local' };
 let localPort: number | null = null;
 let cachedStart: ((opts: { port: number }) => Promise<{ port: number; shutdown: () => Promise<void> }>) | null = null;
@@ -599,6 +630,13 @@ const setupAutoUpdater = () => {
     getPrimaryWindow()?.setProgressBar(progress.percent / 100);
   });
 
+  if (process.platform === 'darwin') {
+    nativeAutoUpdater.on('before-quit-for-update', () => {
+      isInstallingUpdate = true;
+      isQuitting = true;
+    });
+  }
+
   autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
     getPrimaryWindow()?.setProgressBar(-1);
     runExclusiveDialog(async () => {
@@ -612,7 +650,9 @@ const setupAutoUpdater = () => {
         detail: m.updateReadyDetail,
       });
       if (result.response === 0) {
+        isInstallingUpdate = true;
         isQuitting = true;
+        await stopLocalServer();
         autoUpdater.quitAndInstall();
       }
     });
@@ -759,7 +799,7 @@ const startLocalServer = async (): Promise<number> => {
   if (!cachedStart) {
     const appDir = process.env.__PMUX_APP_DIR!;
     const standaloneMods = path.join(appDir, '.next', 'standalone', 'node_modules');
-    process.env.NODE_PATH = [standaloneMods, process.env.NODE_PATH].filter(Boolean).join(':');
+    process.env.NODE_PATH = [standaloneMods, process.env.NODE_PATH].filter(Boolean).join(path.delimiter);
     require('module').Module._initPaths(); // eslint-disable-line @typescript-eslint/no-require-imports
     const mod = await import(path.join(appDir, 'dist', 'server.js'));
     cachedStart = mod.start;
@@ -777,10 +817,11 @@ const startLocalServer = async (): Promise<number> => {
 };
 
 const stopLocalServer = async () => {
-  if (serverShutdown) {
-    await serverShutdown();
-    serverShutdown = null;
-    localPort = null;
+  const shutdown = serverShutdown;
+  serverShutdown = null;
+  localPort = null;
+  if (shutdown) {
+    await shutdown();
   }
 };
 
@@ -874,12 +915,18 @@ const handleSwitchToRemote = async () => {
     updateMenu();
     return;
   }
+  if (!isHttpUrl(url)) {
+    dialog.showErrorBox('Invalid URL', 'Server URL must start with http:// or https://.');
+    updateMenu();
+    return;
+  }
 
+  const normalizedUrl = url.trim();
   await stopLocalServer();
-  serverConfig = { mode: 'remote', remoteUrl: url };
+  serverConfig = { mode: 'remote', remoteUrl: normalizedUrl };
   writeServerConfig(serverConfig);
-  addRecentRemoteUrl(url);
-  for (const w of windows) w.loadURL(url);
+  addRecentRemoteUrl(normalizedUrl);
+  for (const w of windows) w.loadURL(normalizedUrl);
   updateMenu();
 };
 
@@ -927,6 +974,7 @@ const createWindow = (url: string): BrowserWindow => {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true,
+      sandbox: true,
       webviewTag: true,
     },
   });
@@ -945,22 +993,38 @@ const createWindow = (url: string): BrowserWindow => {
     lastFocusedWindow = win;
   });
 
-  win.webContents.on('will-attach-webview', (_event, webPreferences) => {
+  win.webContents.on('will-attach-webview', (event, webPreferences, params) => {
+    delete webPreferences.preload;
     webPreferences.nodeIntegration = false;
     webPreferences.contextIsolation = true;
+    webPreferences.sandbox = true;
+    webPreferences.webSecurity = true;
+    webPreferences.allowRunningInsecureContent = false;
+    if (params.src && params.src !== 'about:blank' && !isHttpUrl(params.src)) {
+      event.preventDefault();
+    }
   });
 
   win.webContents.setWindowOpenHandler(({ url: linkUrl }) => {
-    shell.openExternal(linkUrl);
+    if (isHttpUrl(linkUrl)) {
+      shell.openExternal(linkUrl).catch(() => {});
+    }
     return { action: 'deny' };
   });
 
   win.webContents.on('will-navigate', (event, navigationUrl) => {
-    const currentOrigin = new URL(win.webContents.getURL() || '').origin;
-    const targetOrigin = new URL(navigationUrl).origin;
-    if (currentOrigin !== targetOrigin) {
+    try {
+      const currentRaw = win.webContents.getURL();
+      const currentOrigin = currentRaw ? new URL(currentRaw).origin : '';
+      const targetOrigin = new URL(navigationUrl).origin;
+      if (currentOrigin !== targetOrigin) {
+        event.preventDefault();
+        if (isHttpUrl(navigationUrl)) {
+          shell.openExternal(navigationUrl).catch(() => {});
+        }
+      }
+    } catch {
       event.preventDefault();
-      shell.openExternal(navigationUrl);
     }
   });
 
@@ -1086,7 +1150,7 @@ const prepareLocalServerEnv = () => {
 
 // --- Bootstrap ---
 
-const bootstrap = async () => {
+const runBootstrap = async () => {
   // Finder/Dock 런치 시 launchd env가 빈약해 child shell이 초기화에 실패함.
   // shell resolve는 100~500ms 걸리므로 splash 렌더와 오버랩시키고,
   // 로컬 서버 spawn 직전에만 완료를 대기한다.
@@ -1100,32 +1164,41 @@ const bootstrap = async () => {
     return;
   }
 
-  prepareLocalServerEnv();
-
+  const appCfg = readAppConfig();
   serverConfig = readServerConfig();
   currentLocale = readLocaleFromConfig();
 
   // macOS: nativeTheme을 앱 테마와 동기화해야 비활성 트래픽 라이트가 올바른 대비로 렌더링됨
-  const appTheme = readAppConfig().appTheme || 'dark';
-  nativeTheme.themeSource = appTheme as 'dark' | 'light' | 'system';
+  const rawTheme = appCfg.appTheme;
+  const appTheme: 'dark' | 'light' | 'system' =
+    rawTheme === 'dark' || rawTheme === 'light' || rawTheme === 'system' ? rawTheme : 'dark';
+  nativeTheme.themeSource = appTheme;
 
-  if (serverConfig.mode === 'remote' && serverConfig.remoteUrl) {
-    const win = createWindow('about:blank');
-    loadSplash(win);
+  const isValidRemote = serverConfig.mode === 'remote' && isHttpUrl(serverConfig.remoteUrl);
+  const win = createWindow('about:blank');
+  loadSplash(win);
+
+  try {
     await shellEnvReady;
-    win.loadURL(serverConfig.remoteUrl);
-    clearSplashHistory(win);
-  } else {
-    serverConfig = { mode: 'local' };
-    // 윈도우를 먼저 띄우고 로딩 화면을 보여준 뒤, 서버가 준비되면 전환
-    const win = createWindow('about:blank');
-    loadSplash(win);
-    await shellEnvReady;
-    const existingPort = await getManagedServerPort();
-    const port = existingPort ?? await startLocalServer();
-    if (existingPort) localPort = existingPort;
-    win.loadURL(`http://localhost:${port}`);
-    clearSplashHistory(win);
+    prepareLocalServerEnv();
+
+    if (isValidRemote) {
+      win.loadURL(serverConfig.remoteUrl!);
+      clearSplashHistory(win);
+    } else {
+      serverConfig = { mode: 'local' };
+      const existingPort = await getManagedServerPort();
+      const port = existingPort ?? await startLocalServer();
+      if (existingPort) localPort = existingPort;
+      win.loadURL(`http://localhost:${port}`);
+      clearSplashHistory(win);
+    }
+  } catch (err) {
+    console.error('[electron] Bootstrap failed:', err);
+    dialog.showErrorBox(
+      'Failed to start muxbay',
+      err instanceof Error ? err.message : String(err),
+    );
   }
 
   updateMenu();
@@ -1136,13 +1209,49 @@ const bootstrap = async () => {
   startUpdateCheckTimer();
 };
 
-const VALID_URI_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
-const BLOCKED_SCHEME = /^(javascript|data|vbscript|blob|file|about|view-source):/i;
+const bootstrap = (): Promise<void> => {
+  if (!bootstrappingPromise) {
+    bootstrappingPromise = runBootstrap().finally(() => {
+      bootstrappingPromise = null;
+    });
+  }
+  return bootstrappingPromise;
+};
+
+const getAllowedExternalSchemes = (): Set<string> => {
+  const schemes = new Set(BASE_EXTERNAL_SCHEMES);
+  const editorUrl = readAppConfig().editorUrl;
+  if (typeof editorUrl === 'string') {
+    const match = editorUrl.trim().match(/^([a-z][a-z0-9+.-]*:)/i);
+    if (match) {
+      const scheme = match[1].toLowerCase();
+      if (
+        scheme !== 'javascript:' &&
+        scheme !== 'data:' &&
+        scheme !== 'vbscript:' &&
+        scheme !== 'blob:' &&
+        scheme !== 'file:' &&
+        scheme !== 'about:' &&
+        scheme !== 'view-source:'
+      ) {
+        schemes.add(scheme);
+      }
+    }
+  }
+  return schemes;
+};
 
 ipcMain.handle('open-external', (_event, url: string) => {
   if (typeof url !== 'string') return;
-  if (!VALID_URI_SCHEME.test(url) || BLOCKED_SCHEME.test(url)) return;
-  shell.openExternal(url);
+  const trimmed = url.trim();
+  try {
+    const parsed = new URL(trimmed);
+    const allowed = getAllowedExternalSchemes();
+    if (!allowed.has(parsed.protocol.toLowerCase())) return;
+    shell.openExternal(trimmed).catch(() => {});
+  } catch {
+    // ignore invalid URL
+  }
 });
 
 ipcMain.handle('set-native-theme', (_event, theme: string) => {
@@ -1181,7 +1290,7 @@ ipcMain.handle('open-new-window', () => {
 
 ipcMain.handle('set-dock-badge', (_event, count: number) => {
   if (process.platform !== 'darwin') return;
-  app.dock.setBadge(count > 0 ? String(count) : '');
+  app.dock?.setBadge(count > 0 ? String(count) : '');
 });
 
 ipcMain.handle('server-launch-agent:get-status', (event) => {
@@ -1214,72 +1323,86 @@ ipcMain.handle('get-system-resources', () => {
   };
 });
 
-app.on('ready', bootstrap);
-
-app.on('activate', () => {
-  const primary = getPrimaryWindow();
-  if (primary) {
-    primary.show();
-    primary.focus();
-  } else if (!devUrl) {
-    bootstrap();
-  }
-});
-
-app.on('window-all-closed', async () => {
-  if (process.platform === 'darwin') return;
-
-  // 안전장치: 전체 종료가 3초 이내에 완료되지 않으면 강제 종료
-  const forceExit = setTimeout(() => app.exit(1), 3000);
-
-  stopUpdateCheckTimer();
-
-  // 1) PTY onExit 콜백이 완료될 때까지 대기 → native ThreadSafeFunction drain
-  if (serverShutdown) {
-    await serverShutdown();
-    serverShutdown = null;
-  }
-
-  // 2) 스토리지 flush (localStorage + 쿠키)
-  await session.defaultSession?.flushStorageData()?.catch(() => {});
-  await session.defaultSession?.cookies?.flushStore()?.catch(() => {});
-
-  // 3) 모든 cleanup 완료 후 종료.
-  //    app.exit()는 FreeEnvironment를 건너뛰어
-  //    node-pty ThreadSafeFunction release 시 abort() 방지.
-  clearTimeout(forceExit);
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
   app.exit(0);
-});
+} else {
+  app.on('web-contents-created', (_event, contents) => {
+    if (contents.getType() !== 'webview') return;
+    contents.setWindowOpenHandler(({ url: linkUrl }) => {
+      if (isHttpUrl(linkUrl)) {
+        shell.openExternal(linkUrl).catch(() => {});
+      }
+      return { action: 'deny' };
+    });
+    contents.on('will-navigate', (event, navigationUrl) => {
+      if (!isHttpUrl(navigationUrl)) {
+        event.preventDefault();
+      }
+    });
+  });
 
-// Cmd+Q 등으로 will-quit이 먼저 도달하는 경우,
-// window-all-closed와 동일한 graceful shutdown 수행.
-app.on('before-quit', () => {
-  isQuitting = true;
-});
+  app.on('ready', bootstrap);
 
-app.on('will-quit', async (event) => {
-  event.preventDefault();
-  const forceExit = setTimeout(() => app.exit(1), 3000);
+  app.on('activate', () => {
+    const primary = getPrimaryWindow();
+    if (primary) {
+      primary.show();
+      primary.focus();
+    } else if (!devUrl) {
+      bootstrap();
+    }
+  });
 
-  stopUpdateCheckTimer();
+  app.on('window-all-closed', async () => {
+    if (process.platform === 'darwin') return;
 
-  if (serverShutdown) {
-    await serverShutdown();
-    serverShutdown = null;
-  }
+    // 안전장치: 전체 종료가 3초 이내에 완료되지 않으면 강제 종료
+    const forceExit = setTimeout(() => app.exit(1), 3000);
 
-  await session.defaultSession?.flushStorageData()?.catch(() => {});
-  await session.defaultSession?.cookies?.flushStore()?.catch(() => {});
-  clearTimeout(forceExit);
-  app.exit(0);
-});
+    stopUpdateCheckTimer();
 
-app.requestSingleInstanceLock();
-app.on('second-instance', () => {
-  const primary = getPrimaryWindow();
-  if (primary) {
-    if (primary.isMinimized()) primary.restore();
-    primary.show();
-    primary.focus();
-  }
-});
+    // 1) PTY onExit 콜백이 완료될 때까지 대기 → native ThreadSafeFunction drain
+    await stopLocalServer();
+
+    // 2) 스토리지 flush (localStorage + 쿠키)
+    session.defaultSession?.flushStorageData();
+    await session.defaultSession?.cookies?.flushStore()?.catch(() => {});
+
+    // 3) 모든 cleanup 완료 후 종료.
+    //    app.exit()는 FreeEnvironment를 건너뛰어
+    //    node-pty ThreadSafeFunction release 시 abort() 방지.
+    clearTimeout(forceExit);
+    app.exit(0);
+  });
+
+  // Cmd+Q 등으로 will-quit이 먼저 도달하는 경우,
+  // window-all-closed와 동일한 graceful shutdown 수행.
+  app.on('before-quit', () => {
+    isQuitting = true;
+  });
+
+  app.on('will-quit', async (event) => {
+    if (isInstallingUpdate) return;
+    event.preventDefault();
+    const forceExit = setTimeout(() => app.exit(1), 3000);
+
+    stopUpdateCheckTimer();
+
+    await stopLocalServer();
+
+    session.defaultSession?.flushStorageData();
+    await session.defaultSession?.cookies?.flushStore()?.catch(() => {});
+    clearTimeout(forceExit);
+    app.exit(0);
+  });
+
+  app.on('second-instance', () => {
+    const primary = getPrimaryWindow();
+    if (primary) {
+      if (primary.isMinimized()) primary.restore();
+      primary.show();
+      primary.focus();
+    }
+  });
+}

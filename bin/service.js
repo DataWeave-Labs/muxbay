@@ -100,6 +100,34 @@ const buildLaunchdPlist = (opts) => {
 `;
 };
 
+const assertNoControlChars = (value, label) => {
+  const str = String(value ?? '');
+  if (/[\r\n\0]/.test(str)) {
+    throw new Error(`Invalid ${label}: control characters are not allowed`);
+  }
+  return str;
+};
+
+const validatePort = (port) => {
+  const str = assertNoControlChars(port, 'port').trim();
+  if (!/^\d+$/.test(str)) {
+    throw new Error(`Invalid port: ${port}`);
+  }
+  const num = Number(str);
+  if (!Number.isInteger(num) || num < 1 || num > 65535) {
+    throw new Error(`Port out of range (1-65535): ${port}`);
+  }
+  return str;
+};
+
+const formatSystemdValue = (value, label, { alwaysQuote = false } = {}) => {
+  const clean = assertNoControlChars(value, label).replace(/%/g, '%%');
+  if (alwaysQuote || /[\s"'\\]/.test(clean)) {
+    return `"${clean.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  }
+  return clean;
+};
+
 const buildSystemdUnit = (opts) => {
   const {
     description = 'Muxbay background server',
@@ -112,21 +140,30 @@ const buildSystemdUnit = (opts) => {
     pathEnv = process.env.PATH || '/usr/local/bin:/usr/bin:/bin',
   } = opts;
 
+  const safePort = validatePort(port);
+  const safeDescription = assertNoControlChars(description, 'description');
+  const safeWorkingDir = formatSystemdValue(workingDir, 'workingDir');
+  const safeNodePath = formatSystemdValue(nodePath, 'nodePath');
+  const safeServerScript = formatSystemdValue(serverScript, 'serverScript');
+  const safeHost = formatSystemdValue(host, 'host');
+  const safeHome = formatSystemdValue(homeDir, 'homeDir');
+  const safePath = formatSystemdValue(pathEnv, 'pathEnv');
+
   return `[Unit]
-Description=${description}
+Description=${safeDescription}
 After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=${workingDir}
-ExecStart=${nodePath} ${serverScript}
+WorkingDirectory=${safeWorkingDir}
+ExecStart=${safeNodePath} ${safeServerScript}
 Restart=always
 RestartSec=5
 Environment=NODE_ENV=production
-Environment=PORT=${port}
-Environment=HOST=${host}
-Environment=HOME=${homeDir}
-Environment=PATH=${pathEnv}
+Environment=PORT=${safePort}
+Environment=HOST=${safeHost}
+Environment=HOME=${safeHome}
+Environment=PATH=${safePath}
 
 [Install]
 WantedBy=default.target
@@ -216,7 +253,7 @@ const runServiceCli = (args, overrides = {}) => {
         homeDir,
         logFile: info.logFile,
       });
-      fs.writeFileSync(info.unitPath, plist, 'utf8');
+      fs.writeFileSync(info.unitPath, plist, { encoding: 'utf8', mode: 0o644 });
       runCmd('launchctl', ['bootout', `gui/${uid}`, info.unitPath], { ignoreError: true, stdio: 'ignore' });
       runCmd('launchctl', ['bootstrap', `gui/${uid}`, info.unitPath]);
       runCmd('launchctl', ['kickstart', '-k', `gui/${uid}/${LAUNCHD_LABEL}`], { ignoreError: true });
@@ -225,7 +262,7 @@ const runServiceCli = (args, overrides = {}) => {
     }
 
     const unit = buildSystemdUnit({ nodePath, serverScript, workingDir, port, host, homeDir });
-    fs.writeFileSync(info.unitPath, unit, 'utf8');
+    fs.writeFileSync(info.unitPath, unit, { encoding: 'utf8', mode: 0o644 });
     runCmd('systemctl', ['--user', 'daemon-reload']);
     runCmd('systemctl', ['--user', 'enable', '--now', SYSTEMD_SERVICE]);
     process.stdout.write(`Installed and started systemd user unit: ${info.unitPath}\n`);

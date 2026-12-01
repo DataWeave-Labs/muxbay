@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { execFile as execFileCb } from 'child_process';
 import { promisify } from 'util';
-import { readFile } from 'fs/promises';
+import { readFile, realpath, stat } from 'fs/promises';
 import { resolve, sep } from 'path';
 import { getSessionCwd, hasSession } from '@/lib/tmux';
 import { createLogger } from '@/lib/logger';
@@ -70,9 +70,15 @@ const readFromRef = async (cwd: string, ref: string, relPath: string): Promise<I
 
 const readFromWorktree = async (cwd: string, relPath: string): Promise<ISideResult> => {
   try {
-    const resolved = resolve(cwd, relPath);
-    if (resolved !== cwd && !resolved.startsWith(cwd + sep)) return EMPTY_SIDE;
-    const buf = await readFile(resolved);
+    const cwdReal = await realpath(cwd);
+    const resolved = resolve(cwdReal, relPath);
+    if (resolved !== cwdReal && !resolved.startsWith(cwdReal + sep)) return EMPTY_SIDE;
+    const targetReal = await realpath(resolved);
+    if (targetReal !== cwdReal && !targetReal.startsWith(cwdReal + sep)) return EMPTY_SIDE;
+    const info = await stat(targetReal);
+    if (!info.isFile()) return EMPTY_SIDE;
+    if (info.size > MAX_BYTES) return { content: '', truncated: true, binary: false };
+    const buf = await readFile(targetReal);
     return fromBuffer(buf);
   } catch {
     return EMPTY_SIDE;

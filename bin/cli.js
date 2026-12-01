@@ -18,7 +18,8 @@ const readFileOrNull = (file) => {
 
 const PORT = process.env.PMUX_PORT || readFileOrNull(path.join(os.homedir(), '.purplemux', 'port'));
 const TOKEN = process.env.PMUX_TOKEN || readFileOrNull(path.join(os.homedir(), '.purplemux', 'cli-token'));
-const BASE = `http://localhost:${PORT}`;
+const BASE = `http://127.0.0.1:${PORT}`;
+const REQUEST_TIMEOUT_MS = 30_000;
 
 const die = (msg) => {
   process.stderr.write(`error: ${msg}\n`);
@@ -27,6 +28,10 @@ const die = (msg) => {
 
 const requireEnv = () => {
   if (!PORT) die('PMUX_PORT not set and ~/.purplemux/port missing (is the server running?)');
+  const portNum = Number(PORT);
+  if (!/^\d+$/.test(String(PORT)) || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
+    die(`Invalid port: ${PORT}`);
+  }
   if (!TOKEN) die('PMUX_TOKEN not set and ~/.purplemux/cli-token missing (is the server running?)');
 };
 
@@ -34,11 +39,12 @@ const out = (body) => {
   process.stdout.write(JSON.stringify(body, null, 2) + '\n');
 };
 
-const api = async (method, path, data) => {
-  const url = `${BASE}${path}`;
+const api = async (method, reqPath, data) => {
+  const url = `${BASE}${reqPath}`;
   const opts = {
     method,
     headers: { 'X-Pmux-Token': TOKEN, 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   };
   if (data !== undefined) opts.body = JSON.stringify(data);
   const resp = await fetch(url, opts);
@@ -52,11 +58,12 @@ const api = async (method, path, data) => {
   return { resp, body };
 };
 
-const apiRaw = async (method, path) => {
-  const url = `${BASE}${path}`;
+const apiRaw = async (method, reqPath) => {
+  const url = `${BASE}${reqPath}`;
   const resp = await fetch(url, {
     method,
     headers: { 'X-Pmux-Token': TOKEN },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!resp.ok) {
     const ct = resp.headers.get('content-type') || '';
@@ -69,6 +76,42 @@ const apiRaw = async (method, path) => {
   return resp;
 };
 
+const parseCliArgs = (args, valueFlags = [], boolFlags = []) => {
+  const valueSet = new Set(valueFlags);
+  const boolSet = new Set(boolFlags);
+  const values = {};
+  const booleans = new Set();
+  const positionals = [];
+
+  for (let i = 0; i < args.length; i++) {
+    const token = args[i];
+    if (token === '--') {
+      positionals.push(...args.slice(i + 1));
+      break;
+    }
+    if (boolSet.has(token)) {
+      booleans.add(token);
+      continue;
+    }
+    const eqIdx = token.indexOf('=');
+    if (eqIdx !== -1) {
+      const flag = token.slice(0, eqIdx);
+      if (valueSet.has(flag)) {
+        values[flag] = token.slice(eqIdx + 1);
+        continue;
+      }
+    }
+    if (valueSet.has(token)) {
+      if (i + 1 >= args.length) die(`missing value for ${token}`);
+      values[token] = args[++i];
+      continue;
+    }
+    positionals.push(token);
+  }
+
+  return { values, booleans, positionals };
+};
+
 const cmdWorkspaces = async () => {
   requireEnv();
   const { body } = await api('GET', '/api/cli/workspaces');
@@ -77,7 +120,8 @@ const cmdWorkspaces = async () => {
 
 const cmdTabList = async (args) => {
   requireEnv();
-  const wsId = flagValue(args, '--workspace') || flagValue(args, '-w');
+  const { values } = parseCliArgs(args, ['--workspace', '-w']);
+  const wsId = values['--workspace'] ?? values['-w'];
   const qs = wsId ? `?workspaceId=${encodeURIComponent(wsId)}` : '';
   const { body } = await api('GET', `/api/cli/tabs${qs}`);
   out(body);
@@ -85,9 +129,10 @@ const cmdTabList = async (args) => {
 
 const cmdTabCreate = async (args) => {
   requireEnv();
-  const wsId = flagValue(args, '--workspace') || flagValue(args, '-w');
-  const name = flagValue(args, '--name') || flagValue(args, '-n');
-  const panelType = flagValue(args, '--type') || flagValue(args, '-t');
+  const { values } = parseCliArgs(args, ['--workspace', '-w', '--name', '-n', '--type', '-t']);
+  const wsId = values['--workspace'] ?? values['-w'];
+  const name = values['--name'] ?? values['-n'];
+  const panelType = values['--type'] ?? values['-t'];
   if (!wsId) die('--workspace is required');
   const { body } = await api('POST', '/api/cli/tabs', {
     workspaceId: wsId,
@@ -97,23 +142,18 @@ const cmdTabCreate = async (args) => {
   out(body);
 };
 
-const resolveWsForTab = (args) => {
-  const wsId = flagValue(args, '--workspace') || flagValue(args, '-w');
-  if (!wsId) die('--workspace is required');
-  return wsId;
-};
-
 const cmdTabSend = async (args) => {
   requireEnv();
-  const rest = stripFlags(args, ['--workspace', '-w']);
-  const tabId = rest[0];
-  const content = rest.slice(1).join(' ');
+  const { values, positionals } = parseCliArgs(args, ['--workspace', '-w']);
+  const wsId = values['--workspace'] ?? values['-w'];
+  if (!wsId) die('--workspace is required');
+  const tabId = positionals[0];
+  const content = positionals.slice(1).join(' ');
   if (!tabId) die('tab ID is required');
   if (!content) die('content is required');
-  const wsId = resolveWsForTab(args);
   const { body } = await api(
     'POST',
-    `/api/cli/tabs/${tabId}/send?workspaceId=${encodeURIComponent(wsId)}`,
+    `/api/cli/tabs/${encodeURIComponent(tabId)}/send?workspaceId=${encodeURIComponent(wsId)}`,
     { content },
   );
   out(body);
@@ -121,39 +161,42 @@ const cmdTabSend = async (args) => {
 
 const cmdTabStatus = async (args) => {
   requireEnv();
-  const rest = stripFlags(args, ['--workspace', '-w']);
-  const tabId = rest[0];
+  const { values, positionals } = parseCliArgs(args, ['--workspace', '-w']);
+  const wsId = values['--workspace'] ?? values['-w'];
+  if (!wsId) die('--workspace is required');
+  const tabId = positionals[0];
   if (!tabId) die('tab ID is required');
-  const wsId = resolveWsForTab(args);
   const { body } = await api(
     'GET',
-    `/api/cli/tabs/${tabId}/status?workspaceId=${encodeURIComponent(wsId)}`,
+    `/api/cli/tabs/${encodeURIComponent(tabId)}/status?workspaceId=${encodeURIComponent(wsId)}`,
   );
   out(body);
 };
 
 const cmdTabResult = async (args) => {
   requireEnv();
-  const rest = stripFlags(args, ['--workspace', '-w']);
-  const tabId = rest[0];
+  const { values, positionals } = parseCliArgs(args, ['--workspace', '-w']);
+  const wsId = values['--workspace'] ?? values['-w'];
+  if (!wsId) die('--workspace is required');
+  const tabId = positionals[0];
   if (!tabId) die('tab ID is required');
-  const wsId = resolveWsForTab(args);
   const { body } = await api(
     'GET',
-    `/api/cli/tabs/${tabId}/result?workspaceId=${encodeURIComponent(wsId)}`,
+    `/api/cli/tabs/${encodeURIComponent(tabId)}/result?workspaceId=${encodeURIComponent(wsId)}`,
   );
   out(body);
 };
 
 const cmdTabClose = async (args) => {
   requireEnv();
-  const rest = stripFlags(args, ['--workspace', '-w']);
-  const tabId = rest[0];
+  const { values, positionals } = parseCliArgs(args, ['--workspace', '-w']);
+  const wsId = values['--workspace'] ?? values['-w'];
+  if (!wsId) die('--workspace is required');
+  const tabId = positionals[0];
   if (!tabId) die('tab ID is required');
-  const wsId = resolveWsForTab(args);
   const { resp } = await api(
     'DELETE',
-    `/api/cli/tabs/${tabId}?workspaceId=${encodeURIComponent(wsId)}`,
+    `/api/cli/tabs/${encodeURIComponent(tabId)}?workspaceId=${encodeURIComponent(wsId)}`,
   );
   if (resp.ok) process.stdout.write('ok\n');
 };
@@ -161,64 +204,70 @@ const cmdTabClose = async (args) => {
 const cmdTabBrowser = async (args) => {
   requireEnv();
   const sub = args[0];
-  const rest = stripFlags(args.slice(1), ['--workspace', '-w', '-o', '--since', '--level', '--method', '--url', '--status', '--request', '--full']);
-  const tabId = rest[0];
   if (!sub) die('browser subcommand required (url | screenshot | console | network | eval)');
+  const { values, booleans, positionals } = parseCliArgs(
+    args.slice(1),
+    ['--workspace', '-w', '-o', '--output', '--since', '--level', '--method', '--url', '--status', '--request'],
+    ['--full'],
+  );
+  const wsId = values['--workspace'] ?? values['-w'];
+  if (!wsId) die('--workspace is required');
+  const tabId = positionals[0];
   if (!tabId) die('tab ID is required');
-  const wsId = resolveWsForTab(args);
+  const encodedTabId = encodeURIComponent(tabId);
   const qs = `workspaceId=${encodeURIComponent(wsId)}`;
 
   switch (sub) {
     case 'url': {
-      const { body } = await api('GET', `/api/cli/tabs/${tabId}/browser/url?${qs}`);
+      const { body } = await api('GET', `/api/cli/tabs/${encodedTabId}/browser/url?${qs}`);
       out(body);
       return;
     }
     case 'screenshot': {
-      const outPath = flagValue(args, '-o') || flagValue(args, '--output');
-      const full = args.includes('--full') ? '1' : '0';
-      const path = `/api/cli/tabs/${tabId}/browser/screenshot?${qs}&full=${full}`;
+      const outPath = values['-o'] ?? values['--output'];
+      const full = booleans.has('--full') ? '1' : '0';
+      const reqPath = `/api/cli/tabs/${encodedTabId}/browser/screenshot?${qs}&full=${full}`;
       if (outPath) {
-        const resp = await apiRaw('GET', path);
+        const resp = await apiRaw('GET', reqPath);
         const buf = Buffer.from(await resp.arrayBuffer());
         fs.writeFileSync(outPath, buf);
         out({ saved: outPath, bytes: buf.byteLength });
       } else {
-        const { body } = await api('GET', `${path}&format=base64`);
+        const { body } = await api('GET', `${reqPath}&format=base64`);
         out(body);
       }
       return;
     }
     case 'console': {
-      const since = flagValue(args, '--since');
-      const level = flagValue(args, '--level');
+      const since = values['--since'];
+      const level = values['--level'];
       const params = [qs];
       if (since) params.push(`since=${encodeURIComponent(since)}`);
       if (level) params.push(`level=${encodeURIComponent(level)}`);
-      const { body } = await api('GET', `/api/cli/tabs/${tabId}/browser/console?${params.join('&')}`);
+      const { body } = await api('GET', `/api/cli/tabs/${encodedTabId}/browser/console?${params.join('&')}`);
       out(body);
       return;
     }
     case 'network': {
-      const since = flagValue(args, '--since');
-      const method = flagValue(args, '--method');
-      const urlFilter = flagValue(args, '--url');
-      const status = flagValue(args, '--status');
-      const requestId = flagValue(args, '--request');
+      const since = values['--since'];
+      const method = values['--method'];
+      const urlFilter = values['--url'];
+      const status = values['--status'];
+      const requestId = values['--request'];
       const params = [qs];
       if (requestId) params.push(`requestId=${encodeURIComponent(requestId)}`);
       if (since) params.push(`since=${encodeURIComponent(since)}`);
       if (method) params.push(`method=${encodeURIComponent(method)}`);
       if (urlFilter) params.push(`url=${encodeURIComponent(urlFilter)}`);
       if (status) params.push(`status=${encodeURIComponent(status)}`);
-      const { body } = await api('GET', `/api/cli/tabs/${tabId}/browser/network?${params.join('&')}`);
+      const { body } = await api('GET', `/api/cli/tabs/${encodedTabId}/browser/network?${params.join('&')}`);
       out(body);
       return;
     }
     case 'eval': {
-      const expression = rest.slice(1).join(' ');
+      const expression = positionals.slice(1).join(' ');
       if (!expression) die('expression is required');
-      const { body } = await api('POST', `/api/cli/tabs/${tabId}/browser/eval?${qs}`, { expression });
+      const { body } = await api('POST', `/api/cli/tabs/${encodedTabId}/browser/eval?${qs}`, { expression });
       out(body);
       return;
     }
@@ -231,40 +280,21 @@ const cmdApiGuide = async () => {
   requireEnv();
   const resp = await fetch(`${BASE}/api/cli/api-guide`, {
     headers: { 'X-Pmux-Token': TOKEN },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!resp.ok) die(`HTTP ${resp.status}`);
   process.stdout.write((await resp.text()) + '\n');
 };
 
-const flagValue = (args, name) => {
-  const idx = args.indexOf(name);
-  if (idx === -1 || idx + 1 >= args.length) return null;
-  return args[idx + 1];
-};
-
-const stripFlags = (args, names) => {
-  const result = [];
-  let i = 0;
-  while (i < args.length) {
-    if (names.includes(args[i])) {
-      i += 2;
-    } else {
-      result.push(args[i]);
-      i++;
-    }
-  }
-  return result;
-};
-
 const usage = () => {
-  process.stdout.write(`purplemux CLI
+  process.stdout.write(`muxbay CLI
 
-Usage: purplemux <command> [args...]
+Usage: muxbay <command> [args...]
 
 Commands:
   workspaces                               List workspaces
   tab list [-w WS]                         List tabs (optionally scoped to workspace)
-  tab create -w WS [-n NAME] [-t TYPE]     Create a tab in workspace (type: terminal | claude-code | codex-cli | agent-sessions | web-browser | diff)
+  tab create -w WS [-n NAME] [-t TYPE]     Create a tab in workspace (type: terminal | claude-code | codex-cli | pi-cli | agy-cli | omp-cli | agent-sessions | web-browser | diff)
   tab send -w WS TAB_ID CONTENT...         Send input to a tab
   tab status -w WS TAB_ID                  Tab status
   tab result -w WS TAB_ID                  Capture tab pane content
@@ -283,8 +313,8 @@ Commands:
   help                                     Show this usage
 
 Environment:
-  PMUX_PORT       Server port (required)
-  PMUX_TOKEN      CLI token (required)
+  PMUX_PORT       Server port (optional, defaults to ~/.purplemux/port)
+  PMUX_TOKEN      CLI token (optional, defaults to ~/.purplemux/cli-token)
 `);
 };
 

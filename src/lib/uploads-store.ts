@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import { realpathSync } from 'fs';
 import path from 'path';
 import os from 'os';
 import { randomBytes } from 'crypto';
@@ -54,9 +55,20 @@ const isValidMime = (mime: string): mime is keyof typeof MIME_EXTENSIONS =>
 const getImageMimeForPath = (filePath: string): string | null =>
   IMAGE_MIME_BY_EXT[path.extname(filePath).toLowerCase()] ?? null;
 
+const realpathWithFallback = (target: string): string => {
+  const resolved = path.resolve(target);
+  try {
+    return realpathSync(resolved);
+  } catch {
+    const parent = path.dirname(resolved);
+    if (parent === resolved) return resolved;
+    return path.join(realpathWithFallback(parent), path.basename(resolved));
+  }
+};
+
 const isPathInsideUploads = (filePath: string): boolean => {
-  const root = path.resolve(UPLOADS_DIR);
-  const resolved = path.resolve(filePath);
+  const root = realpathWithFallback(UPLOADS_DIR);
+  const resolved = realpathWithFallback(filePath);
   return resolved !== root && resolved.startsWith(root + path.sep);
 };
 

@@ -4,6 +4,17 @@ import type { WebContents } from 'electron';
 const CONSOLE_RING_SIZE = 500;
 const NETWORK_RING_SIZE = 500;
 const BODY_CACHE_SIZE = 50;
+const MAX_CACHED_BODY_BYTES = 2 * 1024 * 1024;
+const MAX_TOTAL_BODY_CACHE_BYTES = 20 * 1024 * 1024;
+
+const isHttpUrl = (value: string): boolean => {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
 
 interface IConsoleEntry {
   level: string;
@@ -32,7 +43,9 @@ interface IBridgeEntry {
   networkRing: INetworkEntry[];
   networkIndex: Map<string, INetworkEntry>;
   bodyCache: Map<string, string>;
+  bodyCacheBytes: number;
   emulation: IDeviceEmulationConfig | null;
+  detachListeners: () => void;
 }
 
 export interface IDeviceEmulationConfig {
@@ -91,7 +104,9 @@ const attachDebugger = (tabId: string, wc: WebContents, registry: Map<string, IB
     networkRing: [],
     networkIndex: new Map(),
     bodyCache: new Map(),
+    bodyCacheBytes: 0,
     emulation: null,
+    detachListeners: () => {},
   };
 
   const onMessage = (_event: Electron.Event, method: string, params: Record<string, unknown>) => {
@@ -158,7 +173,20 @@ const attachDebugger = (tabId: string, wc: WebContents, registry: Map<string, IB
     }
   };
 
-  const cleanup = () => registry.delete(tabId);
+  const detachListeners = () => {
+    if (!wc.isDestroyed()) {
+      wc.debugger.off('message', onMessage);
+      wc.debugger.off('detach', cleanup);
+      wc.off('destroyed', cleanup);
+    }
+  };
+  const cleanup = () => {
+    detachListeners();
+    if (registry.get(tabId) === entry) {
+      registry.delete(tabId);
+    }
+  };
+  entry.detachListeners = detachListeners;
   wc.debugger.on('message', onMessage);
   wc.debugger.on('detach', cleanup);
   wc.once('destroyed', cleanup);
@@ -196,11 +224,14 @@ export const initBrowserBridge = (): void => {
     unregister: (tabId) => {
       const entry = registry.get(tabId);
       if (!entry) return;
+      entry.detachListeners();
       const wc = webContents.fromId(entry.webContentsId);
       if (wc && !wc.isDestroyed() && wc.debugger.isAttached()) {
         try { wc.debugger.detach(); } catch {}
       }
-      registry.delete(tabId);
+      if (registry.get(tabId) === entry) {
+        registry.delete(tabId);
+      }
     },
     list: () => Array.from(registry.entries()).map(([tabId, e]) => ({ tabId, webContentsId: e.webContentsId })),
     getUrl: (tabId) => {
@@ -262,10 +293,19 @@ export const initBrowserBridge = (): void => {
           base64Encoded: boolean;
         };
         const body = result.base64Encoded ? Buffer.from(result.body, 'base64').toString('utf8') : result.body;
-        entry.bodyCache.set(requestId, body);
-        if (entry.bodyCache.size > BODY_CACHE_SIZE) {
-          const firstKey = entry.bodyCache.keys().next().value;
-          if (firstKey !== undefined) entry.bodyCache.delete(firstKey);
+        const bodyBytes = Buffer.byteLength(body, 'utf8');
+        if (bodyBytes <= MAX_CACHED_BODY_BYTES) {
+          entry.bodyCache.set(requestId, body);
+          entry.bodyCacheBytes += bodyBytes;
+          while (entry.bodyCache.size > BODY_CACHE_SIZE || entry.bodyCacheBytes > MAX_TOTAL_BODY_CACHE_BYTES) {
+            const firstKey = entry.bodyCache.keys().next().value;
+            if (firstKey === undefined) break;
+            const firstVal = entry.bodyCache.get(firstKey);
+            entry.bodyCache.delete(firstKey);
+            if (firstVal !== undefined) {
+              entry.bodyCacheBytes -= Buffer.byteLength(firstVal, 'utf8');
+            }
+          }
         }
         return body;
       } catch {
@@ -279,6 +319,7 @@ export const initBrowserBridge = (): void => {
       if (wc && !wc.isDestroyed()) wc.reload();
     },
     navigate: async (tabId, url) => {
+      if (!isHttpUrl(url)) throw new Error('Only http:// and https:// URLs are allowed');
       const entry = registry.get(tabId);
       if (!entry) throw new Error('tab not registered');
       const wc = getWc(entry);
@@ -296,6 +337,13 @@ export const initBrowserBridge = (): void => {
           wc.debugger.sendCommand('Emulation.setTouchEmulationEnabled', { enabled: false }).catch(() => {}),
         ]);
         return;
+      }
+      if (
+        !Number.isFinite(config.width) || config.width < 100 || config.width > 4096 ||
+        !Number.isFinite(config.height) || config.height < 100 || config.height > 4096 ||
+        !Number.isFinite(config.deviceScaleFactor) || config.deviceScaleFactor < 0.5 || config.deviceScaleFactor > 8
+      ) {
+        throw new Error('Invalid device emulation metrics');
       }
       entry.emulation = config;
       const orientation = config.orientation ?? 'portrait';
@@ -321,8 +369,15 @@ export const initBrowserBridge = (): void => {
 
   g.__ptBrowserBridge = bridge;
 
-  ipcMain.handle('browser:register', (_e, tabId: string, wcId: number) => {
+  ipcMain.handle('browser:register', (e, tabId: string, wcId: number) => {
     try {
+      if (typeof tabId !== 'string' || !tabId || !Number.isInteger(wcId) || wcId <= 0) {
+        throw new Error('Invalid browser registration arguments');
+      }
+      const wc = webContents.fromId(wcId);
+      if (!wc || wc.isDestroyed() || wc.getType() !== 'webview' || wc.hostWebContents !== e.sender) {
+        throw new Error('Forbidden webContents registration');
+      }
       bridge.register(tabId, wcId);
       return { ok: true };
     } catch (err) {

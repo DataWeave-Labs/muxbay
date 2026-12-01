@@ -136,11 +136,15 @@ export const getConfig = async (): Promise<IConfigData> => {
   return data ?? emptyConfig();
 };
 
-export const updateConfig = async (updates: Partial<Omit<IConfigData, 'updatedAt'>>): Promise<void> =>
+export const updateConfig = async (
+  updates: Partial<Omit<IConfigData, 'updatedAt'>>,
+  onCommit?: (data: IConfigData) => void,
+): Promise<void> =>
   withLock(async () => {
     const data = (await readConfig()) ?? emptyConfig();
     Object.assign(data, updates);
     await writeConfig(data);
+    onCommit?.(data);
   });
 
 export const needsSetup = async (): Promise<boolean> => {

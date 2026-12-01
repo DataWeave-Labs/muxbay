@@ -4,6 +4,7 @@
 // src/vs/platform/shell/node/shellEnv.ts.
 
 import { spawn } from 'child_process';
+import { existsSync } from 'fs';
 import { basename } from 'path';
 import { randomUUID } from 'crypto';
 import { userInfo } from 'os';
@@ -37,11 +38,11 @@ const shouldResolveShellEnv = (): boolean => {
 
 const detectSystemShell = (): string => {
   const envShell = process.env.SHELL;
-  if (envShell && envShell !== BROKEN_SHELL) return envShell;
+  if (envShell && envShell !== BROKEN_SHELL && existsSync(envShell)) return envShell;
 
   try {
     const info = userInfo();
-    if (info.shell && info.shell !== BROKEN_SHELL) return info.shell;
+    if (info.shell && info.shell !== BROKEN_SHELL && existsSync(info.shell)) return info.shell;
   } catch {
     // codespaces 등에서 /etc/passwd 없을 때 throw — fallback으로 진행
   }
@@ -54,15 +55,22 @@ interface IShellInvocation {
   command: string;
 }
 
+const escapeSingleQuotesPosix = (value: string): string =>
+  value.replace(/'/g, "'\\''");
+
+const escapeSingleQuotesPwsh = (value: string): string =>
+  value.replace(/'/g, "''");
+
 const buildShellInvocation = (shellPath: string, mark: string): IShellInvocation => {
   const name = basename(shellPath);
-  const nodeBin = `'${process.execPath}'`;
+  const nodeBin = `'${escapeSingleQuotesPosix(process.execPath)}'`;
   const defaultCommand = `${nodeBin} -p '"${mark}" + JSON.stringify(process.env) + "${mark}"'`;
 
   if (/^(?:pwsh|powershell)(?:-preview)?$/.test(name)) {
+    const pwshBin = `'${escapeSingleQuotesPwsh(process.execPath)}'`;
     return {
       args: ['-Login', '-Command'],
-      command: `& ${nodeBin} -p '''${mark}'' + JSON.stringify(process.env) + ''${mark}'''`,
+      command: `& ${pwshBin} -p '''${mark}'' + JSON.stringify(process.env) + ''${mark}'''`,
     };
   }
 
@@ -76,7 +84,7 @@ const buildShellInvocation = (shellPath: string, mark: string): IShellInvocation
   if (name === 'xonsh') {
     return {
       args: ['-i', '-l', '-c'],
-      command: `import os, json; print("${mark}", json.dumps(dict(os.environ)), "${mark}")`,
+      command: `import os, json; print("${mark}", json.dumps(dict(os.environ)), "${mark}", sep="")`,
     };
   }
 
@@ -98,9 +106,11 @@ const spawnShellCapture = (
   timeoutMs: number,
 ): Promise<ISpawnResult> =>
   new Promise((resolve, reject) => {
+    const detached = process.platform !== 'win32';
     const child = spawn(shellPath, [...invocation.args, invocation.command], {
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, ...SENTINEL_ENV },
+      detached,
     });
 
     const stdoutChunks: Buffer[] = [];
@@ -110,7 +120,15 @@ const spawnShellCapture = (
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
-      try { child.kill('SIGKILL'); } catch { /* noop */ }
+      try {
+        if (detached && child.pid) {
+          process.kill(-child.pid, 'SIGKILL');
+        } else {
+          child.kill('SIGKILL');
+        }
+      } catch {
+        try { child.kill('SIGKILL'); } catch { /* noop */ }
+      }
       reject(new Error(`shell env resolve timeout (${timeoutMs}ms)`));
     }, timeoutMs);
 
@@ -181,10 +199,14 @@ const resolveShellEnv = async (): Promise<NodeJS.ProcessEnv | null> => {
   }
 };
 
+const PROTECTED_ENV_KEYS = new Set(['NODE_ENV']);
+
 export const applyResolvedShellEnv = async (): Promise<void> => {
   const resolved = await resolveShellEnv();
   if (!resolved) return;
   for (const [key, value] of Object.entries(resolved)) {
-    if (value !== undefined) process.env[key] = value;
+    if (value === undefined) continue;
+    if (PROTECTED_ENV_KEYS.has(key) || key.startsWith('__PMUX_')) continue;
+    process.env[key] = value;
   }
 };

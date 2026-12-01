@@ -3,6 +3,7 @@ import { IncomingMessage } from 'http';
 import * as pty from 'node-pty';
 import os from 'os';
 import { needsSetup } from '@/lib/config-store';
+import { isInitMode } from '@/lib/auth-credentials';
 import { verifyRequestSession } from '@/lib/auth';
 import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
@@ -38,12 +39,25 @@ const LINUX_INSTALL_COMMANDS: Record<string, string> = Object.freeze({
 const INSTALL_COMMANDS: Record<string, string> =
   process.platform === 'linux' ? LINUX_INSTALL_COMMANDS : MAC_INSTALL_COMMANDS;
 
-let activeConn: { ws: WebSocket; pty: pty.IPty } | null = null;
+let activeConn: { ws: WebSocket; pty: pty.IPty; sendCommandTimer?: ReturnType<typeof setTimeout> } | null = null;
 
 const cleanup = () => {
   if (!activeConn) return;
   const conn = activeConn;
   activeConn = null;
+
+  if (conn.sendCommandTimer) {
+    clearTimeout(conn.sendCommandTimer);
+    conn.sendCommandTimer = undefined;
+  }
+
+  try {
+    if (conn.ws.readyState === WebSocket.OPEN || conn.ws.readyState === WebSocket.CONNECTING) {
+      conn.ws.close(1000, 'Replaced');
+    }
+  } catch {
+    // ignore close error
+  }
 
   try {
     if ('destroy' in conn.pty) {
@@ -71,7 +85,12 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
   }
 
   const isOnboarding = await needsSetup();
-  if (!isOnboarding) {
+  if (isOnboarding) {
+    if (isInitMode() && !(await verifyRequestSession(request.headers.cookie))) {
+      ws.close(1008, 'Unauthorized');
+      return;
+    }
+  } else {
     if (!RUNTIME_INSTALL_COMMANDS.has(command)) {
       ws.close(1008, 'Command only available during onboarding');
       return;
@@ -116,7 +135,11 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
   disposables.push(
     ptyProcess.onData((data: string) => {
       if (ws.readyState !== WebSocket.OPEN) return;
-      ws.send(encodeStdout(data));
+      try {
+        ws.send(encodeStdout(data));
+      } catch {
+        // ignore send errors on closing socket
+      }
     }),
   );
 
@@ -128,6 +151,9 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
         ws.close(1000, 'Process exited');
       }
       if (activeConn?.pty === ptyProcess) {
+        if (activeConn.sendCommandTimer) {
+          clearTimeout(activeConn.sendCommandTimer);
+        }
         activeConn = null;
       }
     }),
@@ -142,20 +168,24 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
     const type = data[0];
     const payload = data.slice(1);
 
-    switch (type) {
-      case MSG_STDIN:
-        ptyProcess.write(textDecoder.decode(payload));
-        break;
-      case MSG_RESIZE:
-        if (payload.length >= 4) {
-          const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
-          const newCols = view.getUint16(0);
-          const newRows = view.getUint16(2);
-          if (newCols > 0 && newRows > 0) {
-            ptyProcess.resize(newCols, newRows);
+    try {
+      switch (type) {
+        case MSG_STDIN:
+          ptyProcess.write(textDecoder.decode(payload));
+          break;
+        case MSG_RESIZE:
+          if (payload.length >= 4) {
+            const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+            const newCols = view.getUint16(0);
+            const newRows = view.getUint16(2);
+            if (newCols > 0 && newRows > 0) {
+              ptyProcess.resize(newCols, newRows);
+            }
           }
-        }
-        break;
+          break;
+      }
+    } catch {
+      // ignore writes/resizes to exited pty
     }
   });
 
@@ -169,11 +199,21 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
     if (activeConn?.ws === ws) cleanup();
   });
 
-  setTimeout(() => {
+  const timer = setTimeout(() => {
+    if (activeConn?.pty === ptyProcess) {
+      activeConn.sendCommandTimer = undefined;
+    }
     if (ws.readyState === WebSocket.OPEN) {
-      ptyProcess.write(INSTALL_COMMANDS[command] + '\n');
+      try {
+        ptyProcess.write(INSTALL_COMMANDS[command] + '\n');
+      } catch {
+        // ignore write to exited pty
+      }
     }
   }, 300);
+  if (activeConn?.pty === ptyProcess) {
+    activeConn.sendCommandTimer = timer;
+  }
 };
 
 export const gracefulInstallShutdown = () => {
