@@ -30,7 +30,7 @@ muxbay 是自架的，留在你自己的機器上。沒有外部伺服器、沒�
 rm ~/.purplemux/config.json
 ```
 
-重啟 muxbay（`pnpm start`、`git clone https://github.com/byackee/muxbay.git`，或你啟動它的方式），引導畫面會再次出現讓你選新密碼。
+重啟 muxbay（`pnpm start`、`git clone https://github.com/DataWeave-Labs/muxbay.git`，或你啟動它的方式），引導畫面會再次出現讓你選新密碼。
 
 這會清掉同一檔案中的其他設定（主題、語系、字級、通知切換等）。你的工作區與分頁存在 `workspaces.json` 與 `workspaces/` 目錄中，所以版面不受影響。
 
@@ -57,7 +57,7 @@ iOS Safari 額外要求 PWA 安裝與 Web Push 註冊都需要 HTTPS。請見 [P
 | `pmux.lock` | 單例鎖（`pid`、`port`、`startedAt`） |
 | `logs/` | 滾動的 pino log 檔案 |
 
-完整清單與重設表，請見 repo 中作為真實來源的 [docs/DATA-DIR.md](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md)。
+完整清單與重設表，請見 repo 中作為真實來源的 [docs/DATA-DIR.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md)。
 
 ## 沒有遙測
 

@@ -38,7 +38,7 @@ muxbay birkaç modern tarayıcı API'sine yaslanır. Eksik olduklarında uygulam
 | API | Kullanıldığı yer | Yedek |
 |---|---|---|
 | WebSocket | Terminal G/Ç, durum senkronizasyonu, zaman tüneli | Zorunlu — yedek yok. |
-| Clipboard API | `git clone https://github.com/byackee/muxbay.git` kopyala, kod bloğu kopyala | Mevcut değilse düğme gizlenir. |
+| Clipboard API | `git clone https://github.com/DataWeave-Labs/muxbay.git` kopyala, kod bloğu kopyala | Mevcut değilse düğme gizlenir. |
 | Notifications API | Masaüstü / mobil push | Atlanır — uygulama içi durum yine görünür. |
 | Service Workers | PWA + Web Push | Yalnızca normal web uygulaması olarak sunulur. |
 | IntersectionObserver | Canlı oturum zaman tüneli, gezinti açılışları | Öğeler animasyonsuz çizilir. |
@@ -62,4 +62,4 @@ muxbay **Ayarlar → Tarayıcı kontrolü** içinde yerleşik bir öz denetim su
 - **UC Browser, Opera Mini, Puffin** — proxy tabanlı tarayıcılar WebSocket'i bozar. Çalışmaz.
 - **3 yıldan eski herhangi bir tarayıcı** — CSS'imiz 2023 sonrası bir motor gerektiren OKLCH renk ve container query'leri kullanır.
 
-Sıra dışı bir kurulumdaysanız ve bir şey çalışmıyorsa, lütfen user agent ve öz denetim çıktısıyla [bir issue açın](https://github.com/byackee/muxbay/issues).
+Sıra dışı bir kurulumdaysanız ve bir şey çalışmıyorsa, lütfen user agent ve öz denetim çıktısıyla [bir issue açın](https://github.com/DataWeave-Labs/muxbay/issues).

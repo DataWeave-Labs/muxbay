@@ -6,7 +6,7 @@ permalink: /de/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Wenn etwas hier nicht zu dem passt, was du siehst, [eröffne bitte ein Issue](https://github.com/byackee/muxbay/issues) mit deiner Plattform, deinem Browser und der relevanten Log-Datei aus `~/.purplemux/logs/`.
+Wenn etwas hier nicht zu dem passt, was du siehst, [eröffne bitte ein Issue](https://github.com/DataWeave-Labs/muxbay/issues) mit deiner Plattform, deinem Browser und der relevanten Log-Datei aus `~/.purplemux/logs/`.
 
 ## Installation & Startup
 
@@ -85,7 +85,7 @@ Sagt tmux „no server running", hat der Host rebooted oder etwas hat tmux gekil
 
 ### Meine Tabs zeigen alle „unknown"
 
-`unknown` bedeutet, ein Tab war `busy` vor einem Server-Restart, und Recovery läuft noch. `resolveUnknown` läuft im Hintergrund und bestätigt `idle` (Claude beendet) oder `ready-for-review` (finale Assistant-Nachricht vorhanden). Steht ein Tab länger als zehn Minuten in `unknown`, kippt das **Busy-Stuck-Sicherheitsnetz** ihn still auf `idle`. Siehe [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) für die vollständige State-Machine.
+`unknown` bedeutet, ein Tab war `busy` vor einem Server-Restart, und Recovery läuft noch. `resolveUnknown` läuft im Hintergrund und bestätigt `idle` (Claude beendet) oder `ready-for-review` (finale Assistant-Nachricht vorhanden). Steht ein Tab länger als zehn Minuten in `unknown`, kippt das **Busy-Stuck-Sicherheitsnetz** ihn still auf `idle`. Siehe [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) für die vollständige State-Machine.
 
 ## Browser & UI
 

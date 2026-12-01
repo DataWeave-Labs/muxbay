@@ -37,7 +37,7 @@ O binário também está disponível como `pmux`, para encurtar.
 
 ### App nativo do macOS
 
-Baixe o `.dmg` mais recente em [Releases](https://github.com/byackee/muxbay/releases/latest) — temos builds para Apple Silicon e Intel. Auto-update incluído.
+Baixe o `.dmg` mais recente em [Releases](https://github.com/DataWeave-Labs/muxbay/releases/latest) — temos builds para Apple Silicon e Intel. Auto-update incluído.
 
 O app empacota Node, tmux e o servidor muxbay, e ainda adiciona:
 
@@ -48,7 +48,7 @@ O app empacota Node, tmux e o servidor muxbay, e ainda adiciona:
 ### Rodando direto do código-fonte
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install
 pnpm start

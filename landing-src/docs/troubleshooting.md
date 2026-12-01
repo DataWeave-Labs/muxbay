@@ -6,7 +6,7 @@ permalink: /docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-If something here doesn't match what you're seeing, please [open an issue](https://github.com/byackee/muxbay/issues) with your platform, browser, and the relevant log file from `~/.purplemux/logs/`.
+If something here doesn't match what you're seeing, please [open an issue](https://github.com/DataWeave-Labs/muxbay/issues) with your platform, browser, and the relevant log file from `~/.purplemux/logs/`.
 
 ## Install & startup
 
@@ -85,7 +85,7 @@ If tmux says "no server running", the host rebooted or something killed tmux. Se
 
 ### My tabs all show "unknown"
 
-`unknown` means a tab was `busy` before a server restart and recovery is still in progress. `resolveUnknown` runs in the background and confirms `idle` (Claude exited) or `ready-for-review` (final assistant message present). If a tab is stuck in `unknown` for more than ten minutes, the **busy stuck safety net** silently flips it to `idle`. See [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) for the full state machine.
+`unknown` means a tab was `busy` before a server restart and recovery is still in progress. `resolveUnknown` runs in the background and confirms `idle` (Claude exited) or `ready-for-review` (final assistant message present). If a tab is stuck in `unknown` for more than ten minutes, the **busy stuck safety net** silently flips it to `idle`. See [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) for the full state machine.
 
 ## Browser & UI
 

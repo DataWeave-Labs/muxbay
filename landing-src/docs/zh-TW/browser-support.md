@@ -38,7 +38,7 @@ muxbay 倚賴若干現代瀏覽器 API。如果缺少其中任何一項，App �
 | API | 用途 | 降級行為 |
 |---|---|---|
 | WebSocket | 終端機 I/O、狀態同步、時間軸 | 硬性需求 — 無替代方案。 |
-| Clipboard API | `git clone https://github.com/byackee/muxbay.git` 複製、程式碼區塊複製 | 若不支援則隱藏按鈕。 |
+| Clipboard API | `git clone https://github.com/DataWeave-Labs/muxbay.git` 複製、程式碼區塊複製 | 若不支援則隱藏按鈕。 |
 | Notifications API | 桌面 / 行動推播 | 略過 — 仍會在應用程式內看到狀態。 |
 | Service Workers | PWA + Web Push | 僅作為一般網頁應用程式提供。 |
 | IntersectionObserver | 即時工作階段時間軸、導覽顯示 | 元素呈現但無動畫。 |
@@ -62,4 +62,4 @@ muxbay 內建自我檢查，位於 **設定 → 瀏覽器檢查**。它會執行
 - **UC Browser、Opera Mini、Puffin** — 代理式瀏覽器會破壞 WebSocket，無法運作。
 - **任何超過 3 年未更新的瀏覽器** — 我們的 CSS 使用了需要 2023 年以後引擎的 OKLCH 色彩與 container queries。
 
-如果你使用了不尋常的設定且某些功能無法運作，請[提交 issue](https://github.com/byackee/muxbay/issues)，附上你的 user agent 與自我檢查的輸出。
+如果你使用了不尋常的設定且某些功能無法運作，請[提交 issue](https://github.com/DataWeave-Labs/muxbay/issues)，附上你的 user agent 與自我檢查的輸出。

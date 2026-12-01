@@ -71,7 +71,7 @@ Backpressure: `pty.pause` quando WS `bufferedAmount > 1 MB`, retoma abaixo de `2
 
 `src/lib/status-manager.ts` é a fonte única da verdade para `cliState`. Eventos de hook fluem por `/api/status/hook` (POST autenticado por token), são sequenciados (`eventSeq` por aba) e reduzidos para `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` pela `deriveStateFromEvent`. O watcher do JSONL atualiza só metadata, exceto por um único evento sintético `interrupt`.
 
-Para a máquina de estados completa, veja [Status da sessão (STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md).
+Para a máquina de estados completa, veja [Status da sessão (STATUS.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md).
 
 ## Camada tmux
 
@@ -88,7 +88,7 @@ tmux socket: purple
 
 `prefix` está desabilitado, a status bar está off (o xterm.js desenha o chrome), `set-titles` está on e `mouse on` coloca a roda em copy-mode. O tmux é o motivo de as sessões sobreviverem a um navegador fechado, queda de Wi-Fi ou restart do servidor.
 
-Para o setup completo do tmux, wrapper de comando e detalhes de detecção de processo, veja [tmux & detecção de processo (TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md).
+Para o setup completo do tmux, wrapper de comando e detalhes de detecção de processo, veja [tmux & detecção de processo (TMUX.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md).
 
 ## Integração com o CLI Claude
 
@@ -126,9 +126,9 @@ O servidor customizado externo (`server.ts`) e o Next.js (pages + API routes) co
 
 ## Onde ler mais
 
-- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — config tmux, wrapper de comando, tree walking, protocolo binário do terminal.
-- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — máquina de estados do CLI Claude, fluxo de hook, evento sintético de interrupt, watcher JSONL.
-- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — todos os arquivos que o muxbay escreve.
+- [`docs/TMUX.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) — config tmux, wrapper de comando, tree walking, protocolo binário do terminal.
+- [`docs/STATUS.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) — máquina de estados do CLI Claude, fluxo de hook, evento sintético de interrupt, watcher JSONL.
+- [`docs/DATA-DIR.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) — todos os arquivos que o muxbay escreve.
 
 ## Próximos passos
 

@@ -13,7 +13,7 @@ If you discover a security vulnerability in **`muxbay`**, please **do not** open
 
 Instead, report it privately through GitHub Security Advisories:
 
-- **GitHub Advisory**: <https://github.com/byackee/muxbay/security/advisories/new>
+- **GitHub Advisory**: <https://github.com/DataWeave-Labs/muxbay/security/advisories/new>
 
 Include steps to reproduce, the affected version or commit, and potential impact. We will acknowledge receipt and coordinate a fix before public disclosure.
 

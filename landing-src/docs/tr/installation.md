@@ -37,7 +37,7 @@ pnpm ve yarn da aynı şekilde çalışır (`pnpm add -g muxbay` / `yarn global 
 
 ### macOS yerel uygulaması
 
-[Releases](https://github.com/byackee/muxbay/releases/latest) sayfasından en son `.dmg`'yi indirin — Apple Silicon ve Intel yapıları sağlanır. Otomatik güncelleme yerleşik.
+[Releases](https://github.com/DataWeave-Labs/muxbay/releases/latest) sayfasından en son `.dmg`'yi indirin — Apple Silicon ve Intel yapıları sağlanır. Otomatik güncelleme yerleşik.
 
 Uygulama Node, tmux ve muxbay sunucusunu içerir; ayrıca şunları sağlar:
 
@@ -48,7 +48,7 @@ Uygulama Node, tmux ve muxbay sunucusunu içerir; ayrıca şunları sağlar:
 ### Kaynaktan çalıştırma
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install
 pnpm start

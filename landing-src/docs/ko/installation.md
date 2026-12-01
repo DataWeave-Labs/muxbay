@@ -37,7 +37,7 @@ pnpm과 yarn도 같은 방식입니다 (`pnpm add -g muxbay` / `yarn global add 
 
 ### macOS 네이티브 앱
 
-[Releases](https://github.com/byackee/muxbay/releases/latest)에서 최신 `.dmg`를 내려받으세요 — Apple Silicon과 Intel 빌드가 모두 제공됩니다. 자동 업데이트 내장.
+[Releases](https://github.com/DataWeave-Labs/muxbay/releases/latest)에서 최신 `.dmg`를 내려받으세요 — Apple Silicon과 Intel 빌드가 모두 제공됩니다. 자동 업데이트 내장.
 
 앱에는 Node, tmux, muxbay 서버가 번들되어 있고 다음 기능이 추가됩니다:
 
@@ -48,7 +48,7 @@ pnpm과 yarn도 같은 방식입니다 (`pnpm add -g muxbay` / `yarn global add 
 ### 소스에서 실행
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install
 pnpm start

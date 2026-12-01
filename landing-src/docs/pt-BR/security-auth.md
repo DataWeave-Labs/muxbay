@@ -30,7 +30,7 @@ Esqueceu? Você só precisa de acesso de shell ao host:
 rm ~/.purplemux/config.json
 ```
 
-Reinicie o muxbay (`pnpm start`, `git clone https://github.com/byackee/muxbay.git`, ou como você o iniciou) e a tela de onboarding reaparece para você escolher uma nova senha.
+Reinicie o muxbay (`pnpm start`, `git clone https://github.com/DataWeave-Labs/muxbay.git`, ou como você o iniciou) e a tela de onboarding reaparece para você escolher uma nova senha.
 
 Isso apaga outras configurações guardadas no mesmo arquivo (tema, locale, tamanho de fonte, toggle de notificações etc.). Seus workspaces e abas vivem em `workspaces.json` e no diretório `workspaces/`, então os layouts ficam intactos.
 
@@ -57,7 +57,7 @@ Tudo é local. Permissões em arquivos sensíveis são `0600`.
 | `pmux.lock` | lock de instância única (`pid`, `port`, `startedAt`) |
 | `logs/` | arquivos de log pino com rotação |
 
-Para o inventário completo e a tabela de reset, veja a referência fonte da verdade em [docs/DATA-DIR.md](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md).
+Para o inventário completo e a tabela de reset, veja a referência fonte da verdade em [docs/DATA-DIR.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md).
 
 ## Sem telemetria
 

@@ -30,7 +30,7 @@ purplemux는 셀프 호스팅 방식이며 모든 데이터가 사용자의 머�
 rm ~/.purplemux/config.json
 ```
 
-purplemux를 재시작하면 (`pnpm start`, `git clone https://github.com/byackee/muxbay.git` 등 평소 실행 방법) 온보딩 화면이 다시 나타나 새 비밀번호를 설정할 수 있습니다.
+purplemux를 재시작하면 (`pnpm start`, `git clone https://github.com/DataWeave-Labs/muxbay.git` 등 평소 실행 방법) 온보딩 화면이 다시 나타나 새 비밀번호를 설정할 수 있습니다.
 
 이 작업은 같은 파일에 저장된 다른 설정(테마, 언어, 폰트 크기, 알림 토글 등)도 함께 초기화합니다. 워크스페이스와 탭은 `workspaces.json`과 `workspaces/` 디렉토리에 들어 있으니 레이아웃은 영향받지 않습니다.
 
@@ -57,7 +57,7 @@ iOS Safari는 PWA 설치와 Web Push 등록에 HTTPS를 추가로 요구합니�
 | `pmux.lock` | 단일 인스턴스 락 (`pid`, `port`, `startedAt`) |
 | `logs/` | pino-roll 로그 파일 |
 
-전체 목록과 리셋 표는 source-of-truth인 [docs/DATA-DIR.md](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md)에 정리되어 있습니다.
+전체 목록과 리셋 표는 source-of-truth인 [docs/DATA-DIR.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md)에 정리되어 있습니다.
 
 ## 텔레메트리 없음
 

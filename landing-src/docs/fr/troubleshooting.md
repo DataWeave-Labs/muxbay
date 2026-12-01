@@ -6,7 +6,7 @@ permalink: /fr/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Si quelque chose ici ne correspond pas à ce que vous voyez, [ouvrez une issue](https://github.com/byackee/muxbay/issues) en y joignant votre plateforme, votre navigateur et le fichier de log pertinent depuis `~/.purplemux/logs/`.
+Si quelque chose ici ne correspond pas à ce que vous voyez, [ouvrez une issue](https://github.com/DataWeave-Labs/muxbay/issues) en y joignant votre plateforme, votre navigateur et le fichier de log pertinent depuis `~/.purplemux/logs/`.
 
 ## Installation & démarrage
 
@@ -85,7 +85,7 @@ Si tmux dit « no server running », l'hôte a redémarré ou quelque chose a tu
 
 ### Mes onglets affichent tous « unknown »
 
-`unknown` signifie qu'un onglet était `busy` avant un redémarrage du serveur et que la récupération est en cours. `resolveUnknown` tourne en arrière-plan et confirme `idle` (Claude a quitté) ou `ready-for-review` (message assistant final présent). Si un onglet reste coincé en `unknown` plus de dix minutes, le **filet de sécurité busy stuck** le bascule silencieusement en `idle`. Voir [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) pour la machine d'état complète.
+`unknown` signifie qu'un onglet était `busy` avant un redémarrage du serveur et que la récupération est en cours. `resolveUnknown` tourne en arrière-plan et confirme `idle` (Claude a quitté) ou `ready-for-review` (message assistant final présent). Si un onglet reste coincé en `unknown` plus de dix minutes, le **filet de sécurité busy stuck** le bascule silencieusement en `idle`. Voir [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) pour la machine d'état complète.
 
 ## Navigateur & UI
 

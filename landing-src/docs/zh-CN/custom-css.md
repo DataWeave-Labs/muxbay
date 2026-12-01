@@ -65,7 +65,7 @@ muxbay 中大多数颜色、表面和强调色暴露为 `:root`(浅色)和 `.dar
 - **调色板** — `--ui-blue`、`--ui-teal`、`--ui-coral`、`--ui-amber`、`--ui-purple`、`--ui-pink`、`--ui-green`、`--ui-gray`、`--ui-red`
 - **语义** — `--positive`、`--negative`、`--accent-color`、`--brand`、`--focus-indicator`、`--claude-active`
 
-完整 token 列表(包含默认 OKLCH 值和设计逻辑)见仓库的 [`docs/STYLE.md`](https://github.com/byackee/muxbay/blob/main/docs/STYLE.md)。该文档是事实来源。
+完整 token 列表(包含默认 OKLCH 值和设计逻辑)见仓库的 [`docs/STYLE.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STYLE.md)。该文档是事实来源。
 
 ## 只针对一种模式
 

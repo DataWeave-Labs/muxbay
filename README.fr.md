@@ -6,10 +6,10 @@
 
 <p>
   <a href="https://www.npmjs.com/package/muxbay"><img alt="Version npm" src="https://img.shields.io/npm/v/muxbay?style=flat-square&logo=npm&color=cb3837" /></a>
-  <a href="https://github.com/byackee/muxbay/actions/workflows/ci.yml"><img alt="Statut CI" src="https://img.shields.io/github/actions/workflow/status/byackee/muxbay/ci.yml?branch=main&style=flat-square&label=CI" /></a>
-  <a href="https://github.com/byackee/muxbay/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/byackee/muxbay?style=flat-square&color=7c3aed" /></a>
-  <a href="https://byackee.github.io/muxbay/fr/"><img alt="Site web" src="https://img.shields.io/badge/Site-byackee.github.io%2Fmuxbay-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
-  <a href="https://github.com/byackee/muxbay/stargazers"><img alt="Étoiles GitHub" src="https://img.shields.io/github/stars/byackee/muxbay?style=flat-square&color=f59e0b" /></a>
+  <a href="https://github.com/DataWeave-Labs/muxbay/actions/workflows/ci.yml"><img alt="Statut CI" src="https://img.shields.io/github/actions/workflow/status/DataWeave-Labs/muxbay/ci.yml?branch=main&style=flat-square&label=CI" /></a>
+  <a href="https://github.com/DataWeave-Labs/muxbay/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/DataWeave-Labs/muxbay?style=flat-square&color=7c3aed" /></a>
+  <a href="https://dataweave-labs.github.io/muxbay/fr/"><img alt="Site web" src="https://img.shields.io/badge/Site-dataweave--labs.github.io%2Fmuxbay-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
+  <a href="https://github.com/DataWeave-Labs/muxbay/stargazers"><img alt="Étoiles GitHub" src="https://img.shields.io/github/stars/DataWeave-Labs/muxbay?style=flat-square&color=f59e0b" /></a>
   <img alt="Plateforme macOS | Linux" src="https://img.shields.io/badge/Plateforme-macOS%20%7C%20Linux-0f172a?style=flat-square&logo=apple&logoColor=white" />
   <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js-20%2B-3fb7a3?style=flat-square&logo=nodedotjs&logoColor=white" />
   <img alt="tmux -L purple" src="https://img.shields.io/badge/tmux--L-purple-1bb91f?style=flat-square&logo=tmux&logoColor=white" />
@@ -31,7 +31,7 @@
 </p>
 
 <p>
-  <a href="README.md">English</a> · <strong>Français</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://byackee.github.io/muxbay/">🌐 Vitrine &amp; Docs</a>
+  <a href="README.md">English</a> · <strong>Français</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://dataweave-labs.github.io/muxbay/">🌐 Vitrine &amp; Docs</a>
 </p>
 
 </div>
@@ -159,7 +159,7 @@ npx muxbay@latest
 <summary>🛠️ Ou cloner, compiler et lancer depuis les sources</summary>
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install --frozen-lockfile
 pnpm build
@@ -295,7 +295,7 @@ flowchart TB
 
 | Sujet | Guides |
 |---|---|
-| **Guide utilisateur (11 langues)** | [docs/README.md](docs/README.md) · [Documentation complète en ligne](https://byackee.github.io/muxbay/fr/docs/) — Copier-coller, glisser-déposer, modes Terminal/Chat, worktrees, profils CLI &amp; les 12 onglets des Paramètres |
+| **Guide utilisateur (11 langues)** | [docs/README.md](docs/README.md) · [Documentation complète en ligne](https://dataweave-labs.github.io/muxbay/fr/docs/) — Copier-coller, glisser-déposer, modes Terminal/Chat, worktrees, profils CLI &amp; les 12 onglets des Paramètres |
 | **Notes de version** | [CHANGELOG.md](CHANGELOG.md) — Tout ce qui a été ajouté et amélioré depuis le fork de `purplemux` |
 | **Architecture centrale** | [Répertoire de données (`~/.purplemux/`)](docs/DATA-DIR.md) · [Backend tmux &amp; Orphelins](docs/TMUX.md) · [États de travail &amp; Hooks](docs/STATUS.md) |
 | **Exploitation &amp; Intégrations** | [Guide de déploiement (systemd &amp; LaunchAgent)](docs/DEPLOYMENT.md) · [Sessions Codex GPTWork partagées](docs/SHARED-CODEX.md) |
@@ -360,6 +360,6 @@ Toutes les fonctionnalités post-fork d'`muxbay` — intégration Gemini (`agy`)
 
 Conçu pour les workflows terminaux multi-agents · Issu de [`9018/purplemux`](https://github.com/9018/purplemux) et [`subicura/purplemux`](https://github.com/subicura/purplemux)
 
-⭐ Mettez une étoile à [`byackee/muxbay`](https://github.com/byackee/muxbay) si gérer plusieurs agents dans un seul espace de travail vous fait gagner du temps !
+⭐ Mettez une étoile à [`DataWeave-Labs/muxbay`](https://github.com/DataWeave-Labs/muxbay) si gérer plusieurs agents dans un seul espace de travail vous fait gagner du temps !
 
 </div>

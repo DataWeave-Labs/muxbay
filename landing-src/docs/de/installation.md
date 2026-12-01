@@ -37,7 +37,7 @@ Das Binary ist außerdem als `pmux` verfügbar — kürzer.
 
 ### Native macOS-App
 
-Lade die aktuelle `.dmg` von [Releases](https://github.com/byackee/muxbay/releases/latest) — Builds für Apple Silicon und Intel sind verfügbar. Auto-Update ist eingebaut.
+Lade die aktuelle `.dmg` von [Releases](https://github.com/DataWeave-Labs/muxbay/releases/latest) — Builds für Apple Silicon und Intel sind verfügbar. Auto-Update ist eingebaut.
 
 Die App enthält Node, tmux und den purplemux-Server und ergänzt:
 
@@ -48,7 +48,7 @@ Die App enthält Node, tmux und den purplemux-Server und ergänzt:
 ### Aus dem Quellcode
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install
 pnpm start

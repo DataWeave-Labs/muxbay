@@ -30,7 +30,7 @@ muxbay 是自托管的,完全留在你的机器上。没有外部服务、没有
 rm ~/.purplemux/config.json
 ```
 
-重启 muxbay(`pnpm start`、`git clone https://github.com/byackee/muxbay.git`,或者你启动的方式),引导界面再次出现,可以选新密码。
+重启 muxbay(`pnpm start`、`git clone https://github.com/DataWeave-Labs/muxbay.git`,或者你启动的方式),引导界面再次出现,可以选新密码。
 
 这会清掉同一文件中存放的其他设置(主题、语言、字体大小、通知开关等)。工作区和标签页存放在 `workspaces.json` 和 `workspaces/` 目录下,布局不受影响。
 
@@ -57,7 +57,7 @@ iOS Safari 还要求 HTTPS 才能装 PWA 和注册 Web Push。见 [PWA 设置](/
 | `pmux.lock` | 单实例锁(`pid`、`port`、`startedAt`) |
 | `logs/` | 滚动的 pino 日志文件 |
 
-完整清单和重置表见仓库内的 [docs/DATA-DIR.md](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md)。
+完整清单和重置表见仓库内的 [docs/DATA-DIR.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md)。
 
 ## 没有遥测
 

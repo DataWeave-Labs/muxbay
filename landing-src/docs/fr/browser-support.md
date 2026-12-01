@@ -38,7 +38,7 @@ muxbay s'appuie sur quelques API navigateur modernes. Si l'une d'elles manque, l
 | API | Utilisée pour | Repli |
 |---|---|---|
 | WebSocket | E/S terminal, sync de statut, timeline | Requis — pas de repli. |
-| Clipboard API | Copie de `git clone https://github.com/byackee/muxbay.git`, copie de blocs de code | Bouton masqué si indisponible. |
+| Clipboard API | Copie de `git clone https://github.com/DataWeave-Labs/muxbay.git`, copie de blocs de code | Bouton masqué si indisponible. |
 | Notifications API | Push desktop / mobile | Ignoré — le statut intégré reste affiché. |
 | Service Workers | PWA + Web Push | Servi uniquement comme app web classique. |
 | IntersectionObserver | Timeline en direct, apparition de la nav | Éléments rendus sans animation. |
@@ -62,4 +62,4 @@ muxbay embarque un auto-diagnostic dans **Paramètres → Vérification du navig
 - **UC Browser, Opera Mini, Puffin** — les navigateurs basés sur un proxy cassent les WebSockets. Ne fonctionnent pas.
 - **Tout navigateur de plus de 3 ans** — notre CSS utilise les couleurs OKLCH et les container queries, qui nécessitent un moteur de l'ère 2023.
 
-Si vous êtes dans une configuration inhabituelle et que quelque chose ne fonctionne pas, [ouvrez une issue](https://github.com/byackee/muxbay/issues) en y joignant votre user agent et le résultat de l'auto-diagnostic.
+Si vous êtes dans une configuration inhabituelle et que quelque chose ne fonctionne pas, [ouvrez une issue](https://github.com/DataWeave-Labs/muxbay/issues) en y joignant votre user agent et le résultat de l'auto-diagnostic.

@@ -4,9 +4,9 @@
 
 一屏纵览所有会话，在手机上也毫无中断。
 
-简体中文 | <a href="README.md">English</a> | <a href="README.fr.md">Français</a> | <a href="CHANGELOG.md">Changelog</a> | <a href="https://byackee.github.io/muxbay/zh-CN/docs/">🌐 完整文档</a> | <a href="docs/README.md">docs/</a>
+简体中文 | <a href="README.md">English</a> | <a href="README.fr.md">Français</a> | <a href="CHANGELOG.md">Changelog</a> | <a href="https://dataweave-labs.github.io/muxbay/zh-CN/docs/">🌐 完整文档</a> | <a href="docs/README.md">docs/</a>
 
-> **提示**：Fork 之后的最新功能文档（Gemini `agy` 支持、Git Worktree 隔离、初始提示词、自定义 CLI 配置、跨工作区拖拽、孤立 tmux 清理以及远程剪贴板优化）请优先参阅英文版 [README.md](README.md) 与 [CHANGELOG.md](CHANGELOG.md)。本仓库主页：[`byackee/muxbay`](https://github.com/byackee/muxbay)。
+> **提示**：Fork 之后的最新功能文档（Gemini `agy` 支持、Git Worktree 隔离、初始提示词、自定义 CLI 配置、跨工作区拖拽、孤立 tmux 清理以及远程剪贴板优化）请优先参阅英文版 [README.md](README.md) 与 [CHANGELOG.md](CHANGELOG.md)。本仓库主页：[`DataWeave-Labs/muxbay`](https://github.com/DataWeave-Labs/muxbay)。
 
 ![muxbay](docs/images/demo.gif)
 
@@ -23,7 +23,7 @@ npx muxbay@latest
 
 > 需要 Node.js 20+ 和 tmux。macOS 或 Linux。
 
-想用原生应用?可从[最新发布](https://github.com/byackee/muxbay/releases/latest)下载 macOS Electron 版(适用于 Apple Silicon 与 Intel 的 `.dmg`)。
+想用原生应用?可从[最新发布](https://github.com/DataWeave-Labs/muxbay/releases/latest)下载 macOS Electron 版(适用于 Apple Silicon 与 Intel 的 `.dmg`)。
 
 ## 为什么选择 purplemux
 
@@ -137,7 +137,7 @@ muxbay tab create -w WS -t agent-sessions
 ### 从源码运行
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install
 pnpm start

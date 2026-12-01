@@ -65,7 +65,7 @@ Görünüm paneli tam listeyi **Available Variables** altında sunar. Ana kovala
 - **Palet** — `--ui-blue`, `--ui-teal`, `--ui-coral`, `--ui-amber`, `--ui-purple`, `--ui-pink`, `--ui-green`, `--ui-gray`, `--ui-red`
 - **Anlamsal** — `--positive`, `--negative`, `--accent-color`, `--brand`, `--focus-indicator`, `--claude-active`
 
-Varsayılan oklch değerleri ve tasarım gerekçeleriyle tam token listesi için repodaki [`docs/STYLE.md`](https://github.com/byackee/muxbay/blob/main/docs/STYLE.md) belgesine bakın. O belge doğruluk kaynağıdır.
+Varsayılan oklch değerleri ve tasarım gerekçeleriyle tam token listesi için repodaki [`docs/STYLE.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STYLE.md) belgesine bakın. O belge doğruluk kaynağıdır.
 
 ## Yalnızca bir modu hedefleme
 

@@ -65,7 +65,7 @@ The Appearance panel exposes the full list under **Available Variables**. The ma
 - **Palette** — `--ui-blue`, `--ui-teal`, `--ui-coral`, `--ui-amber`, `--ui-purple`, `--ui-pink`, `--ui-green`, `--ui-gray`, `--ui-red`
 - **Semantic** — `--positive`, `--negative`, `--accent-color`, `--brand`, `--focus-indicator`, `--claude-active`
 
-For the full token list with default oklch values and the design rationale, see [`docs/STYLE.md`](https://github.com/byackee/muxbay/blob/main/docs/STYLE.md) in the repo. That document is the source of truth.
+For the full token list with default oklch values and the design rationale, see [`docs/STYLE.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STYLE.md) in the repo. That document is the source of truth.
 
 ## Targeting only one mode
 

@@ -6,7 +6,7 @@ permalink: /zh-CN/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-如果这里没有匹配你看到的现象,请提一个 [issue](https://github.com/byackee/muxbay/issues),附上平台、浏览器,以及 `~/.purplemux/logs/` 下相关的日志文件。
+如果这里没有匹配你看到的现象,请提一个 [issue](https://github.com/DataWeave-Labs/muxbay/issues),附上平台、浏览器,以及 `~/.purplemux/logs/` 下相关的日志文件。
 
 ## 安装与启动
 
@@ -85,7 +85,7 @@ PORT=9000 muxbay
 
 ### 我的标签全显示 "unknown"
 
-`unknown` 表示标签在服务重启前是 `busy` 的,恢复仍在进行。`resolveUnknown` 在后台运行,确认 `idle`(Claude 已退出)或 `ready-for-review`(有最终 assistant 消息)。如果一个标签卡在 `unknown` 超过 10 分钟,**busy 卡死兜底** 会静默将其翻到 `idle`。完整状态机见 [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md)。
+`unknown` 表示标签在服务重启前是 `busy` 的,恢复仍在进行。`resolveUnknown` 在后台运行,确认 `idle`(Claude 已退出)或 `ready-for-review`(有最终 assistant 消息)。如果一个标签卡在 `unknown` 超过 10 分钟,**busy 卡死兜底** 会静默将其翻到 `idle`。完整状态机见 [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md)。
 
 ## 浏览器与 UI
 

@@ -12,7 +12,7 @@ Thank you for helping improve **`muxbay`**! Pull requests, bug reports, document
 ## Local Development
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install --frozen-lockfile
 pnpm dev

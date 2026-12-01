@@ -6,7 +6,7 @@ permalink: /ko/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-여기 적힌 내용과 다른 증상이라면, 플랫폼·브라우저와 `~/.purplemux/logs/`의 로그 파일을 첨부해 [이슈를 열어주세요](https://github.com/byackee/muxbay/issues).
+여기 적힌 내용과 다른 증상이라면, 플랫폼·브라우저와 `~/.purplemux/logs/`의 로그 파일을 첨부해 [이슈를 열어주세요](https://github.com/DataWeave-Labs/muxbay/issues).
 
 ## 설치와 시작
 
@@ -85,7 +85,7 @@ tmux가 "no server running"이라면 호스트가 재부팅됐거나 tmux가 죽
 
 ### 모든 탭이 "unknown" 상태입니다
 
-`unknown`은 서버 재시작 전에 `busy`였던 탭이 아직 복구 중임을 의미합니다. `resolveUnknown`이 백그라운드에서 돌면서 `idle` (Claude 종료) 또는 `ready-for-review` (마지막 어시스턴트 메시지 있음)를 확정합니다. 10분 이상 `unknown`에 머무르면 **busy stuck safety net**이 조용히 `idle`로 넘깁니다. 전체 상태 머신은 [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) 참고.
+`unknown`은 서버 재시작 전에 `busy`였던 탭이 아직 복구 중임을 의미합니다. `resolveUnknown`이 백그라운드에서 돌면서 `idle` (Claude 종료) 또는 `ready-for-review` (마지막 어시스턴트 메시지 있음)를 확정합니다. 10분 이상 `unknown`에 머무르면 **busy stuck safety net**이 조용히 `idle`로 넘깁니다. 전체 상태 머신은 [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) 참고.
 
 ## 브라우저와 UI
 

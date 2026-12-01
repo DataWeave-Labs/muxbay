@@ -30,7 +30,7 @@ muxbay を初めて開いたとき、オンボーディング画面でパスワ�
 rm ~/.purplemux/config.json
 ```
 
-muxbay を再起動すると (`pnpm start`、`git clone https://github.com/byackee/muxbay.git`、起動した方法で何でも)、オンボーディング画面が再表示されて新しいパスワードを選べます。
+muxbay を再起動すると (`pnpm start`、`git clone https://github.com/DataWeave-Labs/muxbay.git`、起動した方法で何でも)、オンボーディング画面が再表示されて新しいパスワードを選べます。
 
 これは同じファイルに保存されている他の設定 (テーマ、ロケール、フォントサイズ、通知トグルなど) も消去します。ワークスペースとタブは `workspaces.json` と `workspaces/` ディレクトリに保存されているので、レイアウトには影響しません。
 
@@ -57,7 +57,7 @@ iOS Safari は加えて PWA インストールと Web Push 登録に HTTPS を�
 | `pmux.lock` | 単一インスタンスロック (`pid`、`port`、`startedAt`) |
 | `logs/` | ローテーションされる pino ログファイル |
 
-完全な目録とリセット表は、[docs/DATA-DIR.md](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) のソース・オブ・トゥルースを参照してください。
+完全な目録とリセット表は、[docs/DATA-DIR.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) のソース・オブ・トゥルースを参照してください。
 
 ## テレメトリなし
 

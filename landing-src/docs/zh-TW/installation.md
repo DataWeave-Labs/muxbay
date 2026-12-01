@@ -37,7 +37,7 @@ pnpm 與 yarn 同樣可用（`pnpm add -g muxbay` / `yarn global add muxbay`）�
 
 ### macOS 原生 App
 
-從 [Releases](https://github.com/byackee/muxbay/releases/latest) 下載最新的 `.dmg` — 同時提供 Apple Silicon 與 Intel 版本，內建自動更新。
+從 [Releases](https://github.com/DataWeave-Labs/muxbay/releases/latest) 下載最新的 `.dmg` — 同時提供 Apple Silicon 與 Intel 版本，內建自動更新。
 
 這個 App 內建了 Node、tmux 和 muxbay 伺服器，並另外提供：
 
@@ -48,7 +48,7 @@ pnpm 與 yarn 同樣可用（`pnpm add -g muxbay` / `yarn global add muxbay`）�
 ### 從原始碼執行
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install
 pnpm start

@@ -39,7 +39,7 @@ muxbay leans on a handful of modern browser APIs. If any of these are missing, t
 | API | Used for | Fallback |
 |---|---|---|
 | WebSocket | Terminal I/O, status sync, timeline | Hard requirement — no fallback. |
-| Clipboard API | `git clone https://github.com/byackee/muxbay.git` copy, code-block copy | Button is hidden if unavailable. |
+| Clipboard API | `git clone https://github.com/DataWeave-Labs/muxbay.git` copy, code-block copy | Button is hidden if unavailable. |
 | Notifications API | Desktop / mobile push | Skipped — you'll still see in-app status. |
 | Service Workers | PWA + Web Push | Served only as a normal web app. |
 | IntersectionObserver | Live session timeline, nav reveal | Elements render without animation. |
@@ -63,4 +63,4 @@ muxbay ships a built-in self-check at **Settings → Browser check**. It runs th
 - **UC Browser, Opera Mini, Puffin** — proxy-based browsers break WebSocket. Won't work.
 - **Any browser < 3 years old** — our CSS uses OKLCH color and container queries that need a 2023-era engine.
 
-If you're on an unusual setup and something doesn't work, please [open an issue](https://github.com/byackee/muxbay/issues) with your user agent and the self-check output.
+If you're on an unusual setup and something doesn't work, please [open an issue](https://github.com/DataWeave-Labs/muxbay/issues) with your user agent and the self-check output.

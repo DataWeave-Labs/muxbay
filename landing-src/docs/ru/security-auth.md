@@ -30,7 +30,7 @@ muxbay self-hosted и остаётся на вашей машине. Никак�
 rm ~/.purplemux/config.json
 ```
 
-Перезапустите muxbay (`pnpm start`, `git clone https://github.com/byackee/muxbay.git` или как запускали), и снова появится экран онбординга, где можно задать новый пароль.
+Перезапустите muxbay (`pnpm start`, `git clone https://github.com/DataWeave-Labs/muxbay.git` или как запускали), и снова появится экран онбординга, где можно задать новый пароль.
 
 Это сбросит и другие настройки в этом файле (тема, локаль, размер шрифта, переключатель уведомлений и т. д.). Рабочие пространства и вкладки лежат в `workspaces.json` и каталоге `workspaces/`, поэтому раскладка не пострадает.
 
@@ -57,7 +57,7 @@ iOS Safari дополнительно требует HTTPS для установ
 | `pmux.lock` | блокировка единственного экземпляра (`pid`, `port`, `startedAt`) |
 | `logs/` | ротируемые логи pino |
 
-Полный инвентарь и таблицу сброса смотрите в первоисточнике: [docs/DATA-DIR.md](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md).
+Полный инвентарь и таблицу сброса смотрите в первоисточнике: [docs/DATA-DIR.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md).
 
 ## Никакой телеметрии
 

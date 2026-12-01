@@ -71,7 +71,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 
 `src/lib/status-manager.ts` は `cliState` の単一の信頼できるソースです。フックイベントは `/api/status/hook` (トークン認証 POST) を経由し、(タブごとに `eventSeq` で) シーケンス化され、`deriveStateFromEvent` によって `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` に reduce されます。JSONL ウォッチャーは合成 `interrupt` イベントを除いてメタデータのみを更新します。
 
-完全な状態マシンは [Session status (STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) を参照してください。
+完全な状態マシンは [Session status (STATUS.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) を参照してください。
 
 ## tmux 層
 
@@ -88,7 +88,7 @@ tmux ソケット: purple
 
 `prefix` は無効、ステータスバーはオフ (xterm.js がクロームを描画)、`set-titles` はオン、`mouse on` でホイールが copy-mode に入ります。tmux こそが、ブラウザを閉じても、Wi-Fi が切れても、サーバが再起動してもセッションが生き残る理由です。
 
-完全な tmux セットアップ、コマンドラッパー、プロセス検出の詳細は [tmux & process detection (TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) を参照してください。
+完全な tmux セットアップ、コマンドラッパー、プロセス検出の詳細は [tmux & process detection (TMUX.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) を参照してください。
 
 ## Claude CLI 統合
 
@@ -126,9 +126,9 @@ muxbay は Claude を fork したりラップしたりしません — `claude` 
 
 ## さらに読むには
 
-- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — tmux 設定、コマンドラッパー、プロセスツリー走査、ターミナルバイナリプロトコル。
-- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — Claude CLI の状態マシン、フックフロー、合成 interrupt イベント、JSONL ウォッチャー。
-- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — muxbay が書き込むすべてのファイル。
+- [`docs/TMUX.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) — tmux 設定、コマンドラッパー、プロセスツリー走査、ターミナルバイナリプロトコル。
+- [`docs/STATUS.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) — Claude CLI の状態マシン、フックフロー、合成 interrupt イベント、JSONL ウォッチャー。
+- [`docs/DATA-DIR.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) — muxbay が書き込むすべてのファイル。
 
 ## 次のステップ
 

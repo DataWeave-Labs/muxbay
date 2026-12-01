@@ -65,7 +65,7 @@ Das Erscheinungsbild-Panel exponiert die volle Liste unter **Verfügbare Variabl
 - **Palette** — `--ui-blue`, `--ui-teal`, `--ui-coral`, `--ui-amber`, `--ui-purple`, `--ui-pink`, `--ui-green`, `--ui-gray`, `--ui-red`
 - **Semantisch** — `--positive`, `--negative`, `--accent-color`, `--brand`, `--focus-indicator`, `--claude-active`
 
-Für die vollständige Token-Liste mit Default-OKLCH-Werten und der Design-Begründung siehe [`docs/STYLE.md`](https://github.com/byackee/muxbay/blob/main/docs/STYLE.md) im Repo. Dieses Dokument ist die Source of Truth.
+Für die vollständige Token-Liste mit Default-OKLCH-Werten und der Design-Begründung siehe [`docs/STYLE.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STYLE.md) im Repo. Dieses Dokument ist die Source of Truth.
 
 ## Nur einen Modus targeten
 

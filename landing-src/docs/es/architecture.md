@@ -71,7 +71,7 @@ Backpressure: `pty.pause` cuando el `bufferedAmount` del WS > 1 MB, reanudar baj
 
 `src/lib/status-manager.ts` es la fuente única de verdad para `cliState`. Los eventos de hook fluyen por `/api/status/hook` (POST autenticado por token), se secuencian (`eventSeq` por pestaña) y se reducen a `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` por `deriveStateFromEvent`. El watcher JSONL solo actualiza metadatos excepto por un evento sintético `interrupt`.
 
-Para la máquina de estados completa consulta [Estado de la sesión (STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md).
+Para la máquina de estados completa consulta [Estado de la sesión (STATUS.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md).
 
 ## Capa tmux
 
@@ -88,7 +88,7 @@ socket tmux: purple
 
 `prefix` está desactivado, la barra de estado off (xterm.js dibuja el chrome), `set-titles` on, y `mouse on` pone la rueda en modo copy. tmux es la razón por la que las sesiones sobreviven a un navegador cerrado, una caída de Wi-Fi o un reinicio del servidor.
 
-Para la configuración tmux completa, el wrapper de comandos y los detalles de detección de procesos consulta [tmux y detección de procesos (TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md).
+Para la configuración tmux completa, el wrapper de comandos y los detalles de detección de procesos consulta [tmux y detección de procesos (TMUX.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md).
 
 ## Integración con el CLI de Claude
 
@@ -126,9 +126,9 @@ El servidor exterior personalizado (`server.ts`) y Next.js (pages + API routes) 
 
 ## Dónde leer más
 
-- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — config tmux, wrapper de comandos, recorrido del árbol de procesos, protocolo binario de terminal.
-- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — máquina de estados del CLI de Claude, flujo de hook, evento de interrupción sintético, watcher JSONL.
-- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — cada archivo que escribe purplemux.
+- [`docs/TMUX.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) — config tmux, wrapper de comandos, recorrido del árbol de procesos, protocolo binario de terminal.
+- [`docs/STATUS.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) — máquina de estados del CLI de Claude, flujo de hook, evento de interrupción sintético, watcher JSONL.
+- [`docs/DATA-DIR.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) — cada archivo que escribe purplemux.
 
 ## Siguientes pasos
 

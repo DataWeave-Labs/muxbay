@@ -65,7 +65,7 @@ Le panneau Apparence expose la liste complète sous **Variables disponibles**. L
 - **Palette** — `--ui-blue`, `--ui-teal`, `--ui-coral`, `--ui-amber`, `--ui-purple`, `--ui-pink`, `--ui-green`, `--ui-gray`, `--ui-red`
 - **Sémantique** — `--positive`, `--negative`, `--accent-color`, `--brand`, `--focus-indicator`, `--claude-active`
 
-Pour la liste complète des tokens avec leurs valeurs OKLCH par défaut et le raisonnement de design, voir [`docs/STYLE.md`](https://github.com/byackee/muxbay/blob/main/docs/STYLE.md) dans le dépôt. Ce document est la source de vérité.
+Pour la liste complète des tokens avec leurs valeurs OKLCH par défaut et le raisonnement de design, voir [`docs/STYLE.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STYLE.md) dans le dépôt. Ce document est la source de vérité.
 
 ## Cibler un seul mode
 

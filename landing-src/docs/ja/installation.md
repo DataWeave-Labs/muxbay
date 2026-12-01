@@ -37,7 +37,7 @@ pnpm や yarn でも同様に動作します (`pnpm add -g muxbay` / `yarn globa
 
 ### macOS ネイティブアプリ
 
-最新の `.dmg` を [リリース](https://github.com/byackee/muxbay/releases/latest) からダウンロードしてください — Apple Silicon と Intel のビルドを提供しています。自動アップデート対応です。
+最新の `.dmg` を [リリース](https://github.com/DataWeave-Labs/muxbay/releases/latest) からダウンロードしてください — Apple Silicon と Intel のビルドを提供しています。自動アップデート対応です。
 
 このアプリは Node、tmux、muxbay サーバを同梱し、さらに以下を追加します:
 
@@ -48,7 +48,7 @@ pnpm や yarn でも同様に動作します (`pnpm add -g muxbay` / `yarn globa
 ### ソースから実行
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install
 pnpm start

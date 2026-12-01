@@ -6,7 +6,7 @@ permalink: /es/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Si algo aquí no coincide con lo que ves, [abre una issue](https://github.com/byackee/muxbay/issues) con tu plataforma, navegador y el archivo de log relevante de `~/.purplemux/logs/`.
+Si algo aquí no coincide con lo que ves, [abre una issue](https://github.com/DataWeave-Labs/muxbay/issues) con tu plataforma, navegador y el archivo de log relevante de `~/.purplemux/logs/`.
 
 ## Instalación y arranque
 
@@ -85,7 +85,7 @@ Si tmux dice "no server running", la máquina se reinició o algo mató tmux. La
 
 ### Mis pestañas todas muestran "unknown"
 
-`unknown` significa que una pestaña estaba `busy` antes de un reinicio del servidor y la recuperación está en curso. `resolveUnknown` corre en segundo plano y confirma `idle` (Claude salió) o `ready-for-review` (mensaje final del asistente presente). Si una pestaña queda atascada en `unknown` más de diez minutos, la **red de seguridad de busy atascado** la pasa silenciosamente a `idle`. Consulta [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) para la máquina de estados completa.
+`unknown` significa que una pestaña estaba `busy` antes de un reinicio del servidor y la recuperación está en curso. `resolveUnknown` corre en segundo plano y confirma `idle` (Claude salió) o `ready-for-review` (mensaje final del asistente presente). Si una pestaña queda atascada en `unknown` más de diez minutos, la **red de seguridad de busy atascado** la pasa silenciosamente a `idle`. Consulta [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) para la máquina de estados completa.
 
 ## Navegador y UI
 

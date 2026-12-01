@@ -37,7 +37,7 @@ Le binaire est aussi disponible sous le nom plus court `pmux`.
 
 ### Application native macOS
 
-Téléchargez le dernier `.dmg` depuis [Releases](https://github.com/byackee/muxbay/releases/latest) — des builds Apple Silicon et Intel sont fournis. La mise à jour automatique est intégrée.
+Téléchargez le dernier `.dmg` depuis [Releases](https://github.com/DataWeave-Labs/muxbay/releases/latest) — des builds Apple Silicon et Intel sont fournis. La mise à jour automatique est intégrée.
 
 L'application embarque Node, tmux et le serveur muxbay, et ajoute :
 
@@ -48,7 +48,7 @@ L'application embarque Node, tmux et le serveur muxbay, et ajoute :
 ### Exécuter depuis les sources
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install
 pnpm start

@@ -71,7 +71,7 @@ Backpressure: `pty.pause` при `bufferedAmount > 1 МБ` у WS, возобно
 
 `src/lib/status-manager.ts` — единственный источник истины для `cliState`. События хуков идут через `/api/status/hook` (POST с токеном), секвенсятся (`eventSeq` на вкладку) и сводятся в `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` через `deriveStateFromEvent`. JSONL-watcher обновляет только метаданные, кроме одного синтетического события `interrupt`.
 
-Полную машину состояний см. в [Статусе сессии (STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md).
+Полную машину состояний см. в [Статусе сессии (STATUS.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md).
 
 ## Слой tmux
 
@@ -88,7 +88,7 @@ tmux socket: purple
 
 `prefix` отключён, статус-бар выключен (хром рисует xterm.js), `set-titles` включён, а `mouse on` отправляет колесо в copy-mode. tmux — причина, по которой сессии переживают закрытие браузера, обрыв Wi-Fi или перезапуск сервера.
 
-Полную настройку tmux, обёртку над командами и детали определения процесса см. в [tmux и определении процессов (TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md).
+Полную настройку tmux, обёртку над командами и детали определения процесса см. в [tmux и определении процессов (TMUX.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md).
 
 ## Интеграция с Claude CLI
 
@@ -126,9 +126,9 @@ muxbay не форкает и не оборачивает Claude — бинар�
 
 ## Где почитать дальше
 
-- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — конфиг tmux, обёртка команд, обход дерева процессов, бинарный протокол терминала.
-- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — машина состояний Claude CLI, поток хуков, синтетическое событие interrupt, JSONL-watcher.
-- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — каждый файл, который пишет purplemux.
+- [`docs/TMUX.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) — конфиг tmux, обёртка команд, обход дерева процессов, бинарный протокол терминала.
+- [`docs/STATUS.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) — машина состояний Claude CLI, поток хуков, синтетическое событие interrupt, JSONL-watcher.
+- [`docs/DATA-DIR.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) — каждый файл, который пишет purplemux.
 
 ## Что дальше
 

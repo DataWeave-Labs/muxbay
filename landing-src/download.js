@@ -2,8 +2,8 @@
   var modal = document.getElementById('archModal');
   if (!modal) return;
 
-  var API = 'https://api.github.com/repos/byackee/muxbay/releases/latest';
-  var FALLBACK = 'https://github.com/byackee/muxbay/releases/latest';
+  var API = 'https://api.github.com/repos/DataWeave-Labs/muxbay/releases/latest';
+  var FALLBACK = 'https://github.com/DataWeave-Labs/muxbay/releases/latest';
   var releasePromise = null;
   var lastFocus = null;
 

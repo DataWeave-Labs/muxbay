@@ -6,7 +6,7 @@ permalink: /tr/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Burada bir şey gördüğünüzle eşleşmiyorsa, lütfen platformunuz, tarayıcınız ve `~/.purplemux/logs/` içindeki ilgili log dosyasıyla [bir issue açın](https://github.com/byackee/muxbay/issues).
+Burada bir şey gördüğünüzle eşleşmiyorsa, lütfen platformunuz, tarayıcınız ve `~/.purplemux/logs/` içindeki ilgili log dosyasıyla [bir issue açın](https://github.com/DataWeave-Labs/muxbay/issues).
 
 ## Kurulum & başlangıç
 
@@ -85,7 +85,7 @@ tmux "no server running" diyorsa, host yeniden başlamış veya bir şey tmux'u 
 
 ### Sekmelerimin hepsi "unknown" gösteriyor
 
-`unknown`, bir sunucu yeniden başlatması öncesinde bir sekmenin `busy` olduğu ve kurtarmanın hâlâ devam ettiği anlamına gelir. `resolveUnknown` arka planda çalışır ve `idle` (Claude çıktı) veya `ready-for-review` (son asistan mesajı mevcut) olduğunu doğrular. Bir sekme on dakikadan uzun süre `unknown`'da takılı kalırsa, **busy stuck safety net** sessizce `idle`'a çevirir. Tam durum makinesi için [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) sayfasına bakın.
+`unknown`, bir sunucu yeniden başlatması öncesinde bir sekmenin `busy` olduğu ve kurtarmanın hâlâ devam ettiği anlamına gelir. `resolveUnknown` arka planda çalışır ve `idle` (Claude çıktı) veya `ready-for-review` (son asistan mesajı mevcut) olduğunu doğrular. Bir sekme on dakikadan uzun süre `unknown`'da takılı kalırsa, **busy stuck safety net** sessizce `idle`'a çevirir. Tam durum makinesi için [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) sayfasına bakın.
 
 ## Tarayıcı & UI
 

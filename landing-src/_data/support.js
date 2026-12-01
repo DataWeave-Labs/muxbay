@@ -2,7 +2,7 @@ module.exports = {
   links: {
     coffee: 'https://buymeacoffee.com/byackee',
     hub: 'https://byackee.github.io/',
-    github: 'https://github.com/byackee/muxbay',
+    github: 'https://github.com/DataWeave-Labs/muxbay',
     npm: 'https://www.npmjs.com/package/muxbay',
     wallet: '0x7f57f6ad25c501deb2fcaca863264f593efe31d8',
   },

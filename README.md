@@ -6,10 +6,10 @@
 
 <p>
   <a href="https://www.npmjs.com/package/muxbay"><img alt="npm version" src="https://img.shields.io/npm/v/muxbay?style=flat-square&logo=npm&color=cb3837" /></a>
-  <a href="https://github.com/byackee/muxbay/actions/workflows/ci.yml"><img alt="CI Status" src="https://img.shields.io/github/actions/workflow/status/byackee/muxbay/ci.yml?branch=main&style=flat-square&label=CI" /></a>
-  <a href="https://github.com/byackee/muxbay/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/byackee/muxbay?style=flat-square&color=7c3aed" /></a>
-  <a href="https://byackee.github.io/muxbay/"><img alt="Website" src="https://img.shields.io/badge/Website-byackee.github.io%2Fmuxbay-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
-  <a href="https://github.com/byackee/muxbay/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/byackee/muxbay?style=flat-square&color=f59e0b" /></a>
+  <a href="https://github.com/DataWeave-Labs/muxbay/actions/workflows/ci.yml"><img alt="CI Status" src="https://img.shields.io/github/actions/workflow/status/DataWeave-Labs/muxbay/ci.yml?branch=main&style=flat-square&label=CI" /></a>
+  <a href="https://github.com/DataWeave-Labs/muxbay/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/DataWeave-Labs/muxbay?style=flat-square&color=7c3aed" /></a>
+  <a href="https://dataweave-labs.github.io/muxbay/"><img alt="Website" src="https://img.shields.io/badge/Website-dataweave--labs.github.io%2Fmuxbay-0ea5e9?style=flat-square&logo=githubpages&logoColor=white" /></a>
+  <a href="https://github.com/DataWeave-Labs/muxbay/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/DataWeave-Labs/muxbay?style=flat-square&color=f59e0b" /></a>
   <img alt="Platform macOS | Linux" src="https://img.shields.io/badge/Platform-macOS%20%7C%20Linux-0f172a?style=flat-square&logo=apple&logoColor=white" />
   <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js-20%2B-3fb7a3?style=flat-square&logo=nodedotjs&logoColor=white" />
   <img alt="tmux -L purple" src="https://img.shields.io/badge/tmux--L-purple-1bb91f?style=flat-square&logo=tmux&logoColor=white" />
@@ -31,7 +31,7 @@
 </p>
 
 <p>
-  <strong>English</strong> · <a href="README.fr.md">Français</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://byackee.github.io/muxbay/">🌐 Live Showcase &amp; Docs</a>
+  <strong>English</strong> · <a href="README.fr.md">Français</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://dataweave-labs.github.io/muxbay/">🌐 Live Showcase &amp; Docs</a>
 </p>
 
 </div>
@@ -159,7 +159,7 @@ npx muxbay@latest
 <summary>🛠️ Or clone, build &amp; launch from source</summary>
 
 ```bash
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 pnpm install --frozen-lockfile
 pnpm build
@@ -295,7 +295,7 @@ flowchart TB
 
 | Topic | Guides |
 |---|---|
-| **User Guide (11 Languages)** | [docs/README.md](docs/README.md) · [Online User Guide](https://byackee.github.io/muxbay/docs/) — Copy/paste, drag-and-drop, Terminal/Chat modes, worktrees, CLI profiles &amp; all 12 Settings tabs |
+| **User Guide (11 Languages)** | [docs/README.md](docs/README.md) · [Online User Guide](https://dataweave-labs.github.io/muxbay/docs/) — Copy/paste, drag-and-drop, Terminal/Chat modes, worktrees, CLI profiles &amp; all 12 Settings tabs |
 | **Release Notes** | [CHANGELOG.md](CHANGELOG.md) — Everything added &amp; improved since the `purplemux` fork |
 | **Core Architecture** | [Data Directory (`~/.purplemux/`)](docs/DATA-DIR.md) · [tmux Backend &amp; Orphans](docs/TMUX.md) · [Work-State &amp; Hooks](docs/STATUS.md) |
 | **Operations &amp; Integrations** | [Deployment Guide (systemd &amp; LaunchAgent)](docs/DEPLOYMENT.md) · [Shared GPTWork Codex Sessions](docs/SHARED-CODEX.md) |
@@ -360,6 +360,6 @@ All post-fork `muxbay` capabilities — Gemini (`agy`) integration, isolated Git
 
 Built for multi-agent terminal workflows · Originated from [`9018/purplemux`](https://github.com/9018/purplemux) &amp; [`subicura/purplemux`](https://github.com/subicura/purplemux)
 
-⭐ Star [`byackee/muxbay`](https://github.com/byackee/muxbay) if managing multiple agents in one workspace saves you time!
+⭐ Star [`DataWeave-Labs/muxbay`](https://github.com/DataWeave-Labs/muxbay) if managing multiple agents in one workspace saves you time!
 
 </div>

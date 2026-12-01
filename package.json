@@ -9,13 +9,13 @@
   "author": "byackee",
   "repository": {
     "type": "git",
-    "url": "https://github.com/byackee/muxbay.git"
+    "url": "https://github.com/DataWeave-Labs/muxbay.git"
   },
-  "homepage": "https://byackee.github.io/muxbay/",
+  "homepage": "https://dataweave-labs.github.io/muxbay/",
   "bugs": {
-    "url": "https://github.com/byackee/muxbay/issues"
+    "url": "https://github.com/DataWeave-Labs/muxbay/issues"
   },
-  "funding": "https://byackee.github.io/muxbay/#support",
+  "funding": "https://dataweave-labs.github.io/muxbay/#support",
   "keywords": [
     "muxbay",
     "claude",

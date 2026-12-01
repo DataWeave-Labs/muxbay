@@ -6,7 +6,7 @@ permalink: /pt-BR/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Se algo aqui não bate com o que você está vendo, por favor [abra uma issue](https://github.com/byackee/muxbay/issues) com sua plataforma, navegador e o arquivo de log relevante de `~/.purplemux/logs/`.
+Se algo aqui não bate com o que você está vendo, por favor [abra uma issue](https://github.com/DataWeave-Labs/muxbay/issues) com sua plataforma, navegador e o arquivo de log relevante de `~/.purplemux/logs/`.
 
 ## Instalação e inicialização
 
@@ -85,7 +85,7 @@ Se o tmux disser "no server running", o host reiniciou ou algo matou o tmux. As 
 
 ### Minhas abas estão todas em "unknown"
 
-`unknown` significa que uma aba estava `busy` antes de um restart do servidor e a recuperação ainda está em andamento. `resolveUnknown` roda em background e confirma `idle` (Claude saiu) ou `ready-for-review` (mensagem final do assistente presente). Se uma aba fica travada em `unknown` por mais de dez minutos, a **rede de segurança de busy travado** vira silenciosamente para `idle`. Veja [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) para a máquina de estados completa.
+`unknown` significa que uma aba estava `busy` antes de um restart do servidor e a recuperação ainda está em andamento. `resolveUnknown` roda em background e confirma `idle` (Claude saiu) ou `ready-for-review` (mensagem final do assistente presente). Se uma aba fica travada em `unknown` por mais de dez minutos, a **rede de segurança de busy travado** vira silenciosamente para `idle`. Veja [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) para a máquina de estados completa.
 
 ## Navegador e UI
 

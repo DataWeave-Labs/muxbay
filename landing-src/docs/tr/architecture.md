@@ -71,7 +71,7 @@ Geri basınç: WS `bufferedAmount > 1 MB` olduğunda `pty.pause`, `256 KB` altı
 
 `src/lib/status-manager.ts`, `cliState` için tek doğruluk kaynağıdır. Hook olayları `/api/status/hook` (token-doğrulanmış POST) üzerinden akar, sıralanır (sekme başına `eventSeq`) ve `deriveStateFromEvent` tarafından `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` durumlarına indirgenir. JSONL izleyici, tek bir sentetik `interrupt` olayı dışında yalnızca metadata günceller.
 
-Tam durum makinesi için [Oturum durumu (STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) sayfasına bakın.
+Tam durum makinesi için [Oturum durumu (STATUS.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) sayfasına bakın.
 
 ## tmux katmanı
 
@@ -88,7 +88,7 @@ tmux socket: purple
 
 `prefix` devre dışıdır, durum çubuğu kapalıdır (kromu xterm.js çizer), `set-titles` açıktır ve `mouse on` tekerleği copy-mode'a koyar. tmux, oturumların kapalı bir tarayıcı, Wi-Fi düşmesi veya sunucu yeniden başlatmasından sağ çıkmasının sebebidir.
 
-Tam tmux kurulumu, komut sarmalayıcı ve süreç tespit detayları için [tmux & süreç tespiti (TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) sayfasına bakın.
+Tam tmux kurulumu, komut sarmalayıcı ve süreç tespit detayları için [tmux & süreç tespiti (TMUX.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) sayfasına bakın.
 
 ## Claude CLI entegrasyonu
 
@@ -126,9 +126,9 @@ Dış custom server (`server.ts`) ve Next.js (sayfalar + API rotaları) bir Node
 
 ## Daha fazla okuma
 
-- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — tmux yapılandırma, komut sarmalayıcı, süreç ağacı yürüme, terminal ikili protokol.
-- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — Claude CLI durum makinesi, hook akışı, sentetik kesinti olayı, JSONL izleyici.
-- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — muxbay'ın yazdığı her dosya.
+- [`docs/TMUX.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) — tmux yapılandırma, komut sarmalayıcı, süreç ağacı yürüme, terminal ikili protokol.
+- [`docs/STATUS.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) — Claude CLI durum makinesi, hook akışı, sentetik kesinti olayı, JSONL izleyici.
+- [`docs/DATA-DIR.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) — muxbay'ın yazdığı her dosya.
 
 ## Sıradaki adımlar
 

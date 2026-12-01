@@ -30,7 +30,7 @@ Unuttunuz mu? Yalnızca host'a shell erişiminiz olması yeterli:
 rm ~/.purplemux/config.json
 ```
 
-muxbay'ı yeniden başlatın (`pnpm start`, `git clone https://github.com/byackee/muxbay.git` veya nasıl başlattıysanız) — onboarding ekranı yeniden gelir, böylece yeni bir parola seçebilirsiniz.
+muxbay'ı yeniden başlatın (`pnpm start`, `git clone https://github.com/DataWeave-Labs/muxbay.git` veya nasıl başlattıysanız) — onboarding ekranı yeniden gelir, böylece yeni bir parola seçebilirsiniz.
 
 Bu, aynı dosyada saklanan diğer ayarları (tema, yerel, font boyutu, bildirim anahtarı, vb.) da siler. Çalışma alanlarınız ve sekmeleriniz `workspaces.json` ve `workspaces/` dizininde yaşar, dolayısıyla düzenler etkilenmez.
 
@@ -57,7 +57,7 @@ Her şey yereldir. Hassas dosyalardaki izinler `0600`'dır.
 | `pmux.lock` | tek-örnek kilidi (`pid`, `port`, `startedAt`) |
 | `logs/` | döner pino log dosyaları |
 
-Tam envanter ve sıfırlama tablosu için repodaki [docs/DATA-DIR.md](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) doğruluk kaynağı listelemesine bakın.
+Tam envanter ve sıfırlama tablosu için repodaki [docs/DATA-DIR.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) doğruluk kaynağı listelemesine bakın.
 
 ## Telemetri yok
 

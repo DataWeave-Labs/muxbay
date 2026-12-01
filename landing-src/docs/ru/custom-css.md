@@ -65,7 +65,7 @@ Custom CSS живёт в конфиге сервера и следует за в
 - **Palette** — `--ui-blue`, `--ui-teal`, `--ui-coral`, `--ui-amber`, `--ui-purple`, `--ui-pink`, `--ui-green`, `--ui-gray`, `--ui-red`
 - **Semantic** — `--positive`, `--negative`, `--accent-color`, `--brand`, `--focus-indicator`, `--claude-active`
 
-Полный список токенов с дефолтными OKLCH-значениями и обоснованием дизайна — в [`docs/STYLE.md`](https://github.com/byackee/muxbay/blob/main/docs/STYLE.md) репозитория. Этот документ — источник истины.
+Полный список токенов с дефолтными OKLCH-значениями и обоснованием дизайна — в [`docs/STYLE.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STYLE.md) репозитория. Этот документ — источник истины.
 
 ## Точечно по одному режиму
 

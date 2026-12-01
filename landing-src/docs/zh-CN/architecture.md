@@ -71,7 +71,7 @@ Sync      ◀──ws /api/sync──────▶  sync-server.ts
 
 `src/lib/status-manager.ts` 是 `cliState` 的唯一真相源。Hook 事件经过 `/api/status/hook`(token 鉴权 POST),按标签 `eventSeq` 排序,由 `deriveStateFromEvent` 归并为 `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown`。JSONL 监视器只更新元数据,例外是合成的 `interrupt` 事件。
 
-完整状态机见 [会话状态(STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md)。
+完整状态机见 [会话状态(STATUS.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md)。
 
 ## tmux 层
 
@@ -88,7 +88,7 @@ tmux socket: purple
 
 `prefix` 被禁用,状态栏关闭(由 xterm.js 绘制框架),`set-titles` 开启,`mouse on` 把滚轮交给 copy-mode。tmux 是会话能撑过浏览器关闭、Wi-Fi 中断或服务重启的原因。
 
-完整 tmux 设置、命令封装和进程检测细节见 [tmux 与进程检测(TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md)。
+完整 tmux 设置、命令封装和进程检测细节见 [tmux 与进程检测(TMUX.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md)。
 
 ## Claude CLI 集成
 
@@ -126,9 +126,9 @@ Hook 脚本读 `~/.purplemux/port` 和 `~/.purplemux/cli-token`,带 `x-pmux-toke
 
 ## 想读更多
 
-- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — tmux 配置、命令封装、进程树遍历、终端二进制协议。
-- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — Claude CLI 状态机、hook 流程、合成 interrupt 事件、JSONL 监视器。
-- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — muxbay 写入的每个文件。
+- [`docs/TMUX.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) — tmux 配置、命令封装、进程树遍历、终端二进制协议。
+- [`docs/STATUS.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) — Claude CLI 状态机、hook 流程、合成 interrupt 事件、JSONL 监视器。
+- [`docs/DATA-DIR.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) — muxbay 写入的每个文件。
 
 ## 下一步
 

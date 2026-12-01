@@ -6,7 +6,7 @@ permalink: /ru/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-Если что-то здесь не совпадает с тем, что вы видите, пожалуйста, [откройте issue](https://github.com/byackee/muxbay/issues), приложив платформу, браузер и соответствующий лог-файл из `~/.purplemux/logs/`.
+Если что-то здесь не совпадает с тем, что вы видите, пожалуйста, [откройте issue](https://github.com/DataWeave-Labs/muxbay/issues), приложив платформу, браузер и соответствующий лог-файл из `~/.purplemux/logs/`.
 
 ## Установка и старт
 
@@ -85,7 +85,7 @@ PORT=9000 muxbay
 
 ### Все мои вкладки показывают «unknown»
 
-`unknown` означает, что вкладка была `busy` до перезапуска сервера и восстановление ещё идёт. `resolveUnknown` работает в фоне и подтверждает `idle` (Claude вышел) или `ready-for-review` (есть финальное сообщение ассистента). Если вкладка застряла в `unknown` дольше десяти минут, **busy stuck safety net** тихо переводит её в `idle`. Полную машину состояний см. в [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md).
+`unknown` означает, что вкладка была `busy` до перезапуска сервера и восстановление ещё идёт. `resolveUnknown` работает в фоне и подтверждает `idle` (Claude вышел) или `ready-for-review` (есть финальное сообщение ассистента). Если вкладка застряла в `unknown` дольше десяти минут, **busy stuck safety net** тихо переводит её в `idle`. Полную машину состояний см. в [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md).
 
 ## Браузер и UI
 

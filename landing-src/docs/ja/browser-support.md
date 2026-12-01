@@ -38,7 +38,7 @@ muxbay はいくつかのモダンなブラウザ API に依存しています�
 | API | 用途 | フォールバック |
 |---|---|---|
 | WebSocket | ターミナル I/O、ステータス同期、タイムライン | 必須 — フォールバックなし。 |
-| Clipboard API | `git clone https://github.com/byackee/muxbay.git` のコピー、コードブロックのコピー | 利用不可ならボタンを非表示。 |
+| Clipboard API | `git clone https://github.com/DataWeave-Labs/muxbay.git` のコピー、コードブロックのコピー | 利用不可ならボタンを非表示。 |
 | Notifications API | デスクトップ / モバイルプッシュ | スキップ — アプリ内ステータスは引き続き表示。 |
 | Service Workers | PWA + Web Push | 通常の Web アプリとして提供。 |
 | IntersectionObserver | ライブセッションタイムライン、ナビゲーション表示 | アニメーションなしで描画。 |
@@ -62,4 +62,4 @@ muxbay には組み込みのセルフチェックが **設定 → ブラウザ�
 - **UC Browser、Opera Mini、Puffin** — プロキシ型ブラウザは WebSocket を壊します。動きません。
 - **3 年以上前のブラウザ** — CSS で OKLCH カラーとコンテナクエリを使っており、2023 年代のエンジンが必要です。
 
-特殊な構成で何かが動かない場合は、ユーザーエージェントとセルフチェックの出力を添えて [Issue を立てて](https://github.com/byackee/muxbay/issues) ください。
+特殊な構成で何かが動かない場合は、ユーザーエージェントとセルフチェックの出力を添えて [Issue を立てて](https://github.com/DataWeave-Labs/muxbay/issues) ください。

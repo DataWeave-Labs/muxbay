@@ -71,7 +71,7 @@ Backpressure: WS `bufferedAmount > 1 MB`이면 `pty.pause`, `256 KB` 미만이�
 
 `src/lib/status-manager.ts`는 `cliState`의 단일 출처입니다. 훅 이벤트가 토큰 인증된 `/api/status/hook` POST로 들어와 탭별 `eventSeq`로 시퀀싱되고, `deriveStateFromEvent`로 `idle` / `busy` / `needs-input` / `ready-for-review` / `unknown` 중 하나로 reduce됩니다. JSONL watcher는 `interrupt` 합성 이벤트 하나를 제외하면 메타데이터만 갱신합니다.
 
-전체 상태 머신은 [세션 상태 (STATUS.md)](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) 참고.
+전체 상태 머신은 [세션 상태 (STATUS.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) 참고.
 
 ## tmux 레이어
 
@@ -88,7 +88,7 @@ tmux socket: purple
 
 `prefix`는 비활성, status bar는 off (xterm.js가 chrome을 그림), `set-titles`는 on, `mouse on`으로 휠은 copy-mode로 들어갑니다. 브라우저를 닫거나 Wi-Fi가 끊기거나 서버가 재시작해도 세션이 살아남는 것은 tmux 덕분입니다.
 
-전체 tmux 설정, 커맨드 래퍼, 프로세스 탐지의 자세한 내용은 [tmux & 프로세스 탐지 (TMUX.md)](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md).
+전체 tmux 설정, 커맨드 래퍼, 프로세스 탐지의 자세한 내용은 [tmux & 프로세스 탐지 (TMUX.md)](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md).
 
 ## Claude CLI 통합
 
@@ -126,9 +126,9 @@ purplemux는 Claude를 fork하거나 wrap하지 않습니다 — `claude` 바이
 
 ## 더 깊이 읽으려면
 
-- [`docs/TMUX.md`](https://github.com/byackee/muxbay/blob/main/docs/TMUX.md) — tmux 설정, 커맨드 래퍼, 프로세스 트리 워킹, 터미널 바이너리 프로토콜
-- [`docs/STATUS.md`](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) — Claude CLI 상태 머신, 훅 플로우, 합성 interrupt 이벤트, JSONL watcher
-- [`docs/DATA-DIR.md`](https://github.com/byackee/muxbay/blob/main/docs/DATA-DIR.md) — purplemux가 쓰는 모든 파일
+- [`docs/TMUX.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/TMUX.md) — tmux 설정, 커맨드 래퍼, 프로세스 트리 워킹, 터미널 바이너리 프로토콜
+- [`docs/STATUS.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) — Claude CLI 상태 머신, 훅 플로우, 합성 interrupt 이벤트, JSONL watcher
+- [`docs/DATA-DIR.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/DATA-DIR.md) — purplemux가 쓰는 모든 파일
 
 ## 다음으로
 

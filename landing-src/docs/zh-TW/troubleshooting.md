@@ -6,7 +6,7 @@ permalink: /zh-TW/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-如果這裡的內容與你看到的情況不符，請[提交 issue](https://github.com/byackee/muxbay/issues)，附上你的平台、瀏覽器，以及 `~/.purplemux/logs/` 中的相關紀錄檔。
+如果這裡的內容與你看到的情況不符，請[提交 issue](https://github.com/DataWeave-Labs/muxbay/issues)，附上你的平台、瀏覽器，以及 `~/.purplemux/logs/` 中的相關紀錄檔。
 
 ## 安裝與啟動
 
@@ -85,7 +85,7 @@ PORT=9000 muxbay
 
 ### 我的分頁全部顯示「unknown」
 
-`unknown` 表示分頁在伺服器重啟前處於 `busy`，恢復仍在進行中。`resolveUnknown` 會在背景執行並確認 `idle`（Claude 已結束）或 `ready-for-review`（最後一則助理訊息已存在）。如果分頁卡在 `unknown` 超過十分鐘，**busy stuck safety net** 會悄悄把它翻成 `idle`。完整狀態機請見 [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md)。
+`unknown` 表示分頁在伺服器重啟前處於 `busy`，恢復仍在進行中。`resolveUnknown` 會在背景執行並確認 `idle`（Claude 已結束）或 `ready-for-review`（最後一則助理訊息已存在）。如果分頁卡在 `unknown` 超過十分鐘，**busy stuck safety net** 會悄悄把它翻成 `idle`。完整狀態機請見 [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md)。
 
 ## 瀏覽器與 UI
 

@@ -68,7 +68,7 @@ KillMode=control-group
 
 ```bash
 # 1) Clone `muxbay`
-git clone https://github.com/byackee/muxbay.git
+git clone https://github.com/DataWeave-Labs/muxbay.git
 cd muxbay
 
 # 2) Install dependencies (native module node-pty compiles here;

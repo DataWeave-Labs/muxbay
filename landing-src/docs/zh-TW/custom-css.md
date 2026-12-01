@@ -65,7 +65,7 @@ muxbay 中大部分的色彩、表面與裝飾色都以 CSS 變數的形式公�
 - **Palette** — `--ui-blue`、`--ui-teal`、`--ui-coral`、`--ui-amber`、`--ui-purple`、`--ui-pink`、`--ui-green`、`--ui-gray`、`--ui-red`
 - **Semantic** — `--positive`、`--negative`、`--accent-color`、`--brand`、`--focus-indicator`、`--claude-active`
 
-完整 token 清單、預設 oklch 值與設計理念，請見 repo 中的 [`docs/STYLE.md`](https://github.com/byackee/muxbay/blob/main/docs/STYLE.md)。該文件是真實來源。
+完整 token 清單、預設 oklch 值與設計理念，請見 repo 中的 [`docs/STYLE.md`](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STYLE.md)。該文件是真實來源。
 
 ## 只針對單一模式
 

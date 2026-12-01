@@ -6,7 +6,7 @@ permalink: /ja/docs/troubleshooting/index.html
 ---
 {% from "docs/callouts.njk" import callout %}
 
-ここに書かれていることがあなたの状況と一致しない場合、プラットフォーム、ブラウザ、`~/.purplemux/logs/` の関連ログファイルを添えて [Issue を立てて](https://github.com/byackee/muxbay/issues) ください。
+ここに書かれていることがあなたの状況と一致しない場合、プラットフォーム、ブラウザ、`~/.purplemux/logs/` の関連ログファイルを添えて [Issue を立てて](https://github.com/DataWeave-Labs/muxbay/issues) ください。
 
 ## インストール & 起動
 
@@ -85,7 +85,7 @@ tmux が「no server running」と言ったら、ホストが再起動したか�
 
 ### タブがすべて「unknown」と表示される
 
-`unknown` は、サーバ再起動前に `busy` だったタブで復旧が進行中であることを意味します。`resolveUnknown` がバックグラウンドで動いて `idle` (Claude 終了) または `ready-for-review` (最終アシスタントメッセージ存在) を確認します。タブが 10 分以上 `unknown` で詰まっていると、**busy stuck safety net** が静かに `idle` に切り替えます。完全な状態マシンは [STATUS.md](https://github.com/byackee/muxbay/blob/main/docs/STATUS.md) を参照してください。
+`unknown` は、サーバ再起動前に `busy` だったタブで復旧が進行中であることを意味します。`resolveUnknown` がバックグラウンドで動いて `idle` (Claude 終了) または `ready-for-review` (最終アシスタントメッセージ存在) を確認します。タブが 10 分以上 `unknown` で詰まっていると、**busy stuck safety net** が静かに `idle` に切り替えます。完全な状態マシンは [STATUS.md](https://github.com/DataWeave-Labs/muxbay/blob/main/docs/STATUS.md) を参照してください。
 
 ## ブラウザ & UI
 
