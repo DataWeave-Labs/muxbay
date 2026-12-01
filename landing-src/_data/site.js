@@ -2,7 +2,7 @@ module.exports = {
   baseUrl: 'https://byackee.github.io/muxbay',
   repoUrl: 'https://github.com/byackee/muxbay',
   appName: 'muxbay',
-  version: '0.4.5',
+  version: '0.4.6',
   buildDate: new Date().toISOString().slice(0, 10),
   assetVersion: {
     css: '74',

@@ -2,6 +2,19 @@
 
 All notable changes in **`muxbay`** since the fork from [`9018/purplemux`](https://github.com/9018/purplemux) (`4053449a`).
 
+## v0.4.6 (2026-12-01)
+
+- **Mobile & iOS Safari PWA Photo/File Uploads**:
+  - Added a native `<label>` attach trigger in `MobileTerminalToolbar` ([`mobile-terminal-toolbar.tsx`](src/components/features/mobile/mobile-terminal-toolbar.tsx)) and replaced the hidden JS `.click()` trigger in `WebInputBar` ([`web-input-bar.tsx`](src/components/features/workspace/web-input-bar.tsx)) for reliable iOS Safari / PWA photo picking, with an always-visible touch remove button (`✕`) on thumbnails.
+  - Upgraded [`upload-image-client.ts`](src/lib/upload-image-client.ts) to infer MIME types from filenames, decode via `<img>` fallback on iOS Safari, convert HEIC/HEIF/AVIF/BMP photos to JPEG, and progressively resize/compress large photos under `10 MB` (while keeping animated GIFs untouched).
+  - Configured `experimental.proxyClientMaxBodySize: '52mb'` in [`next.config.ts`](next.config.ts).
+- **Persistent Agent-Mode Switch Prompt Dismissal**:
+  - Persisted shown/dismissed `Switch to <agent> mode?` prompts per `(tabId, providerId)` across tab/workspace switches and page reloads ([`agent-mode-prompt-storage.ts`](src/lib/agent-mode-prompt-storage.ts)), clearing entries when a tab is closed ([`use-tab-store.ts`](src/hooks/use-tab-store.ts)).
+- **Safari OSC 52 Drag-to-Copy**:
+  - Preserved Safari user activation for terminal OSC 52 drag-to-copy ([`use-terminal.ts`](src/hooks/use-terminal.ts), [`clipboard.ts`](src/lib/clipboard.ts)).
+- **Distribution & Showcase**:
+  - Added animated desktop demo (`demo.gif` / `demo.webp`), Homebrew tap (`brew install byackee/tap/muxbay`) with automated npm sync, npm `funding` metadata, and dependency updates (`motion`, `swr`, `pino`, `zod`, `next-intl`, `react-icons`, `use-stick-to-bottom`).
+
 ## Post-Fork Additions (`v0.4.5`)
 
 ### Worktree → PR Workflow, Multi-Agent Compare (Fan-out), Starter Presets & Session Search
