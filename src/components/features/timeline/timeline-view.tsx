@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { Terminal, RefreshCw, OctagonX, LogOut, ChevronsUp, MessageSquareMore } from 'lucide-react';
 import { diffLines } from 'diff';
 import Spinner from '@/components/ui/spinner';
@@ -543,6 +544,10 @@ const EmptyState = () => {
   );
 };
 
+const COMPACTING_WINDOW_MS = 60_000;
+const ESTIMATED_ROW_HEIGHT = 88;
+const VIRTUAL_OVERSCAN = 8;
+
 const TimelineView = ({
   entries,
   tasks,
@@ -563,13 +568,61 @@ const TimelineView = ({
 }: ITimelineViewProps) => {
   const t = useTranslations('timeline');
   const needsInput = cliState === 'needs-input';
-  const isCompacting = compactingSince != null && Date.now() - compactingSince < 60_000;
+  const [isCompacting, setIsCompacting] = useState(false);
+
+  useEffect(() => {
+    if (compactingSince == null) {
+      setIsCompacting(false);
+      return;
+    }
+    const remaining = COMPACTING_WINDOW_MS - (Date.now() - compactingSince);
+    if (remaining <= 0) {
+      setIsCompacting(false);
+      return;
+    }
+    setIsCompacting(true);
+    const id = setTimeout(() => setIsCompacting(false), remaining);
+    return () => clearTimeout(id);
+  }, [compactingSince]);
+
   const anchorElRef = useRef<HTMLDivElement | null>(null);
   const spacerRef = useRef<HTMLDivElement | null>(null);
   const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
   const armedRef = useRef(false);
   const wasBusyRef = useRef(false);
   const pendingShrinkRef = useRef(false);
+  const pendingTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const pendingRafsRef = useRef<Set<number>>(new Set());
+
+  const scheduleTimeout = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      pendingTimersRef.current.delete(id);
+      fn();
+    }, ms);
+    pendingTimersRef.current.add(id);
+    return id;
+  }, []);
+
+  const scheduleRaf = useCallback((fn: () => void) => {
+    const id = requestAnimationFrame(() => {
+      pendingRafsRef.current.delete(id);
+      fn();
+    });
+    pendingRafsRef.current.add(id);
+    return id;
+  }, []);
+
+  useEffect(() => {
+    const timers = pendingTimersRef.current;
+    const rafs = pendingRafsRef.current;
+    return () => {
+      for (const id of timers) clearTimeout(id);
+      timers.clear();
+      for (const id of rafs) cancelAnimationFrame(id);
+      rafs.clear();
+    };
+  }, []);
+
   const { scrollRef, contentRef, scrollToBottom } = useStickToBottom({
     resize: { damping: 0.8, stiffness: 0.05 },
     initial: 'instant',
@@ -582,13 +635,14 @@ const TimelineView = ({
   const [anchorUserId, setAnchorUserId] = useState<string | null>(null);
   const [spacerHeight, setSpacerHeight] = useState(0);
   const [skipAnimation, setSkipAnimation] = useState(true);
-  const [prevSessionId, setPrevSessionId] = useState(sessionId);
+  const prevSessionIdRef = useRef(sessionId);
   const [hasOverflowBelow, setHasOverflowBelow] = useState(false);
 
   const hasPendingUserMessage = entries.some((entry) => entry.type === 'user-message' && entry.pending === true);
 
-  if (prevSessionId !== sessionId) {
-    setPrevSessionId(sessionId);
+  useEffect(() => {
+    if (prevSessionIdRef.current === sessionId) return;
+    prevSessionIdRef.current = sessionId;
     if (!hasPendingUserMessage) {
       setSkipAnimation(true);
       setAnchorUserId(null);
@@ -596,20 +650,29 @@ const TimelineView = ({
     armedRef.current = false;
     wasBusyRef.current = false;
     pendingShrinkRef.current = false;
-  }
+  }, [sessionId, hasPendingUserMessage]);
 
   useEffect(() => {
     if (!scrollToBottomRef) return;
     scrollToBottomRef.current = () => {
       armedRef.current = true;
       scrollToBottom('smooth');
-      setTimeout(() => scrollToBottom('smooth'), ANCHOR_SETTLE_DELAY_MS);
+      scheduleTimeout(() => scrollToBottom('smooth'), ANCHOR_SETTLE_DELAY_MS);
     };
     return () => { scrollToBottomRef.current = undefined; };
-  }, [scrollToBottomRef, scrollToBottom]);
+  }, [scrollToBottomRef, scrollToBottom, scheduleTimeout]);
 
   const groupedItems = useMemo(() => groupTimelineEntries(entries), [entries]);
   const hasDisplayItems = groupedItems.length > 0;
+
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: groupedItems.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ESTIMATED_ROW_HEIGHT,
+    overscan: VIRTUAL_OVERSCAN,
+    getItemKey: (index) => groupedItems[index].id,
+  });
 
   const lastUserMessageId = useMemo(
     () => groupedItems.findLast((item) => item.type === 'entry' && item.entry.type === 'user-message')?.id ?? null,
@@ -653,17 +716,19 @@ const TimelineView = ({
   useEffect(() => {
     if (skipAnimation && entries.length > 0) {
       scrollToBottom('instant');
-      requestAnimationFrame(() => setSkipAnimation(false));
+      scheduleRaf(() => setSkipAnimation(false));
     }
-  }, [skipAnimation, entries.length, scrollToBottom]);
+  }, [skipAnimation, entries.length, scrollToBottom, scheduleRaf]);
 
   const measureSpacer = useCallback(() => {
     const scrollEl = scrollRef.current;
     const userEl = anchorElRef.current;
     const spacerEl = spacerRef.current;
     if (!scrollEl || !userEl || !spacerEl) return;
-    const userBottom = userEl.offsetTop + userEl.offsetHeight;
-    const postUserHeight = Math.max(0, spacerEl.offsetTop - userBottom);
+    const userTop = getOffsetInScroller(userEl, scrollEl);
+    const spacerTop = getOffsetInScroller(spacerEl, scrollEl);
+    const userBottom = userTop + userEl.offsetHeight;
+    const postUserHeight = Math.max(0, spacerTop - userBottom);
     const available = scrollEl.clientHeight - userEl.offsetHeight - ANCHOR_OFFSET;
     const next = Math.max(0, available - postUserHeight);
     setSpacerHeight((prev) => (prev === next ? prev : next));
@@ -677,11 +742,13 @@ const TimelineView = ({
     const current = spacerEl.offsetHeight;
     if (current === 0) return;
     const scrollTop = scrollEl.scrollTop;
-    const userBottom = userEl.offsetTop + userEl.offsetHeight;
-    const postUserHeight = Math.max(0, spacerEl.offsetTop - userBottom);
+    const userTop = getOffsetInScroller(userEl, scrollEl);
+    const spacerTop = getOffsetInScroller(spacerEl, scrollEl);
+    const userBottom = userTop + userEl.offsetHeight;
+    const postUserHeight = Math.max(0, spacerTop - userBottom);
     const available = scrollEl.clientHeight - userEl.offsetHeight - ANCHOR_OFFSET;
     const pinRemainder = Math.max(0, available - postUserHeight);
-    const pin = Math.max(0, getOffsetInScroller(userEl, scrollEl) - ANCHOR_OFFSET);
+    const pin = Math.max(0, userTop - ANCHOR_OFFSET);
     const atPin = scrollTop >= pin - 2;
     const target = atPin ? pinRemainder : 0;
     if (current <= target) return;
@@ -695,11 +762,11 @@ const TimelineView = ({
   const scheduleShrinkSpacerSafely = useCallback(() => {
     if (!anchorUserId || cliState === 'busy') return;
     pendingShrinkRef.current = true;
-    requestAnimationFrame(() => {
+    scheduleRaf(() => {
       shrinkSpacerSafely();
-      setTimeout(shrinkSpacerSafely, ANCHOR_SETTLE_DELAY_MS);
+      scheduleTimeout(shrinkSpacerSafely, ANCHOR_SETTLE_DELAY_MS);
     });
-  }, [anchorUserId, cliState, shrinkSpacerSafely]);
+  }, [anchorUserId, cliState, shrinkSpacerSafely, scheduleRaf, scheduleTimeout]);
 
   useLayoutEffect(() => {
     wasBusyRef.current = false;
@@ -905,19 +972,44 @@ const TimelineView = ({
           {tasks.length > 0 && (
             <TaskChecklist tasks={tasks} cliState={cliState} />
           )}
-          {groupedItems.map((item) => (
-            <div
-              key={item.id}
-              ref={item.id === anchorUserId ? anchorElRef : undefined}
-              className="px-4 py-1.5"
-            >
-              {item.type === 'tool-group' ? (
-                <ToolGroupItem toolCalls={item.toolCalls} toolResults={item.toolResults} />
-              ) : (
-                <TimelineEntryRenderer entry={item.entry} sessionName={sessionName} />
-              )}
-            </div>
-          ))}
+          <div
+            style={{
+              height: `${virtualizer.getTotalSize()}px`,
+              width: '100%',
+              position: 'relative',
+            }}
+          >
+            {virtualizer.getVirtualItems().map((virtualRow) => {
+              const item = groupedItems[virtualRow.index];
+              const isAnchor = item.id === anchorUserId;
+              return (
+                <div
+                  key={item.id}
+                  data-index={virtualRow.index}
+                  ref={(node) => {
+                    if (node) virtualizer.measureElement(node);
+                    if (isAnchor) {
+                      anchorElRef.current = node;
+                    }
+                  }}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    transform: `translateY(${virtualRow.start}px)`,
+                  }}
+                  className="px-4 py-1.5"
+                >
+                  {item.type === 'tool-group' ? (
+                    <ToolGroupItem toolCalls={item.toolCalls} toolResults={item.toolResults} />
+                  ) : (
+                    <TimelineEntryRenderer entry={item.entry} sessionName={sessionName} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
           {(shouldProbeResumeDialog || needsInput) && sessionName && (
             <div className="px-4 py-1.5">
               <PermissionPromptItem

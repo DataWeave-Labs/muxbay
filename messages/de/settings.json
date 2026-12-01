@@ -86,15 +86,15 @@
     "skipPermissionsDescription": "Überspringt Berechtigungsabfragen beim Ausführen von Claude-, Codex- und Gemini-Agenten.",
     "showTerminal": "Terminal zusammen mit Agent anzeigen",
     "showTerminalDescription": "Zeigt den Terminalbereich neben Agent-Tabs an. Wenn deaktiviert, werden neue Agent-Tabs mit eingeklapptem Terminal geöffnet.",
-    "gitAskProvider": "Git Help Agent",
-    "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
+    "gitAskProvider": "Git-Hilfe-Agent",
+    "gitAskProviderDescription": "Wähle aus, welcher Agent Prompts bei Git-Synchronisierungsfehlern erhält.",
     "gitAskProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",
       "agy": "Gemini"
     },
-    "noteSummaryProvider": "Note Summary Agent",
-    "noteSummaryProviderDescription": "Choose which agent generates note and daily work summaries.",
+    "noteSummaryProvider": "Notiz-Zusammenfassungs-Agent",
+    "noteSummaryProviderDescription": "Wähle aus, welcher Agent Notiz- und Tagesberichte erstellt.",
     "noteSummaryProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",

@@ -9,7 +9,11 @@ import type { IAgentPreflight } from '@/lib/providers/types';
 
 const execFile = promisify(execFileCb);
 const CMD_TIMEOUT = 5_000;
-const AUTH_PATH = path.join(os.homedir(), '.pi', 'agent', 'auth.json');
+const AUTH_PATHS = [
+  path.join(os.homedir(), '.omp', 'agent', 'auth.json'),
+  path.join(os.homedir(), '.omp', 'agent', 'agent.db'),
+  path.join(os.homedir(), '.pi', 'agent', 'auth.json'),
+];
 const API_KEY_ENV_NAMES = [
   'ANTHROPIC_API_KEY',
   'OPENAI_API_KEY',
@@ -41,11 +45,14 @@ export const runOmpPreflight = async (): Promise<IAgentPreflight> => {
     binaryPath = null;
   }
   let hasAuthFile = false;
-  try {
-    await fs.access(AUTH_PATH);
-    hasAuthFile = true;
-  } catch {
-    // Auth can also be supplied through provider environment variables.
+  for (const authPath of AUTH_PATHS) {
+    try {
+      await fs.access(authPath);
+      hasAuthFile = true;
+      break;
+    } catch {
+      // Try next candidate auth path or env API key fallback.
+    }
   }
   const loggedIn = hasAuthFile || API_KEY_ENV_NAMES.some((name) => Boolean(process.env[name]));
   return { installed, version, binaryPath, loggedIn };

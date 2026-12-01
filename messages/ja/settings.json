@@ -86,15 +86,15 @@
     "skipPermissionsDescription": "Claude、Codex、Geminiエージェント実行時の権限確認をスキップします。",
     "showTerminal": "エージェントでターミナルを一緒に表示",
     "showTerminalDescription": "エージェント画面と並べてターミナル領域を表示します。オフにすると、新しいエージェントタブはターミナルを閉じた状態で開きます。",
-    "gitAskProvider": "Git Help Agent",
-    "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
+    "gitAskProvider": "Git ヘルプエージェント",
+    "gitAskProviderDescription": "Git 同期失敗時にプロンプトを受け取るエージェントを選択します。",
     "gitAskProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",
       "agy": "Gemini"
     },
-    "noteSummaryProvider": "Note Summary Agent",
-    "noteSummaryProviderDescription": "Choose which agent generates note and daily work summaries.",
+    "noteSummaryProvider": "ノート要約エージェント",
+    "noteSummaryProviderDescription": "ノートおよび日報サマリーを生成するエージェントを選択します。",
     "noteSummaryProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",

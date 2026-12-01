@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import { activeBranch } from '@/lib/providers/pi/tree-utils';
 import type { IAgentSessionHistoryStats } from '@/lib/providers/types';
 
 interface IPiRecord {
@@ -25,21 +26,6 @@ const timestampMs = (record: IPiRecord): number | null => {
   if (typeof raw !== 'string') return null;
   const parsed = Date.parse(raw);
   return Number.isFinite(parsed) ? parsed : null;
-};
-
-const activeBranch = (records: IPiRecord[]): IPiRecord[] => {
-  const withIds = records.filter((record): record is IPiRecord & { id: string } => typeof record.id === 'string');
-  if (withIds.length === 0) return records;
-  const byId = new Map(withIds.map((record) => [record.id, record]));
-  const branch: IPiRecord[] = [];
-  const seen = new Set<string>();
-  let cursor: IPiRecord | undefined = withIds.at(-1);
-  while (cursor?.id && !seen.has(cursor.id)) {
-    branch.push(cursor);
-    seen.add(cursor.id);
-    cursor = typeof cursor.parentId === 'string' ? byId.get(cursor.parentId) : undefined;
-  }
-  return branch.reverse();
 };
 
 const contentBlocks = (message: Record<string, unknown>): Record<string, unknown>[] =>

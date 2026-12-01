@@ -1,5 +1,6 @@
 import fs from 'fs/promises';
 import { summarizeToolCall, summarizeToolResult } from '@/lib/session-parser';
+import { activeBranch } from '@/lib/providers/pi/tree-utils';
 import type {
   IChunkReadResult,
   IParseResult,
@@ -83,26 +84,6 @@ const usageFromMessage = (message: Record<string, unknown>): ITimelineAssistantM
     ...(cacheRead !== undefined ? { cache_read_input_tokens: cacheRead } : {}),
     ...(cacheWrite !== undefined ? { cache_creation_input_tokens: cacheWrite } : {}),
   };
-};
-
-const activeBranch = (lines: IParsedLine[]): IParsedLine[] => {
-  if (lines.length === 0) return [];
-  const idLines = lines.filter((line) => typeof line.record.id === 'string' && line.record.id);
-  if (idLines.length === 0) return lines;
-
-  const byId = new Map(idLines.map((line) => [line.record.id as string, line]));
-  const branch: IParsedLine[] = [];
-  const seen = new Set<string>();
-  let cursor: IParsedLine | undefined = idLines.at(-1);
-
-  while (cursor?.record.id && !seen.has(cursor.record.id)) {
-    branch.push(cursor);
-    seen.add(cursor.record.id);
-    const parentId = cursor.record.parentId;
-    cursor = typeof parentId === 'string' ? byId.get(parentId) : undefined;
-  }
-
-  return branch.reverse();
 };
 
 const mapMessage = (
@@ -266,7 +247,7 @@ export const parsePiContent = (content: string): IPiParseResult => {
     }
   }
 
-  const branch = activeBranch(parsedLines);
+  const branch = activeBranch(parsedLines, (line) => line.record);
   const completedToolCalls = new Map<string, boolean>();
   for (const line of branch) {
     const message = line.record.message;

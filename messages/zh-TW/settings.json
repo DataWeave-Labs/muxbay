@@ -86,15 +86,15 @@
     "skipPermissionsDescription": "執行 Claude、Codex 和 Gemini 代理時跳過權限確認。",
     "showTerminal": "在代理中一同顯示終端機",
     "showTerminalDescription": "在代理分頁旁顯示終端機區域。關閉時，新的代理分頁將以收合的終端機開啟。",
-    "gitAskProvider": "Git Help Agent",
-    "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
+    "gitAskProvider": "Git 協助代理",
+    "gitAskProviderDescription": "選擇 Git 同步失敗時接收提示的代理。",
     "gitAskProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",
       "agy": "Gemini"
     },
-    "noteSummaryProvider": "Note Summary Agent",
-    "noteSummaryProviderDescription": "Choose which agent generates note and daily work summaries.",
+    "noteSummaryProvider": "筆記摘要代理",
+    "noteSummaryProviderDescription": "選擇產生筆記與每日工作摘要的代理。",
     "noteSummaryProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",

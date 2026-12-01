@@ -10,10 +10,7 @@ import PiIcon from '@/components/icons/pi-icon';
 import GeminiIcon from '@/components/icons/gemini-icon';
 import useTabStore, { selectSessionView } from '@/hooks/use-tab-store';
 import useTimeline from '@/hooks/use-timeline';
-import { useCodexSessions } from '@/hooks/use-codex-sessions';
-import { usePiSessions } from '@/hooks/use-pi-sessions';
-import { useOmpSessions } from '@/hooks/use-omp-sessions';
-import { useAgySessions } from '@/hooks/use-agy-sessions';
+import { useProviderSessions } from '@/hooks/use-provider-sessions';
 import { useSessionMetaCompute } from '@/hooks/use-session-meta';
 import CodexBootProgress from '@/components/features/workspace/codex-boot-progress';
 import CodexUpdatePromptCard from '@/components/features/workspace/codex-update-prompt-card';
@@ -142,34 +139,16 @@ const CodexPanel = ({
     getCliState: () => useTabStore.getState().tabs[tabId]?.cliState,
   });
 
-  const codexSessionData = useCodexSessions(
-    cwd,
-    provider === 'codex' && !!cwd && view === 'session-list' && agentProcess !== true,
-  );
-  const piSessionData = usePiSessions(
-    cwd,
-    provider === 'pi' && !!cwd && view === 'session-list' && agentProcess !== true,
-  );
-  const ompSessionData = useOmpSessions(
-    cwd,
-    provider === 'omp' && !!cwd && view === 'session-list' && agentProcess !== true,
-  );
-  const agySessionData = useAgySessions(
-    cwd,
-    provider === 'agy' && !!cwd && view === 'session-list' && agentProcess !== true,
-  );
   const {
     sessions: codexSessions,
     isLoading: isCodexSessionListLoading,
     error: codexSessionListError,
     refresh: refetchCodexSessions,
-  } = provider === 'agy'
-    ? agySessionData
-    : provider === 'omp'
-      ? ompSessionData
-      : isPi
-        ? piSessionData
-        : codexSessionData;
+  } = useProviderSessions<ICodexSessionEntry>(
+    `/api/${provider}/sessions`,
+    cwd,
+    !!cwd && view === 'session-list' && agentProcess !== true,
+  );
 
   useEffect(() => {
     if (addPendingMessageRef) addPendingMessageRef.current = addPendingUserMessage;

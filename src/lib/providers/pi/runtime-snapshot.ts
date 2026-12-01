@@ -1,5 +1,6 @@
 import fs from 'fs/promises';
 import { summarizeToolCall } from '@/lib/session-parser';
+import { activeBranch } from '@/lib/providers/pi/tree-utils';
 import type { IAgentRuntimeSnapshot } from '@/lib/providers/types';
 import type { ICurrentAction } from '@/types/status';
 import type { TToolName } from '@/types/timeline';
@@ -50,21 +51,6 @@ const textContent = (message: Record<string, unknown>): string => {
     .filter((block) => block.type === 'text' && typeof block.text === 'string')
     .map((block) => String(block.text))
     .join('\n');
-};
-
-const activeBranch = (records: IPiRecord[]): IPiRecord[] => {
-  const withIds = records.filter((record): record is IPiRecord & { id: string } => typeof record.id === 'string');
-  if (withIds.length === 0) return records;
-  const byId = new Map(withIds.map((record) => [record.id, record]));
-  const branch: IPiRecord[] = [];
-  const seen = new Set<string>();
-  let cursor: IPiRecord | undefined = withIds.at(-1);
-  while (cursor?.id && !seen.has(cursor.id)) {
-    branch.push(cursor);
-    seen.add(cursor.id);
-    cursor = typeof cursor.parentId === 'string' ? byId.get(cursor.parentId) : undefined;
-  }
-  return branch.reverse();
 };
 
 const toolAction = (block: Record<string, unknown>): ICurrentAction | null => {

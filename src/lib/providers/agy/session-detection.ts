@@ -1,8 +1,6 @@
-import { execFile as execFileCb } from 'child_process';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import { promisify } from 'util';
 import { agyHookEvents } from '@/lib/providers/agy/hook-events';
 import type {
   IAgentSessionDetectionOptions,
@@ -14,11 +12,10 @@ import {
   getChildPids,
   getProcessArgs,
   getProcessCwd,
+  getProcessOpenFiles,
   isProcessRunning,
 } from '@/lib/process-utils';
 import type { ISessionInfo } from '@/types/timeline';
-
-const execFile = promisify(execFileCb);
 
 const PID_POLL_INTERVAL = 5_000;
 const LSOF_TIMEOUT_MS = 2_000;
@@ -104,19 +101,11 @@ const findPresenceLockSessionId = async (pid: number, agyDir: string): Promise<s
     return null;
   }
 
-  try {
-    const { stdout } = await execFile('lsof', ['-a', '-p', String(pid), '-Fn'], {
-      timeout: LSOF_TIMEOUT_MS,
-    });
-    for (const line of stdout.split('\n')) {
-      if (!line.startsWith('n/')) continue;
-      const target = line.slice(1);
-      if (!target.startsWith(presencePrefix)) continue;
-      const match = target.match(PRESENCE_LOCK_RE);
-      if (match) return match[1];
-    }
-  } catch {
-    return null;
+  const openFiles = await getProcessOpenFiles(pid, { timeoutMs: LSOF_TIMEOUT_MS });
+  for (const target of openFiles) {
+    if (!target.startsWith(presencePrefix)) continue;
+    const match = target.match(PRESENCE_LOCK_RE);
+    if (match) return match[1];
   }
   return null;
 };

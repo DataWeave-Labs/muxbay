@@ -86,15 +86,15 @@
     "skipPermissionsDescription": "运行 Claude、Codex 和 Gemini 智能体时跳过权限确认。",
     "showTerminal": "在智能体中一同显示终端",
     "showTerminalDescription": "在智能体标签页旁显示终端区域。关闭时，新的智能体标签页将以折叠的终端打开。",
-    "gitAskProvider": "Git Help Agent",
-    "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
+    "gitAskProvider": "Git 协助智能体",
+    "gitAskProviderDescription": "选择 Git 同步失败时接收提示的智能体。",
     "gitAskProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",
       "agy": "Gemini"
     },
-    "noteSummaryProvider": "Note Summary Agent",
-    "noteSummaryProviderDescription": "Choose which agent generates note and daily work summaries.",
+    "noteSummaryProvider": "笔记摘要智能体",
+    "noteSummaryProviderDescription": "选择生成笔记和每日工作摘要的智能体。",
     "noteSummaryProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",

@@ -7,6 +7,7 @@ import type { ISessionInfo } from '@/types/timeline';
 import type { IAgentSessionDetectionOptions, IAgentSessionWatchOptions, ISessionWatcher } from '@/lib/providers/types';
 import { codexHookEvents } from '@/lib/providers/codex/hook-events';
 import { runCodexPreflight } from '@/lib/providers/codex/preflight';
+import { dayDirPath } from '@/lib/providers/codex/session-paths';
 import {
   getChildPids,
   getProcessArgs,
@@ -54,14 +55,6 @@ interface IFindLatestCodexSessionOptions {
   daysBack?: number;
   now?: Date;
 }
-
-const dayDirPath = (sessionsRoot: string, date: Date): string =>
-  path.join(
-    sessionsRoot,
-    String(date.getFullYear()),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  );
 
 const readFirstLine = async (jsonlPath: string): Promise<string | null> => {
   const stream = createReadStream(jsonlPath, { encoding: 'utf-8' });

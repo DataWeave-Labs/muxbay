@@ -5,7 +5,7 @@
     "language": "Langue",
     "appearance": "Thème de l'application",
     "theme": "Thème du terminal",
-    "claude": "Agent Settings",
+    "claude": "Paramètres des agents",
     "network": "Accès réseau",
     "complete": "Terminé"
   },

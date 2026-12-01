@@ -5,6 +5,7 @@ import os from 'os';
 import readline from 'readline';
 import { createLogger } from '@/lib/logger';
 import { setBoundedMap } from '@/lib/session-meta-cache';
+import { dayDirPath } from '@/lib/providers/codex/session-paths';
 import { isWithinPeriod } from './period-filter';
 import { calculateOpenAICost } from '@/lib/openai-tokens';
 import { shortenCwd } from './daily-report-builder';
@@ -74,14 +75,6 @@ const g = globalThis as unknown as { __ptCodexStatsCache?: Map<string, ICacheEnt
 if (!g.__ptCodexStatsCache) g.__ptCodexStatsCache = new Map();
 const cache = g.__ptCodexStatsCache;
 
-const dayDirPath = (date: Date): string =>
-  path.join(
-    SESSIONS_ROOT,
-    String(date.getFullYear()),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  );
-
 const dateFromString = (date: string): Date | null => {
   const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return null;
@@ -133,14 +126,14 @@ const collectCodexJsonlPathsForDates = async (dates: Iterable<string>): Promise<
   for (const date of dates) {
     const parsed = dateFromString(date);
     if (!parsed) continue;
-    let names: string[];
     try {
-      names = await fs.readdir(dayDirPath(parsed));
+      const dir = dayDirPath(SESSIONS_ROOT, parsed);
+      const names = await fs.readdir(dir);
+      for (const name of names) {
+        if (name.endsWith('.jsonl')) allPaths.push(path.join(dir, name));
+      }
     } catch {
       continue;
-    }
-    for (const name of names) {
-      if (name.endsWith('.jsonl')) allPaths.push(path.join(dayDirPath(parsed), name));
     }
   }
   return allPaths;

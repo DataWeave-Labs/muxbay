@@ -5,6 +5,7 @@ import os from 'os';
 import readline from 'readline';
 import { createLogger } from '@/lib/logger';
 import { addBoundedSet, setBoundedMap } from '@/lib/session-meta-cache';
+import { dayDirPath } from '@/lib/providers/codex/session-paths';
 import { readCodexSessionStats } from '@/lib/stats/jsonl-parser-codex';
 
 const log = createLogger('codex-session-list');
@@ -178,14 +179,6 @@ const getCachedEntry = async (jsonlPath: string): Promise<ICodexSessionEntry | n
   }
 };
 
-const dayDirPath = (date: Date): string =>
-  path.join(
-    SESSIONS_ROOT,
-    String(date.getFullYear()),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  );
-
 interface IListCodexSessionsOptions {
   cwd: string;
   daysBack?: number;
@@ -210,7 +203,7 @@ export const listCodexSessions = async ({
   for (let i = 0; i < daysBack; i++) {
     const date = new Date(today);
     date.setDate(today.getDate() - i);
-    dayPaths.push(dayDirPath(date));
+    dayPaths.push(dayDirPath(SESSIONS_ROOT, date));
   }
 
   const dirEntries: { dir: string; files: string[] }[] = [];

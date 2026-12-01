@@ -11,7 +11,7 @@
     "quickPrompts": "Prompts rapides",
     "sidebarItems": "Barre latérale",
     "agent": "Agent",
-    "notification": "Notification",
+    "notification": "Notifications",
     "system": "Système",
     "cliProfiles": "Profils CLI"
   },
@@ -86,15 +86,15 @@
     "skipPermissionsDescription": "Ignore les demandes de permissions lors de l'exécution des agents Claude, Codex et Gemini.",
     "showTerminal": "Afficher le terminal avec l'agent",
     "showTerminalDescription": "Affiche la zone du terminal à côté des onglets d'agent. Désactivé, les nouveaux onglets d'agent s'ouvrent avec le terminal réduit.",
-    "gitAskProvider": "Git Help Agent",
-    "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
+    "gitAskProvider": "Agent d'aide Git",
+    "gitAskProviderDescription": "Choisissez quel agent reçoit les prompts lors d'une erreur de synchronisation Git.",
     "gitAskProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",
       "agy": "Gemini"
     },
-    "noteSummaryProvider": "Note Summary Agent",
-    "noteSummaryProviderDescription": "Choose which agent generates note and daily work summaries.",
+    "noteSummaryProvider": "Agent de résumé de notes",
+    "noteSummaryProviderDescription": "Choisissez quel agent génère les résumés de notes et les bilans quotidiens.",
     "noteSummaryProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",

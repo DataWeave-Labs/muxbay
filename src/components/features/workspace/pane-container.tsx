@@ -34,14 +34,9 @@ import WorktreeCloseDialog from '@/components/features/workspace/worktree-close-
 import WorktreePrDialog from '@/components/features/workspace/worktree-pr-dialog';
 import { readFromClipboard } from '@/lib/clipboard';
 import { pasteTerminalText } from '@/lib/terminal-input';
-import ClaudeCodePanel from '@/components/features/workspace/claude-code-panel';
-import CodexPanel from '@/components/features/workspace/codex-panel';
-import PiPanel from '@/components/features/workspace/pi-panel';
-import OmpPanel from '@/components/features/workspace/omp-panel';
-import AgyPanel from '@/components/features/workspace/agy-panel';
+import PaneAgentPanel from '@/components/features/workspace/pane-agent-panel';
+import usePaneAgentCheck from '@/components/features/workspace/use-pane-agent-check';
 import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-panel';
-import WebInputBar from '@/components/features/workspace/web-input-bar';
-import QuickPromptBar from '@/components/features/workspace/quick-prompt-bar';
 import ConnectionStatus from '@/components/features/workspace/connection-status';
 import AppErrorBoundary from '@/components/layout/app-error-boundary';
 
@@ -56,7 +51,7 @@ const DiffPanel = dynamic(
 );
 import PaneDisconnectedOverlay from '@/components/features/workspace/pane-disconnected-overlay';
 import PaneAgentModePrompt from '@/components/features/workspace/pane-agent-mode-prompt';
-import { isAgentModePromptSuppressed, suppressAgentModePrompt } from '@/lib/agent-mode-prompt-storage';
+import { suppressAgentModePrompt } from '@/lib/agent-mode-prompt-storage';
 import PanePathInputOverlay from '@/components/features/workspace/pane-path-input-overlay';
 import useTrustPromptDetector from '@/hooks/use-trust-prompt-detector';
 import useCodexUpdatePromptDetector from '@/hooks/use-codex-update-prompt-detector';
@@ -75,7 +70,6 @@ import {
   applyAgentCheckResult,
   isAgentPanelType,
   type IAgentCheckResponse,
-  type TAgentPanelType,
 } from '@/lib/agent-check';
 
 
@@ -93,15 +87,6 @@ interface ITermActions {
 interface IWsActions {
   sendStdin: (data: string) => void;
   sendResize: (cols: number, rows: number) => void;
-}
-
-interface IAgentModePrompt {
-  tabId: string;
-  providerId: string;
-  displayName: string;
-  panelType: TAgentPanelType;
-  sessionId: string | null;
-  resumable: boolean;
 }
 
 const NOOP_TERM_ACTIONS: ITermActions = {
@@ -334,32 +319,17 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
   const { prompts: quickPrompts } = useQuickPrompts();
 
-  const [agentModePrompt, setAgentModePrompt] = useState<IAgentModePrompt | null>(null);
-
-  const handleAgentCheckResult = useCallback((tabId: string, data: IAgentCheckResponse) => {
-    if (data.running !== true || !isAgentPanelType(data.providerPanelType)) {
-      setAgentModePrompt((prev) => (prev?.tabId === tabId ? null : prev));
-      return;
-    }
-
-    const providerId = typeof data.providerId === 'string' && data.providerId
-      ? data.providerId
-      : data.providerPanelType;
-    if (isAgentModePromptSuppressed(tabId, providerId)) return;
-    suppressAgentModePrompt(tabId, providerId, false);
-
-    const displayName = typeof data.providerDisplayName === 'string' && data.providerDisplayName
-      ? data.providerDisplayName
-      : providerId;
-    setAgentModePrompt({
-      tabId,
-      providerId,
-      displayName,
-      panelType: data.providerPanelType,
-      sessionId: typeof data.sessionId === 'string' && data.sessionId ? data.sessionId : null,
-      resumable: data.resumable === true,
-    });
-  }, []);
+  const {
+    agentModePrompt,
+    setAgentModePrompt,
+    handleAgentCheckResult,
+    dismissAgentModePrompt,
+  } = usePaneAgentCheck({
+    activeTabId,
+    activePanelType,
+    activeSessionName: activeTab?.sessionName,
+    agentProcess,
+  });
 
   const { trustPrompt, onTerminalData: onTrustData, onTrustResponse } = useTrustPromptDetector({
     enabled: (isClaudeCode || isCodex) && claudeCliState === 'inactive',
@@ -998,31 +968,6 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     }).catch(() => {});
   }, [activeTabId, paneId, layoutWsId]);
 
-  useEffect(() => {
-    if (!activeTabId || agentProcess !== true || activePanelType !== 'terminal') {
-      setAgentModePrompt(null);
-      return;
-    }
-    setAgentModePrompt((prev) => (prev && prev.tabId !== activeTabId ? null : prev));
-  }, [activeTabId, agentProcess, activePanelType]);
-
-  useEffect(() => {
-    if (!activeTabId || agentProcess !== true || activePanelType !== 'terminal') return;
-    const sessionName = activeTab?.sessionName;
-    if (!sessionName) return;
-
-    let cancelled = false;
-    fetch(`/api/check-agent?session=${sessionName}`)
-      .then((res) => res.json())
-      .then((data: IAgentCheckResponse) => {
-        if (!cancelled) handleAgentCheckResult(activeTabId, data);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTabId, activePanelType, activeTab?.sessionName, agentProcess, handleAgentCheckResult]);
-
   const {
     showPathInput,
     droppedFileHint,
@@ -1412,7 +1357,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     useTabStore.getState().setSessionView(activeTabId, 'check');
     sendStdin('\x03');
     setTimeout(() => sendStdin('\x03'), 300);
-  }, [activeTabId, agentModePrompt, status, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, markAgentLaunch, sendStdin, t, buildAgyCommand, buildClaudeCommand, buildPiCommand]);
+  }, [activeTabId, agentModePrompt, status, ensureAgentInstalled, handleSwitchPanelType, layoutWsId, markAgentLaunch, sendStdin, setAgentModePrompt, t, buildAgyCommand, buildClaudeCommand, buildPiCommand]);
 
   useEffect(() => {
     if (!pendingRestartRef.current || agentProcess === true) return;
@@ -1641,118 +1586,47 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
               onDragOver={isAgentPanel ? handleTimelineDragOver : undefined}
               onDrop={isAgentPanel ? handleTimelineDrop : undefined}
             >
-              {isClaudeCode && activeTab && !showInitialLoading && activeTabId && (
-                <ClaudeCodePanel
-                  key={activeTab.sessionName}
-                  tabId={activeTabId}
-                  sessionName={activeTab.sessionName}
-                  claudeSessionId={claudeSessionId}
-                  cwd={activeTabCwd || activeTab.cwd}
-                  onClose={() => handleSwitchPanelType('terminal')}
-                  onNewSession={handleNewClaudeSession}
-                  scrollToBottomRef={scrollToBottomRef}
-                  addPendingMessageRef={addPendingMessageRef}
-                  removePendingMessageRef={removePendingMessageRef}
-                  trustPrompt={trustPrompt}
-                  onTrustResponse={onTrustResponse}
-                />
-              )}
-              {isCodex && activeTab && !showInitialLoading && activeTabId && (
-                <CodexPanel
-                  key={activeTab.sessionName}
-                  tabId={activeTabId}
-                  sessionName={activeTab.sessionName}
-                  cwd={activeTabCwd || activeTab.cwd}
-                  onClose={() => handleSwitchPanelType('terminal')}
-                  onNewSession={handleNewCodexSession}
-                  onRestart={handleRestartCodexSession}
-                  updatePrompt={codexUpdatePrompt}
-                  onUpdatePromptResponse={onCodexUpdateResponse}
-                  trustPrompt={trustPrompt}
-                  onTrustResponse={onTrustResponse}
-                  scrollToBottomRef={scrollToBottomRef}
-                  addPendingMessageRef={addPendingMessageRef}
-                  removePendingMessageRef={removePendingMessageRef}
-                />
-              )}
-              {isPi && activeTab && !showInitialLoading && activeTabId && (
-                <PiPanel
-                  key={activeTab.sessionName}
-                  tabId={activeTabId}
-                  sessionName={activeTab.sessionName}
-                  cwd={activeTabCwd || activeTab.cwd}
-                  onClose={() => handleSwitchPanelType('terminal')}
-                  onNewSession={handleNewPiSession}
-                  onRestart={handleRestartPiSession}
-                  trustPrompt={trustPrompt}
-                  onTrustResponse={onTrustResponse}
-                  scrollToBottomRef={scrollToBottomRef}
-                  addPendingMessageRef={addPendingMessageRef}
-                  removePendingMessageRef={removePendingMessageRef}
-                />
-              )}
-              {isOmp && activeTab && !showInitialLoading && activeTabId && (
-                <OmpPanel
-                  key={activeTab.sessionName}
-                  tabId={activeTabId}
-                  sessionName={activeTab.sessionName}
-                  cwd={activeTabCwd || activeTab.cwd}
-                  onClose={() => handleSwitchPanelType('terminal')}
-                  onNewSession={handleNewOmpSession}
-                  onRestart={handleRestartPiSession}
-                  trustPrompt={trustPrompt}
-                  onTrustResponse={onTrustResponse}
-                  scrollToBottomRef={scrollToBottomRef}
-                  addPendingMessageRef={addPendingMessageRef}
-                  removePendingMessageRef={removePendingMessageRef}
-                />
-              )}
-              {isAgy && activeTab && !showInitialLoading && activeTabId && (
-                <AgyPanel
-                  key={activeTab.sessionName}
-                  tabId={activeTabId}
-                  sessionName={activeTab.sessionName}
-                  cwd={activeTabCwd || activeTab.cwd}
-                  onClose={() => handleSwitchPanelType('terminal')}
-                  onNewSession={handleNewAgySession}
-                  onRestart={handleRestartAgySession}
-                  trustPrompt={trustPrompt}
-                  onTrustResponse={onTrustResponse}
-                  scrollToBottomRef={scrollToBottomRef}
-                  addPendingMessageRef={addPendingMessageRef}
-                  removePendingMessageRef={removePendingMessageRef}
-                />
-              )}
-              {isAgentPanel && !showInitialLoading && agentInputVisible && (
-                <WebInputBar
-                  key={activeTabId}
-                  tabId={activeTabId ?? undefined}
-                  wsId={layoutWsId ?? undefined}
-                  sessionName={activeTab?.sessionName}
-                  agentSessionId={claudeSessionId}
-                  provider={isCodex ? 'codex' : (isPi || isOmp) ? 'pi' : isAgy ? 'agy' : 'claude'}
-                  cliState={claudeCliState}
-                  sendStdin={sendWebStdin}
-                  terminalWsConnected={status === 'connected'}
-                  visible
-                  focusTerminal={focus}
-                  focusInputRef={focusInputRef}
-                  setInputValueRef={setInputValueRef}
-                  onRestartSession={isCodex ? handleRestartCodexSession : (isPi || isOmp) ? handleRestartPiSession : isAgy ? handleRestartAgySession : handleRestartClaudeSession}
-                  onSend={handleScrollToBottom}
-                  onOptimisticSend={handleOptimisticSend}
-                  onAddPendingMessage={handleAddPendingMessage}
-                  onRemovePendingMessage={handleRemovePendingMessage}
-                  attachFilesRef={attachFilesRef}
-                />
-              )}
-              {isAgentPanel && !showInitialLoading && agentInputVisible && activeTabId && (
-                <QuickPromptBar
-                  prompts={quickPrompts}
-                  visible
-                  onSelect={handleSelectQuickPrompt}
-                />
-              )}
+              <PaneAgentPanel
+                activeTab={activeTab}
+                activeTabId={activeTabId}
+                activePanelType={activePanelType}
+                activeTabCwd={activeTabCwd}
+                claudeSessionId={claudeSessionId}
+                showInitialLoading={showInitialLoading}
+                isAgentPanel={isAgentPanel}
+                agentInputVisible={agentInputVisible}
+                layoutWsId={layoutWsId}
+                claudeCliState={claudeCliState}
+                status={status}
+                quickPrompts={quickPrompts}
+                trustPrompt={trustPrompt}
+                onTrustResponse={onTrustResponse}
+                codexUpdatePrompt={codexUpdatePrompt}
+                onCodexUpdateResponse={onCodexUpdateResponse}
+                scrollToBottomRef={scrollToBottomRef}
+                addPendingMessageRef={addPendingMessageRef}
+                removePendingMessageRef={removePendingMessageRef}
+                focus={focus}
+                focusInputRef={focusInputRef}
+                setInputValueRef={setInputValueRef}
+                attachFilesRef={attachFilesRef}
+                sendWebStdin={sendWebStdin}
+                onSwitchToTerminal={() => handleSwitchPanelType('terminal')}
+                onNewClaudeSession={handleNewClaudeSession}
+                onNewCodexSession={handleNewCodexSession}
+                onNewPiSession={handleNewPiSession}
+                onNewOmpSession={handleNewOmpSession}
+                onNewAgySession={handleNewAgySession}
+                onRestartClaudeSession={handleRestartClaudeSession}
+                onRestartCodexSession={handleRestartCodexSession}
+                onRestartPiSession={handleRestartPiSession}
+                onRestartAgySession={handleRestartAgySession}
+                onScrollToBottom={handleScrollToBottom}
+                onOptimisticSend={handleOptimisticSend}
+                onAddPendingMessage={handleAddPendingMessage}
+                onRemovePendingMessage={handleRemovePendingMessage}
+                onSelectQuickPrompt={handleSelectQuickPrompt}
+              />
             </div>
           </Panel>
 
@@ -1850,12 +1724,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
           <PaneAgentModePrompt
             modeName={agentModePrompt.displayName}
             onSwitch={handleSwitchToAgentMode}
-            onDismiss={() => {
-              if (agentModePrompt) {
-                suppressAgentModePrompt(agentModePrompt.tabId, agentModePrompt.providerId, true);
-              }
-              setAgentModePrompt(null);
-            }}
+            onDismiss={dismissAgentModePrompt}
           />
         )}
 

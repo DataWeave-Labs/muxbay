@@ -86,15 +86,15 @@
     "skipPermissionsDescription": "Пропускает запросы разрешений при запуске агентов Claude, Codex и Gemini.",
     "showTerminal": "Показывать терминал вместе с агентом",
     "showTerminalDescription": "Отображает область терминала рядом с вкладками агента. Если выключено, новые вкладки агента открываются со свёрнутым терминалом.",
-    "gitAskProvider": "Git Help Agent",
-    "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
+    "gitAskProvider": "Агент помощи Git",
+    "gitAskProviderDescription": "Выберите агента для обработки ошибок синхронизации Git.",
     "gitAskProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",
       "agy": "Gemini"
     },
-    "noteSummaryProvider": "Note Summary Agent",
-    "noteSummaryProviderDescription": "Choose which agent generates note and daily work summaries.",
+    "noteSummaryProvider": "Агент сводок заметок",
+    "noteSummaryProviderDescription": "Выберите агента для создания сводок заметок и ежедневных отчётов.",
     "noteSummaryProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",

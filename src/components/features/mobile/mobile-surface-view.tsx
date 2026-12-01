@@ -28,6 +28,7 @@ import ConnectionStatus from '@/components/features/workspace/connection-status'
 import MobileClaudeCodePanel from '@/components/features/mobile/mobile-claude-code-panel';
 import MobileCodexPanel from '@/components/features/mobile/mobile-codex-panel';
 import MobilePiPanel from '@/components/features/mobile/mobile-pi-panel';
+import MobileOmpPanel from '@/components/features/mobile/mobile-omp-panel';
 import MobileAgyPanel from '@/components/features/mobile/mobile-agy-panel';
 import AgentSessionsPanel from '@/components/features/workspace/agent-sessions-panel';
 import MobileTerminalToolbar from '@/components/features/mobile/mobile-terminal-toolbar';
@@ -48,6 +49,7 @@ import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
 import { buildClaudeLaunchCommand } from '@/lib/providers/claude/client';
 import { fetchCodexLaunchCommand } from '@/lib/providers/codex/client';
 import { fetchPiLaunchCommand } from '@/lib/providers/pi/client';
+import { fetchOmpLaunchCommand } from '@/lib/providers/omp/client';
 import { fetchAgyLaunchCommand } from '@/lib/providers/agy/client';
 import { sendCodexQuitCommand } from '@/lib/agent-terminal-commands';
 import { toast } from 'sonner';
@@ -134,9 +136,10 @@ const MobileSurfaceView = ({
   const isClaudeCode = panelType === 'claude-code';
   const isCodex = panelType === 'codex-cli';
   const isPi = panelType === 'pi-cli';
+  const isOmp = panelType === 'omp-cli';
   const isAgy = panelType === 'agy-cli';
   const isAgentSessionList = panelType === 'agent-sessions';
-  const isAgentPanel = isClaudeCode || isCodex || isPi || isAgy;
+  const isAgentPanel = isClaudeCode || isCodex || isPi || isOmp || isAgy;
   const usesHiddenTerminal = isAgentPanel || isAgentSessionList;
   const isWebBrowser = panelType === 'web-browser';
   const isDiff = panelType === 'diff';
@@ -526,6 +529,10 @@ const MobileSurfaceView = ({
     (resumeSessionId?: string | null) => fetchPiLaunchCommand(layoutWsId, resumeSessionId),
     [layoutWsId],
   );
+  const buildOmpCommand = useCallback(
+    (resumeSessionId?: string | null) => fetchOmpLaunchCommand(layoutWsId, resumeSessionId),
+    [layoutWsId],
+  );
   const buildAgyCommand = useCallback(
     (resumeSessionId?: string | null) => fetchAgyLaunchCommand(layoutWsId, resumeSessionId),
     [layoutWsId],
@@ -568,6 +575,21 @@ const MobileSurfaceView = ({
     useTabStore.getState().setSessionView(activeTabId, 'check');
     sendStdin(`${command}\r`);
   }, [activeTabId, buildPiCommand, ensureAgentInstalled, markAgentLaunch, sendStdin, status]);
+
+  const handleNewOmpSession = useCallback(async () => {
+    if (status !== 'connected' || !activeTabId) return;
+    if (!await ensureAgentInstalled('omp')) return;
+    let command: string;
+    try {
+      command = await buildOmpCommand();
+    } catch {
+      toast.error('Omp launch failed. Check the terminal.');
+      return;
+    }
+    markAgentLaunch(activeTabId, { resetAgentSession: true });
+    useTabStore.getState().setSessionView(activeTabId, 'check');
+    sendStdin(`${command}\r`);
+  }, [activeTabId, buildOmpCommand, ensureAgentInstalled, markAgentLaunch, sendStdin, status]);
 
   const handleNewClaudeFromSessionList = useCallback(async () => {
     if (!activeTabId) return;
@@ -738,20 +760,24 @@ const MobileSurfaceView = ({
     const handleStartAgentRequest = (event: Event) => {
       const detail = (event as CustomEvent<{
         tabId?: string;
-        provider?: 'claude' | 'codex' | 'pi' | 'agy';
+        provider?: 'claude' | 'codex' | 'pi' | 'omp' | 'agy';
       }>).detail;
       if (detail?.tabId !== activeTabId) return;
-      if (detail.provider !== 'claude' && detail.provider !== 'codex' && detail.provider !== 'pi' && detail.provider !== 'agy') return;
+      if (detail.provider !== 'claude' && detail.provider !== 'codex' && detail.provider !== 'pi' && detail.provider !== 'omp' && detail.provider !== 'agy') return;
       const provider = detail.provider;
       void (async () => {
         if (!await ensureAgentInstalled(provider)) return;
         onUpdateTabPanelType(
           paneId,
           activeTabId,
-          provider === 'codex' ? 'codex-cli' : provider === 'pi' ? 'pi-cli' : provider === 'agy' ? 'agy-cli' : 'claude-code',
+          provider === 'codex' ? 'codex-cli' : provider === 'omp' ? 'omp-cli' : provider === 'pi' ? 'pi-cli' : provider === 'agy' ? 'agy-cli' : 'claude-code',
         );
         if (provider === 'codex') {
           void handleNewCodexSession();
+          return;
+        }
+        if (provider === 'omp') {
+          void handleNewOmpSession();
           return;
         }
         if (provider === 'pi') {
@@ -768,7 +794,7 @@ const MobileSurfaceView = ({
 
     window.addEventListener('purplemux-start-agent', handleStartAgentRequest);
     return () => window.removeEventListener('purplemux-start-agent', handleStartAgentRequest);
-  }, [activeTabId, ensureAgentInstalled, handleNewAgySession, handleNewClaudeSession, handleNewCodexSession, handleNewPiSession, onUpdateTabPanelType, paneId]);
+  }, [activeTabId, ensureAgentInstalled, handleNewAgySession, handleNewClaudeSession, handleNewCodexSession, handleNewOmpSession, handleNewPiSession, onUpdateTabPanelType, paneId]);
 
   useEffect(() => {
     if (!pendingRestartRef.current || agentProcess === true) return;
@@ -1036,6 +1062,24 @@ const MobileSurfaceView = ({
           focusInputRef={focusInputRef}
           setInputValueRef={setInputValueRef}
           onNewSession={handleNewPiSession}
+          onRestart={handleRestartPiSession}
+          trustPrompt={trustPrompt}
+          onTrustResponse={onTrustResponse}
+        />
+      )}
+
+      {isOmp && activeTab && (
+        <MobileOmpPanel
+          tabId={activeTabId ?? undefined}
+          wsId={layoutWsId ?? undefined}
+          sessionName={activeTab.sessionName}
+          cwd={activeTabCwd || activeTab.cwd}
+          sendStdin={sendWebStdin}
+          terminalWsConnected={status === 'connected'}
+          focusTerminal={focus}
+          focusInputRef={focusInputRef}
+          setInputValueRef={setInputValueRef}
+          onNewSession={handleNewOmpSession}
           onRestart={handleRestartPiSession}
           trustPrompt={trustPrompt}
           onTrustResponse={onTrustResponse}

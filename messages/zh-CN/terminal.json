@@ -92,7 +92,7 @@
   "copyPaneCopyFailed": "复制失败",
   "codexNotInstalled": "Install Codex CLI: npm i -g @openai/codex or brew install --cask codex",
   "codexHookInstallFailed": "Codex hook installation failed. State detection may be inaccurate.",
-  "codexConfigParseFailed": "Failed to parse ~/.codex/config.toml. Only muxbay hooks applied.",
+  "codexConfigParseFailed": "解析 ~/.codex/config.toml 失败，仅应用了 muxbay 钩子。",
   "codexLaunchFailed": "Codex launch failed. Check the terminal.",
   "codexResumeFailed": "Codex resume failed.",
   "codexApprovalSendFailed": "Failed to send approval response. Please try again.",

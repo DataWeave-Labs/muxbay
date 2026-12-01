@@ -77,3 +77,22 @@ export const getProcessStartTimeMs = async (
     return null;
   }
 };
+
+export const getProcessOpenFiles = async (
+  pid: number | string,
+  options?: { timeoutMs?: number },
+): Promise<string[]> => {
+  try {
+    const { stdout } = await execFile(
+      'lsof',
+      ['-a', '-p', String(pid), '-Fn'],
+      options?.timeoutMs ? { timeout: options.timeoutMs } : {},
+    );
+    return stdout
+      .split('\n')
+      .filter((line) => line.startsWith('n/'))
+      .map((line) => line.slice(1));
+  } catch {
+    return [];
+  }
+};

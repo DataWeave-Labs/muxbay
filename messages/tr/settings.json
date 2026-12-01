@@ -86,15 +86,15 @@
     "skipPermissionsDescription": "Claude, Codex ve Gemini ajanları çalıştırılırken izin istemlerini atlar.",
     "showTerminal": "Terminali ajanla göster",
     "showTerminalDescription": "Terminal alanını ajan sekmeleriyle birlikte gösterir. Kapalıyken yeni ajan sekmeleri terminal kapalı olarak açılır.",
-    "gitAskProvider": "Git Help Agent",
-    "gitAskProviderDescription": "Choose which agent receives prompts from Git sync failure actions.",
+    "gitAskProvider": "Git Yardım Ajanı",
+    "gitAskProviderDescription": "Git eşitleme hatası eylemlerinde istemleri hangi ajanın alacağını seçin.",
     "gitAskProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",
       "agy": "Gemini"
     },
-    "noteSummaryProvider": "Note Summary Agent",
-    "noteSummaryProviderDescription": "Choose which agent generates note and daily work summaries.",
+    "noteSummaryProvider": "Not Özetleme Ajanı",
+    "noteSummaryProviderDescription": "Not ve günlük çalışma özetlerini hangi ajanın oluşturacağını seçin.",
     "noteSummaryProviderOptions": {
       "claude": "Claude",
       "codex": "Codex",

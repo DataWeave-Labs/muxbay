@@ -9,9 +9,7 @@ import PiIcon from '@/components/icons/pi-icon';
 import GeminiIcon from '@/components/icons/gemini-icon';
 import useTabStore, { selectSessionView } from '@/hooks/use-tab-store';
 import useTimeline from '@/hooks/use-timeline';
-import { useCodexSessions } from '@/hooks/use-codex-sessions';
-import { usePiSessions } from '@/hooks/use-pi-sessions';
-import { useAgySessions } from '@/hooks/use-agy-sessions';
+import { useProviderSessions } from '@/hooks/use-provider-sessions';
 import useSessionMeta from '@/hooks/use-session-meta';
 import useGitBranch from '@/hooks/use-git-branch';
 import useGitStatus from '@/hooks/use-git-status';
@@ -34,7 +32,7 @@ import type { ITrustPromptInfo, TTrustAnswer } from '@/lib/trust-prompt-detector
 const CODEX_BOOT_CHECK_INTERVAL_MS = 800;
 
 interface IMobileCodexPanelProps {
-  provider?: 'codex' | 'pi' | 'agy';
+  provider?: 'codex' | 'pi' | 'omp' | 'agy';
   tabId?: string;
   wsId?: string;
   sessionName?: string;
@@ -76,7 +74,7 @@ const MobileCodexPanel = ({
   const cliState = useTabStore((s) => (tabId ? s.tabs[tabId]?.cliState ?? 'inactive' : 'inactive'));
   const compactingSince = useTabStore((s) => (tabId ? s.tabs[tabId]?.compactingSince ?? null : null));
   const agentSessionId = useTabStore((s) => (tabId ? s.tabs[tabId]?.agentSessionId ?? null : null));
-  const isPi = provider === 'pi';
+  const isPi = provider === 'pi' || provider === 'omp';
   const isAgy = provider === 'agy';
   const tabAgentSummary = useTabStore((s) => (tabId ? s.tabs[tabId]?.agentSummary ?? null : null));
   const tabLastUserMessage = useTabStore((s) => (tabId ? s.tabs[tabId]?.lastUserMessage ?? null : null));
@@ -135,7 +133,7 @@ const MobileCodexPanel = ({
   } = useTimeline({
     sessionName: sessionName ?? '',
     agentSessionId,
-    panelType: isAgy ? 'agy-cli' : isPi ? 'pi-cli' : 'codex-cli',
+    panelType: isAgy ? 'agy-cli' : provider === 'omp' ? 'omp-cli' : isPi ? 'pi-cli' : 'codex-cli',
     enabled: !!sessionName,
     resumeCallbacks: {
       onResumeStarted: handleResumeStarted,
@@ -155,24 +153,16 @@ const MobileCodexPanel = ({
     getCliState: tabId ? () => useTabStore.getState().tabs[tabId]?.cliState : undefined,
   });
 
-  const codexSessionData = useCodexSessions(
-    cwd,
-    provider === 'codex' && !!cwd && view === 'session-list' && agentProcess !== true,
-  );
-  const piSessionData = usePiSessions(
-    cwd,
-    provider === 'pi' && !!cwd && view === 'session-list' && agentProcess !== true,
-  );
-  const agySessionData = useAgySessions(
-    cwd,
-    provider === 'agy' && !!cwd && view === 'session-list' && agentProcess !== true,
-  );
   const {
     sessions: codexSessions,
     isLoading: isCodexSessionListLoading,
     error: codexSessionListError,
     refresh: refetchCodexSessions,
-  } = isAgy ? agySessionData : isPi ? piSessionData : codexSessionData;
+  } = useProviderSessions<ICodexSessionEntry>(
+    `/api/${provider}/sessions`,
+    cwd,
+    !!cwd && view === 'session-list' && agentProcess !== true,
+  );
 
   const prevAgentProcessRef = useRef(agentProcess);
   useEffect(() => {
@@ -212,7 +202,7 @@ const MobileCodexPanel = ({
         const res = await fetch(`/api/check-agent?session=${sessionName}`);
         if (!res.ok) return;
         const data = await res.json() as { running?: boolean; providerPanelType?: unknown; checkedAt?: number };
-        const expectedPanelType = isAgy ? 'agy-cli' : isPi ? 'pi-cli' : 'codex-cli';
+        const expectedPanelType = isAgy ? 'agy-cli' : provider === 'omp' ? 'omp-cli' : isPi ? 'pi-cli' : 'codex-cli';
         if (stopped || data.running !== true || data.providerPanelType !== expectedPanelType) return;
         useTabStore.getState().setAgentProcess(
           tabId,
@@ -229,7 +219,7 @@ const MobileCodexPanel = ({
       stopped = true;
       window.clearInterval(id);
     };
-  }, [agentProcess, agentProcessFromTimeline, cliState, isAgy, isPi, sessionName, tabId, view]);
+  }, [agentProcess, agentProcessFromTimeline, cliState, isAgy, isPi, provider, sessionName, tabId, view]);
 
   const { meta } = useSessionMeta(entries, sessionSummary, initMeta, sessionStats, tabAgentSummary, tabLastUserMessage);
   const { branch, isLoading: isBranchLoading } = useGitBranch(sessionName ?? '');
@@ -313,7 +303,7 @@ const MobileCodexPanel = ({
     return (
       <div className="min-h-0 flex-1 bg-muted">
         <CodexSessionListView
-          provider={provider}
+          provider={provider === 'omp' ? 'pi' : provider}
           sessions={codexSessions}
           isLoading={isCodexSessionListLoading}
           error={codexSessionListError
@@ -404,7 +394,7 @@ const MobileCodexPanel = ({
           wsId={wsId}
           sessionName={sessionName}
           agentSessionId={agentSessionId}
-          provider={provider}
+          provider={provider === 'omp' ? 'pi' : provider}
           cliState={cliState}
           sendStdin={sendStdin}
           terminalWsConnected={terminalWsConnected}
