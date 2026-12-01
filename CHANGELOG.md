@@ -2,6 +2,19 @@
 
 All notable changes in **`muxbay`** since the fork from [`9018/purplemux`](https://github.com/9018/purplemux) (`4053449a`).
 
+## v0.5.0 (2026-12-01)
+
+- **Prompt Queue ("Queued turns")**:
+  - Submitting text or attachments in `WebInputBar` while `cliState === 'busy'` queues follow-up turns FIFO per tab ([`prompt-queue.ts`](src/lib/prompt-queue.ts)), displays a compact queued strip with **Send now** and **Remove** controls, and automatically delivers the next queued prompt once the agent returns idle (never queuing on `needs-input` prompts).
+- **Agent Handoff**:
+  - Right-click any terminal or agent tab → **Handoff to…** (`Claude Code`, `Codex CLI`, `Gemini CLI`, `Pi`) to capture recent tmux pane output plus live Git branch, `git status`, and `git diff --stat` via [`POST /api/handoff/context`](src/pages/api/handoff/context.ts) and launch the target agent in the same directory with a pre-built handoff prompt ([`agent-handoff.ts`](src/lib/agent-handoff.ts)).
+- **Project Config (`muxbay.json` / `.muxbay.json`) & Worktree Hooks**:
+  - Added [`project-config.ts`](src/lib/project-config.ts) and integrated it into [`createGitWorktree`](src/lib/git-worktree.ts) to copy allowlisted relative files (`worktree.copyFiles`, with traversal and symlink-escape protection) and run optional `worktree.postCreate` setup commands inside new worktrees.
+- **Voice Dictation (`SpeechRecognition`)**:
+  - Added [`useSpeechInput`](src/hooks/use-speech-input.ts) and wired a progressive microphone dictation button (no SSR hydration mismatch) into `WebInputBar` and `MobileTerminalToolbar`.
+- **Background Service CLI (`muxbay service`)**:
+  - Added [`bin/service.js`](bin/service.js) with `muxbay service install | uninstall | restart | status` for macOS (`launchd` `com.purplemux.server`) and Linux (`systemd --user` `muxbay.service`).
+
 ## v0.4.6 (2026-12-01)
 
 - **Mobile & iOS Safari PWA Photo/File Uploads**:

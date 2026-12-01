@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { X, Globe, GitCompareArrows, History, Pencil, FileText, GitBranch, GitPullRequest, FolderInput, Copy } from 'lucide-react';
+import { X, Globe, GitCompareArrows, History, Pencil, FileText, GitBranch, GitPullRequest, FolderInput, Copy, ArrowRightLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
 import { copyToClipboard } from '@/lib/clipboard';
+import { HANDOFF_TARGETS, canHandoffPanelType, type THandoffPanelType } from '@/lib/agent-handoff';
 import type { ITab } from '@/types/terminal';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 
@@ -38,6 +39,7 @@ interface IPaneTabItemProps {
   onCloseOtherTabs?: () => void;
   onCopyOutput?: () => void;
   onOpenWorktreePr?: () => void;
+  onHandoff?: (targetPanelType: THandoffPanelType) => void;
   onMoveToWorkspace?: (targetWorkspaceId: string) => void;
   onRename: (name: string) => void;
   onFocusPane: () => void;
@@ -62,6 +64,7 @@ const PaneTabItem = ({
   onCloseOtherTabs,
   onCopyOutput,
   onOpenWorktreePr,
+  onHandoff,
   onMoveToWorkspace,
   onRename,
   onFocusPane,
@@ -236,6 +239,28 @@ const PaneTabItem = ({
             <GitPullRequest />
             <span>{t('worktree.pushAndPr')}</span>
           </ContextMenuItem>
+        )}
+        {canHandoffPanelType(tab.panelType) && onHandoff && (
+          <ContextMenuSub>
+            <ContextMenuSubTrigger>
+              <ArrowRightLeft />
+              <span>Handoff to…</span>
+            </ContextMenuSubTrigger>
+            <ContextMenuSubContent>
+              {HANDOFF_TARGETS.map((target) => (
+                <ContextMenuItem
+                  key={target.panelType}
+                  onClick={() => onHandoff(target.panelType)}
+                >
+                  {target.panelType === 'claude-code' && <ClaudeCodeIcon className="h-3.5 w-3.5" />}
+                  {target.panelType === 'codex-cli' && <OpenAIIcon className="h-3.5 w-3.5" />}
+                  {target.panelType === 'agy-cli' && <GeminiIcon className="h-3.5 w-3.5" />}
+                  {target.panelType === 'pi-cli' && <PiIcon className="h-3.5 w-3.5" />}
+                  <span>{target.label}</span>
+                </ContextMenuItem>
+              ))}
+            </ContextMenuSubContent>
+          </ContextMenuSub>
         )}
         {otherWorkspaces && otherWorkspaces.length > 0 && onMoveToWorkspace && (
           <ContextMenuSub>

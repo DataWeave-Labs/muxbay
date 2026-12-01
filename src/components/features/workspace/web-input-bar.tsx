@@ -1,18 +1,29 @@
 import { useCallback, useEffect, useId, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Ban, Loader2, Paperclip, SendHorizontal, Square, X } from 'lucide-react';
+import { Ban, Clock, Loader2, Mic, MicOff, Paperclip, Play, SendHorizontal, Square, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import useWebInput, { clearInputDraft } from '@/hooks/use-web-input';
 import useIsMobileDevice from '@/hooks/use-is-mobile-device';
 import useMessageHistory from '@/hooks/use-message-history';
+import useSpeechInput from '@/hooks/use-speech-input';
 import { registerPushTarget } from '@/hooks/use-web-push';
 import InterruptDialog from '@/components/features/workspace/interrupt-dialog';
 import MessageHistoryPicker from '@/components/features/workspace/message-history-picker';
 import { isImageFile, uploadImage } from '@/lib/upload-image-client';
 import { uploadFile } from '@/lib/upload-file-client';
 import { countImageRefs, waitForImageAttachments } from '@/lib/image-attach-detector';
+import {
+  canDrainQueuedPrompt,
+  dequeuePrompt,
+  enqueuePrompt,
+  getQueuedPrompts,
+  removeQueuedPrompt,
+  shouldQueuePrompt,
+  subscribePromptQueue,
+  type IQueuedPrompt,
+} from '@/lib/prompt-queue';
 import type { TCliState } from '@/types/timeline';
 
 const DEFAULT_MAX_ROWS = 5;
@@ -111,9 +122,51 @@ const WebInputBar = ({
   const [isDispatching, setIsDispatching] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [attachments, setAttachments] = useState<IAttachment[]>([]);
+  const [queuedPrompts, setQueuedPrompts] = useState<IQueuedPrompt[]>(() => (tabId ? getQueuedPrompts(tabId) : []));
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputId = useId();
   const attachmentsRef = useRef<IAttachment[]>([]);
+  const valueRef = useRef(value);
+
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
+  useEffect(() => {
+    if (!tabId) {
+      setQueuedPrompts([]);
+      return;
+    }
+    setQueuedPrompts(getQueuedPrompts(tabId));
+    return subscribePromptQueue(tabId, () => {
+      setQueuedPrompts(getQueuedPrompts(tabId));
+    });
+  }, [tabId]);
+
+  const {
+    isSupported: isSpeechSupported,
+    isListening,
+    interimText,
+    toggle: toggleSpeech,
+    stop: stopSpeech,
+  } = useSpeechInput({
+    onTranscript: (spoken) => {
+      const current = valueRef.current;
+      const next = current && !/\s$/.test(current) ? `${current} ${spoken}` : `${current}${spoken}`;
+      setValue(next);
+    },
+    onError: (code) => {
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        toast.error('Microphone permission denied');
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (!visible && isListening) {
+      stopSpeech();
+    }
+  }, [visible, isListening, stopSpeech]);
 
   useEffect(() => {
     attachmentsRef.current = attachments;
@@ -163,37 +216,29 @@ const WebInputBar = ({
     adjustHeight();
   }, [value, adjustHeight]);
 
-  const dispatch = useCallback(async () => {
-    if (!canSend || isDispatching) return;
-    const trimmed = value.trim();
+  const deliverPayload = useCallback(async (text: string, attachmentPaths: string[]) => {
+    const trimmed = text.trim();
     const hasText = trimmed.length > 0;
-    const hasAttach = attachments.length > 0;
-    if (!hasText && !hasAttach) return;
-
-    if (!hasAttach) {
-      onSend?.();
-      if (agentSessionId) registerPushTarget(agentSessionId);
-      send();
-      return;
-    }
-
-    const sentAttachments = [...attachments];
-    const text = value;
     const isSlash = trimmed.startsWith('/');
 
-    sentAttachments.forEach((a) => URL.revokeObjectURL(a.thumbnail));
-    setAttachments([]);
-    setValue('');
-    if (tabId) clearInputDraft(tabId);
     if (hasText && !isSlash) {
       addHistory(trimmed);
     }
     onSend?.();
     if (agentSessionId) registerPushTarget(agentSessionId);
 
+    if (attachmentPaths.length === 0) {
+      if (hasText) {
+        if (!isSlash) onOptimisticSend?.(text);
+        sendStdin(`\x1b[200~${text}\x1b[201~`);
+        setTimeout(() => sendStdin('\r'), submitDelayMs);
+      }
+      return;
+    }
+
     setIsDispatching(true);
     const pendingId = onAddPendingMessage?.(
-      t('attachingImages', { count: sentAttachments.length }),
+      t('attachingImages', { count: attachmentPaths.length }),
       { autoHide: false, attachmentPlaceholder: true },
     );
 
@@ -218,8 +263,8 @@ const WebInputBar = ({
       }
 
       let allConfirmed = true;
-      for (const att of sentAttachments) {
-        sendStdin(`\x1b[200~${escapePathForPrompt(att.path)}\x1b[201~`);
+      for (const attPath of attachmentPaths) {
+        sendStdin(`\x1b[200~${escapePathForPrompt(attPath)}\x1b[201~`);
         if (!shouldConfirmImageRefs) {
           await new Promise((r) => setTimeout(r, 400));
           continue;
@@ -257,7 +302,70 @@ const WebInputBar = ({
     } finally {
       setIsDispatching(false);
     }
-  }, [canSend, isDispatching, value, attachments, send, sendStdin, setValue, onSend, agentSessionId, sessionName, tabId, addHistory, onAddPendingMessage, onRemovePendingMessage, t, submitDelayMs, isExternalAgent]);
+  }, [addHistory, agentSessionId, isExternalAgent, onAddPendingMessage, onOptimisticSend, onRemovePendingMessage, onSend, sendStdin, sessionName, submitDelayMs, t]);
+
+  useEffect(() => {
+    if (!tabId || queuedPrompts.length === 0) return;
+    if (!canDrainQueuedPrompt(cliState, terminalWsConnected, isDispatching)) return;
+
+    const timer = setTimeout(() => {
+      const next = dequeuePrompt(tabId);
+      if (!next) return;
+      void deliverPayload(next.text, next.attachmentPaths);
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [tabId, queuedPrompts.length, cliState, terminalWsConnected, isDispatching, deliverPayload]);
+
+  const handleSendQueuedNow = useCallback((promptId: string) => {
+    if (!tabId || !terminalWsConnected || isDispatching) return;
+    const item = getQueuedPrompts(tabId).find((entry) => entry.id === promptId);
+    if (!item) return;
+    removeQueuedPrompt(tabId, promptId);
+    void deliverPayload(item.text, item.attachmentPaths);
+  }, [tabId, terminalWsConnected, isDispatching, deliverPayload]);
+
+  const canQueueWhileBusy = Boolean(tabId) && terminalWsConnected && shouldQueuePrompt(cliState);
+
+  const dispatch = useCallback(async () => {
+    if (isDispatching) return;
+    const trimmed = value.trim();
+    const hasText = trimmed.length > 0;
+    const hasAttach = attachments.length > 0;
+    if (!hasText && !hasAttach) return;
+
+    if (!canSend) {
+      if (canQueueWhileBusy && tabId) {
+        const attachmentPaths = attachments.map((a) => a.path);
+        const queued = enqueuePrompt(tabId, { text: value, attachmentPaths });
+        if (queued) {
+          attachments.forEach((a) => URL.revokeObjectURL(a.thumbnail));
+          setAttachments([]);
+          setValue('');
+          clearInputDraft(tabId);
+          toast.success('Queued — will run when agent finishes');
+        }
+      }
+      return;
+    }
+
+    if (!hasAttach) {
+      onSend?.();
+      if (agentSessionId) registerPushTarget(agentSessionId);
+      send();
+      return;
+    }
+
+    const attachmentPaths = attachments.map((a) => a.path);
+    const text = value;
+
+    attachments.forEach((a) => URL.revokeObjectURL(a.thumbnail));
+    setAttachments([]);
+    setValue('');
+    if (tabId) clearInputDraft(tabId);
+
+    await deliverPayload(text, attachmentPaths);
+  }, [canSend, canQueueWhileBusy, isDispatching, value, attachments, send, setValue, onSend, agentSessionId, tabId, deliverPayload]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -433,7 +541,8 @@ const WebInputBar = ({
   const isDisabled = mode === 'disabled';
   const hasValue = value.trim().length > 0;
   const hasAttachments = attachments.length > 0;
-  const canDispatch = canSend && (hasValue || hasAttachments) && !isDispatching;
+  const canDispatch = (canSend || canQueueWhileBusy) && (hasValue || hasAttachments) && !isDispatching;
+  const isQueueMode = canQueueWhileBusy && !canSend;
 
   return (
     <>
@@ -475,6 +584,50 @@ const WebInputBar = ({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
           >
+            {queuedPrompts.length > 0 && tabId && (
+              <div className="flex flex-col gap-1 border-b border-border/60 pb-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                  <Clock size={11} className="text-amber-500" />
+                  <span>{queuedPrompts.length} queued</span>
+                </div>
+                <div className="flex max-h-24 flex-col gap-1 overflow-y-auto">
+                  {queuedPrompts.map((q) => (
+                    <div
+                      key={q.id}
+                      className="flex items-center gap-1.5 rounded bg-muted/60 px-2 py-1 text-xs text-foreground"
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        {q.text.trim() || `[${q.attachmentPaths.length} attachment${q.attachmentPaths.length > 1 ? 's' : ''}]`}
+                      </span>
+                      {q.text.trim() && q.attachmentPaths.length > 0 && (
+                        <span className="shrink-0 text-[10px] text-muted-foreground">
+                          +{q.attachmentPaths.length}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleSendQueuedNow(q.id)}
+                        disabled={!terminalWsConnected || isDispatching}
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
+                        title="Send now"
+                        aria-label="Send queued message now"
+                      >
+                        <Play size={10} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeQueuedPrompt(tabId, q.id)}
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                        title={tc('delete')}
+                        aria-label="Remove queued message"
+                      >
+                        <X size={11} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             {hasAttachments && (
               <div className="flex flex-wrap gap-2">
                 {attachments.map((a) => (
@@ -529,6 +682,25 @@ const WebInputBar = ({
                 />
                 {isUploading ? <Loader2 size={14} className="animate-spin" /> : <Paperclip size={14} />}
               </label>
+
+              {isSpeechSupported && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleSpeech}
+                  disabled={isDisabled}
+                  className={cn(
+                    'h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground',
+                    isListening && 'animate-pulse bg-ui-red/10 text-ui-red hover:text-ui-red',
+                  )}
+                  title={isListening ? 'Stop voice dictation' : 'Voice dictation'}
+                  aria-label={isListening ? 'Stop voice dictation' : 'Voice dictation'}
+                  aria-pressed={isListening}
+                >
+                  {isListening ? <MicOff size={14} /> : <Mic size={14} />}
+                </Button>
+              )}
             </div>
 
             <textarea
@@ -537,7 +709,7 @@ const WebInputBar = ({
               onChange={(e) => setValue(e.target.value)}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
-              placeholder={t('inputPlaceholder')}
+              placeholder={isListening && interimText ? `${interimText}…` : isQueueMode ? 'Type follow-up to queue…' : t('inputPlaceholder')}
               aria-label={isExternalAgent
                 ? (provider === 'agy' ? 'Send message to Gemini' : provider === 'pi' ? 'Send message to Pi' : t('codexInputAriaLabel'))
                 : t('inputAriaLabel')}
@@ -570,14 +742,23 @@ const WebInputBar = ({
                 size="sm"
                 className={cn(
                   'h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground',
-                  canDispatch && (isExternalAgent ? 'text-foreground' : 'text-claude-active'),
+                  canDispatch && (isQueueMode ? 'text-amber-500 hover:text-amber-400' : isExternalAgent ? 'text-foreground' : 'text-claude-active'),
                   !canDispatch && 'opacity-30',
                 )}
                 onClick={handleSendClick}
                 disabled={!canDispatch}
-                aria-label={t('sendAriaLabel')}
+                title={isQueueMode ? 'Queue message (runs when ready)' : undefined}
+                aria-label={isQueueMode ? 'Queue message' : t('sendAriaLabel')}
               >
-                {isDispatching ? <Loader2 size={14} className="animate-spin" /> : isDisabled ? <Ban size={14} /> : <SendHorizontal size={16} />}
+                {isDispatching ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : isDisabled ? (
+                  <Ban size={14} />
+                ) : isQueueMode ? (
+                  <Clock size={15} />
+                ) : (
+                  <SendHorizontal size={16} />
+                )}
               </Button>
             )}
             </div>

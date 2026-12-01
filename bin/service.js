@@ -1,0 +1,306 @@
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const LAUNCHD_LABEL = 'com.purplemux.server';
+const SYSTEMD_SERVICE = 'muxbay.service';
+const DEFAULT_PORT = '8022';
+const DEFAULT_HOST = 'localhost,tailscale';
+
+const escapeXml = (str) =>
+  String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+const readSavedPort = (homeDir) => {
+  try {
+    const raw = fs.readFileSync(path.join(homeDir, '.purplemux', 'port'), 'utf8').trim();
+    if (/^\d+$/.test(raw)) return raw;
+  } catch {
+    /* ignore */
+  }
+  return null;
+};
+
+const parseFlags = (args) => {
+  const flags = {};
+  for (let i = 0; i < args.length; i++) {
+    const token = args[i];
+    if ((token === '--port' || token === '-p') && args[i + 1]) {
+      flags.port = args[++i];
+    } else if ((token === '--host' || token === '-H') && args[i + 1]) {
+      flags.host = args[++i];
+    }
+  }
+  return flags;
+};
+
+const buildLaunchdPlist = (opts) => {
+  const {
+    label = LAUNCHD_LABEL,
+    nodePath,
+    serverScript,
+    workingDir,
+    port = DEFAULT_PORT,
+    host = DEFAULT_HOST,
+    homeDir = os.homedir(),
+    shell = process.env.SHELL || '/bin/zsh',
+    pathEnv = process.env.PATH || '/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin',
+    logFile = path.join(homeDir, '.purplemux', 'logs', 'launchd.log'),
+  } = opts;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${escapeXml(label)}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>${escapeXml(nodePath)}</string>
+    <string>${escapeXml(serverScript)}</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>${escapeXml(workingDir)}</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>NODE_ENV</key>
+    <string>production</string>
+    <key>PORT</key>
+    <string>${escapeXml(port)}</string>
+    <key>HOST</key>
+    <string>${escapeXml(host)}</string>
+    <key>HOME</key>
+    <string>${escapeXml(homeDir)}</string>
+    <key>SHELL</key>
+    <string>${escapeXml(shell)}</string>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
+    <key>PATH</key>
+    <string>${escapeXml(pathEnv)}</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>StandardOutPath</key>
+  <string>${escapeXml(logFile)}</string>
+  <key>StandardErrorPath</key>
+  <string>${escapeXml(logFile)}</string>
+</dict>
+</plist>
+`;
+};
+
+const buildSystemdUnit = (opts) => {
+  const {
+    description = 'Muxbay background server',
+    nodePath,
+    serverScript,
+    workingDir,
+    port = DEFAULT_PORT,
+    host = DEFAULT_HOST,
+    homeDir = os.homedir(),
+    pathEnv = process.env.PATH || '/usr/local/bin:/usr/bin:/bin',
+  } = opts;
+
+  return `[Unit]
+Description=${description}
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=${workingDir}
+ExecStart=${nodePath} ${serverScript}
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PORT=${port}
+Environment=HOST=${host}
+Environment=HOME=${homeDir}
+Environment=PATH=${pathEnv}
+
+[Install]
+WantedBy=default.target
+`;
+};
+
+const resolveServicePaths = (platform = process.platform, homeDir = os.homedir()) => {
+  if (platform === 'darwin') {
+    return {
+      platform,
+      manager: 'launchd',
+      unitPath: path.join(homeDir, 'Library', 'LaunchAgents', `${LAUNCHD_LABEL}.plist`),
+      logFile: path.join(homeDir, '.purplemux', 'logs', 'launchd.log'),
+    };
+  }
+  if (platform === 'linux') {
+    return {
+      platform,
+      manager: 'systemd',
+      unitPath: path.join(homeDir, '.config', 'systemd', 'user', SYSTEMD_SERVICE),
+      logFile: null,
+    };
+  }
+  throw new Error(`Unsupported platform for service manager: ${platform}`);
+};
+
+const runCmd = (cmd, args, { ignoreError = false, stdio = 'inherit' } = {}) => {
+  try {
+    execFileSync(cmd, args, { stdio });
+    return true;
+  } catch (err) {
+    if (ignoreError) return false;
+    throw err;
+  }
+};
+
+const printServiceHelp = () => {
+  process.stdout.write(`muxbay service — manage the background server service
+
+Usage:
+  muxbay service install [--port 8022] [--host localhost,tailscale]
+  muxbay service uninstall
+  muxbay service restart
+  muxbay service status
+  muxbay service help
+
+Supported service managers:
+  macOS   launchd (${LAUNCHD_LABEL})
+  Linux   systemd --user (${SYSTEMD_SERVICE})
+`);
+};
+
+const runServiceCli = (args, overrides = {}) => {
+  const sub = args[0];
+  if (!sub || sub === 'help' || sub === '-h' || sub === '--help') {
+    printServiceHelp();
+    return 0;
+  }
+
+  const platform = overrides.platform || process.platform;
+  const homeDir = overrides.homeDir || os.homedir();
+  const workingDir = overrides.workingDir || path.resolve(__dirname, '..');
+  const serverScript = overrides.serverScript || path.join(workingDir, 'dist', 'server.js');
+  const nodePath = overrides.nodePath || process.execPath;
+  const info = resolveServicePaths(platform, homeDir);
+  const flags = parseFlags(args.slice(1));
+  const port = flags.port || process.env.PORT || process.env.PMUX_PORT || readSavedPort(homeDir) || DEFAULT_PORT;
+  const host = flags.host || process.env.HOST || DEFAULT_HOST;
+  const uid = typeof process.getuid === 'function' ? process.getuid() : 0;
+
+  if (sub === 'install') {
+    if (!fs.existsSync(serverScript)) {
+      throw new Error(`Built server not found at ${serverScript}. Run build first.`);
+    }
+    fs.mkdirSync(path.dirname(info.unitPath), { recursive: true });
+    if (info.logFile) {
+      fs.mkdirSync(path.dirname(info.logFile), { recursive: true });
+    }
+
+    if (info.manager === 'launchd') {
+      const plist = buildLaunchdPlist({
+        nodePath,
+        serverScript,
+        workingDir,
+        port,
+        host,
+        homeDir,
+        logFile: info.logFile,
+      });
+      fs.writeFileSync(info.unitPath, plist, 'utf8');
+      runCmd('launchctl', ['bootout', `gui/${uid}`, info.unitPath], { ignoreError: true, stdio: 'ignore' });
+      runCmd('launchctl', ['bootstrap', `gui/${uid}`, info.unitPath]);
+      runCmd('launchctl', ['kickstart', '-k', `gui/${uid}/${LAUNCHD_LABEL}`], { ignoreError: true });
+      process.stdout.write(`Installed and started LaunchAgent: ${info.unitPath}\n`);
+      return 0;
+    }
+
+    const unit = buildSystemdUnit({ nodePath, serverScript, workingDir, port, host, homeDir });
+    fs.writeFileSync(info.unitPath, unit, 'utf8');
+    runCmd('systemctl', ['--user', 'daemon-reload']);
+    runCmd('systemctl', ['--user', 'enable', '--now', SYSTEMD_SERVICE]);
+    process.stdout.write(`Installed and started systemd user unit: ${info.unitPath}\n`);
+    return 0;
+  }
+
+  if (sub === 'uninstall') {
+    if (info.manager === 'launchd') {
+      runCmd('launchctl', ['bootout', `gui/${uid}`, info.unitPath], { ignoreError: true, stdio: 'ignore' });
+      if (fs.existsSync(info.unitPath)) fs.unlinkSync(info.unitPath);
+      process.stdout.write(`Uninstalled LaunchAgent: ${info.unitPath}\n`);
+      return 0;
+    }
+
+    runCmd('systemctl', ['--user', 'disable', '--now', SYSTEMD_SERVICE], { ignoreError: true, stdio: 'ignore' });
+    if (fs.existsSync(info.unitPath)) fs.unlinkSync(info.unitPath);
+    runCmd('systemctl', ['--user', 'daemon-reload'], { ignoreError: true, stdio: 'ignore' });
+    process.stdout.write(`Uninstalled systemd user unit: ${info.unitPath}\n`);
+    return 0;
+  }
+
+  if (sub === 'restart') {
+    if (info.manager === 'launchd') {
+      const ok = runCmd('launchctl', ['kickstart', '-k', `gui/${uid}/${LAUNCHD_LABEL}`], {
+        ignoreError: true,
+        stdio: 'ignore',
+      });
+      if (!ok) {
+        if (!fs.existsSync(info.unitPath)) {
+          throw new Error(`LaunchAgent not installed (${info.unitPath}). Run 'muxbay service install' first.`);
+        }
+        runCmd('launchctl', ['bootout', `gui/${uid}`, info.unitPath], { ignoreError: true, stdio: 'ignore' });
+        runCmd('launchctl', ['bootstrap', `gui/${uid}`, info.unitPath]);
+      }
+      process.stdout.write(`Restarted ${LAUNCHD_LABEL}\n`);
+      return 0;
+    }
+
+    runCmd('systemctl', ['--user', 'restart', SYSTEMD_SERVICE]);
+    process.stdout.write(`Restarted ${SYSTEMD_SERVICE}\n`);
+    return 0;
+  }
+
+  if (sub === 'status') {
+    if (info.manager === 'launchd') {
+      const installed = fs.existsSync(info.unitPath);
+      process.stdout.write(`Manager: launchd (${LAUNCHD_LABEL})\nUnit: ${info.unitPath} (${installed ? 'present' : 'not installed'})\n`);
+      const active = runCmd('launchctl', ['print', `gui/${uid}/${LAUNCHD_LABEL}`], { ignoreError: true });
+      if (!active) process.stdout.write('State: not loaded\n');
+      return active ? 0 : 1;
+    }
+
+    const active = runCmd('systemctl', ['--user', 'status', SYSTEMD_SERVICE, '--no-pager'], { ignoreError: true });
+    return active ? 0 : 1;
+  }
+
+  process.stderr.write(`unknown service subcommand: ${sub}\nRun 'muxbay service help' for usage.\n`);
+  return 1;
+};
+
+if (require.main === module) {
+  try {
+    const code = runServiceCli(process.argv.slice(2));
+    process.exit(code);
+  } catch (err) {
+    process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+    process.exit(1);
+  }
+}
+
+module.exports = {
+  LAUNCHD_LABEL,
+  SYSTEMD_SERVICE,
+  buildLaunchdPlist,
+  buildSystemdUnit,
+  resolveServicePaths,
+  runServiceCli,
+};

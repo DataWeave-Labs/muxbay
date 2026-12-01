@@ -278,6 +278,8 @@ Commands:
                           [--since MS] [--method M] [--url SUBSTR] [--status CODE] [--request ID]
   tab browser eval -w WS TAB_ID EXPR       Evaluate JS expression inside the tab; returns serialized value
   api-guide                                Print full HTTP API reference
+  service <install|uninstall|restart|status>
+                                           Manage background launchd/systemd service
   help                                     Show this usage
 
 Environment:

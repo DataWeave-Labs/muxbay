@@ -22,7 +22,16 @@ import('update-notifier')
 
 const cmd = process.argv[2];
 
-if (cmd && CLI_COMMANDS.has(cmd)) {
+if (cmd === 'service') {
+  const { runServiceCli } = require('./service.js');
+  try {
+    const code = runServiceCli(process.argv.slice(3));
+    process.exit(code);
+  } catch (err) {
+    process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+    process.exit(1);
+  }
+} else if (cmd && CLI_COMMANDS.has(cmd)) {
   require('./cli.js');
 } else if (!cmd || cmd === 'start') {
   process.env.NODE_ENV = process.env.NODE_ENV || 'production';

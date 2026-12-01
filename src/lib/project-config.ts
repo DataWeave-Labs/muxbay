@@ -1,0 +1,183 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { execFile as execFileCb } from 'node:child_process';
+import { promisify } from 'node:util';
+import { createLogger } from '@/lib/logger';
+
+const execFile = promisify(execFileCb);
+const log = createLogger('project-config');
+
+const CONFIG_FILENAMES = ['muxbay.json', '.muxbay.json'] as const;
+const POST_CREATE_TIMEOUT_MS = 60_000;
+
+export interface IProjectWorktreeConfig {
+  copyFiles?: string[];
+  postCreate?: string;
+}
+
+export interface IProjectConfig {
+  worktree?: IProjectWorktreeConfig;
+}
+
+export interface IProjectWorktreeHookResult {
+  configPath: string | null;
+  copiedFiles: string[];
+  skippedFiles: string[];
+  postCreateRan: boolean;
+  postCreateError?: string;
+}
+
+export const isSafeRelativeCopyPath = (relPath: string): boolean => {
+  if (typeof relPath !== 'string') return false;
+  const trimmed = relPath.trim();
+  if (!trimmed || trimmed.includes('\0')) return false;
+  if (trimmed.startsWith('/') || trimmed.startsWith('\\')) return false;
+  if (/^[a-zA-Z]:/.test(trimmed)) return false;
+  if (path.isAbsolute(trimmed)) return false;
+
+  const normalized = trimmed.replace(/\\/g, '/');
+  const segments = normalized.split('/').filter((seg) => seg.length > 0 && seg !== '.');
+  if (segments.length === 0) return false;
+  if (segments.some((seg) => seg === '..')) return false;
+  if (segments[0] === '.git') return false;
+  return true;
+};
+
+const isPathStrictlyInside = (candidate: string, parentDir: string): boolean => {
+  const rel = path.relative(parentDir, candidate);
+  return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+};
+
+export const loadProjectConfig = async (
+  repoRoot: string,
+): Promise<{ config: IProjectConfig; configPath: string } | null> => {
+  for (const filename of CONFIG_FILENAMES) {
+    const candidate = path.join(repoRoot, filename);
+    let raw: string;
+    try {
+      raw = await fs.readFile(candidate, 'utf8');
+    } catch {
+      continue;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      log.warn(`Failed to parse ${candidate}: ${err instanceof Error ? err.message : String(err)}`);
+      return null;
+    }
+
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      log.warn(`Invalid ${candidate}: root must be a JSON object`);
+      return null;
+    }
+
+    const obj = parsed as Record<string, unknown>;
+    const config: IProjectConfig = {};
+    if (obj.worktree && typeof obj.worktree === 'object' && !Array.isArray(obj.worktree)) {
+      const wt = obj.worktree as Record<string, unknown>;
+      const wtConfig: IProjectWorktreeConfig = {};
+      if (Array.isArray(wt.copyFiles)) {
+        wtConfig.copyFiles = wt.copyFiles.filter((item): item is string => typeof item === 'string');
+      }
+      if (typeof wt.postCreate === 'string' && wt.postCreate.trim()) {
+        wtConfig.postCreate = wt.postCreate.trim();
+      }
+      config.worktree = wtConfig;
+    }
+
+    return { config, configPath: candidate };
+  }
+
+  return null;
+};
+
+export const applyProjectWorktreeHooks = async (
+  repoRoot: string,
+  worktreeDir: string,
+): Promise<IProjectWorktreeHookResult> => {
+  const loaded = await loadProjectConfig(repoRoot);
+  if (!loaded) {
+    return {
+      configPath: null,
+      copiedFiles: [],
+      skippedFiles: [],
+      postCreateRan: false,
+    };
+  }
+
+  const { config, configPath } = loaded;
+  const copiedFiles: string[] = [];
+  const skippedFiles: string[] = [];
+  const repoReal = await fs.realpath(repoRoot);
+  const worktreeReal = await fs.realpath(worktreeDir);
+
+  const copyList = config.worktree?.copyFiles ?? [];
+  for (const rawRelPath of copyList) {
+    if (!isSafeRelativeCopyPath(rawRelPath)) {
+      log.warn(`Skipping unsafe copyFiles entry "${rawRelPath}" from ${configPath}`);
+      skippedFiles.push(rawRelPath);
+      continue;
+    }
+
+    const relPath = rawRelPath.trim();
+    const srcCandidate = path.resolve(repoReal, relPath);
+    const destCandidate = path.resolve(worktreeReal, relPath);
+
+    if (!isPathStrictlyInside(srcCandidate, repoReal) || !isPathStrictlyInside(destCandidate, worktreeReal)) {
+      skippedFiles.push(rawRelPath);
+      continue;
+    }
+
+    let srcReal: string;
+    try {
+      srcReal = await fs.realpath(srcCandidate);
+    } catch {
+      skippedFiles.push(rawRelPath);
+      continue;
+    }
+
+    if (!isPathStrictlyInside(srcReal, repoReal)) {
+      log.warn(`Skipping copyFiles symlink outside repo root: "${rawRelPath}"`);
+      skippedFiles.push(rawRelPath);
+      continue;
+    }
+
+    try {
+      await fs.mkdir(path.dirname(destCandidate), { recursive: true });
+      await fs.cp(srcReal, destCandidate, { recursive: true, dereference: true });
+      copiedFiles.push(relPath);
+    } catch (err) {
+      log.warn(`Failed to copy "${relPath}" to worktree: ${err instanceof Error ? err.message : String(err)}`);
+      skippedFiles.push(rawRelPath);
+    }
+  }
+
+  let postCreateRan = false;
+  let postCreateError: string | undefined;
+  const postCreate = config.worktree?.postCreate;
+  if (postCreate) {
+    const shell = process.env.SHELL || '/bin/sh';
+    try {
+      await execFile(shell, ['-c', postCreate], {
+        cwd: worktreeReal,
+        timeout: POST_CREATE_TIMEOUT_MS,
+        maxBuffer: 512 * 1024,
+      });
+      postCreateRan = true;
+      log.info(`Executed worktree.postCreate hook in ${worktreeReal}`);
+    } catch (err) {
+      postCreateError = err instanceof Error ? err.message : String(err);
+      log.warn(`worktree.postCreate hook failed in ${worktreeReal}: ${postCreateError}`);
+    }
+  }
+
+  return {
+    configPath,
+    copiedFiles,
+    skippedFiles,
+    postCreateRan,
+    ...(postCreateError ? { postCreateError } : {}),
+  };
+};

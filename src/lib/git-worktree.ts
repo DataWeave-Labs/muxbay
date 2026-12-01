@@ -6,6 +6,7 @@ import path from 'path';
 import { promisify } from 'util';
 import { nanoid } from 'nanoid';
 import { createLogger } from '@/lib/logger';
+import { applyProjectWorktreeHooks } from '@/lib/project-config';
 import type { ITabWorktree } from '@/types/terminal';
 import {
   buildFanOutBranchName,
@@ -202,6 +203,7 @@ export const createGitWorktree = async (options: {
   }
 
   log.info(`Created git worktree ${wtDir} on branch ${branchName} (base ${baseBranch})`);
+  await applyProjectWorktreeHooks(repoRoot, wtDir);
   return {
     repoRoot,
     path: wtDir,

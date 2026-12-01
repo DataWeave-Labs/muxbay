@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ITab, TPanelType } from '@/types/terminal';
+import type { THandoffPanelType } from '@/lib/agent-handoff';
 import { useLayoutStore, type ICreateTabOptions } from '@/hooks/use-layout';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useTabDrag from '@/hooks/use-tab-drag';
@@ -29,6 +30,7 @@ interface IPaneTabBarProps {
   onCloseOtherTabs?: (tabId: string) => void;
   onCopyOutput?: (sessionName: string) => void;
   onOpenWorktreePr?: (tab: ITab) => void;
+  onHandoffTab?: (tab: ITab, targetPanelType: THandoffPanelType) => void;
   onMoveTabToWorkspace?: (tabId: string, targetWorkspaceId: string) => void;
   onRenameTab: (tabId: string, name: string) => void;
   onSwitchPanelType: (panelType: TPanelType) => void;
@@ -56,6 +58,7 @@ const PaneTabBar = ({
   onCloseOtherTabs,
   onCopyOutput,
   onOpenWorktreePr,
+  onHandoffTab,
   onMoveTabToWorkspace,
   onRenameTab,
   onSwitchPanelType,
@@ -225,6 +228,7 @@ const PaneTabBar = ({
             onCloseOtherTabs={onCloseOtherTabs ? () => onCloseOtherTabs(tab.id) : undefined}
             onCopyOutput={onCopyOutput ? () => onCopyOutput(tab.sessionName) : undefined}
             onOpenWorktreePr={tab.worktree && onOpenWorktreePr ? () => onOpenWorktreePr(tab) : undefined}
+            onHandoff={onHandoffTab ? (targetPanelType) => onHandoffTab(tab, targetPanelType) : undefined}
             otherWorkspaces={otherWorkspaces}
             onMoveToWorkspace={onMoveTabToWorkspace ? (targetWsId) => onMoveTabToWorkspace(tab.id, targetWsId) : undefined}
             onRename={(name) => handleRenameTab(tab.id, name)}

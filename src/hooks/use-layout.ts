@@ -88,6 +88,7 @@ export interface ICreateTabWorktreeInput {
 
 export interface ICreateTabOptions {
   name?: string;
+  cwd?: string;
   command?: string;
   resumeSessionId?: string;
   worktree?: ICreateTabWorktreeInput;
@@ -514,8 +515,8 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
         panelType = activeTab.panelType;
       }
 
-      let cwd: string | undefined;
-      if (panelType !== 'web-browser' && activeTab && !extra?.worktree) {
+      let cwd: string | undefined = extra?.cwd;
+      if (!cwd && panelType !== 'web-browser' && activeTab && !extra?.worktree) {
         cwd = useTabMetadataStore.getState().metadata[activeTab.id]?.cwd;
       }
 

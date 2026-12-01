@@ -210,7 +210,10 @@ muxbay tab create -w WS -t claude-code -n "refactor auth"
 muxbay tab create -w WS -t codex-cli -n "fix tests"
 muxbay tab create -w WS -t agy-cli -n "gemini task"
 muxbay tab create -w WS -t agent-sessions
+muxbay service install --port 8022
 ```
+
+> Définissez également un fichier `muxbay.json` / `.muxbay.json` (`worktree.copyFiles` et `worktree.postCreate`) pour copier `.env.local` et exécuter un hook d'initialisation dans chaque nouveau worktree Git, ou utilisez la **file d'attente des prompts** quand l'agent travaille, la **dictée vocale 🎙️** et le **clic droit onglet → Handoff to…** entre agents.
 
 | Raccourci / Geste | Action |
 |---|---|
@@ -219,7 +222,7 @@ muxbay tab create -w WS -t agent-sessions
 | `Ctrl+Shift+V` | Coller dans le terminal via dialogue compatible HTTP / lecture du presse-papiers |
 | `Clic droit` (terminal) | Menu contextuel du terminal (*Copier*, *Coller*, *Tout sélectionner*, *Copier la sortie…*, *Effacer*) |
 | `Shift+Clic droit` (terminal) | Menu contextuel natif du navigateur |
-| `Clic droit` (onglet) / `Glisser → Barre latérale` | **Renommer**, **Déplacer vers un espace**, **Copier la sortie du terminal…**, **Fermer** |
+| `Clic droit` (onglet) / `Glisser → Barre latérale` | **Renommer**, **Handoff to…**, **Déplacer vers un espace**, **Copier la sortie du terminal…**, **Fermer** |
 
 ## 🌐 Accès distant
 

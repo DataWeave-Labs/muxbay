@@ -1,9 +1,10 @@
 import { useState, useCallback, useRef, useEffect, useId, type ChangeEvent } from 'react';
-import { Loader2, Paperclip, SendHorizontal } from 'lucide-react';
+import { Loader2, Mic, MicOff, Paperclip, SendHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import useSpeechInput from '@/hooks/use-speech-input';
 import { CTRL_TOGGLE, SHIFT_TOGGLE, TERMINAL_KEYS, toCtrlChar, type IKeyDef } from '@/lib/terminal-keys';
 import { sendTerminalText } from '@/lib/terminal-input';
 import { isImageFile, uploadImage } from '@/lib/upload-image-client';
@@ -36,6 +37,22 @@ const MobileTerminalToolbar = ({ sendStdin, terminalConnected, wsId, tabId }: IM
   const [shiftActive, setShiftActive] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const {
+    isSupported: isSpeechSupported,
+    isListening,
+    interimText,
+    toggle: toggleSpeech,
+  } = useSpeechInput({
+    onTranscript: (spoken) => {
+      setValue((prev) => (prev && !/\s$/.test(prev) ? `${prev} ${spoken}` : `${prev}${spoken}`));
+    },
+    onError: (code) => {
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        toast.error('Microphone permission denied');
+      }
+    },
+  });
 
   const adjustHeight = useCallback(() => {
     const textarea = textareaRef.current;
@@ -152,11 +169,37 @@ const MobileTerminalToolbar = ({ sendStdin, terminalConnected, wsId, tabId }: IM
           />
           {isUploading ? <Loader2 size={16} className="animate-spin" /> : <Paperclip size={16} />}
         </label>
+        {isSpeechSupported && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={toggleSpeech}
+            disabled={!terminalConnected}
+            className={cn(
+              'h-8 w-8 shrink-0 p-0 text-muted-foreground hover:text-foreground',
+              isListening && 'animate-pulse bg-ui-red/10 text-ui-red hover:text-ui-red',
+            )}
+            title={isListening ? 'Stop voice dictation' : 'Voice dictation'}
+            aria-label={isListening ? 'Stop voice dictation' : 'Voice dictation'}
+            aria-pressed={isListening}
+          >
+            {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+          </Button>
+        )}
         <textarea
           ref={textareaRef}
           value={value}
           onChange={handleChange}
-          placeholder={ctrlActive ? 'Ctrl + ...' : shiftActive ? 'Shift + ...' : t('commandPlaceholder')}
+          placeholder={
+            isListening && interimText
+              ? `${interimText}…`
+              : ctrlActive
+                ? 'Ctrl + ...'
+                : shiftActive
+                  ? 'Shift + ...'
+                  : t('commandPlaceholder')
+          }
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"

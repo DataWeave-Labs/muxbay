@@ -1,6 +1,6 @@
 {
   "name": "muxbay",
-  "version": "0.4.6",
+  "version": "0.5.0",
   "description": "Manage multiple AI coding agent sessions (Claude Code, Codex, Gemini, Pi) from your browser",
   "license": "MIT",
   "publishConfig": {

@@ -54,6 +54,7 @@ import useQuickPrompts from '@/hooks/use-quick-prompts';
 import useFileDrop from '@/hooks/use-file-drop';
 import { useAgentInstallCheck } from '@/hooks/use-agent-install-check';
 import PaneTabBar from '@/components/features/workspace/pane-tab-bar';
+import { HANDOFF_TARGETS, buildHandoffPrompt, type THandoffPanelType } from '@/lib/agent-handoff';
 import { formatTabTitle, parseCurrentCommand, isShellProcess } from '@/lib/tab-title';
 import { isAppShortcut, isClearShortcut, isFocusInputShortcut, isShiftEnter } from '@/lib/keyboard-shortcuts';
 import useTerminalTheme from '@/hooks/use-terminal-theme';
@@ -745,6 +746,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       options?.resumeSessionId,
       {
         name: options?.name,
+        cwd: options?.cwd,
         worktree: options?.worktree,
         initialPrompt: options?.initialPrompt,
         profileId: options?.profileId,
@@ -765,6 +767,79 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     }
     setIsCreating(false);
   }, [paneId, createTabInPane, layoutWsId]);
+
+  const handleHandoffTab = useCallback(async (sourceTab: ITab, targetPanelType: THandoffPanelType) => {
+    const target = HANDOFF_TARGETS.find((entry) => entry.panelType === targetPanelType);
+    if (!target) return;
+    if (!await ensureAgentInstalled(target.baseProvider)) return;
+
+    const sourceCwd = useTabMetadataStore.getState().metadata[sourceTab.id]?.cwd ?? sourceTab.worktree?.path;
+    let context: {
+      cwd?: string | null;
+      branch?: string | null;
+      gitStatus?: string | null;
+      gitDiffStat?: string | null;
+      recentOutput?: string | null;
+    } = { cwd: sourceCwd ?? null };
+
+    try {
+      const ctxRes = await fetch('/api/handoff/context', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionName: sourceTab.sessionName,
+          cwd: sourceCwd,
+        }),
+      });
+      if (ctxRes.ok) {
+        context = await ctxRes.json() as typeof context;
+      }
+    } catch {
+      /* fallback to minimal cwd-only context */
+    }
+
+    let command: string;
+    try {
+      switch (target.baseProvider) {
+        case 'claude':
+          command = buildClaudeLaunchCommand({
+            workspaceId: layoutWsId,
+            dangerouslySkipPermissions: useConfigStore.getState().dangerouslySkipPermissions,
+          });
+          break;
+        case 'codex':
+          command = await fetchCodexLaunchCommand(layoutWsId);
+          break;
+        case 'agy':
+          command = await fetchAgyLaunchCommand(layoutWsId);
+          break;
+        case 'pi':
+          command = await fetchPiLaunchCommand(layoutWsId);
+          break;
+      }
+    } catch {
+      toast.error(`Failed to launch ${target.label}`);
+      return;
+    }
+
+    const initialPrompt = buildHandoffPrompt({
+      sourceLabel: sourceTab.name || sourceTab.panelType || 'terminal',
+      targetLabel: target.label,
+      cwd: context.cwd ?? sourceCwd ?? null,
+      branch: context.branch,
+      gitStatus: context.gitStatus,
+      gitDiffStat: context.gitDiffStat,
+      recentOutput: context.recentOutput,
+    });
+
+    await handleCreateTab(targetPanelType, {
+      name: `${target.label} ← ${sourceTab.name || 'handoff'}`,
+      cwd: context.cwd ?? sourceCwd ?? undefined,
+      command,
+      initialPrompt,
+    });
+    toast.success(`Handed off to ${target.label}`);
+  }, [ensureAgentInstalled, handleCreateTab, layoutWsId]);
 
   const handleDeleteTab = useCallback(
     async (tabId: string) => {
@@ -1454,6 +1529,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
         onCloseOtherTabs={handleCloseOtherTabs}
         onCopyOutput={(sessionName) => setCopyDrawerSession(sessionName)}
         onOpenWorktreePr={(tab) => setWorktreePrTab(tab)}
+        onHandoffTab={(tab, targetPanelType) => { void handleHandoffTab(tab, targetPanelType); }}
         onMoveTabToWorkspace={(tabId, targetWsId) => {
           void useLayoutStore.getState().moveTabToWorkspace(tabId, paneId, targetWsId);
         }}

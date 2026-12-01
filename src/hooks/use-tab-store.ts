@@ -6,6 +6,7 @@ import type { IPermissionRequest } from '@/types/codex-permission';
 import type { ISessionMetaData } from '@/hooks/use-session-meta';
 import { deriveAgentCliState } from '@/lib/agent-state-transition';
 import { clearAgentModePromptForTab } from '@/lib/agent-mode-prompt-storage';
+import { clearQueuedPromptsForTab } from '@/lib/prompt-queue';
 
 export type TSessionView = 'session-list' | 'check' | 'timeline';
 
@@ -141,6 +142,7 @@ const useTabStore = create<ITabStore>((set) => ({
 
   removeTab: (tabId) => {
     clearAgentModePromptForTab(tabId);
+    clearQueuedPromptsForTab(tabId);
     set((state) => {
       const { [tabId]: _removed, ...rest } = state.tabs;
       return { tabs: rest };
