@@ -2,6 +2,13 @@
 
 All notable changes in **`muxbay`** since the fork from [`9018/purplemux`](https://github.com/9018/purplemux) (`4053449a`).
 
+## v0.5.1 (2026-12-01)
+
+- **Mobile Key Bar Deduplication & AI Controls**:
+  - Removed the duplicate top `TerminalKeyBar` on mobile terminal tabs ([`mobile-surface-view.tsx`](src/components/features/mobile/mobile-surface-view.tsx)) so only the bottom bar inside `MobileTerminalToolbar` renders (while respecting `terminalKeyBar: 'never'`).
+  - Promoted high-frequency AI/terminal keys (`Esc`, `Ctrl+C`, `Shift+Tab`, `Tab`, `Space`, arrows, `/`, `Ctrl+O`) to the front of [`TERMINAL_KEYS`](src/lib/terminal-keys.ts), with `Shift` + `Tab` resolving to `\x1b[Z`.
+  - Unified `MobileTerminalToolbar` onto [`TerminalKeyBar`](src/components/features/workspace/terminal-key-bar.tsx) and added left/right edge fade gradients with clickable horizontal scroll chevrons when extra keys overflow.
+
 ## v0.5.0 (2026-12-01)
 
 - **Prompt Queue ("Queued turns")**:
