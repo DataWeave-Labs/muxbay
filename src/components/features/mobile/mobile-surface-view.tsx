@@ -1070,7 +1070,12 @@ const MobileSurfaceView = ({
       )}
 
       {!isAgentPanel && !isWebBrowser && !isDiff && !isAgentSessionList && status === 'connected' && (
-        <MobileTerminalToolbar sendStdin={sendWebStdin} terminalConnected={status === 'connected'} />
+        <MobileTerminalToolbar
+          sendStdin={sendWebStdin}
+          terminalConnected={status === 'connected'}
+          wsId={layoutWsId ?? undefined}
+          tabId={activeTabId ?? undefined}
+        />
       )}
 
       {agentModePrompt && agentModePrompt.tabId === activeTabId && panelType === 'terminal' && (

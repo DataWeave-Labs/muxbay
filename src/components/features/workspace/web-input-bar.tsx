@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Ban, Loader2, Paperclip, SendHorizontal, Square, X } from 'lucide-react';
@@ -112,7 +112,7 @@ const WebInputBar = ({
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [attachments, setAttachments] = useState<IAttachment[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputId = useId();
   const attachmentsRef = useRef<IAttachment[]>([]);
 
   useEffect(() => {
@@ -356,8 +356,8 @@ const WebInputBar = ({
     const next: IAttachment[] = results.map(({ file, result }) => ({
       id: typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
       path: result.path,
-      filename: file.name || 'image',
-      thumbnail: URL.createObjectURL(file),
+      filename: result.filename || file.name || 'image',
+      thumbnail: URL.createObjectURL(result.file ?? file),
     }));
     setAttachments((prev) => [...prev, ...next]);
   }, [wsId, tabId, t]);
@@ -385,10 +385,6 @@ const WebInputBar = ({
     return true;
   }, [uploadImagesAsChips, uploadFilesAsPaths]);
 
-  const handleAttachClick = useCallback(() => {
-    fileInputRef.current?.click();
-  }, []);
-
   useEffect(() => {
     if (!attachFilesRef) return;
     attachFilesRef.current = uploadAndAttach;
@@ -398,10 +394,10 @@ const WebInputBar = ({
   }, [attachFilesRef, uploadAndAttach]);
 
   const handleFileInputChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    await uploadAndAttach(Array.from(files));
+    const selected = Array.from(e.target.files ?? []);
     e.target.value = '';
+    if (selected.length === 0) return;
+    await uploadAndAttach(selected);
   }, [uploadAndAttach]);
 
   const handlePaste = useCallback(async (e: ClipboardEvent<HTMLTextAreaElement>) => {
@@ -491,7 +487,7 @@ const WebInputBar = ({
                     <button
                       type="button"
                       onClick={() => removeAttachment(a.id)}
-                      className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-foreground/70 text-background opacity-0 transition-opacity hover:bg-foreground group-hover:opacity-100 focus:opacity-100"
+                      className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-foreground/70 text-background opacity-100 transition-opacity hover:bg-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                       aria-label={tc('delete')}
                     >
                       <X size={10} />
@@ -513,25 +509,26 @@ const WebInputBar = ({
                 onClose={handleHistoryClose}
               />
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                className="hidden"
-                onChange={handleFileInputChange}
-              />
-
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground"
-                onClick={handleAttachClick}
-                disabled={isDisabled || isUploading}
+              <label
+                htmlFor={fileInputId}
+                aria-disabled={isDisabled || isUploading}
                 aria-label={t('attachAriaLabel')}
                 title={t('attachAriaLabel')}
+                className={cn(
+                  'inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
+                  (isDisabled || isUploading) && 'pointer-events-none opacity-50',
+                )}
               >
+                <input
+                  id={fileInputId}
+                  type="file"
+                  multiple
+                  disabled={isDisabled || isUploading}
+                  className="sr-only"
+                  onChange={handleFileInputChange}
+                />
                 {isUploading ? <Loader2 size={14} className="animate-spin" /> : <Paperclip size={14} />}
-              </Button>
+              </label>
             </div>
 
             <textarea
