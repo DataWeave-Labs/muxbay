@@ -253,5 +253,6 @@
   "noMatchingSessions": "Ninguna sesión coincide con la búsqueda.",
   "clearFilter": "Limpiar búsqueda",
   "closeTabConfirm": "¿Cerrar la pestaña «{name}»?",
-  "closeTabConfirmUnnamed": "¿Cerrar esta pestaña?"
+  "closeTabConfirmUnnamed": "¿Cerrar esta pestaña?",
+  "detachTab": "Dejar ejecutándose (desvincular)"
 }

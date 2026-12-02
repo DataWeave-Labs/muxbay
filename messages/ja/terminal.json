@@ -253,5 +253,6 @@
   "noMatchingSessions": "一致するセッションがありません。",
   "clearFilter": "検索をクリア",
   "closeTabConfirm": "「{name}」タブを閉じますか？",
-  "closeTabConfirmUnnamed": "このタブを閉じますか？"
+  "closeTabConfirmUnnamed": "このタブを閉じますか？",
+  "detachTab": "実行したまま閉じる（デタッチ）"
 }

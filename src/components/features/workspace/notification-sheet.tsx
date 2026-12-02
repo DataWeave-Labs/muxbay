@@ -720,6 +720,11 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
     }
   }, [killOrphan]);
 
+  const purpleOrphanCount = useMemo(
+    () => orphans.filter((o) => o.source !== 'process' && (o.socket ?? 'purple') === 'purple').length,
+    [orphans],
+  );
+
   const isEmpty =
     busyItems.length === 0
     && needsInputItems.length === 0
@@ -845,7 +850,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
                     >
                       <RefreshCw className="h-3 w-3" />
                     </button>
-                    {orphans.length >= 2 && (
+                    {purpleOrphanCount >= 2 && (
                       <Button
                         type="button"
                         variant="ghost"
@@ -865,6 +870,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
                     const shortCwd = orphan.cwd.replace(/^\/Users\/[^/]+/, '~');
                     const ts = orphan.lastActivityAt ?? orphan.createdAt;
                     const isBusy = busyOrphanName === orphan.name;
+                    const canAttach = orphan.source !== 'process' && (orphan.socket ?? 'purple') === 'purple';
                     return (
                       <div
                         key={orphan.name}
@@ -874,6 +880,21 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
                           <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
                             <Terminal className="h-3 w-3 shrink-0 text-ui-amber" />
                             <span className="truncate">{orphan.command || 'shell'}</span>
+                            {orphan.agentStatus === 'busy' && (
+                              <span className="shrink-0 rounded bg-claude-active/15 px-1 py-0.2 text-[10px] font-medium text-claude-active">
+                                busy
+                              </span>
+                            )}
+                            {orphan.socket === 'default' && (
+                              <span className="shrink-0 rounded bg-muted px-1 py-0.2 text-[10px] font-normal text-muted-foreground">
+                                tmux default
+                              </span>
+                            )}
+                            {orphan.source === 'process' && orphan.pid > 0 && (
+                              <span className="shrink-0 rounded bg-muted px-1 py-0.2 text-[10px] font-normal text-muted-foreground">
+                                PID {orphan.pid}
+                              </span>
+                            )}
                           </span>
                           {ts && (
                             <span className="shrink-0 text-[11px] text-muted-foreground/60">
@@ -888,17 +909,19 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
                           {orphan.name}
                         </p>
                         <div className="mt-2 flex items-center gap-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="h-6 px-2 text-xs"
-                            disabled={isBusy || workspaces.length === 0}
-                            onClick={() => void handleAttachOrphan(orphan.name)}
-                          >
-                            <Link2 className="mr-1 h-3 w-3" />
-                            {t('attachOrphan')}
-                          </Button>
+                          {canAttach && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-6 px-2 text-xs"
+                              disabled={isBusy || workspaces.length === 0}
+                              onClick={() => void handleAttachOrphan(orphan.name)}
+                            >
+                              <Link2 className="mr-1 h-3 w-3" />
+                              {t('attachOrphan')}
+                            </Button>
+                          )}
                           <Button
                             type="button"
                             variant="ghost"
@@ -921,7 +944,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
                   <AlertDialogHeader>
                     <AlertDialogTitle>{t('cleanOrphansTitle')}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      {t('cleanOrphansDescription', { count: orphans.length })}
+                      {t('cleanOrphansDescription', { count: purpleOrphanCount })}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

@@ -253,5 +253,6 @@
   "noMatchingSessions": "Nenhuma sessão corresponde à busca.",
   "clearFilter": "Limpar busca",
   "closeTabConfirm": "Fechar a aba \"{name}\"?",
-  "closeTabConfirmUnnamed": "Fechar esta aba?"
+  "closeTabConfirmUnnamed": "Fechar esta aba?",
+  "detachTab": "Manter em execução (desanexar)"
 }

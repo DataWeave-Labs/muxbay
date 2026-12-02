@@ -253,5 +253,6 @@
   "noMatchingSessions": "Bu aramayla eşleşen oturum yok.",
   "clearFilter": "Aramayı temizle",
   "closeTabConfirm": "\"{name}\" sekmesi kapatılsın mı?",
-  "closeTabConfirmUnnamed": "Bu sekme kapatılsın mı?"
+  "closeTabConfirmUnnamed": "Bu sekme kapatılsın mı?",
+  "detachTab": "Arka planda sürdür (ayır)"
 }

@@ -441,6 +441,7 @@ export interface IRemoveTabOptions {
   removeWorktree?: boolean;
   forceRemoveWorktree?: boolean;
   deleteWorktreeBranch?: boolean;
+  keepSession?: boolean;
 }
 
 export const removeTabFromPane = async (
@@ -485,7 +486,7 @@ export const removeTabFromPane = async (
     // ignore
   }
 
-  if (tabInfo.panelType !== 'web-browser' && !tabInfo.sharedSession) {
+  if (tabInfo.panelType !== 'web-browser' && !tabInfo.sharedSession && !options?.keepSession) {
     await killSession(tabInfo.sessionName);
   }
 

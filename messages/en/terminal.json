@@ -253,5 +253,6 @@
   "noMatchingSessions": "No sessions match this search.",
   "clearFilter": "Clear search",
   "closeTabConfirm": "Close \"{name}\" tab?",
-  "closeTabConfirmUnnamed": "Close this tab?"
+  "closeTabConfirmUnnamed": "Close this tab?",
+  "detachTab": "Keep running (detach)"
 }

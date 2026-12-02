@@ -66,11 +66,11 @@ export const createSession = async (
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const killSession = async (name: string): Promise<void> => {
-  if (!(await hasSession(name))) return;
+export const killSessionOnSocket = async (socketName: string, name: string): Promise<void> => {
+  if (!(await hasSessionOnSocket(socketName, name))) return;
 
-  log.debug(`killSession start: ${name}`);
-  const panePid = await getSessionPanePid(name);
+  log.debug(`killSession start (${socketName}): ${name}`);
+  const panePid = await getSessionPanePidOnSocket(socketName, name);
   if (panePid) {
     try {
       log.debug(`SIGTERM → process group ${panePid}: ${name}`);
@@ -83,7 +83,7 @@ export const killSession = async (name: string): Promise<void> => {
   try {
     await execFile(
       'tmux',
-      ['-L', TMUX_SOCKET, 'kill-session', '-t', name],
+      ['-L', socketName, 'kill-session', '-t', name],
       { timeout: CMD_TIMEOUT },
     );
   } catch {
@@ -91,7 +91,7 @@ export const killSession = async (name: string): Promise<void> => {
   }
 
   for (let i = 0; i < 5; i++) {
-    if (!(await hasSession(name))) {
+    if (!(await hasSessionOnSocket(socketName, name))) {
       log.debug(`killSession done (SIGTERM): ${name}`);
       return;
     }
@@ -111,7 +111,7 @@ export const killSession = async (name: string): Promise<void> => {
   try {
     await execFile(
       'tmux',
-      ['-L', TMUX_SOCKET, 'kill-session', '-t', name],
+      ['-L', socketName, 'kill-session', '-t', name],
       { timeout: CMD_TIMEOUT },
     );
   } catch {
@@ -119,7 +119,7 @@ export const killSession = async (name: string): Promise<void> => {
   }
 
   for (let i = 0; i < 3; i++) {
-    if (!(await hasSession(name))) {
+    if (!(await hasSessionOnSocket(socketName, name))) {
       log.debug(`killSession done (SIGKILL): ${name}`);
       return;
     }
@@ -128,6 +128,9 @@ export const killSession = async (name: string): Promise<void> => {
 
   log.warn(`tmux session still alive after kill: ${name}`);
 };
+
+export const killSession = (name: string): Promise<void> =>
+  killSessionOnSocket(TMUX_SOCKET, name);
 
 export const resolveExistingDir = async (preferred?: string): Promise<string> => {
   const fallback = PRISTINE_ENV.HOME || '/';
@@ -146,11 +149,11 @@ export const resolveExistingDir = async (preferred?: string): Promise<string> =>
   }
 };
 
-export const hasSession = async (name: string): Promise<boolean> => {
+export const hasSessionOnSocket = async (socketName: string, name: string): Promise<boolean> => {
   try {
     await execFile(
       'tmux',
-      ['-L', TMUX_SOCKET, 'has-session', '-t', name],
+      ['-L', socketName, 'has-session', '-t', name],
       { timeout: CMD_TIMEOUT },
     );
     return true;
@@ -158,6 +161,9 @@ export const hasSession = async (name: string): Promise<boolean> => {
     return false;
   }
 };
+
+export const hasSession = (name: string): Promise<boolean> =>
+  hasSessionOnSocket(TMUX_SOCKET, name);
 
 // tmux auto-cleans dead sessions when remain-on-exit is not set, no extra handling needed
 export const cleanDeadSessions = async (): Promise<void> => {};
@@ -207,11 +213,11 @@ export const getSessionCwd = async (sessionName: string): Promise<string | null>
   }
 };
 
-export const getSessionPanePid = async (sessionName: string): Promise<number | null> => {
+export const getSessionPanePidOnSocket = async (socketName: string, sessionName: string): Promise<number | null> => {
   try {
     const { stdout } = await execFile(
       'tmux',
-      ['-L', TMUX_SOCKET, 'display-message', '-p', '-t', sessionName, '#{pane_pid}'],
+      ['-L', socketName, 'display-message', '-p', '-t', sessionName, '#{pane_pid}'],
       { timeout: CMD_TIMEOUT },
     );
     const pid = parseInt(stdout.trim(), 10);
@@ -220,6 +226,9 @@ export const getSessionPanePid = async (sessionName: string): Promise<number | n
     return null;
   }
 };
+
+export const getSessionPanePid = (sessionName: string): Promise<number | null> =>
+  getSessionPanePidOnSocket(TMUX_SOCKET, sessionName);
 
 export const applyConfig = async (): Promise<void> => {
   try {
@@ -271,12 +280,12 @@ export interface ITmuxSessionSummary {
   attachedClients: number;
 }
 
-export const listDetailedSessions = async (): Promise<ITmuxSessionSummary[]> => {
+export const listDetailedSessionsOnSocket = async (socketName: string): Promise<ITmuxSessionSummary[]> => {
   try {
     const { stdout } = await execFile(
       'tmux',
       [
-        '-L', TMUX_SOCKET,
+        '-L', socketName,
         'list-panes', '-a',
         '-F', '#{session_name}\t#{pane_current_command}\t#{pane_current_path}\t#{pane_pid}\t#{session_created}\t#{window_activity}\t#{session_attached}',
       ],
@@ -308,6 +317,9 @@ export const listDetailedSessions = async (): Promise<ITmuxSessionSummary[]> => 
     return [];
   }
 };
+
+export const listDetailedSessions = (): Promise<ITmuxSessionSummary[]> =>
+  listDetailedSessionsOnSocket(TMUX_SOCKET);
 
 export const getAllPanesInfo = async (): Promise<Map<string, IPaneInfo>> => {
   try {

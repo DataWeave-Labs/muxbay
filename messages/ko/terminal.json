@@ -253,5 +253,6 @@
   "noMatchingSessions": "검색 결과와 일치하는 세션이 없습니다.",
   "clearFilter": "검색 지우기",
   "closeTabConfirm": "\"{name}\" 탭을 닫으시겠습니까?",
-  "closeTabConfirmUnnamed": "이 탭을 닫으시겠습니까?"
+  "closeTabConfirmUnnamed": "이 탭을 닫으시겠습니까?",
+  "detachTab": "백그라운드 유지(분리)"
 }

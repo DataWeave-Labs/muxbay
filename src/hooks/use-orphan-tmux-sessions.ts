@@ -21,7 +21,7 @@ const EMPTY_ORPHANS: IOrphanTmuxSession[] = [];
 
 const useOrphanTmuxSessions = () => {
   const { data, isLoading, mutate } = useSWR('/api/system/tmux-sessions', fetcher, {
-    refreshInterval: 30_000,
+    refreshInterval: 10_000,
     revalidateOnFocus: true,
   });
 

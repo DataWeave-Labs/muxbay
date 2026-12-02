@@ -253,5 +253,6 @@
   "noMatchingSessions": "Keine passenden Sitzungen gefunden.",
   "clearFilter": "Suche löschen",
   "closeTabConfirm": "Tab „{name}“ schließen?",
-  "closeTabConfirmUnnamed": "Diesen Tab schließen?"
+  "closeTabConfirmUnnamed": "Diesen Tab schließen?",
+  "detachTab": "Im Hintergrund behalten"
 }

@@ -854,6 +854,18 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     }
   }, [closePane, confirmCloseTab, deleteTabInPane, paneCount, paneId, tabs.length]);
 
+  const handleDetachCloseTab = useCallback(async () => {
+    const target = confirmCloseTab;
+    if (!target || closingTabIdRef.current) return;
+    setConfirmCloseTab(null);
+    closingTabIdRef.current = target.id;
+    try {
+      await deleteTabInPane(paneId, target.id, { keepSession: true });
+    } finally {
+      closingTabIdRef.current = null;
+    }
+  }, [confirmCloseTab, deleteTabInPane, paneId]);
+
   const handleConfirmWorktreeClose = useCallback(
     async (options: { removeWorktree: boolean; forceRemoveWorktree: boolean; deleteWorktreeBranch: boolean }) => {
       const target = worktreeCloseTab;
@@ -1779,10 +1791,17 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
                   '')
               : ''
           }
+          canDetach={Boolean(
+            confirmCloseTab &&
+              confirmCloseTab.panelType !== 'web-browser' &&
+              confirmCloseTab.panelType !== 'diff' &&
+              confirmCloseTab.panelType !== 'agent-sessions',
+          )}
           onOpenChange={(open) => {
             if (!open) setConfirmCloseTab(null);
           }}
           onConfirm={handleConfirmCloseTab}
+          onDetach={handleDetachCloseTab}
         />
         <WorktreeCloseDialog
           tab={worktreeCloseTab}

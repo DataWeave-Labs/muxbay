@@ -253,5 +253,6 @@
   "noMatchingSessions": "沒有符合的搜尋結果。",
   "clearFilter": "清除搜尋",
   "closeTabConfirm": "關閉「{name}」分頁？",
-  "closeTabConfirmUnnamed": "關閉此分頁？"
+  "closeTabConfirmUnnamed": "關閉此分頁？",
+  "detachTab": "保持背景執行（分離）"
 }

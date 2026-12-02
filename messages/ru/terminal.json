@@ -253,5 +253,6 @@
   "noMatchingSessions": "Подходящие сессии не найдены.",
   "clearFilter": "Очистить поиск",
   "closeTabConfirm": "Закрыть вкладку «{name}»?",
-  "closeTabConfirmUnnamed": "Закрыть эту вкладку?"
+  "closeTabConfirmUnnamed": "Закрыть эту вкладку?",
+  "detachTab": "Оставить работать (открепить)"
 }

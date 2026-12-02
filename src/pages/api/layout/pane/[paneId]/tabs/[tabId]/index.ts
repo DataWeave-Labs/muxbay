@@ -21,11 +21,13 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     const removeWorktree = req.query.removeWorktree === 'true';
     const forceRemoveWorktree = req.query.force === 'true';
     const deleteWorktreeBranch = req.query.deleteBranch === 'true';
+    const keepSession = req.query.keepSession === 'true';
     try {
       const found = await removeTabFromPane(wsId, paneId, tabId, {
         removeWorktree,
         forceRemoveWorktree,
         deleteWorktreeBranch,
+        keepSession,
       });
       if (!found) {
         return res.status(404).json({ error: 'Tab not found' });

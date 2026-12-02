@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { mutate } from 'swr';
 import { toast } from 'sonner';
 import useWorkspaceStore from '@/hooks/use-workspace-store';
 import { useLayoutStore, collectPanes } from '@/hooks/use-layout';
@@ -93,6 +94,7 @@ const useSync = () => {
 
           if (data.type === 'workspace') {
             useWorkspaceStore.getState().syncWorkspaces();
+            void mutate('/api/system/tmux-sessions');
           }
 
           if (data.type === 'system-toast' && typeof data.key === 'string' && typeof data.message === 'string') {
@@ -111,6 +113,7 @@ const useSync = () => {
           }
 
           if (data.type === 'layout') {
+            void mutate('/api/system/tmux-sessions');
             const activeWsId = useWorkspaceStore.getState().activeWorkspaceId;
             if (data.workspaceId === activeWsId) {
               useLayoutStore.getState().fetchLayout(activeWsId);

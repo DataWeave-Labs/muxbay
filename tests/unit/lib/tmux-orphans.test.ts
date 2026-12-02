@@ -25,7 +25,11 @@ describe('findOrphanTmuxSessions', () => {
 
     expect(orphans.map((o) => o.name)).toEqual(['manual-debug', 'pt-ws-old-pane-2-tab-9']);
     expect(orphans[0].isManaged).toBe(false);
+    expect(orphans[0].socket).toBe('purple');
+    expect(orphans[0].source).toBe('tmux');
     expect(orphans[1].isManaged).toBe(true);
+    expect(orphans[1].socket).toBe('purple');
+    expect(orphans[1].source).toBe('tmux');
   });
 
   it('returns empty array when every tmux session is attached to a tab', () => {

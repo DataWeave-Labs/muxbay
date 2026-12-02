@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import Router from 'next/router';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
+import { mutate } from 'swr';
 import { toast } from 'sonner';
 import { t } from '@/lib/i18n';
 import type { IDiffSettings, ILayoutData, ITab, IPaneNode, TPanelType } from '@/types/terminal';
@@ -100,6 +101,7 @@ export interface IDeleteTabOptions {
   removeWorktree?: boolean;
   forceRemoveWorktree?: boolean;
   deleteWorktreeBranch?: boolean;
+  keepSession?: boolean;
 }
 
 interface ILayoutState {
@@ -581,6 +583,7 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
     if (options?.removeWorktree) params.set('removeWorktree', 'true');
     if (options?.forceRemoveWorktree) params.set('force', 'true');
     if (options?.deleteWorktreeBranch) params.set('deleteBranch', 'true');
+    if (options?.keepSession) params.set('keepSession', 'true');
     const queryStr = params.toString();
     const baseUrl = `/api/layout/pane/${paneId}/tabs/${tabId}${queryStr ? `?${queryStr}` : ''}`;
 
@@ -594,6 +597,8 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
           toast.error(errBody?.message || t('terminal', 'tabDeleteError'));
         }
         await get().fetchLayout();
+      } else if (res.ok) {
+        void mutate('/api/system/tmux-sessions');
       }
     } catch {
       toast.error(t('terminal', 'tabDeleteError'));
