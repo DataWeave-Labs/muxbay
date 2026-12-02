@@ -2,6 +2,27 @@
 
 All notable changes in **`muxbay`** since the fork from [`9018/purplemux`](https://github.com/9018/purplemux) (`4053449a`).
 
+## v0.7.0 (2026-12-02)
+
+- **MuxBay Brand Identity ("Bay / Deep Ocean") & UI Theme Presets**:
+  - Replaced the generic terminal icon with the custom **Split-Pane Mark** SVG across the app, Electron/PWA icons (`public/icon.svg`, regenerated favicons and `build-resources/icon.png`), GitHub banner, and landing showcase.
+  - Introduced the **Bay Mist** (light) and **Bay Deep Ocean** (dark) color system (`oklch` slate-navy surfaces with electric cyan `--brand`), a matching `MuxBay Ocean` (`muxbay-bay`) default dark terminal theme, and **5 UI Theme Presets** (`Bay Ocean`, `Cockpit Duo`, `Obsidian`, `Emerald`, `Copper`) in **Settings → Appearance**.
+- **Full UI & Ergonomics Polish**:
+  - Multi-pane focus borders and wider resize handles with hover grips, tab overflow scroll fades, worktree badges, merged terminal resize/header bar, and a quick-launch card on empty panes.
+  - Indented workspace groups, active pill indicators and port badges in the sidebar, contextual breadcrumb + Git branch pill + system resource pills in `ContentHeader`, and projection markers on 5h/7d rate-limit gauges.
+  - Provider-tinted floating composer, language headers on timeline code blocks, status cards with tool badges on `ToolGroupItem`, sticky anchors & filterable legend on `/stats`, glassmorphic `/login`, categorized Settings sidebar, mobile workspace tab capsules, and full `prefers-reduced-motion` support.
+- **Animated Tab & Sidebar Status Colors**:
+  - Added status-driven tab and sidebar icon tinting/animations (`busy` blue sweep, `needs-input` amber glow, `ready-for-review` purple, `idle` green) across desktop and mobile, with a toggle in **Settings → Appearance**.
+- **Orphan Tmux Session Attachment, Detach-on-Close & Tab Safety**:
+  - Added attaching default-socket tmux agent sessions into workspace tabs, a **Detach** option on tab close confirmation, collapsible sidebar session sections, and reliable busy tracking for agents launched inside terminal tabs.
+
+## v0.6.0 (2026-12-01)
+
+- **Security Hardening & Project Trust**:
+  - Defaulted server binding to `localhost`, hardened auth/password policies and WebSocket/Electron/CLI guards, and added explicit user approval & persistence for project `muxbay.json` hooks and status line commands.
+- **Timeline Virtualization, Architecture & i18n Parity**:
+  - Virtualized long agent timelines (`@tanstack/react-virtual`), split large workspace components, added critical unit tests and CI hardening, and reached full 11-locale parity.
+
 ## v0.5.1 (2026-12-01)
 
 - **Mobile Key Bar Deduplication & AI Controls**:
