@@ -428,24 +428,31 @@ body {
   opacity: 1;
 }
 
+.tab-status[aria-selected="true"] {
+  border-bottom-color: transparent;
+}
+
 .tab-status::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
+  inset-inline: 25%;
   bottom: -2px;
   height: 2px;
   pointer-events: none;
   border-radius: 2px 2px 0 0;
   background: var(--tab-status-vivid);
-  transition: background-color 400ms ease, box-shadow 400ms ease, opacity 400ms ease;
+  transition: inset-inline 300ms ease, background-color 400ms ease, box-shadow 400ms ease, opacity 400ms ease;
+}
+
+.tab-status[aria-selected="true"]::after {
+  inset-inline: 0;
 }
 
 .tab-status[data-status="idle"]::before {
   opacity: 0.25;
 }
 
-.tab-status[data-status="idle"]::after {
-  inset-inline: 30%;
+.tab-status[data-status="idle"]:not([aria-selected="true"])::after {
   opacity: 0.6;
 }
 
