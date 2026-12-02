@@ -251,5 +251,7 @@
   "switchAction": "Switch",
   "sessionSearchPlaceholder": "Oturum, kimlik veya ajan ara…",
   "noMatchingSessions": "Bu aramayla eşleşen oturum yok.",
-  "clearFilter": "Aramayı temizle"
+  "clearFilter": "Aramayı temizle",
+  "closeTabConfirm": "\"{name}\" sekmesi kapatılsın mı?",
+  "closeTabConfirmUnnamed": "Bu sekme kapatılsın mı?"
 }

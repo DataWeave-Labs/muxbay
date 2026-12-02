@@ -251,5 +251,7 @@
   "switchAction": "Switch",
   "sessionSearchPlaceholder": "搜尋工作階段、ID 或代理…",
   "noMatchingSessions": "沒有符合的搜尋結果。",
-  "clearFilter": "清除搜尋"
+  "clearFilter": "清除搜尋",
+  "closeTabConfirm": "關閉「{name}」分頁？",
+  "closeTabConfirmUnnamed": "關閉此分頁？"
 }

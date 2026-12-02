@@ -251,5 +251,7 @@
   "switchAction": "Switch",
   "sessionSearchPlaceholder": "Buscar sessões, IDs, agentes…",
   "noMatchingSessions": "Nenhuma sessão corresponde à busca.",
-  "clearFilter": "Limpar busca"
+  "clearFilter": "Limpar busca",
+  "closeTabConfirm": "Fechar a aba \"{name}\"?",
+  "closeTabConfirmUnnamed": "Fechar esta aba?"
 }

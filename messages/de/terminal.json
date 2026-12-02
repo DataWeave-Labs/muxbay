@@ -251,5 +251,7 @@
   "switchAction": "Switch",
   "sessionSearchPlaceholder": "Sitzungen, IDs, Agenten suchen…",
   "noMatchingSessions": "Keine passenden Sitzungen gefunden.",
-  "clearFilter": "Suche löschen"
+  "clearFilter": "Suche löschen",
+  "closeTabConfirm": "Tab „{name}“ schließen?",
+  "closeTabConfirmUnnamed": "Diesen Tab schließen?"
 }

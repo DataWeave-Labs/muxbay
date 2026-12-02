@@ -251,5 +251,7 @@
   "switchAction": "Switch",
   "sessionSearchPlaceholder": "セッション・ID・エージェントを検索…",
   "noMatchingSessions": "一致するセッションがありません。",
-  "clearFilter": "検索をクリア"
+  "clearFilter": "検索をクリア",
+  "closeTabConfirm": "「{name}」タブを閉じますか？",
+  "closeTabConfirmUnnamed": "このタブを閉じますか？"
 }

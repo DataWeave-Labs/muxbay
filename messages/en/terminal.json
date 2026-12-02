@@ -251,5 +251,7 @@
   "switchAction": "Switch",
   "sessionSearchPlaceholder": "Search sessions, IDs, agents…",
   "noMatchingSessions": "No sessions match this search.",
-  "clearFilter": "Clear search"
+  "clearFilter": "Clear search",
+  "closeTabConfirm": "Close \"{name}\" tab?",
+  "closeTabConfirmUnnamed": "Close this tab?"
 }

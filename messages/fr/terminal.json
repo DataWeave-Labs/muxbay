@@ -251,5 +251,7 @@
   "switchAction": "Basculer",
   "sessionSearchPlaceholder": "Rechercher sessions, ID, agents…",
   "noMatchingSessions": "Aucune session ne correspond à cette recherche.",
-  "clearFilter": "Effacer la recherche"
+  "clearFilter": "Effacer la recherche",
+  "closeTabConfirm": "Fermer l’onglet « {name} » ?",
+  "closeTabConfirmUnnamed": "Fermer cet onglet ?"
 }
