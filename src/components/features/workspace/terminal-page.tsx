@@ -312,10 +312,13 @@ const TerminalPage = () => {
               <Separator
                 disabled={!gitPanelOpen}
                 className={cn(
-                  'shrink-0 cursor-col-resize bg-border transition-colors duration-100 hover:bg-muted-foreground/50 data-[resize-handle-active]:bg-muted-foreground',
-                  gitPanelOpen ? 'w-px' : 'w-0',
+                  'group relative z-10 flex shrink-0 items-center justify-center bg-transparent',
+                  gitPanelOpen ? 'w-1.5 -mx-[2.5px] cursor-col-resize' : 'w-0 overflow-hidden',
                 )}
-              />
+              >
+                <span className="pointer-events-none h-full w-px bg-border transition-colors duration-150 group-hover:w-0.5 group-hover:bg-focus-indicator group-data-[resize-handle-active]:w-0.5 group-data-[resize-handle-active]:bg-focus-indicator" />
+                <span className="pointer-events-none absolute h-6 w-1 rounded-full bg-muted-foreground/40 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-data-[resize-handle-active]:bg-focus-indicator group-data-[resize-handle-active]:opacity-100" />
+              </Separator>
               <Panel
                 id="git"
                 collapsible

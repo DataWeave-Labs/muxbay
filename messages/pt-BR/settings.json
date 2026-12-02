@@ -45,7 +45,16 @@
     "availableVariables": "Variaveis Disponiveis",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "Colorir abas por status",
-    "tabStatusColorsDescription": "Tinge as abas de agente conforme o estado: azul trabalhando, âmbar aguardando sua resposta, roxo com resposta pronta, verde ocioso."
+    "tabStatusColorsDescription": "Tinge as abas de agente conforme o estado: azul trabalhando, âmbar aguardando sua resposta, roxo com resposta pronta, verde ocioso.",
+    "themePreset": "Predefinição de tema UI",
+    "themePresetDescription": "Escolha uma paleta visual de cores para a interface.",
+    "presets": {
+      "bay": "Bay Oceano",
+      "cockpit": "Cockpit Duo",
+      "obsidian": "Obsidiana",
+      "emerald": "Esmeralda",
+      "copper": "Cobre"
+    }
   },
   "terminal": {
     "theme": "Tema do Terminal",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "Modelos iniciais",
     "presetsHint": "Preencha o formulário com um modelo pronto e personalize antes de salvar."
+  },
+  "categories": {
+    "interface": "Interface",
+    "workspace": "Agentes e ferramentas",
+    "access": "Acesso e alertas",
+    "system": "Sistema"
   }
 }

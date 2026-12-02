@@ -254,5 +254,9 @@
   "clearFilter": "Limpar busca",
   "closeTabConfirm": "Fechar a aba \"{name}\"?",
   "closeTabConfirmUnnamed": "Fechar esta aba?",
-  "detachTab": "Manter em execução (desanexar)"
+  "detachTab": "Manter em execução (desanexar)",
+  "showMore": "Mostrar mais",
+  "showLess": "Mostrar menos",
+  "emptyPaneTitle": "Iniciar uma sessão",
+  "emptyPaneHint": "Inicie um agente de IA ou abra um terminal neste painel."
 }

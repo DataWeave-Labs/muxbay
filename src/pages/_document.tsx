@@ -43,16 +43,18 @@ class MyDocument extends Document<IDocumentProps> {
     return (
       <Html lang={this.props.htmlLocale || 'en'} suppressHydrationWarning>
         <Head>
+          <meta name="color-scheme" content="dark light" />
           <link rel="preload" as="font" type="font/woff2" href="/fonts/PretendardVariable.woff2" crossOrigin="anonymous" />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
           <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+JP:wght@100..900&display=swap';document.head.appendChild(l)})()` }} />
+          <link rel="icon" type="image/svg+xml" href="/icon.svg" />
           <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
           <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
           <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
           <link rel="manifest" href="/api/manifest" />
-          <meta name="msapplication-TileColor" content="#131313" />
-          <meta name="theme-color" content="#131313" />
+          <meta name="msapplication-TileColor" content="#0a1019" />
+          <meta name="theme-color" content="#0a1019" />
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <link rel="apple-touch-startup-image" href="/splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)" />
           <link rel="apple-touch-startup-image" href="/splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3)" />

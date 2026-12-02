@@ -45,7 +45,16 @@
     "availableVariables": "Kullanılabilir Değişkenler",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "Sekmeleri duruma göre renklendir",
-    "tabStatusColorsDescription": "Ajan sekmelerini duruma göre renklendirir: çalışırken mavi, yanıt beklerken kehribar, yanıt hazırken mor, boştayken yeşil."
+    "tabStatusColorsDescription": "Ajan sekmelerini duruma göre renklendirir: çalışırken mavi, yanıt beklerken kehribar, yanıt hazırken mor, boştayken yeşil.",
+    "themePreset": "UI Tema Ön Ayarı",
+    "themePresetDescription": "Arayüz için bir renk paleti seçin.",
+    "presets": {
+      "bay": "Bay Okyanus",
+      "cockpit": "Cockpit İkili",
+      "obsidian": "Obsidyen",
+      "emerald": "Zümrüt",
+      "copper": "Bakır"
+    }
   },
   "terminal": {
     "theme": "Terminal Teması",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "Başlangıç şablonları",
     "presetsHint": "Formu hazır bir şablonla doldurun ve kaydetmeden önce özelleştirin."
+  },
+  "categories": {
+    "interface": "Arayüz",
+    "workspace": "Ajanlar ve Araçlar",
+    "access": "Erişim ve Uyarılar",
+    "system": "Sistem"
   }
 }

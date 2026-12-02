@@ -254,5 +254,9 @@
   "clearFilter": "検索をクリア",
   "closeTabConfirm": "「{name}」タブを閉じますか？",
   "closeTabConfirmUnnamed": "このタブを閉じますか？",
-  "detachTab": "実行したまま閉じる（デタッチ）"
+  "detachTab": "実行したまま閉じる（デタッチ）",
+  "showMore": "もっと見る",
+  "showLess": "折りたたむ",
+  "emptyPaneTitle": "セッションを開始",
+  "emptyPaneHint": "このペインでAIエージェントを起動するかターミナルを開きます。"
 }

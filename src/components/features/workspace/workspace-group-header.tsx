@@ -57,15 +57,15 @@ const WorkspaceGroupHeader = ({
   return (
     <ContextMenu>
       <ContextMenuTrigger
-        className="group relative flex h-7 cursor-pointer items-center gap-1 px-2 text-[11px] font-medium tracking-wide text-muted-foreground hover:bg-sidebar-accent/50"
+        className="group relative mt-1 flex h-7 cursor-pointer items-center gap-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80 transition-colors hover:bg-sidebar-accent/50 hover:text-foreground"
         onClick={handleToggle}
         render={<div />}
       >
-        <Icon className="h-3 w-3 shrink-0" />
+        <Icon className="h-3 w-3 shrink-0 text-muted-foreground/70" />
         {isEditing ? (
           <input
             ref={inputRef}
-            className="min-w-0 flex-1 bg-transparent p-0 text-[11px] font-medium tracking-wide text-foreground outline-none"
+            className="min-w-0 flex-1 bg-transparent p-0 text-[11px] font-medium normal-case tracking-normal text-foreground outline-none"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -73,8 +73,11 @@ const WorkspaceGroupHeader = ({
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
-          <span className="min-w-0 flex-1 truncate">
-            {group.name} <span className="text-muted-foreground/60">({count})</span>
+          <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate">
+            <span className="truncate">{group.name}</span>
+            <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-muted/80 px-1.5 text-[10px] font-medium tabular-nums text-muted-foreground">
+              {count}
+            </span>
           </span>
         )}
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>

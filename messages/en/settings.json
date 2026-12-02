@@ -45,7 +45,16 @@
     "availableVariables": "Available Variables",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "Color tabs by status",
-    "tabStatusColorsDescription": "Tint agent tabs by state: blue while working, amber when waiting for your input, purple when a response is ready, green when idle."
+    "tabStatusColorsDescription": "Tint agent tabs by state: blue while working, amber when waiting for your input, purple when a response is ready, green when idle.",
+    "themePreset": "UI Theme Preset",
+    "themePresetDescription": "Choose a visual color palette for the interface.",
+    "presets": {
+      "bay": "Bay Ocean",
+      "cockpit": "Cockpit Duo",
+      "obsidian": "Obsidian",
+      "emerald": "Emerald",
+      "copper": "Copper"
+    }
   },
   "terminal": {
     "theme": "Terminal Theme",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "Starter templates",
     "presetsHint": "Pre-fill the form from a curated preset and customize before saving."
+  },
+  "categories": {
+    "interface": "Interface",
+    "workspace": "Agents & Tools",
+    "access": "Access & Alerts",
+    "system": "System"
   }
 }

@@ -84,7 +84,7 @@ const UserMessageItem = ({ entry }: IUserMessageItemProps) => {
       )}
       <div
         className={cn(
-          'bg-ui-blue/10 rounded-lg px-4 py-2.5 max-w-[85%] transition-opacity',
+          'rounded-xl border border-brand/20 bg-brand/10 px-4 py-2.5 max-w-[85%] transition-opacity',
           fadingOut ? 'duration-200' : 'duration-500',
           fadingOut ? 'opacity-0' : faded && 'opacity-50',
         )}
@@ -122,7 +122,7 @@ const UserMessageItem = ({ entry }: IUserMessageItemProps) => {
             onClick={() => setExpanded((v) => !v)}
             className="text-xs mt-1.5 text-muted-foreground hover:underline"
           >
-            {expanded ? '접기' : '더보기'}
+            {expanded ? t('showLess') : t('showMore')}
           </button>
         )}
       </div>

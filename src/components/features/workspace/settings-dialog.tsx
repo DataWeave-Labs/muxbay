@@ -19,27 +19,34 @@ import AuthTab from '@/components/features/settings/tabs/auth-tab';
 import SystemTab from '@/components/features/settings/tabs/system-tab';
 
 type TSettingsTab = 'general' | 'appearance' | 'terminal' | 'notification' | 'editor' | 'claude' | 'cli-profiles' | 'auth' | 'tailscale' | 'quick-prompts' | 'sidebar-items' | 'system';
+type TSettingsCategory = 'interface' | 'workspace' | 'access' | 'system';
 
 interface ISettingsItem {
   id: TSettingsTab;
   labelKey: string;
+  category: TSettingsCategory;
   icon: React.ReactNode;
   electronOnly?: boolean;
 }
 
+const SETTINGS_CATEGORIES: readonly TSettingsCategory[] = ['interface', 'workspace', 'access', 'system'];
+
 const settingsItems: ISettingsItem[] = [
-  { id: 'general', labelKey: 'general', icon: <Settings className="h-4 w-4" /> },
-  { id: 'appearance', labelKey: 'appearance', icon: <Palette className="h-4 w-4" /> },
-  { id: 'terminal', labelKey: 'terminal', icon: <Terminal className="h-4 w-4" /> },
-  { id: 'claude', labelKey: 'agent', icon: <Bot className="h-4 w-4" /> },
-  { id: 'cli-profiles', labelKey: 'cliProfiles', icon: <SlidersHorizontal className="h-4 w-4" /> },
-  { id: 'notification', labelKey: 'notification', icon: <Bell className="h-4 w-4" /> },
-  { id: 'editor', labelKey: 'editor', icon: <FolderCode className="h-4 w-4" /> },
-  { id: 'auth', labelKey: 'auth', icon: <Lock className="h-4 w-4" /> },
-  { id: 'tailscale', labelKey: 'tailscale', icon: <Globe className="h-4 w-4" /> },
-  { id: 'quick-prompts', labelKey: 'quickPrompts', icon: <Zap className="h-4 w-4" /> },
-  { id: 'sidebar-items', labelKey: 'sidebarItems', icon: <Layout className="h-4 w-4" /> },
-  { id: 'system', labelKey: 'system', icon: <Wrench className="h-4 w-4" /> },
+  { id: 'general', labelKey: 'general', category: 'interface', icon: <Settings className="h-4 w-4" /> },
+  { id: 'appearance', labelKey: 'appearance', category: 'interface', icon: <Palette className="h-4 w-4" /> },
+  { id: 'terminal', labelKey: 'terminal', category: 'interface', icon: <Terminal className="h-4 w-4" /> },
+  { id: 'sidebar-items', labelKey: 'sidebarItems', category: 'interface', icon: <Layout className="h-4 w-4" /> },
+
+  { id: 'claude', labelKey: 'agent', category: 'workspace', icon: <Bot className="h-4 w-4" /> },
+  { id: 'cli-profiles', labelKey: 'cliProfiles', category: 'workspace', icon: <SlidersHorizontal className="h-4 w-4" /> },
+  { id: 'quick-prompts', labelKey: 'quickPrompts', category: 'workspace', icon: <Zap className="h-4 w-4" /> },
+  { id: 'editor', labelKey: 'editor', category: 'workspace', icon: <FolderCode className="h-4 w-4" /> },
+
+  { id: 'auth', labelKey: 'auth', category: 'access', icon: <Lock className="h-4 w-4" /> },
+  { id: 'tailscale', labelKey: 'tailscale', category: 'access', icon: <Globe className="h-4 w-4" /> },
+  { id: 'notification', labelKey: 'notification', category: 'access', icon: <Bell className="h-4 w-4" /> },
+
+  { id: 'system', labelKey: 'system', category: 'system', icon: <Wrench className="h-4 w-4" /> },
 ];
 
 interface ISettingsDialogProps {
@@ -53,6 +60,7 @@ const SettingsDialog = ({ open, onOpenChange }: ISettingsDialogProps) => {
   const [activeTab, setActiveTab] = useState<TSettingsTab>('general');
 
   const activeItem = settingsItems.find((item) => item.id === activeTab);
+  const visibleItems = settingsItems.filter((item) => !item.electronOnly || isElectron);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -60,9 +68,9 @@ const SettingsDialog = ({ open, onOpenChange }: ISettingsDialogProps) => {
         className="w-full h-full max-w-full rounded-none md:max-w-3xl md:h-auto md:max-h-[85vh] md:rounded-lg p-0 gap-0 overflow-hidden"
         showCloseButton={false}
       >
-        <div className="flex h-full min-h-0 min-w-0 w-full flex-col overflow-hidden md:h-[520px] md:flex-row">
-          <div className="flex shrink-0 flex-col border-b bg-muted/30 px-3 pt-3 pb-0 md:p-3 md:w-48 md:border-b-0 md:border-r">
-            <div className="mb-2 flex items-center justify-between px-2 md:mb-4">
+        <div className="flex h-full min-h-0 min-w-0 w-full flex-col overflow-hidden md:h-[600px] md:flex-row">
+          <div className="flex shrink-0 flex-col border-b bg-muted/30 px-3 pt-3 pb-0 md:w-52 md:overflow-y-auto md:border-b-0 md:border-r md:p-3">
+            <div className="mb-2 flex items-center justify-between px-2 md:mb-3">
               <DialogTitle className="text-base font-semibold">{t('title')}</DialogTitle>
               <Button
                 variant="ghost"
@@ -74,24 +82,40 @@ const SettingsDialog = ({ open, onOpenChange }: ISettingsDialogProps) => {
                 <span className="sr-only">{tc('close')}</span>
               </Button>
             </div>
-            <nav className="flex gap-1 overflow-x-auto px-1 pb-2 md:flex-col md:px-0 md:pb-0">
-              {settingsItems.filter((item) => !item.electronOnly || isElectron).map((item) => (
-                <Button
-                  key={item.id}
-                  variant="ghost"
-                  aria-current={activeTab === item.id ? 'page' : undefined}
-                  onClick={() => setActiveTab(item.id)}
-                  className={cn(
-                    'shrink-0 justify-start gap-2 whitespace-nowrap px-3 py-2 text-sm font-medium md:gap-3',
-                    activeTab === item.id
-                      ? 'bg-accent text-accent-foreground'
-                      : 'text-muted-foreground hover:bg-accent/50 hover:text-accent-foreground',
-                  )}
-                >
-                  {item.icon}
-                  {t(`tabs.${item.labelKey}`)}
-                </Button>
-              ))}
+            <nav className="flex gap-1 overflow-x-auto px-1 pb-2 md:flex-col md:gap-0.5 md:px-0 md:pb-0">
+              {SETTINGS_CATEGORIES.map((category, catIdx) => {
+                const itemsInCategory = visibleItems.filter((item) => item.category === category);
+                if (itemsInCategory.length === 0) return null;
+                return (
+                  <div key={category} className="contents md:block">
+                    <p
+                      className={cn(
+                        'hidden px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 md:block',
+                        catIdx > 0 && 'pt-3',
+                      )}
+                    >
+                      {t(`categories.${category}`)}
+                    </p>
+                    {itemsInCategory.map((item) => (
+                      <Button
+                        key={item.id}
+                        variant="ghost"
+                        aria-current={activeTab === item.id ? 'page' : undefined}
+                        onClick={() => setActiveTab(item.id)}
+                        className={cn(
+                          'shrink-0 justify-start gap-2 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium md:w-full md:gap-2.5',
+                          activeTab === item.id
+                            ? 'border-l-2 border-brand bg-accent text-foreground'
+                            : 'border-l-2 border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+                        )}
+                      >
+                        {item.icon}
+                        {t(`tabs.${item.labelKey}`)}
+                      </Button>
+                    ))}
+                  </div>
+                );
+              })}
             </nav>
           </div>
 

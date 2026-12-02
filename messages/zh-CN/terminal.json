@@ -254,5 +254,9 @@
   "clearFilter": "清除搜索",
   "closeTabConfirm": "关闭「{name}」标签页？",
   "closeTabConfirmUnnamed": "关闭此标签页？",
-  "detachTab": "保持后台运行（分离）"
+  "detachTab": "保持后台运行（分离）",
+  "showMore": "展开",
+  "showLess": "收起",
+  "emptyPaneTitle": "开始会话",
+  "emptyPaneHint": "在此窗格启动 AI 编程代理或打开终端。"
 }

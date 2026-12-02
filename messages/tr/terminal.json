@@ -254,5 +254,9 @@
   "clearFilter": "Aramayı temizle",
   "closeTabConfirm": "\"{name}\" sekmesi kapatılsın mı?",
   "closeTabConfirmUnnamed": "Bu sekme kapatılsın mı?",
-  "detachTab": "Arka planda sürdür (ayır)"
+  "detachTab": "Arka planda sürdür (ayır)",
+  "showMore": "Daha fazla göster",
+  "showLess": "Daha az göster",
+  "emptyPaneTitle": "Oturum başlat",
+  "emptyPaneHint": "Bu bölmede bir yapay zeka ajanı başlatın veya terminal açın."
 }

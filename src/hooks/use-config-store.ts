@@ -4,9 +4,11 @@ import type { TToastPosition } from '@/lib/toast-position';
 import type { TGitAskProvider, TNoteSummaryProvider } from '@/lib/config-store';
 import { DEFAULT_NETWORK_ACCESS } from '@/lib/network-access';
 import { DEFAULT_LINE_HEIGHT } from '@/lib/terminal-line-height';
+import { DEFAULT_UI_THEME_PRESET, isValidUiThemePreset, type TUiThemePreset } from '@/lib/ui-theme-presets';
 
 export type { TToastPosition } from '@/lib/toast-position';
 export type { TGitAskProvider, TNoteSummaryProvider } from '@/lib/config-store';
+export type { TUiThemePreset } from '@/lib/ui-theme-presets';
 
 export type TNetworkAccess = 'localhost' | 'tailscale' | 'all';
 export type TTerminalKeyBar = 'auto' | 'always' | 'never';
@@ -17,6 +19,7 @@ export const DEFAULT_TOAST_POSITION_MOBILE: TToastPosition = 'top-center';
 
 export interface IConfigInitialData {
   appTheme?: string | null;
+  uiThemePreset?: TUiThemePreset;
   terminalTheme?: { light: string; dark: string } | null;
   customCSS?: string;
   dangerouslySkipPermissions?: boolean;
@@ -57,6 +60,7 @@ interface IConfigState {
   toastPositionMobile: TToastPosition;
   hasAuthPassword: boolean;
   locale: string;
+  uiThemePreset: TUiThemePreset;
   customCSS: string;
   fontSize: string;
   lineHeight: string;
@@ -82,6 +86,7 @@ interface IConfigState {
   setToastPositionMobile: (position: TToastPosition) => void;
   changePassword: (password: string, currentPassword?: string) => Promise<{ ok: boolean; error?: string }>;
   setLocale: (locale: string) => void;
+  setUiThemePreset: (preset: TUiThemePreset) => void;
   setCustomCSS: (css: string) => void;
   setFontSize: (fontSize: string) => void;
   setLineHeight: (lineHeight: string) => void;
@@ -106,6 +111,7 @@ const initialConfig = {
   noteSummaryProvider: 'claude' as TNoteSummaryProvider,
   hasAuthPassword: false,
   locale: 'en',
+  uiThemePreset: DEFAULT_UI_THEME_PRESET,
   customCSS: '',
   fontSize: 'normal',
   lineHeight: 'normal',
@@ -142,6 +148,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   toastPositionMobile: initialConfig.toastPositionMobile,
   hasAuthPassword: initialConfig.hasAuthPassword,
   locale: initialConfig.locale,
+  uiThemePreset: initialConfig.uiThemePreset,
   customCSS: initialConfig.customCSS,
   fontSize: initialConfig.fontSize,
   lineHeight: initialConfig.lineHeight,
@@ -168,6 +175,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
       toastPositionMobile: data.toastPositionMobile ?? DEFAULT_TOAST_POSITION_MOBILE,
       hasAuthPassword: data.hasAuthPassword ?? false,
       locale: data.locale ?? 'en',
+      uiThemePreset: isValidUiThemePreset(data.uiThemePreset) ? data.uiThemePreset : DEFAULT_UI_THEME_PRESET,
       customCSS: data.customCSS ?? '',
       fontSize: data.fontSize ?? 'normal',
       lineHeight: data.lineHeight ?? 'normal',
@@ -281,6 +289,12 @@ const useConfigStore = create<IConfigState>((set, get) => ({
     if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).electronAPI) {
       (window as unknown as { electronAPI: { setLocale: (l: string) => void } }).electronAPI.setLocale(locale);
     }
+  },
+
+  setUiThemePreset: (preset) => {
+    if (get().uiThemePreset === preset) return;
+    set({ uiThemePreset: preset });
+    saveConfig({ uiThemePreset: preset });
   },
 
   setCustomCSS: (css) => {

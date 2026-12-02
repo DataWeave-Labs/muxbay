@@ -40,6 +40,13 @@ interface IAttachment {
   thumbnail: string;
 }
 
+const PROVIDER_FOCUS_STYLES: Record<NonNullable<IWebInputBarProps['provider']>, string> = {
+  claude: 'border-claude-active/65 ring-2 ring-claude-active/15',
+  codex: 'border-ui-teal/65 ring-2 ring-ui-teal/15',
+  agy: 'border-ui-blue/65 ring-2 ring-ui-blue/15',
+  pi: 'border-brand/65 ring-2 ring-brand/15',
+};
+
 const MAX_ATTACHMENTS = 20;
 const ATTACHMENT_CONFIRM_TIMEOUT_MS = 5000;
 const ATTACHMENT_POLL_INTERVAL_MS = 100;
@@ -572,11 +579,11 @@ const WebInputBar = ({
           <div
             ref={containerRef}
             className={cn(
-              'relative z-10 flex flex-col gap-2 rounded-lg border px-3 py-2 transition-colors duration-150',
+              'relative z-10 flex flex-col gap-2 rounded-xl border px-3.5 py-2.5 shadow-sm transition-all duration-150',
               isFocused
-                ? 'border-ring bg-background'
-                : 'border-border bg-black/5 dark:bg-white/5',
-              isDraggingOver && 'border-ring bg-accent/40',
+                ? cn('bg-background/95 shadow-md', PROVIDER_FOCUS_STYLES[provider])
+                : 'border-border/80 bg-card/75 hover:border-border',
+              isDraggingOver && 'border-ring bg-accent/40 ring-2 ring-ring/20',
             )}
             onFocusCapture={handleFocusIn}
             onBlurCapture={handleFocusOut}
@@ -587,7 +594,7 @@ const WebInputBar = ({
             {queuedPrompts.length > 0 && tabId && (
               <div className="flex flex-col gap-1 border-b border-border/60 pb-1.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <Clock size={11} className="text-amber-500" />
+                  <Clock size={11} className="text-ui-amber" />
                   <span>{queuedPrompts.length} queued</span>
                 </div>
                 <div className="flex max-h-24 flex-col gap-1 overflow-y-auto">
@@ -742,7 +749,7 @@ const WebInputBar = ({
                 size="sm"
                 className={cn(
                   'h-7 w-7 shrink-0 p-0 text-muted-foreground hover:text-foreground',
-                  canDispatch && (isQueueMode ? 'text-amber-500 hover:text-amber-400' : isExternalAgent ? 'text-foreground' : 'text-claude-active'),
+                  canDispatch && (isQueueMode ? 'text-ui-amber hover:text-ui-amber/80' : isExternalAgent ? 'text-foreground' : 'text-claude-active'),
                   !canDispatch && 'opacity-30',
                 )}
                 onClick={handleSendClick}

@@ -2,6 +2,7 @@ import { memo, useRef, useLayoutEffect, useCallback, useEffect, type MutableRefO
 import { createPortal } from 'react-dom';
 import { Group, Panel, Separator, type GroupImperativeHandle } from 'react-resizable-panels';
 import type { TLayoutNode } from '@/types/terminal';
+import { cn } from '@/lib/utils';
 import { collectPanes, getFirstPaneId, equalizeNode } from '@/hooks/use-layout';
 import PaneContainer from '@/components/features/workspace/pane-container';
 
@@ -111,12 +112,26 @@ const PaneLayout = (props: IPaneLayoutProps) => {
           {renderNode(node.children[0], [...path, 0])}
         </Panel>
         <Separator
-          className="relative flex shrink-0 items-center justify-center bg-border transition-colors duration-100 hover:bg-muted-foreground/50 active:bg-muted-foreground"
-          style={{
-            width: isHorizontal ? '1px' : undefined,
-            height: isHorizontal ? undefined : '1px',
-          }}
-        />
+          className={cn(
+            'group relative flex shrink-0 items-center justify-center bg-transparent transition-colors',
+            isHorizontal
+              ? 'w-1.5 -mx-[2.5px] cursor-col-resize z-10'
+              : 'h-1.5 -my-[2.5px] cursor-row-resize z-10',
+          )}
+        >
+          <span
+            className={cn(
+              'pointer-events-none bg-border transition-colors duration-150 group-hover:bg-focus-indicator group-data-[resize-handle-active]:bg-focus-indicator',
+              isHorizontal ? 'h-full w-px group-hover:w-0.5 group-data-[resize-handle-active]:w-0.5' : 'w-full h-px group-hover:h-0.5 group-data-[resize-handle-active]:h-0.5',
+            )}
+          />
+          <span
+            className={cn(
+              'pointer-events-none absolute rounded-full bg-muted-foreground/40 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-data-[resize-handle-active]:opacity-100 group-data-[resize-handle-active]:bg-focus-indicator',
+              isHorizontal ? 'h-6 w-1' : 'h-1 w-6',
+            )}
+          />
+        </Separator>
         <Panel
           id="right"
           minSize={isHorizontal ? 200 : 120}

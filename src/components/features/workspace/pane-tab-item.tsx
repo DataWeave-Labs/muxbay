@@ -101,6 +101,10 @@ const PaneTabItem = ({
 
   const typeDisplayName = tab.panelType === 'agent-sessions' ? t('sessionList') : '';
   const displayName = tab.name || typeDisplayName || displayTitle || '';
+  const tooltipTitle = [
+    displayName,
+    tab.worktree ? `${tab.worktree.branch} (${tab.worktree.baseBranch})` : null,
+  ].filter(Boolean).join(' · ');
 
   const canCopyOutput =
     Boolean(onCopyOutput) &&
@@ -116,12 +120,13 @@ const PaneTabItem = ({
         role="tab"
         aria-selected={isActive}
         tabIndex={isActive ? 0 : -1}
+        title={tooltipTitle || undefined}
         className={cn(
-          'group relative flex min-w-[104px] max-w-[170px] cursor-pointer items-center gap-1 border-b-2 px-2 text-xs select-none',
-          isActive && modeSwitcher && 'min-w-[136px] max-w-[210px] pr-1',
+          'group relative flex min-w-[104px] max-w-[180px] cursor-pointer items-center gap-1 border-b-2 border-r border-r-border/35 px-2.5 text-xs select-none transition-colors duration-100',
+          isActive && modeSwitcher && 'min-w-[140px] max-w-[220px] pr-1',
           isActive
-            ? 'border-b-accent-color bg-secondary text-foreground'
-            : 'border-b-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+            ? 'border-b-brand bg-card font-medium text-foreground shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_5%,transparent)]'
+            : 'border-b-transparent text-muted-foreground hover:bg-accent/55 hover:text-foreground',
           statusTone && 'tab-status',
           isDragging && 'opacity-30',
         )}
@@ -186,10 +191,10 @@ const PaneTabItem = ({
             </span>
             {tab.worktree && (
               <span
-                className="shrink-0"
+                className="inline-flex shrink-0 items-center rounded bg-brand/12 px-1 py-0.5 text-brand"
                 title={`${tab.worktree.branch} (${tab.worktree.baseBranch}) — ${tab.worktree.path}`}
               >
-                <GitBranch className="h-3 w-3 text-ui-purple" aria-label={tab.worktree.branch} />
+                <GitBranch className="h-2.5 w-2.5" aria-label={tab.worktree.branch} />
               </span>
             )}
             {isActive && modeSwitcher}

@@ -1,4 +1,4 @@
-import { memo, useRef, type AnchorHTMLAttributes, type HTMLAttributes } from 'react';
+import { isValidElement, memo, useRef, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -6,22 +6,36 @@ import rehypeHighlight from 'rehype-highlight';
 import CopyButton from '@/components/ui/copy-button';
 import type { ITimelineAssistantMessage } from '@/types/timeline';
 
-const CodeBlockWithCopy = (props: HTMLAttributes<HTMLPreElement>) => {
+const extractCodeLanguage = (children: ReactNode): string | null => {
+  if (!isValidElement<{ className?: string }>(children)) return null;
+  const className = children.props?.className;
+  if (typeof className !== 'string') return null;
+  const match = className.match(/(?:^|\s)language-([^\s]+)/);
+  return match ? match[1] : null;
+};
+
+const CodeBlockWithCopy = ({ children, ...props }: HTMLAttributes<HTMLPreElement>) => {
   const t = useTranslations('terminal');
   const preRef = useRef<HTMLPreElement>(null);
+  const language = extractCodeLanguage(children);
 
   return (
-    <div className="group/code relative my-2">
-      <div className="mb-1 flex justify-end [@media(hover:hover)]:mb-0 [@media(hover:hover)]:block [@media(hover:hover)]:absolute [@media(hover:hover)]:top-1.5 [@media(hover:hover)]:right-1.5 z-10">
+    <div className="group/code my-2.5 overflow-hidden rounded-lg border border-border/60 bg-muted/35">
+      <div className="flex items-center justify-between border-b border-border/50 bg-muted/70 px-3 py-1">
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {language ?? 'code'}
+        </span>
         <CopyButton
           getText={() => preRef.current?.innerText?.trim() ?? ''}
           label={t('copyCode')}
           copiedLabel={t('copyPaneSuccess')}
           failedLabel={t('copyPaneCopyFailed')}
-          revealOnHoverClass="[@media(hover:hover)]:opacity-0 group-hover/code:[@media(hover:hover)]:opacity-100 group-focus-within/code:[@media(hover:hover)]:opacity-100"
+          iconSize={12}
         />
       </div>
-      <pre ref={preRef} {...props} className="overflow-x-auto pr-9" />
+      <pre ref={preRef} {...props} className="m-0 overflow-x-auto bg-transparent p-3">
+        {children}
+      </pre>
     </div>
   );
 };
@@ -45,7 +59,7 @@ const AssistantMessageItem = ({ entry }: IAssistantMessageItemProps) => {
 
   return (
     <div className="group/msg relative animate-in fade-in duration-150">
-      <div className="prose prose-sm dark:prose-invert max-w-none break-words text-sm [&_h1]:text-[1.6em] [&_h1]:mt-[1.4em] [&_h1]:mb-[0.6em] [&_pre]:bg-muted [&_pre]:rounded-md [&_pre]:p-3 [&_pre_code]:text-foreground [&_code]:text-[0.9em] [&_code.hljs]:text-[1em] [&_code]:font-normal [&_code]:font-mono [&_code::before]:content-none [&_code::after]:content-none">
+      <div className="prose prose-sm dark:prose-invert max-w-none break-words text-sm [&_h1]:text-[1.6em] [&_h1]:mt-[1.4em] [&_h1]:mb-[0.6em] [&_pre]:m-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_pre_code]:text-foreground [&_code]:text-[0.9em] [&_code.hljs]:text-[1em] [&_code]:font-normal [&_code]:font-mono [&_code::before]:content-none [&_code::after]:content-none">
         <ReactMarkdown
           remarkPlugins={REMARK_PLUGINS}
           rehypePlugins={REHYPE_PLUGINS}

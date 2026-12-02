@@ -11,7 +11,7 @@ const SessionEmptyView = ({ onClose, onNewSession }: ISessionEmptyViewProps) => 
   const t = useTranslations('session.empty');
 
   return (
-    <div className="relative flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
+    <div className="relative flex h-full flex-col items-center justify-center gap-4 px-6 text-muted-foreground">
       {onClose && (
         <Button
           variant="ghost"
@@ -23,10 +23,12 @@ const SessionEmptyView = ({ onClose, onNewSession }: ISessionEmptyViewProps) => 
           <X size={14} />
         </Button>
       )}
-      <MessageSquare size={32} className="opacity-50" />
-      <div className="text-center">
-        <p className="text-sm font-medium">{t('noSession')}</p>
-        <p className="mt-1 text-xs opacity-70">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand ring-1 ring-brand/20">
+        <MessageSquare size={22} />
+      </div>
+      <div className="max-w-xs text-center">
+        <p className="text-sm font-medium text-foreground">{t('noSession')}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           {t('startNewSession', { br: '\n' }).split('\n').map((line, i) => (
             <span key={i}>{i > 0 && <br />}{line}</span>
           ))}

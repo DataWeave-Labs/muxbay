@@ -45,7 +45,16 @@
     "availableVariables": "Variables disponibles",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "Colorear pestañas según su estado",
-    "tabStatusColorsDescription": "Tiñe las pestañas de agente según su estado: azul trabajando, ámbar esperando tu respuesta, morado con respuesta lista, verde inactivo."
+    "tabStatusColorsDescription": "Tiñe las pestañas de agente según su estado: azul trabajando, ámbar esperando tu respuesta, morado con respuesta lista, verde inactivo.",
+    "themePreset": "Preajuste de tema UI",
+    "themePresetDescription": "Elige una paleta visual de colores para la interfaz.",
+    "presets": {
+      "bay": "Bay Océano",
+      "cockpit": "Cockpit Dúo",
+      "obsidian": "Obsidiana",
+      "emerald": "Esmeralda",
+      "copper": "Cobre"
+    }
   },
   "terminal": {
     "theme": "Tema del terminal",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "Plantillas iniciales",
     "presetsHint": "Rellena el formulario desde una plantilla y ajústala antes de guardar."
+  },
+  "categories": {
+    "interface": "Interfaz",
+    "workspace": "Agentes y herramientas",
+    "access": "Acceso y alertas",
+    "system": "Sistema"
   }
 }

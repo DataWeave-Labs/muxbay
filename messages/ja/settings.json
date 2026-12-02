@@ -45,7 +45,16 @@
     "availableVariables": "利用可能な変数",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "状態でタブを色分け",
-    "tabStatusColorsDescription": "エージェントタブを状態で色分けします：作業中は青、入力待ちは琥珀、応答完了は紫、待機中は緑。"
+    "tabStatusColorsDescription": "エージェントタブを状態で色分けします：作業中は青、入力待ちは琥珀、応答完了は紫、待機中は緑。",
+    "themePreset": "UIテーマプリセット",
+    "themePresetDescription": "インターフェースのカラーパレットを選択します。",
+    "presets": {
+      "bay": "Bay オーシャン",
+      "cockpit": "Cockpit デュオ",
+      "obsidian": "オブシディアン",
+      "emerald": "エメラルド",
+      "copper": "カッパー"
+    }
   },
   "terminal": {
     "theme": "ターミナルテーマ",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "スターターテンプレート",
     "presetsHint": "テンプレートからフォームを事前入力し、保存前にカスタマイズできます。"
+  },
+  "categories": {
+    "interface": "インターフェース",
+    "workspace": "エージェント・ツール",
+    "access": "アクセス・通知",
+    "system": "システム"
   }
 }

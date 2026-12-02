@@ -254,5 +254,9 @@
   "clearFilter": "Очистить поиск",
   "closeTabConfirm": "Закрыть вкладку «{name}»?",
   "closeTabConfirmUnnamed": "Закрыть эту вкладку?",
-  "detachTab": "Оставить работать (открепить)"
+  "detachTab": "Оставить работать (открепить)",
+  "showMore": "Показать больше",
+  "showLess": "Свернуть",
+  "emptyPaneTitle": "Начать сессию",
+  "emptyPaneHint": "Запустите ИИ-агента или откройте терминал в этой панели."
 }

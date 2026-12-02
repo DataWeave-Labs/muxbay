@@ -40,6 +40,35 @@ interface ITerminalThemeIds {
 const TERMINAL_THEMES: ITerminalTheme[] = [
   // --- Dark ---
   {
+    id: 'muxbay-bay',
+    name: 'MuxBay Ocean',
+    variant: 'dark',
+    colors: {
+      background: '#0c1420',
+      foreground: '#e6eef8',
+      cursor: '#22d3ee',
+      cursorAccent: '#0c1420',
+      selectionBackground: '#1e3a52',
+      selectionForeground: '#f0f9ff',
+      black: '#0f172a',
+      red: '#f87171',
+      green: '#34d399',
+      yellow: '#fbbf24',
+      blue: '#38bdf8',
+      magenta: '#a78bfa',
+      cyan: '#22d3ee',
+      white: '#e2e8f0',
+      brightBlack: '#64748b',
+      brightRed: '#fca5a5',
+      brightGreen: '#6ee7b7',
+      brightYellow: '#fcd34d',
+      brightBlue: '#7dd3fc',
+      brightMagenta: '#c4b5fd',
+      brightCyan: '#67e8f9',
+      brightWhite: '#f8fafc',
+    },
+  },
+  {
     id: 'snazzy',
     name: 'Snazzy',
     variant: 'dark',
@@ -392,7 +421,7 @@ const TERMINAL_THEMES: ITerminalTheme[] = [
 
 const DEFAULT_THEME_IDS: ITerminalThemeIds = {
   light: 'catppuccin-latte',
-  dark: 'snazzy',
+  dark: 'muxbay-bay',
 };
 
 const getTerminalTheme = (id: string): ITerminalTheme =>

@@ -45,7 +45,16 @@
     "availableVariables": "Verfügbare Variablen",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "Tabs nach Status einfärben",
-    "tabStatusColorsDescription": "Färbt Agent-Tabs nach Status: blau bei Arbeit, bernstein bei wartender Eingabe, lila bei fertiger Antwort, grün im Leerlauf."
+    "tabStatusColorsDescription": "Färbt Agent-Tabs nach Status: blau bei Arbeit, bernstein bei wartender Eingabe, lila bei fertiger Antwort, grün im Leerlauf.",
+    "themePreset": "UI-Farbschema",
+    "themePresetDescription": "Wählen Sie eine Farbpalette für die Benutzeroberfläche.",
+    "presets": {
+      "bay": "Bay Ocean",
+      "cockpit": "Cockpit Duo",
+      "obsidian": "Obsidian",
+      "emerald": "Smaragd",
+      "copper": "Kupfer"
+    }
   },
   "terminal": {
     "theme": "Terminal-Theme",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "Startvorlagen",
     "presetsHint": "Formular mit einer Vorlage vorausfüllen und vor dem Speichern anpassen."
+  },
+  "categories": {
+    "interface": "Oberfläche",
+    "workspace": "Agenten & Tools",
+    "access": "Zugriff & Hinweise",
+    "system": "System"
   }
 }

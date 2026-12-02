@@ -45,7 +45,16 @@
     "availableVariables": "Variables disponibles",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "Colorer les onglets selon leur état",
-    "tabStatusColorsDescription": "Teinte les onglets d'agent selon leur état : bleu en cours, ambre en attente de réponse, violet quand une réponse est prête, vert quand l'agent est libre."
+    "tabStatusColorsDescription": "Teinte les onglets d'agent selon leur état : bleu en cours, ambre en attente de réponse, violet quand une réponse est prête, vert quand l'agent est libre.",
+    "themePreset": "Préréglage de thème UI",
+    "themePresetDescription": "Choisissez la palette visuelle de l’interface.",
+    "presets": {
+      "bay": "Bay Océan",
+      "cockpit": "Cockpit Duo",
+      "obsidian": "Obsidienne",
+      "emerald": "Émeraude",
+      "copper": "Cuivre"
+    }
   },
   "terminal": {
     "theme": "Thème du terminal",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "Modèles de départ",
     "presetsHint": "Pré-remplissez le formulaire depuis un modèle prêt à l’emploi avant de l’enregistrer."
+  },
+  "categories": {
+    "interface": "Interface",
+    "workspace": "Agents & Outils",
+    "access": "Accès & Alertes",
+    "system": "Système"
   }
 }

@@ -1,4 +1,4 @@
-import { Terminal } from 'lucide-react';
+import MuxbayMark from '@/components/icons/muxbay-mark';
 import { cn } from '@/lib/utils';
 
 interface IAppLogoProps {
@@ -8,15 +8,21 @@ interface IAppLogoProps {
 }
 
 const AppLogo = ({ shimmer = false, size = 'sm', className }: IAppLogoProps) => {
-  const iconSize = size === 'xl' ? 'h-6 w-6' : 'h-4 w-4';
+  const markSize = size === 'xl' ? 28 : 20;
   const textSize = size === 'xl' ? 'text-xl' : 'text-sm';
 
   return (
-    <div className={cn('flex items-center gap-1.5', size === 'xl' && 'gap-2.5', className)}>
-      <Terminal className={cn(iconSize, 'shrink-0 text-brand')} />
-      <span className={cn(textSize, shimmer ? 'animate-shimmer' : 'text-brand')}>
+    <div className={cn('flex items-center gap-2', size === 'xl' && 'gap-2.5', className)}>
+      <MuxbayMark size={markSize} />
+      <span
+        className={cn(
+          textSize,
+          'tracking-tight',
+          shimmer ? 'animate-shimmer' : 'text-foreground',
+        )}
+      >
         <span className="font-bold">mux</span>
-        <span className="font-normal">bay</span>
+        <span className={cn('font-semibold', !shimmer && 'text-brand')}>bay</span>
       </span>
     </div>
   );

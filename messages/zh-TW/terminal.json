@@ -254,5 +254,9 @@
   "clearFilter": "清除搜尋",
   "closeTabConfirm": "關閉「{name}」分頁？",
   "closeTabConfirmUnnamed": "關閉此分頁？",
-  "detachTab": "保持背景執行（分離）"
+  "detachTab": "保持背景執行（分離）",
+  "showMore": "展開",
+  "showLess": "收合",
+  "emptyPaneTitle": "開始工作階段",
+  "emptyPaneHint": "在此窗格啟動 AI 代理或開啟終端機。"
 }

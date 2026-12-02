@@ -45,7 +45,16 @@
     "availableVariables": "사용 가능한 변수",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "상태별 탭 색상",
-    "tabStatusColorsDescription": "에이전트 탭을 상태에 따라 색칠합니다: 작업 중 파랑, 입력 대기 주황, 응답 완료 보라, 유휴 초록."
+    "tabStatusColorsDescription": "에이전트 탭을 상태에 따라 색칠합니다: 작업 중 파랑, 입력 대기 주황, 응답 완료 보라, 유휴 초록.",
+    "themePreset": "UI 테마 프리셋",
+    "themePresetDescription": "인터페이스에 사용할 색상 팔레트를 선택하세요.",
+    "presets": {
+      "bay": "Bay 오션",
+      "cockpit": "Cockpit 듀오",
+      "obsidian": "옵시디언",
+      "emerald": "에메랄드",
+      "copper": "코퍼"
+    }
   },
   "terminal": {
     "theme": "터미널 테마",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "시작 템플릿",
     "presetsHint": "추천 프리셋으로 폼을 미리 채운 뒤 저장 전에 수정할 수 있습니다."
+  },
+  "categories": {
+    "interface": "인터페이스",
+    "workspace": "에이전트 및 도구",
+    "access": "접근 및 알림",
+    "system": "시스템"
   }
 }

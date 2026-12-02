@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { FolderCode, GitCompareArrows } from 'lucide-react';
+import { FolderCode, GitBranch, GitCompareArrows } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import type { TLayoutNode } from '@/types/terminal';
 import { collectPanes } from '@/hooks/use-layout';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
+import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useConfigStore from '@/hooks/use-config-store';
 import useIsMac from '@/hooks/use-is-mac';
 import useShortcutHints from '@/hooks/use-shortcut-hints';
@@ -61,9 +62,9 @@ interface IContentHeaderProps {
 }
 
 const gitIndicatorToneClass: Record<TGitStatusIndicatorTone, string> = {
-  dirty: 'text-muted-foreground/75',
-  sync: 'text-muted-foreground/75',
-  stash: 'text-muted-foreground/65',
+  dirty: 'text-ui-amber',
+  sync: 'text-ui-cyan',
+  stash: 'text-ui-purple',
 };
 
 const ContentHeader = ({
@@ -88,6 +89,9 @@ const ContentHeader = ({
 
   const activeTabCwd = useTabMetadataStore(
     (state) => (activeTab?.id ? state.metadata[activeTab.id]?.cwd : undefined),
+  );
+  const activeWorkspaceName = useWorkspaceStore(
+    (state) => state.workspaces.find((w) => w.id === state.activeWorkspaceId)?.name ?? null,
   );
   const gitPhase = useGitStatusStore((state) => state.phase);
   const gitStatus = useGitStatusStore((state) => state.status);
@@ -128,13 +132,42 @@ const ContentHeader = ({
   const editorTooltipLabel = remoteNotSupported ? t('editorRemoteNotSupported') : t('openEditor');
   const paneId = focusedPane?.id;
 
+  const resolvedCwd = activeTabCwd || activeTab?.cwd || '';
+  const displayCwd = resolvedCwd ? resolvedCwd.replace(/^\/Users\/[^/]+/, '~') : '';
+
   return (
     <div className="shrink-0 bg-background">
       <div
-        className="relative z-40 flex h-12 shrink-0 items-center border-b border-border px-3"
+        className="relative z-40 flex h-12 shrink-0 items-center gap-3 border-b border-border px-3"
         {...(isElectron ? { style: { WebkitAppRegion: 'drag' } as React.CSSProperties } : {})}
       >
-      <div className="mr-auto" {...(isElectron ? { style: { WebkitAppRegion: 'no-drag' } as React.CSSProperties } : {})}>
+      <div
+        className="mr-auto flex min-w-0 items-center gap-2"
+        {...(isElectron ? { style: { WebkitAppRegion: 'no-drag' } as React.CSSProperties } : {})}
+      >
+        {(activeWorkspaceName || displayCwd || gitBranch) && (
+          <div className="flex min-w-0 items-center gap-1.5 text-xs">
+            {activeWorkspaceName && (
+              <span className="shrink-0 font-medium text-foreground">
+                {activeWorkspaceName}
+              </span>
+            )}
+            {displayCwd && (
+              <>
+                {activeWorkspaceName && <span className="text-muted-foreground/40">/</span>}
+                <span className="hidden min-w-0 truncate font-mono text-[11px] text-muted-foreground sm:inline" title={resolvedCwd}>
+                  {displayCwd}
+                </span>
+              </>
+            )}
+            {gitBranch && (
+              <span className="inline-flex max-w-[160px] shrink-0 items-center gap-1 rounded-full border border-border/60 bg-muted/60 px-2 py-0.5 font-mono text-[11px] text-foreground/85">
+                <GitBranch className="h-3 w-3 shrink-0 text-brand" />
+                <span className="truncate">{gitBranch}</span>
+              </span>
+            )}
+          </div>
+        )}
         <SystemResources />
       </div>
       <TooltipProvider>

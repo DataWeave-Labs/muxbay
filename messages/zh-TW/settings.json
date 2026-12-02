@@ -45,7 +45,16 @@
     "availableVariables": "可用變數",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "依狀態為分頁著色",
-    "tabStatusColorsDescription": "依狀態為代理分頁著色：工作中為藍色，等待輸入為琥珀色，回覆就緒為紫色，閒置為綠色。"
+    "tabStatusColorsDescription": "依狀態為代理分頁著色：工作中為藍色，等待輸入為琥珀色，回覆就緒為紫色，閒置為綠色。",
+    "themePreset": "UI 主題預設",
+    "themePresetDescription": "為介面選擇預設配色方案。",
+    "presets": {
+      "bay": "海灣深藍",
+      "cockpit": "雙色駕駛艙",
+      "obsidian": "黑曜石",
+      "emerald": "翡翠綠",
+      "copper": "暖銅"
+    }
   },
   "terminal": {
     "theme": "終端機主題",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "快速範本",
     "presetsHint": "使用預設範本預填表單，儲存前可自由調整。"
+  },
+  "categories": {
+    "interface": "介面",
+    "workspace": "代理與工具",
+    "access": "存取與通知",
+    "system": "系統"
   }
 }

@@ -45,7 +45,7 @@ export const LoginForm = ({ className, onSuccess, ...props }: ILoginFormProps) =
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <div className="flex flex-col gap-14">
+      <div className="flex flex-col gap-8">
         <AppLogo shimmer size="xl" className="justify-center" />
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">

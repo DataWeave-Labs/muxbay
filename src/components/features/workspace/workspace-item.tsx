@@ -92,10 +92,10 @@ const WorkspaceItem = ({
     <ContextMenu>
       <ContextMenuTrigger
         className={cn(
-          'relative flex cursor-pointer flex-col justify-center overflow-hidden border-l-2 px-3 py-2 transition-colors duration-75',
+          'relative mx-1.5 my-0.5 flex cursor-pointer flex-col justify-center overflow-hidden rounded-md px-2.5 py-2 transition-colors duration-100',
           isActive
-            ? 'border-l-focus-indicator bg-accent text-foreground'
-            : 'border-l-transparent text-muted-foreground hover:bg-sidebar-accent',
+            ? 'bg-sidebar-accent text-foreground shadow-2xs ring-1 ring-border/50 before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-brand'
+            : 'text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground',
           isTabDropTarget && 'ring-1 ring-inset ring-focus-indicator bg-accent-color/15 text-foreground',
         )}
         style={{
@@ -151,7 +151,7 @@ const WorkspaceItem = ({
           </span>
         ))}
         {portsLabel && (
-          <span className="mt-1 truncate text-xs leading-tight text-ui-green/80">
+          <span className="mt-1 inline-flex w-fit max-w-full items-center truncate rounded bg-ui-green/12 px-1.5 py-0.5 font-mono text-[10px] leading-none text-ui-green">
             {portsLabel}
           </span>
         )}

@@ -109,6 +109,21 @@ const CustomCSSSync = () => {
   return null;
 };
 
+const UiThemePresetSync = () => {
+  const uiThemePreset = useConfigStore((s) => s.uiThemePreset);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!uiThemePreset || uiThemePreset === 'bay') {
+      delete root.dataset.uiTheme;
+    } else {
+      root.dataset.uiTheme = uiThemePreset;
+    }
+  }, [uiThemePreset]);
+
+  return null;
+};
+
 const AgentStatusProvider = () => {
   useAgentStatus();
   useNativeNotification();
@@ -246,6 +261,7 @@ export default function App({ Component, pageProps }: TAppPropsWithLayout) {
           </AppErrorBoundary>
           <TerminalThemeSync />
           <FontSizeSync />
+          <UiThemePresetSync />
           <CustomCSSSync />
           {showAgentStatus && <AgentStatusProvider />}
           {showAgentStatus && <TrustedCommandApprovalDialog />}

@@ -603,8 +603,11 @@ const Sidebar = () => {
                         onUngroup={handleUngroup}
                       />
                     </div>
-                    {!section.group.collapsed &&
-                      section.workspaces.map((entry) => renderWorkspaceRow(entry))}
+                    {!section.group.collapsed && section.workspaces.length > 0 && (
+                      <div className="ml-3 border-l border-sidebar-border/80 pl-1 py-0.5">
+                        {section.workspaces.map((entry) => renderWorkspaceRow(entry))}
+                      </div>
+                    )}
                     {!section.group.collapsed && section.workspaces.length === 0 && (
                       <div
                         className={cn(

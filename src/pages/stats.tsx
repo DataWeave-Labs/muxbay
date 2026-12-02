@@ -70,22 +70,48 @@ const StatsPage = () => {
   } = useStats();
 
 
+  const navAnchors = [
+    { id: 'stats-overview', label: t('overview') },
+    { id: 'stats-tokens', label: t('token') },
+    { id: 'stats-uptime', label: t('uptime') },
+    { id: 'stats-activity', label: t('activityPattern') },
+    { id: 'stats-projects', label: t('project') },
+    { id: 'stats-sessions', label: t('session') },
+  ];
+
   const content = (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-content px-4 py-6">
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky top-0 z-20 border-b border-border/60 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-content flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-claude-active" />
+            <BarChart3 className="h-5 w-5 text-brand" />
             <h1 className="text-base font-semibold">{t('title')}</h1>
           </div>
           <div className="overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
             <PeriodFilter value={period} onChange={setPeriod} />
           </div>
         </div>
+        <nav
+          aria-label={t('title')}
+          className="mx-auto flex max-w-content items-center gap-1 overflow-x-auto px-4 pb-2"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {navAnchors.map((anchor) => (
+            <a
+              key={anchor.id}
+              href={`#${anchor.id}`}
+              className="shrink-0 rounded-full border border-border/50 bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:bg-accent hover:text-foreground"
+            >
+              {anchor.label}
+            </a>
+          ))}
+        </nav>
+      </div>
 
+      <div className="mx-auto max-w-content px-4 py-6">
         {overviewLoading && fileCount > 0 && (
           <div className="mb-6 flex items-center gap-3 rounded-xl bg-card px-5 py-4 ring-1 ring-foreground/10">
-            <Spinner className="h-3 w-3 text-claude-active" />
+            <Spinner className="h-3 w-3 text-brand" />
             <div>
               <p className="text-sm font-medium">
                 {initializing ? t('collectingInitial') : t('collectingToday')}
@@ -98,7 +124,7 @@ const StatsPage = () => {
         )}
 
         <div className="space-y-8">
-          <section className="space-y-3">
+          <section id="stats-overview" className="scroll-mt-24 space-y-3">
             <div className="flex items-baseline gap-2">
               <h2 className="text-sm font-medium text-muted-foreground">{t('overview')}</h2>
               {overview?.computedAt && (
@@ -128,60 +154,70 @@ const StatsPage = () => {
             ) : null}
           </SectionErrorBoundary>
 
-          <SectionErrorBoundary sectionName={t('token')}>
-            {overviewLoading ? (
-              <SectionSkeleton hasChart />
-            ) : overviewError ? (
-              <SectionError onRetry={refetch} message={t('dataLoadError')} />
-            ) : overview ? (
-              <TokenSection data={overview} />
-            ) : null}
-          </SectionErrorBoundary>
+          <div id="stats-tokens" className="scroll-mt-24">
+            <SectionErrorBoundary sectionName={t('token')}>
+              {overviewLoading ? (
+                <SectionSkeleton hasChart />
+              ) : overviewError ? (
+                <SectionError onRetry={refetch} message={t('dataLoadError')} />
+              ) : overview ? (
+                <TokenSection data={overview} />
+              ) : null}
+            </SectionErrorBoundary>
+          </div>
 
-          <SectionErrorBoundary sectionName={t('uptime')}>
-            {uptimeLoading ? (
-              <SectionSkeleton cardCount={4} hasChart />
-            ) : uptime ? (
-              <UptimeSection data={uptime} />
-            ) : null}
-          </SectionErrorBoundary>
+          <div id="stats-uptime" className="scroll-mt-24">
+            <SectionErrorBoundary sectionName={t('uptime')}>
+              {uptimeLoading ? (
+                <SectionSkeleton cardCount={4} hasChart />
+              ) : uptime ? (
+                <UptimeSection data={uptime} />
+              ) : null}
+            </SectionErrorBoundary>
+          </div>
 
-          <SectionErrorBoundary sectionName={t('activityPattern')}>
-            {allOverviewLoading ? (
-              <SectionSkeleton hasChart />
-            ) : allOverviewError ? (
-              <SectionError onRetry={refetch} message={t('dataLoadError')} />
-            ) : allOverview ? (
-              <ActivitySection data={allOverview} />
-            ) : null}
-          </SectionErrorBoundary>
+          <div id="stats-activity" className="scroll-mt-24">
+            <SectionErrorBoundary sectionName={t('activityPattern')}>
+              {allOverviewLoading ? (
+                <SectionSkeleton hasChart />
+              ) : allOverviewError ? (
+                <SectionError onRetry={refetch} message={t('dataLoadError')} />
+              ) : allOverview ? (
+                <ActivitySection data={allOverview} />
+              ) : null}
+            </SectionErrorBoundary>
+          </div>
 
-          <SectionErrorBoundary sectionName={t('project')}>
-            {projectsLoading ? (
-              <SectionSkeleton hasChart />
-            ) : projectsError ? (
-              <SectionError onRetry={refetch} message={t('dataLoadError')} />
-            ) : projects ? (
-              <ProjectSection data={projects} />
-            ) : null}
-          </SectionErrorBoundary>
+          <div id="stats-projects" className="scroll-mt-24">
+            <SectionErrorBoundary sectionName={t('project')}>
+              {projectsLoading ? (
+                <SectionSkeleton hasChart />
+              ) : projectsError ? (
+                <SectionError onRetry={refetch} message={t('dataLoadError')} />
+              ) : projects ? (
+                <ProjectSection data={projects} />
+              ) : null}
+            </SectionErrorBoundary>
+          </div>
 
-          <SectionErrorBoundary sectionName={t('session')}>
-            {sessionsLoading ? (
-              <SectionSkeleton cardCount={3} hasChart />
-            ) : sessionsError ? (
-              <SectionError onRetry={refetch} message={t('dataLoadError')} />
-            ) : sessions ? (
-              <SessionSection
-                sessions={sessions}
-                facets={facets}
-                history={history}
-                facetsLoading={facetsLoading}
-                historyLoading={historyLoading}
-                totalToolCalls={overview?.totalToolCalls ?? 0}
-              />
-            ) : null}
-          </SectionErrorBoundary>
+          <div id="stats-sessions" className="scroll-mt-24">
+            <SectionErrorBoundary sectionName={t('session')}>
+              {sessionsLoading ? (
+                <SectionSkeleton cardCount={3} hasChart />
+              ) : sessionsError ? (
+                <SectionError onRetry={refetch} message={t('dataLoadError')} />
+              ) : sessions ? (
+                <SessionSection
+                  sessions={sessions}
+                  facets={facets}
+                  history={history}
+                  facetsLoading={facetsLoading}
+                  historyLoading={historyLoading}
+                  totalToolCalls={overview?.totalToolCalls ?? 0}
+                />
+              ) : null}
+            </SectionErrorBoundary>
+          </div>
         </div>
       </div>
     </div>

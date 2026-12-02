@@ -254,5 +254,9 @@
   "clearFilter": "Effacer la recherche",
   "closeTabConfirm": "Fermer l’onglet « {name} » ?",
   "closeTabConfirmUnnamed": "Fermer cet onglet ?",
-  "detachTab": "Détacher (laisser actif)"
+  "detachTab": "Détacher (laisser actif)",
+  "showMore": "Afficher plus",
+  "showLess": "Réduire",
+  "emptyPaneTitle": "Démarrer une session",
+  "emptyPaneHint": "Lancez un agent IA ou ouvrez un terminal dans ce panneau."
 }

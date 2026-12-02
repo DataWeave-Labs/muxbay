@@ -13,9 +13,10 @@ import type { TNetworkAccess } from '@/lib/network-access';
 import { isBoundToLocalhostOnly, updateAccessFromConfig } from '@/lib/access-filter';
 import { isValidEditorPreset } from '@/lib/editor-url';
 import { isValidToastPosition } from '@/lib/toast-position';
+import { isValidUiThemePreset } from '@/lib/ui-theme-presets';
 
 const ALLOWED_FIELDS: (keyof Omit<IConfigData, 'updatedAt' | 'authSecret'>)[] = [
-  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'gitAskProvider', 'noteSummaryProvider', 'editorUrl', 'editorPreset', 'authPassword', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'tabStatusColorsEnabled', 'networkAccess',
+  'appTheme', 'uiThemePreset', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'gitAskProvider', 'noteSummaryProvider', 'editorUrl', 'editorPreset', 'authPassword', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'tabStatusColorsEnabled', 'networkAccess',
 ];
 
 const NETWORK_ACCESS_VALUES = ['localhost', 'tailscale', 'all'] as const;
@@ -61,6 +62,10 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
     if ('editorPreset' in updates && !isValidEditorPreset(updates.editorPreset)) {
       return res.status(400).json({ error: 'editorPreset is invalid.' });
+    }
+
+    if ('uiThemePreset' in updates && !isValidUiThemePreset(updates.uiThemePreset)) {
+      return res.status(400).json({ error: 'uiThemePreset is invalid.' });
     }
 
     if ('tabStatusColorsEnabled' in updates && typeof updates.tabStatusColorsEnabled !== 'boolean') {

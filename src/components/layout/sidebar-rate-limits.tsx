@@ -54,6 +54,12 @@ const barColor = (pct: number): string => {
   return 'bg-ui-teal';
 };
 
+const pctTextColor = (pct: number): string => {
+  if (pct >= 80) return 'text-ui-red font-medium';
+  if (pct >= 60) return 'text-ui-amber font-medium';
+  return '';
+};
+
 const LimitBar = ({ label, window }: { label: TLimitLabel; window: IRateLimitWindow }) => {
   const { resetsAt, usedPct } = getEffectiveWindow(window, label);
   const pct = Math.min(100, Math.round(usedPct));
@@ -63,21 +69,21 @@ const LimitBar = ({ label, window }: { label: TLimitLabel; window: IRateLimitWin
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<div className="w-full cursor-default space-y-0.5" />}>
-        <div className="flex justify-between text-[10px] tabular-nums text-muted-foreground/60">
-          <span>{label}</span>
+      <TooltipTrigger render={<div className="w-full cursor-default space-y-1" />}>
+        <div className="flex justify-between text-[10px] tabular-nums text-muted-foreground/80">
+          <span className="font-medium">{label}</span>
           <span>
-            {remaining} ({pct}%
+            {remaining} (<span className={pctTextColor(pct)}>{pct}%</span>
             {showProjection && (
-              <span className="text-muted-foreground/40"> → {projectedPct}%</span>
+              <span className="text-muted-foreground/55"> → {projectedPct}%</span>
             )}
             )
           </span>
         </div>
-        <div className="relative h-1 w-full overflow-hidden rounded-full bg-muted-foreground/10">
+        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/80">
           {showProjection && (
             <div
-              className={`absolute left-0 top-0 h-full rounded-full opacity-30 transition-all duration-300 ${barColor(projectedPct)}`}
+              className={`absolute left-0 top-0 h-full rounded-full opacity-25 transition-all duration-300 ${barColor(projectedPct)}`}
               style={{ width: `${projectedPct}%` }}
             />
           )}
@@ -85,6 +91,13 @@ const LimitBar = ({ label, window }: { label: TLimitLabel; window: IRateLimitWin
             className={`absolute left-0 top-0 h-full rounded-full transition-all duration-300 ${barColor(pct)}`}
             style={{ width: `${pct}%` }}
           />
+          {showProjection && projectedPct > 2 && projectedPct < 99 && (
+            <div
+              className="absolute top-0 bottom-0 w-0.5 bg-foreground/65"
+              style={{ left: `${projectedPct}%` }}
+              aria-hidden="true"
+            />
+          )}
         </div>
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-[240px]">

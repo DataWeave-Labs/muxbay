@@ -38,16 +38,34 @@ const LoginPage = () => {
       <Head>
         <title>{isOnboarding ? t('setupTitle') : t('pageTitle')}</title>
       </Head>
-      <div className="flex min-h-svh items-center justify-center p-6">
-        <div className={isOnboarding ? 'w-full max-w-sm' : 'w-full max-w-xs'}>
-          {mode === 'loading' && (
-            <div className="flex justify-center py-16">
-              <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
-            </div>
-          )}
-          {mode === 'initLogin' && <LoginForm onSuccess={() => setMode('onboarding')} />}
-          {mode === 'onboarding' && <OnboardingWizard onComplete={() => setMode('login')} hostEnvLocked={hostEnvLocked} />}
-          {mode === 'login' && <LoginForm />}
+      <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background p-6">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-35 dark:opacity-50"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 22% 24%, color-mix(in oklab, var(--brand) 18%, transparent), transparent 48%), radial-gradient(circle at 80% 78%, color-mix(in oklab, var(--ui-blue) 16%, transparent), transparent 48%)',
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(var(--border) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
+          aria-hidden="true"
+        />
+        <div className={isOnboarding ? 'relative z-10 w-full max-w-md' : 'relative z-10 w-full max-w-sm'}>
+          <div className="rounded-2xl border border-border/70 bg-card/85 p-7 shadow-2xl backdrop-blur-md">
+            {mode === 'loading' && (
+              <div className="flex justify-center py-16">
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+              </div>
+            )}
+            {mode === 'initLogin' && <LoginForm onSuccess={() => setMode('onboarding')} />}
+            {mode === 'onboarding' && <OnboardingWizard onComplete={() => setMode('login')} hostEnvLocked={hostEnvLocked} />}
+            {mode === 'login' && <LoginForm />}
+          </div>
         </div>
       </div>
     </>

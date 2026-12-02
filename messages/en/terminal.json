@@ -254,5 +254,9 @@
   "clearFilter": "Clear search",
   "closeTabConfirm": "Close \"{name}\" tab?",
   "closeTabConfirmUnnamed": "Close this tab?",
-  "detachTab": "Keep running (detach)"
+  "detachTab": "Keep running (detach)",
+  "showMore": "Show more",
+  "showLess": "Show less",
+  "emptyPaneTitle": "Start a session",
+  "emptyPaneHint": "Launch an AI coding agent or open a terminal in this pane."
 }

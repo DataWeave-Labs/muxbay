@@ -254,5 +254,9 @@
   "clearFilter": "Limpiar búsqueda",
   "closeTabConfirm": "¿Cerrar la pestaña «{name}»?",
   "closeTabConfirmUnnamed": "¿Cerrar esta pestaña?",
-  "detachTab": "Dejar ejecutándose (desvincular)"
+  "detachTab": "Dejar ejecutándose (desvincular)",
+  "showMore": "Mostrar más",
+  "showLess": "Mostrar menos",
+  "emptyPaneTitle": "Iniciar una sesión",
+  "emptyPaneHint": "Inicia un agente de IA o abre una terminal en este panel."
 }

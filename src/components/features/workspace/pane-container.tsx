@@ -4,6 +4,11 @@ import { useTranslations } from 'next-intl';
 import { Group, Panel, Separator, type GroupImperativeHandle } from 'react-resizable-panels';
 import { ChevronDown, ChevronUp, Plus, TerminalSquare } from 'lucide-react';
 import Spinner from '@/components/ui/spinner';
+import MuxbayMark from '@/components/icons/muxbay-mark';
+import ClaudeCodeIcon from '@/components/icons/claude-code-icon';
+import OpenAIIcon from '@/components/icons/openai-icon';
+import GeminiIcon from '@/components/icons/gemini-icon';
+import ShortcutKey from '@/components/shortcut-key';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -1457,6 +1462,28 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
     }
   }, [agentInputVisible]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const handleQuickLaunchEmpty = useCallback(async (kind: 'claude' | 'codex' | 'agy' | 'terminal') => {
+    if (isCreating) return;
+    if (kind === 'terminal') {
+      await handleCreateTab('terminal');
+      return;
+    }
+    if (!await ensureAgentInstalled(kind)) return;
+    try {
+      if (kind === 'claude') {
+        await handleCreateTab('claude-code', { command: buildClaudeCommand(null) });
+      } else if (kind === 'codex') {
+        const cmd = await buildCodexCommand();
+        await handleCreateTab('codex-cli', { command: cmd });
+      } else {
+        const cmd = await buildAgyCommand();
+        await handleCreateTab('agy-cli', { command: cmd });
+      }
+    } catch {
+      toast.error(kind === 'codex' ? t('codexLaunchFailed') : 'Launch failed. Check the terminal.');
+    }
+  }, [isCreating, handleCreateTab, ensureAgentInstalled, buildClaudeCommand, buildCodexCommand, buildAgyCommand, t]);
+
   const noTabs = tabs.length === 0;
   const ready = isReady && (status === 'connected' || hasEverConnected) && !noTabs && !sessionSwitching;
   const showInitialLoading =
@@ -1476,7 +1503,11 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
       className={cn(
         'flex h-full flex-col overflow-hidden',
         paneCount > 1 && 'border',
-        paneCount > 1 && isFocused ? 'border-focus-indicator' : 'border-transparent',
+        paneCount > 1 && isFocused
+          ? 'border-focus-indicator/80 border-t-2 border-t-focus-indicator shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--focus-indicator)_35%,transparent)]'
+          : paneCount > 1
+            ? 'border-border/60'
+            : 'border-transparent',
       )}
       style={{
         opacity: !mounted ? 0 : undefined,
@@ -1499,6 +1530,7 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
         error={null}
         isCreating={isCreating}
         paneCount={paneCount}
+        isPaneFocused={isFocused}
         isSplitting={isSplitting}
         onSwitchTab={handleSwitchTab}
         onCreateTab={handleCreateTab}
@@ -1654,28 +1686,29 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
 
           <Separator
             className={cn(
-              'group flex items-center justify-center overflow-hidden bg-card',
-              isAgentPanel && !isTerminalCollapsed ? 'h-3' : 'h-0',
+              'group relative z-10 flex items-center justify-center bg-card transition-colors',
+              isAgentPanel && !isTerminalCollapsed ? 'h-1.5 cursor-row-resize' : 'h-0 overflow-hidden',
             )}
             disabled={!isAgentPanel || isTerminalCollapsed}
           >
-            <div className="h-px w-16 rounded-full bg-border transition-colors group-hover:bg-muted-foreground group-data-[resize-handle-active]:bg-muted-foreground" />
+            <div className="h-px w-full bg-border/60 transition-colors group-hover:bg-focus-indicator/70 group-data-[resize-handle-active]:bg-focus-indicator" />
+            <div className="pointer-events-none absolute h-1 w-10 rounded-full bg-muted-foreground/40 opacity-0 transition-opacity group-hover:opacity-100 group-data-[resize-handle-active]:bg-focus-indicator group-data-[resize-handle-active]:opacity-100" />
           </Separator>
 
           {isAgentPanel && (
             <button
-              className="flex h-6 w-full shrink-0 cursor-pointer items-center gap-1.5 border-t border-border bg-black/3 px-2 text-muted-foreground transition-colors hover:bg-black/5 dark:bg-white/3 dark:hover:bg-white/5"
+              className="flex h-7 w-full shrink-0 cursor-pointer items-center gap-1.5 border-t border-border/80 bg-sidebar/90 px-2.5 text-muted-foreground transition-colors hover:bg-sidebar-accent/70 hover:text-foreground"
               onClick={handleToggleTerminal}
             >
-              <TerminalSquare className="h-3 w-3" />
+              <TerminalSquare className="h-3.5 w-3.5 text-brand/80" />
               <span className="text-[11px] font-medium">Terminal</span>
               {activeTabCwd && (
-                <span className="min-w-0 truncate text-[11px] opacity-60">
+                <span className="min-w-0 truncate font-mono text-[11px] opacity-65">
                   {activeTabCwd.replace(/^\/Users\/[^/]+/, '~')}
                 </span>
               )}
               <span className="ml-auto flex h-4 w-4 shrink-0 items-center justify-center">
-                {isTerminalCollapsed ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                {isTerminalCollapsed ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
               </span>
             </button>
           )}
@@ -1720,15 +1753,65 @@ const PaneContainer = memo(({ paneId, paneNumber }: IPaneContainerProps) => {
         </Group>
 
         {noTabs && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3">
-            <Button className="gap-1.5" onClick={() => handleCreateTab()} disabled={isCreating}>
-              {isCreating ? (
-                <Spinner className="h-3 w-3" />
-              ) : (
-                <Plus className="h-3.5 w-3.5" />
-              )}
-              {t('openNewTab')}
-            </Button>
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/95 p-6">
+            <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-border/70 bg-card/85 p-6 text-center shadow-lg">
+              <MuxbayMark size={36} />
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">{t('emptyPaneTitle')}</p>
+                <p className="text-xs text-muted-foreground">{t('emptyPaneHint')}</p>
+              </div>
+              <div className="grid w-full grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="justify-start gap-2"
+                  disabled={isCreating}
+                  onClick={() => void handleQuickLaunchEmpty('claude')}
+                >
+                  <ClaudeCodeIcon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Claude</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="justify-start gap-2"
+                  disabled={isCreating}
+                  onClick={() => void handleQuickLaunchEmpty('codex')}
+                >
+                  <OpenAIIcon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Codex</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="justify-start gap-2"
+                  disabled={isCreating}
+                  onClick={() => void handleQuickLaunchEmpty('agy')}
+                >
+                  <GeminiIcon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Gemini</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="justify-start gap-2"
+                  disabled={isCreating}
+                  onClick={() => void handleQuickLaunchEmpty('terminal')}
+                >
+                  <TerminalSquare className="h-3.5 w-3.5 shrink-0 text-brand" />
+                  <span className="truncate">Terminal</span>
+                </Button>
+              </div>
+              <Button className="w-full gap-1.5" onClick={() => handleCreateTab()} disabled={isCreating}>
+                {isCreating ? (
+                  <Spinner className="h-3.5 w-3.5" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+                <span>{t('openNewTab')}</span>
+                <ShortcutKey mac="⌘T" other="Ctrl+T" className="ml-auto opacity-80" />
+              </Button>
+            </div>
           </div>
         )}
 

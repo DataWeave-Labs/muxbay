@@ -7,6 +7,7 @@ import { createLogger } from '@/lib/logger';
 import type { TNetworkAccess } from '@/lib/network-access';
 import type { TEditorPreset } from '@/lib/editor-url';
 import type { TToastPosition } from '@/lib/toast-position';
+import type { TUiThemePreset } from '@/lib/ui-theme-presets';
 
 export type TAgentProvider = 'claude' | 'codex' | 'agy';
 export type TGitAskProvider = TAgentProvider;
@@ -18,6 +19,7 @@ export interface IConfigData {
   authPassword?: string;
   authSecret?: string;
   appTheme?: string;
+  uiThemePreset?: TUiThemePreset;
   terminalTheme?: { light: string; dark: string };
   customCSS?: string;
   dangerouslySkipPermissions?: boolean;

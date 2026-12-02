@@ -254,5 +254,9 @@
   "clearFilter": "Suche löschen",
   "closeTabConfirm": "Tab „{name}“ schließen?",
   "closeTabConfirmUnnamed": "Diesen Tab schließen?",
-  "detachTab": "Im Hintergrund behalten"
+  "detachTab": "Im Hintergrund behalten",
+  "showMore": "Mehr anzeigen",
+  "showLess": "Weniger anzeigen",
+  "emptyPaneTitle": "Sitzung starten",
+  "emptyPaneHint": "Starten Sie einen KI-Agenten oder öffnen Sie ein Terminal in diesem Bereich."
 }

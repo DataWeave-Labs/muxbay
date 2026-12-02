@@ -254,5 +254,9 @@
   "clearFilter": "검색 지우기",
   "closeTabConfirm": "\"{name}\" 탭을 닫으시겠습니까?",
   "closeTabConfirmUnnamed": "이 탭을 닫으시겠습니까?",
-  "detachTab": "백그라운드 유지(분리)"
+  "detachTab": "백그라운드 유지(분리)",
+  "showMore": "더보기",
+  "showLess": "접기",
+  "emptyPaneTitle": "세션 시작",
+  "emptyPaneHint": "이 패널에서 AI 에이전트를 실행하거나 터미널을 여세요."
 }

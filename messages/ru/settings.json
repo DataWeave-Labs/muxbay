@@ -45,7 +45,16 @@
     "availableVariables": "Доступные переменные",
     "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
     "tabStatusColors": "Цвет вкладок по состоянию",
-    "tabStatusColorsDescription": "Подсвечивает вкладки агентов по состоянию: синий — работает, янтарный — ждёт ввода, фиолетовый — ответ готов, зелёный — свободен."
+    "tabStatusColorsDescription": "Подсвечивает вкладки агентов по состоянию: синий — работает, янтарный — ждёт ввода, фиолетовый — ответ готов, зелёный — свободен.",
+    "themePreset": "Предустановка темы UI",
+    "themePresetDescription": "Выберите цветовую палитру интерфейса.",
+    "presets": {
+      "bay": "Bay Ocean",
+      "cockpit": "Cockpit Duo",
+      "obsidian": "Обсидиан",
+      "emerald": "Изумруд",
+      "copper": "Медь"
+    }
   },
   "terminal": {
     "theme": "Тема терминала",
@@ -338,5 +347,11 @@
     },
     "presetsTitle": "Готовые шаблоны",
     "presetsHint": "Заполните форму из готового шаблона и настройте перед сохранением."
+  },
+  "categories": {
+    "interface": "Интерфейс",
+    "workspace": "Агенты и инструменты",
+    "access": "Доступ и уведомления",
+    "system": "Система"
   }
 }

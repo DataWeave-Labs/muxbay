@@ -23,6 +23,7 @@ interface IPaneTabBarProps {
   error: string | null;
   isCreating: boolean;
   paneCount: number;
+  isPaneFocused?: boolean;
   isSplitting: boolean;
   onSwitchTab: (tabId: string) => void;
   onCreateTab: (panelType?: TPanelType, options?: ICreateTabOptions) => void | Promise<void>;
@@ -51,6 +52,7 @@ const PaneTabBar = ({
   error,
   isCreating,
   paneCount,
+  isPaneFocused = true,
   isSplitting,
   onSwitchTab,
   onCreateTab,
@@ -176,8 +178,9 @@ const PaneTabBar = ({
   return (
     <div
       className={cn(
-        'flex h-[36px] shrink-0 items-stretch border-b border-border transition-colors',
-        isDragOverFromOther ? 'bg-accent-color/10' : 'bg-background',
+        'flex h-[36px] shrink-0 items-stretch border-b border-border transition-[background-color,opacity] duration-150',
+        isDragOverFromOther ? 'bg-accent-color/10' : 'bg-sidebar/55',
+        paneCount > 1 && !isPaneFocused && 'opacity-75 hover:opacity-100',
       )}
       onDragEnter={handleTabBarDragEnter}
       onDragLeave={handleTabBarDragLeave}
@@ -200,7 +203,11 @@ const PaneTabBar = ({
       <div
         ref={scrollRef}
         role="tablist"
-        className="flex flex-1 items-stretch overflow-x-auto"
+        className={cn(
+          'tab-scroll-fade flex flex-1 items-stretch overflow-x-auto',
+          showLeftArrow && 'more-start',
+          showRightArrow && 'more-end',
+        )}
         style={{ scrollbarWidth: 'none' }}
         onScroll={checkOverflow}
       >
