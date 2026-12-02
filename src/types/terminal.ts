@@ -61,6 +61,8 @@ export interface ITab {
   /** True when the tab attaches to a session owned by GPTWork or another host. */
   sharedSession?: boolean;
   sharedNativeSessionId?: string | null;
+  /** External tmux socket when attaching an unmanaged session (defaults to 'purple'). */
+  tmuxSocket?: 'purple' | 'default';
 }
 
 export interface ISplitNode {

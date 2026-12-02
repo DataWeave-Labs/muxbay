@@ -2,7 +2,18 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { nanoid } from 'nanoid';
-import { createSession, hasSession, killSession, renameSession, resolveExistingDir, sendKeys, workspaceSessionName } from '@/lib/tmux';
+import {
+  createSession,
+  getSessionCwdOnSocket,
+  hasSession,
+  hasSessionOnSocket,
+  killSession,
+  killSessionOnSocket,
+  renameSession,
+  resolveExistingDir,
+  sendKeys,
+  workspaceSessionName,
+} from '@/lib/tmux';
 import { broadcastSync } from '@/lib/sync-server';
 import { createLogger } from '@/lib/logger';
 import {
@@ -464,6 +475,7 @@ export const removeTabFromPane = async (
       sessionName: tab.sessionName,
       panelType: tab.panelType,
       sharedSession: tab.sharedSession,
+      tmuxSocket: tab.tmuxSocket,
       worktree: tab.worktree,
     };
   });
@@ -487,7 +499,11 @@ export const removeTabFromPane = async (
   }
 
   if (tabInfo.panelType !== 'web-browser' && !tabInfo.sharedSession && !options?.keepSession) {
-    await killSession(tabInfo.sessionName);
+    if (tabInfo.tmuxSocket === 'default') {
+      await killSessionOnSocket('default', tabInfo.sessionName);
+    } else {
+      await killSession(tabInfo.sessionName);
+    }
   }
 
   if (options?.removeWorktree && tabInfo.worktree) {
@@ -971,7 +987,7 @@ export const moveTabBetweenWorkspaces = async (
     }
 
     const newSessionName =
-      !tab.sharedSession && tab.panelType !== 'web-browser'
+      !tab.sharedSession && tab.panelType !== 'web-browser' && tab.tmuxSocket !== 'default'
         ? workspaceSessionName(toWsId, toPane.id, tab.id)
         : tab.sessionName;
 
@@ -1012,10 +1028,11 @@ export const moveTabBetweenWorkspaces = async (
 export const attachOrphanSessionToWorkspace = async (
   sessionName: string,
   targetWsId: string,
+  socket: 'purple' | 'default' = 'purple',
 ): Promise<ITab | null> =>
   withLock(async () => {
     if (!sessionName || !targetWsId) return null;
-    if (!(await hasSession(sessionName))) return null;
+    if (!(await hasSessionOnSocket(socket, sessionName))) return null;
 
     const toWs = await getWorkspaceById(targetWsId);
     if (!toWs) return null;
@@ -1032,17 +1049,21 @@ export const attachOrphanSessionToWorkspace = async (
     if (!toPane) return null;
 
     const tabId = generateTabId();
-    const newSessionName = workspaceSessionName(targetWsId, toPane.id, tabId);
-    const cwd = (await getSessionCwd(sessionName)) ?? undefined;
+    const cwd = (await getSessionCwdOnSocket(socket, sessionName)) ?? undefined;
+    let finalSessionName = sessionName;
 
-    await renameSession(sessionName, newSessionName);
+    if (socket === 'purple') {
+      finalSessionName = workspaceSessionName(targetWsId, toPane.id, tabId);
+      await renameSession(sessionName, finalSessionName);
+    }
 
     const tab: ITab = {
       id: tabId,
-      sessionName: newSessionName,
+      sessionName: finalSessionName,
       name: '',
       order: toPane.tabs.length,
       ...(cwd ? { cwd } : {}),
+      ...(socket === 'default' ? { tmuxSocket: 'default' as const } : {}),
       panelType: 'terminal',
     };
 

@@ -3,11 +3,13 @@ import { WebSocket } from 'ws';
 import * as pty from 'node-pty';
 import {
   hasSession,
+  hasSessionOnSocket,
   createSession,
   killSession,
+  killSessionOnSocket,
   defaultSessionName,
-  exitCopyMode,
-  getSessionCwd,
+  exitCopyModeOnSocket,
+  getSessionCwdOnSocket,
 } from './tmux';
 import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
@@ -70,8 +72,13 @@ const terminalOutputTimestamps = globalStore.__purplemux_terminal_output_ts ??= 
 export const getLastTerminalOutput = (sessionName: string): number | undefined =>
   terminalOutputTimestamps.get(sessionName);
 
-const attachToSession = (sessionName: string, cols: number, rows: number): pty.IPty =>
-  pty.spawn('tmux', ['-u', '-L', TMUX_SOCKET, 'attach-session', '-t', sessionName], {
+const attachToSession = (
+  sessionName: string,
+  cols: number,
+  rows: number,
+  socketName: string = TMUX_SOCKET,
+): pty.IPty =>
+  pty.spawn('tmux', ['-u', '-L', socketName, 'attach-session', '-t', sessionName], {
     name: 'xterm-256color',
     cols,
     rows,
@@ -267,6 +274,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
   let conn: IActiveConnection | null = null;
   let lastHeartbeat = Date.now();
   let sessionName = '';
+  let tmuxSocket: 'purple' | 'default' = 'purple';
   let webStdinQueue = Promise.resolve();
   let sharedInputId: string | null = null;
   let sharedInputLease = createCodexInputLease();
@@ -336,7 +344,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
       case MSG_WEB_STDIN: {
         const data = textDecoder.decode(msg.payload);
         webStdinQueue = webStdinQueue
-          .then(() => exitCopyMode(sessionName))
+          .then(() => exitCopyModeOnSocket(tmuxSocket, sessionName))
           .catch(() => {})
           .then(() => {
             sharedInputQueue = sharedInputQueue
@@ -387,7 +395,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
       }
       case MSG_KILL_SESSION: {
         log.debug(`kill session requested: ${sessionName}`);
-        killSession(sessionName).catch((err) => {
+        killSessionOnSocket(tmuxSocket, sessionName).catch((err) => {
           log.error(`kill session failed: ${err instanceof Error ? err.message : err}`);
         });
         break;
@@ -410,7 +418,11 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
 
   if (sessionId) {
     sessionName = sessionId;
-    const exists = await hasSession(sessionId);
+    let exists = await hasSession(sessionId);
+    if (!exists && (await hasSessionOnSocket('default', sessionId))) {
+      tmuxSocket = 'default';
+      exists = true;
+    }
     if (!exists) {
       log.warn(`session not found: ${sessionName}`);
       await reconcileTabCwd(sessionName).catch((err) => {
@@ -419,7 +431,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
       ws.close(1011, 'Session not found');
       return;
     }
-    const sharedCwd = await getSessionCwd(sessionName);
+    const sharedCwd = await getSessionCwdOnSocket(tmuxSocket, sessionName);
     if (sharedCwd) {
       const shared = await findSharedCodexSession(sharedCwd, { tmuxSessionName: sessionName });
       if (shared) {
@@ -431,7 +443,7 @@ export const handleConnection = async (ws: WebSocket, request: IncomingMessage, 
     currentCols = urlCols > 0 ? urlCols : (pending.resize?.cols || 80);
     currentRows = urlRows > 0 ? urlRows : (pending.resize?.rows || 24);
     try {
-      ptyProcess = attachToSession(sessionName, currentCols, currentRows);
+      ptyProcess = attachToSession(sessionName, currentCols, currentRows, tmuxSocket);
     } catch (err) {
       log.error(`tmux attach failed: ${err instanceof Error ? err.message : err}`);
       ws.close(1011, 'Session attach failed');

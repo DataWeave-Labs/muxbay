@@ -120,12 +120,16 @@ export const getTmuxSessionsInventory = async (): Promise<ITmuxSessionsInventory
     workspaces.map((ws) => readLayoutFile(resolveLayoutFile(ws.id)).catch(() => null)),
   );
 
-  const attachedSessionNames = new Set<string>();
+  const attachedPurpleSessions = new Set<string>();
+  const attachedDefaultSessions = new Set<string>();
   for (const layout of layouts) {
     if (!layout) continue;
     for (const tab of collectAllTabs(layout.root)) {
-      if (tab.sessionName && tab.panelType !== 'web-browser') {
-        attachedSessionNames.add(tab.sessionName);
+      if (!tab.sessionName || tab.panelType === 'web-browser') continue;
+      if (tab.tmuxSocket === 'default') {
+        attachedDefaultSessions.add(tab.sessionName);
+      } else {
+        attachedPurpleSessions.add(tab.sessionName);
       }
     }
   }
@@ -147,23 +151,25 @@ export const getTmuxSessionsInventory = async (): Promise<ITmuxSessionsInventory
   }
 
   const attachedClaudePids = new Set<number>();
+  const attachedDefaultSessionObjs = defaultSessions.filter((s) => attachedDefaultSessions.has(s.name));
   await Promise.all(
-    purpleSessions
-      .filter((s) => attachedSessionNames.has(s.name))
-      .map(async (s) => {
-        const byTmux = liveClaudeByTmuxSession.get(s.name);
-        if (byTmux) attachedClaudePids.add(byTmux.pid);
-        const pids = await collectPaneTreePids(s.pid);
-        for (const pid of pids) {
-          if (liveClaudeByPid.has(pid)) attachedClaudePids.add(pid);
-        }
-      }),
+    [
+      ...purpleSessions.filter((s) => attachedPurpleSessions.has(s.name)),
+      ...attachedDefaultSessionObjs,
+    ].map(async (s) => {
+      const byTmux = liveClaudeByTmuxSession.get(s.name);
+      if (byTmux) attachedClaudePids.add(byTmux.pid);
+      const pids = await collectPaneTreePids(s.pid);
+      for (const pid of pids) {
+        if (liveClaudeByPid.has(pid)) attachedClaudePids.add(pid);
+      }
+    }),
   );
 
   const coveredClaudePids = new Set<number>();
 
   const purpleOrphans = await Promise.all(
-    findOrphanTmuxSessions(purpleSessions, attachedSessionNames).map(async (orphan) => {
+    findOrphanTmuxSessions(purpleSessions, attachedPurpleSessions).map(async (orphan) => {
       const agent = await inspectSessionAgent(orphan, liveClaudeByPid, liveClaudeByTmuxSession);
       for (const pid of agent.matchedPids) coveredClaudePids.add(pid);
       return {
@@ -176,20 +182,22 @@ export const getTmuxSessionsInventory = async (): Promise<ITmuxSessionsInventory
   );
 
   const defaultOrphansRaw = await Promise.all(
-    defaultSessions.map(async (session): Promise<IOrphanTmuxSession | null> => {
-      const agent = await inspectSessionAgent(session, liveClaudeByPid, liveClaudeByTmuxSession);
-      if (!agent.provider) return null;
-      for (const pid of agent.matchedPids) coveredClaudePids.add(pid);
-      return {
-        ...session,
-        command: normalizeAgentCommand(session.command, agent.provider),
-        isManaged: false,
-        socket: 'default',
-        source: 'tmux',
-        agentProvider: agent.provider,
-        ...(agent.status ? { agentStatus: agent.status } : {}),
-      };
-    }),
+    defaultSessions
+      .filter((session) => !attachedDefaultSessions.has(session.name))
+      .map(async (session): Promise<IOrphanTmuxSession | null> => {
+        const agent = await inspectSessionAgent(session, liveClaudeByPid, liveClaudeByTmuxSession);
+        if (!agent.provider) return null;
+        for (const pid of agent.matchedPids) coveredClaudePids.add(pid);
+        return {
+          ...session,
+          command: normalizeAgentCommand(session.command, agent.provider),
+          isManaged: false,
+          socket: 'default',
+          source: 'tmux',
+          agentProvider: agent.provider,
+          ...(agent.status ? { agentStatus: agent.status } : {}),
+        };
+      }),
   );
   const defaultOrphans = defaultOrphansRaw.filter((item): item is IOrphanTmuxSession => item !== null);
 
@@ -197,7 +205,9 @@ export const getTmuxSessionsInventory = async (): Promise<ITmuxSessionsInventory
   for (const claude of liveClaudeList) {
     if (attachedClaudePids.has(claude.pid) || coveredClaudePids.has(claude.pid)) continue;
     const tmuxName = claude.tmux?.split(':')[0];
-    if (tmuxName && attachedSessionNames.has(tmuxName)) continue;
+    if (tmuxName && (attachedPurpleSessions.has(tmuxName) || attachedDefaultSessions.has(tmuxName))) {
+      continue;
+    }
 
     standaloneProcessOrphans.push({
       name: `claude-pid-${claude.pid}`,
@@ -217,12 +227,14 @@ export const getTmuxSessionsInventory = async (): Promise<ITmuxSessionsInventory
   const orphans = [...purpleOrphans, ...defaultOrphans, ...standaloneProcessOrphans].sort(
     (a, b) => (b.lastActivityAt ?? b.createdAt ?? 0) - (a.lastActivityAt ?? a.createdAt ?? 0),
   );
-  const attachedCount = purpleSessions.filter((s) => attachedSessionNames.has(s.name)).length;
+  const attachedCount =
+    purpleSessions.filter((s) => attachedPurpleSessions.has(s.name)).length +
+    attachedDefaultSessionObjs.length;
 
   return {
-    total: purpleSessions.length,
+    total: purpleSessions.length + attachedDefaultSessionObjs.length,
     attachedCount,
     orphans,
-    allSessions: purpleSessions,
+    allSessions: [...purpleSessions, ...attachedDefaultSessionObjs],
   };
 };

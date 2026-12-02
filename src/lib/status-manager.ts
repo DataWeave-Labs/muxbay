@@ -1,7 +1,7 @@
 import { WebSocket } from 'ws';
 import { getWorkspaces } from '@/lib/workspace-store';
 import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabCliStatus, updateTabAgentSummary, updateTabAgentState, parseSessionName, setLayoutReconciler } from '@/lib/layout-store';
-import { getAllPanesInfo, getListeningPorts, SAFE_SHELLS, getPaneTitle, getSessionCwd, getSessionPanePid } from '@/lib/tmux';
+import { getAllPanesInfo, getAllPanesInfoOnSocket, getListeningPorts, SAFE_SHELLS, getPaneTitle, getSessionCwd, getSessionPanePid } from '@/lib/tmux';
 import { getChildPids } from '@/lib/process-utils';
 import { getProvider, getProviderByPanelType, getProviderByProcessName, listProviders } from '@/lib/providers/registry';
 import { detectClaudeLiveStatus } from '@/lib/providers/claude/session-detection';
@@ -133,18 +133,28 @@ class StatusManager {
   private async scanAll(): Promise<void> {
     const { workspaces } = await getWorkspaces();
     const panesInfo = await getAllPanesInfo();
+    const layouts = await Promise.all(
+      workspaces.map((ws) => readLayoutFile(resolveLayoutFile(ws.id))),
+    );
+    const hasDefaultSocketTabs = layouts.some((layout) =>
+      layout ? collectAllTabs(layout.root).some((t) => t.tmuxSocket === 'default') : false,
+    );
+    const defaultPanesInfo = hasDefaultSocketTabs ? await getAllPanesInfoOnSocket('default') : null;
     for (const tabId of [...this.jsonlWatchers.keys()]) {
       this.stopJsonlWatch(tabId);
     }
     this.tabs.clear();
 
-    for (const ws of workspaces) {
-      const layout = await readLayoutFile(resolveLayoutFile(ws.id));
+    for (let i = 0; i < workspaces.length; i++) {
+      const ws = workspaces[i];
+      const layout = layouts[i];
       if (!layout) continue;
 
       const tabs = collectAllTabs(layout.root);
       for (const tab of tabs) {
-        const paneInfo = panesInfo.get(tab.sessionName);
+        const paneInfo = tab.tmuxSocket === 'default'
+          ? defaultPanesInfo?.get(tab.sessionName)
+          : panesInfo.get(tab.sessionName);
         const panelProvider = getProviderByPanelType(tab.panelType);
         const provider = resolveTabProvider(tab.panelType, null, tab, paneInfo?.command);
         const detected = await this.readTabMetadata(paneInfo, provider, tab);
@@ -208,7 +218,9 @@ class StatusManager {
     const entry = this.tabs.get(tabId);
     if (!entry || entry.cliState !== 'unknown') return;
 
-    const paneInfo = (await getAllPanesInfo()).get(entry.tmuxSession);
+    const paneInfo =
+      (await getAllPanesInfo()).get(entry.tmuxSession)
+      ?? (await getAllPanesInfoOnSocket('default')).get(entry.tmuxSession);
     const childPids = paneInfo?.pid ? await getChildPids(paneInfo.pid) : [];
     let provider = resolveTabProvider(entry.panelType, entry.agentProviderId, undefined, paneInfo?.command);
     let agentRunning = false;
@@ -388,19 +400,29 @@ class StatusManager {
   private async runPoll(): Promise<void> {
     const { workspaces } = await getWorkspaces();
     const panesInfo = await getAllPanesInfo();
+    const layouts = await Promise.all(
+      workspaces.map((ws) => readLayoutFile(resolveLayoutFile(ws.id))),
+    );
+    const hasDefaultSocketTabs = layouts.some((layout) =>
+      layout ? collectAllTabs(layout.root).some((t) => t.tmuxSocket === 'default') : false,
+    );
+    const defaultPanesInfo = hasDefaultSocketTabs ? await getAllPanesInfoOnSocket('default') : null;
     const knownTabIds = new Set<string>();
     const tabsBeforePoll = new Set(this.tabs.keys());
     const now = Date.now();
 
-    for (const ws of workspaces) {
-      const layout = await readLayoutFile(resolveLayoutFile(ws.id));
+    for (let i = 0; i < workspaces.length; i++) {
+      const ws = workspaces[i];
+      const layout = layouts[i];
       if (!layout) continue;
 
       const tabs = collectAllTabs(layout.root);
       for (const tab of tabs) {
         knownTabIds.add(tab.id);
         const existing = this.tabs.get(tab.id);
-        const paneInfo = panesInfo.get(tab.sessionName);
+        const paneInfo = tab.tmuxSocket === 'default'
+          ? defaultPanesInfo?.get(tab.sessionName)
+          : panesInfo.get(tab.sessionName);
         const panelProvider = getProviderByPanelType(tab.panelType);
         const provider = resolveTabProvider(tab.panelType, existing?.agentProviderId, tab, paneInfo?.command);
 

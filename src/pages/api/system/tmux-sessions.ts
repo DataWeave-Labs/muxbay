@@ -83,8 +83,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(404).json({ error: 'Session not found' });
     }
 
-    if (target.source === 'process' || (target.socket ?? 'purple') !== 'purple') {
-      return res.status(400).json({ error: 'External session cannot be attached into a workspace tab' });
+    if (target.source === 'process') {
+      return res.status(400).json({ error: 'Standalone process cannot be attached into a workspace tab' });
     }
 
     const targetWsId =
@@ -94,7 +94,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(400).json({ error: 'No target workspace available' });
     }
 
-    const tab = await attachOrphanSessionToWorkspace(sessionName, targetWsId);
+    const tab = await attachOrphanSessionToWorkspace(sessionName, targetWsId, target.socket ?? 'purple');
     if (!tab) {
       return res.status(404).json({ error: 'Failed to attach orphan session' });
     }

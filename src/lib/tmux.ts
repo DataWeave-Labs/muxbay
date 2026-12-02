@@ -195,8 +195,8 @@ const readShellCwd = async (pid: number): Promise<string | null> => {
   }
 };
 
-export const getSessionCwd = async (sessionName: string): Promise<string | null> => {
-  const shellPid = await getSessionPanePid(sessionName);
+export const getSessionCwdOnSocket = async (socketName: string, sessionName: string): Promise<string | null> => {
+  const shellPid = await getSessionPanePidOnSocket(socketName, sessionName);
   if (shellPid) {
     const cwd = await readShellCwd(shellPid);
     if (cwd) return cwd;
@@ -204,7 +204,7 @@ export const getSessionCwd = async (sessionName: string): Promise<string | null>
   try {
     const { stdout } = await execFile(
       'tmux',
-      ['-L', TMUX_SOCKET, 'display-message', '-p', '-t', sessionName, '#{pane_current_path}'],
+      ['-L', socketName, 'display-message', '-p', '-t', sessionName, '#{pane_current_path}'],
       { timeout: CMD_TIMEOUT },
     );
     return stdout.trim() || null;
@@ -212,6 +212,9 @@ export const getSessionCwd = async (sessionName: string): Promise<string | null>
     return null;
   }
 };
+
+export const getSessionCwd = (sessionName: string): Promise<string | null> =>
+  getSessionCwdOnSocket(TMUX_SOCKET, sessionName);
 
 export const getSessionPanePidOnSocket = async (socketName: string, sessionName: string): Promise<number | null> => {
   try {
@@ -321,11 +324,11 @@ export const listDetailedSessionsOnSocket = async (socketName: string): Promise<
 export const listDetailedSessions = (): Promise<ITmuxSessionSummary[]> =>
   listDetailedSessionsOnSocket(TMUX_SOCKET);
 
-export const getAllPanesInfo = async (): Promise<Map<string, IPaneInfo>> => {
+export const getAllPanesInfoOnSocket = async (socketName: string): Promise<Map<string, IPaneInfo>> => {
   try {
     const { stdout } = await execFile(
       'tmux',
-      ['-L', TMUX_SOCKET, 'list-panes', '-a', '-F', '#{session_name}\t#{pane_current_command}\t#{pane_current_path}\t#{pane_pid}\t#{window_activity}'],
+      ['-L', socketName, 'list-panes', '-a', '-F', '#{session_name}\t#{pane_current_command}\t#{pane_current_path}\t#{pane_pid}\t#{window_activity}'],
       { timeout: CMD_TIMEOUT },
     );
     const result = new Map<string, IPaneInfo>();
@@ -348,6 +351,9 @@ export const getAllPanesInfo = async (): Promise<Map<string, IPaneInfo>> => {
     return new Map();
   }
 };
+
+export const getAllPanesInfo = (): Promise<Map<string, IPaneInfo>> =>
+  getAllPanesInfoOnSocket(TMUX_SOCKET);
 
 export const SAFE_SHELLS = new Set(['bash', 'zsh', 'fish', 'sh', 'dash']);
 
@@ -377,13 +383,16 @@ export const getPaneTitle = async (sessionName: string): Promise<string | null> 
   }
 };
 
-export const exitCopyMode = async (sessionName: string): Promise<void> => {
+export const exitCopyModeOnSocket = async (socketName: string, sessionName: string): Promise<void> => {
   await execFile(
     'tmux',
-    ['-L', TMUX_SOCKET, 'copy-mode', '-q', '-t', sessionName],
+    ['-L', socketName, 'copy-mode', '-q', '-t', sessionName],
     { timeout: CMD_TIMEOUT },
   ).catch(() => {});
 };
+
+export const exitCopyMode = (sessionName: string): Promise<void> =>
+  exitCopyModeOnSocket(TMUX_SOCKET, sessionName);
 
 export const renameSession = async (oldName: string, newName: string): Promise<void> => {
   if (oldName === newName) return;

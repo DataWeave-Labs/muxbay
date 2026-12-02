@@ -870,7 +870,7 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
                     const shortCwd = orphan.cwd.replace(/^\/Users\/[^/]+/, '~');
                     const ts = orphan.lastActivityAt ?? orphan.createdAt;
                     const isBusy = busyOrphanName === orphan.name;
-                    const canAttach = orphan.source !== 'process' && (orphan.socket ?? 'purple') === 'purple';
+                    const canAttach = orphan.source !== 'process';
                     return (
                       <div
                         key={orphan.name}
