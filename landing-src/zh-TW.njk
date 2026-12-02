@@ -13,7 +13,7 @@ isRoot: false
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
@@ -61,7 +61,7 @@ isRoot: false
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">for Claude Code</span>
@@ -603,7 +603,7 @@ isRoot: false
       <div class="category">
         <div class="category-head">
           <span class="category-name">終端</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>分割面板</strong><span class="sub">水平 · 垂直分割,可拖曳調整</span></li>
@@ -613,33 +613,40 @@ isRoot: false
           <li><strong>工作區 & 群組</strong><span class="sub">儲存 / 還原 · 拖曳群組</span></li>
           <li><strong>Git 工作流程</strong><span class="sub">Diff · 歷史 · 同步 · Ask Claude</span></li>
           <li><strong>Web 瀏覽器面板</strong><span class="sub">內建 Electron · CLI 控制 · 裝置模擬器</span></li>
+          <li><strong>專案設定 (muxbay.json)</strong><span class="sub">Worktree copyFiles · postCreate 掛鉤 · 信任指令核准</span></li>
+          <li><strong>背景服務 CLI</strong><span class="sub">muxbay service install · restart · status (launchd &amp; systemd)</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Claude Code 整合</span>
-          <span class="category-count">11</span>
+          <span class="category-name">多代理與工作階段</span>
+          <span class="category-count">16</span>
         </div>
         <ul class="category-list">
-          <li><strong>即時狀態</strong><span class="sub">進行中 / 待輸入,瞬間切換</span></li>
-          <li><strong>側邊欄工作階段模式</strong><span class="sub">Workspace ↔ Sessions 切換,依狀態分組檢視</span></li>
-          <li><strong>即時工作階段檢視</strong><span class="sub">訊息 · 工具呼叫 · 任務 · 權限提示</span></li>
-          <li><strong>一鍵繼續</strong><span class="sub">直接在瀏覽器中接續被中斷的工作階段</span></li>
-          <li><strong>自動還原</strong><span class="sub">伺服器重新啟動後找回之前的工作階段</span></li>
-          <li><strong>快速提示詞</strong><span class="sub">登記常用提示詞,一鍵執行</span></li>
-          <li><strong>附件</strong><span class="sub">拖放圖片 · 附加檔案 · 行動裝置可用</span></li>
-          <li><strong>訊息歷史</strong><span class="sub">重複使用先前訊息</span></li>
-          <li><strong>使用量分析</strong><span class="sub">token · 費用 · 依專案 · 每日報告</span></li>
-          <li><strong>速率限制倒數</strong><span class="sub">5 小時 / 7 天剩餘 · 距離重設時間</span></li>
-          <li><strong>額度使用警示</strong><span class="sub">側邊欄進度條在 50% · 80% 變 amber · red</span></li>
+          <li><strong>Claude、Codex、Gemini、Pi 與 omp</strong><span class="sub">原生面板 · 統一時間軸 · ⌘⇧G Gemini 快速切換</span></li>
+          <li><strong>隔離的 Git Worktree</strong><span class="sub">每分頁獨立分支 · 複製路徑 · 變更檢查關閉確認</span></li>
+          <li><strong>統一啟動器與初始提示</strong><span class="sub">cliState 閒置後由伺服器佇列安全送出</span></li>
+          <li><strong>可設定 CLI 設定檔</strong><span class="sub">cli-profiles.json 範本 · 一鍵啟動</span></li>
+          <li><strong>跨工作區拖曳分頁</strong><span class="sub">透過 tmux rename-session 即時搬移工作階段</span></li>
+          <li><strong>孤立 tmux 工作階段偵測</strong><span class="sub">SESSIONS 徽章提醒 · 一鍵掛載、結束或全部清除</span></li>
+          <li><strong>提示詞佇列 (Queued turns)</strong><span class="sub">代理忙碌時 FIFO 排隊 · 立即送出或閒置自動發送</span></li>
+          <li><strong>代理交接 (Handoff)</strong><span class="sub">Claude ↔ Codex ↔ Gemini ↔ Pi · 附帶即時 tmux 與 Git diff 上下文</span></li>
+          <li><strong>動態分頁狀態配色</strong><span class="sub">藍色執行 · 琥珀等待輸入 · 紫色待審閱 · 綠色閒置</span></li>
+          <li><strong>關閉時分離與預設 Socket 掛載</strong><span class="sub">關閉分頁保留 tmux · 掛載預設 socket 的代理工作階段</span></li>
+          <li><strong>多代理用量分析 (/stats)</strong><span class="sub">Claude + Codex + Gemini 去重指標 · Est. API Value</span></li>
+          <li><strong>5小時 / 7天配額計量條</strong><span class="sub">即時配額條、預測標記與重置倒數</span></li>
+          <li><strong>快速提示與附件</strong><span class="sub">直接拖放圖片或檔案至聊天輸入框（桌面與行動版）</span></li>
+          <li><strong>一鍵繼續與自動還原</strong><span class="sub">重啟後自動復原工作階段 + 應用內 /resume 同步</span></li>
+          <li><strong>遠端 HTTP 複製與右鍵選單</strong><span class="sub">LAN/Tailscale 剪貼簿相容 · OSC 52</span></li>
+          <li><strong>共享 GPTWork 工作階段</strong><span class="sub">透過序列化寫入鎖定掛載 pt-gptwork-* 分頁</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">行動裝置 & 易用性</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>響應式 UI</strong><span class="sub">手機 · 平板也能顯示終端 · 時間軸</span></li>
@@ -647,18 +654,20 @@ isRoot: false
           <li><strong>Web Push</strong><span class="sub">關閉分頁也能收到通知</span></li>
           <li><strong>多裝置同步</strong><span class="sub">工作區變更即時同步</span></li>
           <li><strong>Tailscale</strong><span class="sub">透過 HTTPS 安全外部存取</span></li>
-          <li><strong>密碼認證</strong><span class="sub">scrypt 雜湊</span></li>
+          <li><strong>Localhost 綁定與驗證</strong><span class="sub">預設僅限本機 localhost · scrypt 雜湊</span></li>
           <li><strong>多語系</strong><span class="sub">한국어 · English · 日本語 · 中文 · 共 11 種</span></li>
+          <li><strong>語音聽寫</strong><span class="sub">桌面與行動版漸進式 SpeechRecognition 麥克風輸入</span></li>
+          <li><strong>行動版 AI 按鍵列</strong><span class="sub">置頂 Esc · Ctrl+C · Shift+Tab · 方向鍵與滑動漸層</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">自訂</span>
-          <span class="category-count">9</span>
+          <span class="category-count">10</span>
         </div>
         <ul class="category-list">
-          <li><strong>主題</strong><span class="sub">Light / Dark / System 自動</span></li>
+          <li><strong>5 套 UI 主題預設</strong><span class="sub">海灣深藍 · 雙色駕駛艙 · 黑曜石 · 翡翠綠 · 暖銅</span></li>
           <li><strong>字級</strong><span class="sub">Normal · Large · X-Large</span></li>
           <li><strong>Custom CSS</strong><span class="sub">透過 CSS 變數完全覆寫</span></li>
           <li><strong>終端主題</strong><span class="sub">淺色 / 深色各自指定配色</span></li>
@@ -667,6 +676,7 @@ isRoot: false
           <li><strong>編輯器整合</strong><span class="sub">透過 code-server URL 串接外部編輯器</span></li>
           <li><strong>通知控制</strong><span class="sub">系統通知開 / 關</span></li>
           <li><strong>Claude 選項</strong><span class="sub">切換略過權限等 CLI 選項</span></li>
+          <li><strong>分頁狀態配色開關</strong><span class="sub">於 設定 → 外觀 中切換狀態著色與動畫</span></li>
         </ul>
       </div>
     </section>

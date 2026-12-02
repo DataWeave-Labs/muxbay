@@ -13,7 +13,7 @@ isRoot: false
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
@@ -61,7 +61,7 @@ isRoot: false
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">for Claude Code</span>
@@ -603,7 +603,7 @@ isRoot: false
       <div class="category">
         <div class="category-head">
           <span class="category-name">터미널</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>분할 패널</strong><span class="sub">가로 · 세로 분할, 드래그 리사이즈</span></li>
@@ -613,33 +613,40 @@ isRoot: false
           <li><strong>워크스페이스 & 그룹</strong><span class="sub">저장 / 복원 · 드래그 앤 드롭 그룹</span></li>
           <li><strong>Git 워크플로</strong><span class="sub">Diff · 히스토리 · 동기화 · Ask Claude</span></li>
           <li><strong>웹 브라우저 패널</strong><span class="sub">Electron 내장 · CLI 제어 · 디바이스 에뮬레이터</span></li>
+          <li><strong>프로젝트 설정 (muxbay.json)</strong><span class="sub">Worktree copyFiles · postCreate 훅 · 신뢰 명령 승인</span></li>
+          <li><strong>백그라운드 서비스 CLI</strong><span class="sub">muxbay service install · restart · status (launchd &amp; systemd)</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Claude Code 통합</span>
-          <span class="category-count">11</span>
+          <span class="category-name">멀티 에이전트 &amp; 세션</span>
+          <span class="category-count">16</span>
         </div>
         <ul class="category-list">
-          <li><strong>실시간 상태</strong><span class="sub">작업 중 / 입력 필요, 즉시 전환</span></li>
-          <li><strong>사이드바 세션 모드</strong><span class="sub">Workspace ↔ Sessions 전환, 상태별 세션 집합 뷰</span></li>
-          <li><strong>라이브 세션 뷰</strong><span class="sub">메시지 · 툴콜 · 태스크 · 권한 프롬프트</span></li>
-          <li><strong>원클릭 재개</strong><span class="sub">중단된 세션을 브라우저에서 바로 이어서</span></li>
-          <li><strong>자동 복원</strong><span class="sub">서버 재시작 시 이전 세션 복구</span></li>
-          <li><strong>퀵 프롬프트</strong><span class="sub">자주 쓰는 프롬프트 등록 후 원클릭</span></li>
-          <li><strong>첨부</strong><span class="sub">이미지 드롭 · 파일 첨부 · 모바일 지원</span></li>
-          <li><strong>메시지 히스토리</strong><span class="sub">이전 메시지 재사용</span></li>
-          <li><strong>사용량 분석</strong><span class="sub">토큰 · 비용 · 프로젝트별 · 일간 리포트</span></li>
-          <li><strong>레이트 리밋 카운트다운</strong><span class="sub">5시간 / 7일 잔여 · 리셋까지 시간</span></li>
-          <li><strong>Limit 사용량 경고</strong><span class="sub">사이드바 바가 50% · 80%에서 amber · red로 색 변화</span></li>
+          <li><strong>Claude, Codex, Gemini, Pi &amp; omp</strong><span class="sub">네이티브 패널 · 통합 타임라인 · ⌘⇧G Gemini 빠른 전환</span></li>
+          <li><strong>격리된 Git 워크트리</strong><span class="sub">탭별 독립 브랜치 · 경로 복사 · 변경 사항 확인 후 닫기</span></li>
+          <li><strong>통합 런처 &amp; 초기 프롬프트</strong><span class="sub">cliState가 유휴 상태가 되면 서버 큐에서 안전하게 전달</span></li>
+          <li><strong>CLI 프로필 설정</strong><span class="sub">cli-profiles.json 프리셋 · 원클릭 실행</span></li>
+          <li><strong>워크스페이스 간 드래그 이동</strong><span class="sub">tmux rename-session으로 세션 유지한 채 탭 이동</span></li>
+          <li><strong>고아 tmux 세션 감지</strong><span class="sub">SESSIONS 탭 앰버 배지 · 연결, 종료 또는 일괄 정리</span></li>
+          <li><strong>프롬프트 대기열 (Queued turns)</strong><span class="sub">작업 중 FIFO 대기열 추가 · 즉시 전송 또는 완료 시 자동 실행</span></li>
+          <li><strong>에이전트 핸드오프</strong><span class="sub">Claude ↔ Codex ↔ Gemini ↔ Pi · tmux 출력 및 Git diff 전달</span></li>
+          <li><strong>애니메이션 상태 색상 표시</strong><span class="sub">작업 중 블루 · 입력 대기 앰버 · 리뷰 퍼플 · 유휴 그린</span></li>
+          <li><strong>분리 닫기 &amp; 기본 소켓 연결</strong><span class="sub">탭을 닫아도 tmux 유지 · 기본 소켓 세션 연결</span></li>
+          <li><strong>사용량 분석 (/stats)</strong><span class="sub">Claude + Codex + Gemini 중복 제거 지표 · Est. API Value</span></li>
+          <li><strong>5시간 / 7일 한도 게이지</strong><span class="sub">실시간 쿼터 바 · 예측 마커 · 리셋 카운트다운</span></li>
+          <li><strong>빠른 프롬프트 &amp; 첨부</strong><span class="sub">이미지·파일 드래그 첨부 (데스크톱 &amp; 모바일)</span></li>
+          <li><strong>원클릭 재개 &amp; 자동 복원</strong><span class="sub">재시작 후 세션 복구 + 인앱 /resume 동기화</span></li>
+          <li><strong>원격 HTTP 복사 &amp; 컨텍스트 메뉴</strong><span class="sub">LAN/Tailscale 클립보드 · OSC 52 · 붙여넣기 모달</span></li>
+          <li><strong>공유 GPTWork 세션</strong><span class="sub">쓰기 리스가 직렬화된 pt-gptwork-* 탭 연결</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">모바일 & 접근성</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>반응형 UI</strong><span class="sub">폰 · 태블릿에서 터미널 · 타임라인</span></li>
@@ -647,18 +654,20 @@ isRoot: false
           <li><strong>Web Push</strong><span class="sub">탭을 닫아도 알림 수신</span></li>
           <li><strong>멀티 디바이스 동기화</strong><span class="sub">워크스페이스 변경 실시간 반영</span></li>
           <li><strong>Tailscale</strong><span class="sub">외부에서 HTTPS 안전 접근</span></li>
-          <li><strong>비밀번호 인증</strong><span class="sub">scrypt 해싱</span></li>
+          <li><strong>Localhost 바인드 &amp; 인증</strong><span class="sub">기본 localhost 전용 바인드 · scrypt 해싱</span></li>
           <li><strong>다국어</strong><span class="sub">한국어 · English · 日本語 · 中文 · 총 11개</span></li>
+          <li><strong>음성 받아쓰기</strong><span class="sub">데스크톱 및 모바일 SpeechRecognition 마이크 입력</span></li>
+          <li><strong>모바일 AI 키 바</strong><span class="sub">Esc · Ctrl+C · Shift+Tab · 방향키 우선 배치 및 페이드 스크롤</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">커스터마이즈</span>
-          <span class="category-count">9</span>
+          <span class="category-count">10</span>
         </div>
         <ul class="category-list">
-          <li><strong>테마</strong><span class="sub">Light / Dark / System 자동</span></li>
+          <li><strong>5가지 UI 테마 프리셋</strong><span class="sub">Bay 오션 · Cockpit 듀오 · 옵시디언 · 에메랄드 · 코퍼</span></li>
           <li><strong>폰트 사이즈</strong><span class="sub">Normal · Large · X-Large</span></li>
           <li><strong>Custom CSS</strong><span class="sub">CSS 변수 오버라이드로 완전 커스텀</span></li>
           <li><strong>터미널 테마</strong><span class="sub">라이트/다크 각각 색상 세트 지정</span></li>
@@ -667,6 +676,7 @@ isRoot: false
           <li><strong>에디터 연동</strong><span class="sub">code-server URL로 외부 에디터</span></li>
           <li><strong>알림 제어</strong><span class="sub">시스템 알림 on/off</span></li>
           <li><strong>Claude 옵션</strong><span class="sub">권한 스킵 등 CLI 옵션 토글</span></li>
+          <li><strong>탭 상태 색상 토글</strong><span class="sub">설정 → 모양에서 상태별 애니메이션 틴트 켜기/끄기</span></li>
         </ul>
       </div>
     </section>

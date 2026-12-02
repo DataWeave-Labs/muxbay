@@ -13,7 +13,7 @@ isRoot: false
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
@@ -61,7 +61,7 @@ isRoot: false
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">for Claude Code</span>
@@ -603,7 +603,7 @@ isRoot: false
       <div class="category">
         <div class="category-head">
           <span class="category-name">ターミナル</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>分割ペイン</strong><span class="sub">横・縦分割、ドラッグでリサイズ</span></li>
@@ -613,33 +613,40 @@ isRoot: false
           <li><strong>ワークスペース & グループ</strong><span class="sub">保存 / 復元 · ドラッグ&ドロップでグループ化</span></li>
           <li><strong>Git ワークフロー</strong><span class="sub">Diff · 履歴 · 同期 · Ask Claude</span></li>
           <li><strong>Web ブラウザ・パネル</strong><span class="sub">Electron 内蔵 · CLI 制御 · デバイスエミュレータ</span></li>
+          <li><strong>プロジェクト設定 (muxbay.json)</strong><span class="sub">Worktree copyFiles · postCreate フック · コマンド承認</span></li>
+          <li><strong>バックグラウンドサービス</strong><span class="sub">muxbay service install · restart · status (launchd / systemd)</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Claude Code 統合</span>
-          <span class="category-count">11</span>
+          <span class="category-name">マルチエージェント &amp; セッション</span>
+          <span class="category-count">16</span>
         </div>
         <ul class="category-list">
-          <li><strong>リアルタイム・ステータス</strong><span class="sub">進行中 / 入力待ち、即時切替</span></li>
-          <li><strong>サイドバー・セッションモード</strong><span class="sub">Workspace ↔ Sessions 切替、状態別の集合ビュー</span></li>
-          <li><strong>ライブ・セッションビュー</strong><span class="sub">メッセージ · ツール呼び出し · タスク · 権限プロンプト</span></li>
-          <li><strong>ワンクリック再開</strong><span class="sub">中断したセッションをブラウザからすぐ続行</span></li>
-          <li><strong>自動復元</strong><span class="sub">サーバー再起動時に以前のセッションを復旧</span></li>
-          <li><strong>クイックプロンプト</strong><span class="sub">よく使うプロンプトを登録してワンクリック</span></li>
-          <li><strong>添付</strong><span class="sub">画像ドロップ · ファイル添付 · モバイル対応</span></li>
-          <li><strong>メッセージ履歴</strong><span class="sub">以前のメッセージを再利用</span></li>
-          <li><strong>使用量分析</strong><span class="sub">トークン · コスト · プロジェクト別 · 日次レポート</span></li>
-          <li><strong>レート制限カウントダウン</strong><span class="sub">5 時間 / 7 日残量 · リセットまでの時間</span></li>
-          <li><strong>リミット使用量警告</strong><span class="sub">サイドバーのバーが 50% · 80% で amber · red に変化</span></li>
+          <li><strong>Claude, Codex, Gemini, Pi &amp; omp</strong><span class="sub">ネイティブパネル · 統合タイムライン · ⌘⇧G Gemini クイック切替</span></li>
+          <li><strong>分離された Git Worktree</strong><span class="sub">タブごとのブランチ選択 · パスコピー · 安全なクローズ確認</span></li>
+          <li><strong>統合ランチャー &amp; 初期プロンプト</strong><span class="sub">cliState が待機状態になり次第サーバーから自動送信</span></li>
+          <li><strong>CLI プロファイル設定</strong><span class="sub">cli-profiles.json で管理 · ワンクリック起動</span></li>
+          <li><strong>ワークスペース間ドラッグ移動</strong><span class="sub">tmux rename-session によるライブ移動</span></li>
+          <li><strong>孤立 tmux セッション検出</strong><span class="sub">SESSIONS タブのバッジ · アタッチ / 終了 / 一括クリーンアップ</span></li>
+          <li><strong>プロンプトキュー (Queued turns)</strong><span class="sub">実行中に FIFO キュー追加 · 即時送信または待機時に自動配送</span></li>
+          <li><strong>エージェントハンドオフ</strong><span class="sub">Claude ↔ Codex ↔ Gemini ↔ Pi · tmux 出力と Git diff を引き継ぎ</span></li>
+          <li><strong>アニメーション付きステータス表示</strong><span class="sub">処理中ブルー · 入力待ちアンバー · レビュー紫 · 待機グリーン</span></li>
+          <li><strong>デタッチ終了 &amp; デフォルトソケット接続</strong><span class="sub">タブを閉じても tmux 維持 · 既存セッションを再アタッチ</span></li>
+          <li><strong>使用量アナリティクス (/stats)</strong><span class="sub">Claude + Codex + Gemini 重複排除集計 · Est. API Value</span></li>
+          <li><strong>5時間 / 7日間レート制限ゲージ</strong><span class="sub">リアルタイム残量バー・予測マーカー・リセットカウントダウン</span></li>
+          <li><strong>Quick Prompts &amp; 添付</strong><span class="sub">画像・ファイルをチャットへドロップ（PC・モバイル対応）</span></li>
+          <li><strong>ワンクリック再開 &amp; 自動復元</strong><span class="sub">サーバー再起動後の復元 + アプリ内 /resume 同期</span></li>
+          <li><strong>リモート HTTP コピー &amp; メニュー</strong><span class="sub">LAN/Tailscale 環境での確実なコピー · OSC 52</span></li>
+          <li><strong>共有 GPTWork セッション</strong><span class="sub">pt-gptwork-* タブへの書き込みリース付きアタッチ</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">モバイル & アクセシビリティ</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>レスポンシブ UI</strong><span class="sub">スマホ・タブレットでターミナル・タイムライン</span></li>
@@ -647,18 +654,20 @@ isRoot: false
           <li><strong>Web Push</strong><span class="sub">タブを閉じても通知受信</span></li>
           <li><strong>マルチデバイス同期</strong><span class="sub">ワークスペースの変更をリアルタイム反映</span></li>
           <li><strong>Tailscale</strong><span class="sub">外部から HTTPS で安全にアクセス</span></li>
-          <li><strong>パスワード認証</strong><span class="sub">scrypt ハッシュ</span></li>
+          <li><strong>Localhost バインド &amp; 認証</strong><span class="sub">標準で localhost 限定 · scrypt ハッシュ</span></li>
           <li><strong>多言語対応</strong><span class="sub">한국어 · English · 日本語 · 中文 · 計 11 言語</span></li>
+          <li><strong>音声ディクテーション</strong><span class="sub">PC・モバイル対応の SpeechRecognition マイク入力</span></li>
+          <li><strong>モバイル AI キーバー</strong><span class="sub">Esc · Ctrl+C · Shift+Tab · 矢印キーを前面配置</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">カスタマイズ</span>
-          <span class="category-count">9</span>
+          <span class="category-count">10</span>
         </div>
         <ul class="category-list">
-          <li><strong>テーマ</strong><span class="sub">Light / Dark / System 自動</span></li>
+          <li><strong>5種類の UI テーマプリセット</strong><span class="sub">Bay オーシャン · Cockpit デュオ · オブシディアン · エメラルド · カッパー</span></li>
           <li><strong>フォントサイズ</strong><span class="sub">Normal · Large · X-Large</span></li>
           <li><strong>Custom CSS</strong><span class="sub">CSS 変数の上書きで完全カスタム</span></li>
           <li><strong>ターミナル・テーマ</strong><span class="sub">ライト / ダーク 各々にカラーセット指定</span></li>
@@ -667,6 +676,7 @@ isRoot: false
           <li><strong>エディター連携</strong><span class="sub">code-server URL で外部エディター</span></li>
           <li><strong>通知制御</strong><span class="sub">システム通知の on / off</span></li>
           <li><strong>Claude オプション</strong><span class="sub">権限スキップなど CLI オプションのトグル</span></li>
+          <li><strong>タブステータス配色切替</strong><span class="sub">設定 → 外観から状態ごとのアニメーション配色を切り替え</span></li>
         </ul>
       </div>
     </section>

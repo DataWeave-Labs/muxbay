@@ -13,7 +13,7 @@ isRoot: false
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
@@ -61,7 +61,7 @@ isRoot: false
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">for Claude Code</span>
@@ -603,7 +603,7 @@ isRoot: false
       <div class="category">
         <div class="category-head">
           <span class="category-name">Terminal</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Bölünmüş paneller</strong><span class="sub">Yatay · dikey bölme, sürükleyerek yeniden boyutlandırma</span></li>
@@ -613,33 +613,40 @@ isRoot: false
           <li><strong>Workspace'ler & gruplar</strong><span class="sub">Kaydet / geri yükle · sürükle-bırak gruplar</span></li>
           <li><strong>Git iş akışı</strong><span class="sub">Diff · geçmiş · sync · Ask Claude</span></li>
           <li><strong>Web tarayıcı paneli</strong><span class="sub">Electron · CLI'dan yönetim · cihaz öykünücüsü</span></li>
+          <li><strong>Proje yapılandırması (muxbay.json)</strong><span class="sub">Worktree copyFiles · postCreate kancaları · komut onayı</span></li>
+          <li><strong>Arka plan servisi CLI</strong><span class="sub">muxbay service install · restart · status (launchd &amp; systemd)</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Claude Code entegrasyonu</span>
-          <span class="category-count">11</span>
+          <span class="category-name">Çoklu Ajan &amp; Oturumlar</span>
+          <span class="category-count">16</span>
         </div>
         <ul class="category-list">
-          <li><strong>Gerçek zamanlı durum</strong><span class="sub">In progress / needs input, anlık geçişler</span></li>
-          <li><strong>Sidebar oturum modu</strong><span class="sub">Workspace ↔ Sessions geçişi, duruma göre görünümler</span></li>
-          <li><strong>Canlı oturum görünümü</strong><span class="sub">Mesajlar · araç çağrıları · görevler · izin istekleri</span></li>
-          <li><strong>Tek tıkla sürdür</strong><span class="sub">Kesilmiş oturumları doğrudan tarayıcıdan devam ettirin</span></li>
-          <li><strong>Otomatik restore</strong><span class="sub">Sunucu yeniden başladığında eski oturumları kurtarır</span></li>
-          <li><strong>Quick prompts</strong><span class="sub">Favori promptları kaydedin, tek tıkla çalıştırın</span></li>
-          <li><strong>Ekler</strong><span class="sub">Görselleri bırakın · dosya ekleyin · mobilde de çalışır</span></li>
-          <li><strong>Mesaj geçmişi</strong><span class="sub">Eski mesajları yeniden kullanın</span></li>
-          <li><strong>Kullanım analizleri</strong><span class="sub">Token · maliyet · projeye göre · günlük raporlar</span></li>
-          <li><strong>Rate limit geri sayımı</strong><span class="sub">5s / 7g kalan · reset'e kadar süre</span></li>
-          <li><strong>Limit kullanım uyarıları</strong><span class="sub">Sidebar çubuğu %50 / %80'de amber / red olur</span></li>
+          <li><strong>Claude, Codex, Gemini, Pi &amp; omp</strong><span class="sub">Yerel paneller · birleşik zaman çizelgesi · ⌘⇧G Gemini hızlı geçiş</span></li>
+          <li><strong>İzole Git worktree'ler</strong><span class="sub">Sekme başına dal seçici · yol kopyala · güvenli kapatma</span></li>
+          <li><strong>Birleşik başlatıcı &amp; ilk prompt</strong><span class="sub">cliState boşa çıktığında sunucu kuyruğundan güvenli teslim</span></li>
+          <li><strong>Yapılandırılabilir CLI profilleri</strong><span class="sub">cli-profiles.json ön ayarları · tek tıkla başlatma</span></li>
+          <li><strong>Çalışma alanları arası sürükleme</strong><span class="sub">tmux rename-session ile canlı sekme taşıma</span></li>
+          <li><strong>Sahipsiz tmux tespiti</strong><span class="sub">SESSIONS sekmesinde rozet · Bağlan, Sonlandır veya Tümünü temizle</span></li>
+          <li><strong>Prompt kuyruğu (Queued turns)</strong><span class="sub">Ajan meşgulken FIFO sırası · hemen gönder veya boşta otomatik teslim</span></li>
+          <li><strong>Ajan devri (Handoff)</strong><span class="sub">Claude ↔ Codex ↔ Gemini ↔ Pi · canlı tmux ve Git diff bağlamı</span></li>
+          <li><strong>Animasyonlu durum renkleri</strong><span class="sub">Mavi çalışıyor · kehribar girdi bekliyor · mor inceleme · yeşil boşta</span></li>
+          <li><strong>Kapatırken ayır &amp; varsayılan soket</strong><span class="sub">Sekmeyi kapatırken tmux'u koru · varsayılan soket oturumlarını bağla</span></li>
+          <li><strong>Kullanım analitiği (/stats)</strong><span class="sub">Claude + Codex + Gemini tekilleştirilmiş metrikler · Est. API Value</span></li>
+          <li><strong>5s / 7g kota göstergeleri</strong><span class="sub">Canlı kullanım çubukları, tahmin çizgisi ve sıfırlama sayacı</span></li>
+          <li><strong>Hızlı promptlar &amp; ekler</strong><span class="sub">Görsel ve dosyaları doğrudan sohbete bırak (masaüstü &amp; mobil)</span></li>
+          <li><strong>Tek tıkla &amp; otomatik devam</strong><span class="sub">Yeniden başlatma sonrası kurtarma + uygulama içi /resume</span></li>
+          <li><strong>Uzak HTTP kopyalama &amp; menüler</strong><span class="sub">LAN/Tailscale pano desteği · OSC 52</span></li>
+          <li><strong>Paylaşılan GPTWork oturumları</strong><span class="sub">Sıralı yazma kilidiyle pt-gptwork-* sekmelerine bağlan</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Mobil & erişilebilirlik</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Duyarlı UI</strong><span class="sub">Telefon · tablette terminal · zaman çizelgesi</span></li>
@@ -647,18 +654,20 @@ isRoot: false
           <li><strong>Web Push</strong><span class="sub">Sekme kapalıyken bile bildirimler</span></li>
           <li><strong>Çoklu cihaz senkronu</strong><span class="sub">Workspace değişiklikleri gerçek zamanlı yansır</span></li>
           <li><strong>Tailscale</strong><span class="sub">HTTPS ile güvenli dış erişim</span></li>
-          <li><strong>Parola doğrulama</strong><span class="sub">scrypt hash</span></li>
+          <li><strong>Localhost bağlama &amp; doğrulama</strong><span class="sub">Varsayılan yalnızca localhost · scrypt hash</span></li>
           <li><strong>Çoklu dil</strong><span class="sub">한국어 · English · 日本語 · 中文 · toplam 11 dil</span></li>
+          <li><strong>Sesli dikte</strong><span class="sub">Masaüstü ve mobilde aşamalı SpeechRecognition mikrofon girişi</span></li>
+          <li><strong>Mobil AI tuş çubuğu</strong><span class="sub">Öne çıkan Esc · Ctrl+C · Shift+Tab · ok tuşları</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Özelleştirme</span>
-          <span class="category-count">9</span>
+          <span class="category-count">10</span>
         </div>
         <ul class="category-list">
-          <li><strong>Temalar</strong><span class="sub">Light / Dark / System otomatik</span></li>
+          <li><strong>5 UI tema ön ayarı</strong><span class="sub">Bay Okyanus · Cockpit İkili · Obsidyen · Zümrüt · Bakır</span></li>
           <li><strong>Yazı boyutu</strong><span class="sub">Normal · Large · X-Large</span></li>
           <li><strong>Custom CSS</strong><span class="sub">CSS değişkenleri üzerinden tam override</span></li>
           <li><strong>Terminal temaları</strong><span class="sub">Light / dark için ayrı renk setleri</span></li>
@@ -667,6 +676,7 @@ isRoot: false
           <li><strong>Editör entegrasyonu</strong><span class="sub">code-server URL ile harici editör</span></li>
           <li><strong>Bildirim kontrolü</strong><span class="sub">Sistem bildirimleri aç/kapa</span></li>
           <li><strong>Claude seçenekleri</strong><span class="sub">skip permissions gibi CLI seçeneklerini açın/kapatın</span></li>
+          <li><strong>Sekme durum renkleri anahtarı</strong><span class="sub">Ayarlar → Görünüm altından animasyonlu durum renklendirmeyi aç/kapat</span></li>
         </ul>
       </div>
     </section>

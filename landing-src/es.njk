@@ -13,7 +13,7 @@ isRoot: false
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
@@ -61,7 +61,7 @@ isRoot: false
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">for Claude Code</span>
@@ -603,7 +603,7 @@ isRoot: false
       <div class="category">
         <div class="category-head">
           <span class="category-name">Terminal</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Paneles divididos</strong><span class="sub">Divisiones horizontales · verticales, redimensionables con drag</span></li>
@@ -613,33 +613,40 @@ isRoot: false
           <li><strong>Workspaces y grupos</strong><span class="sub">Guardar / restaurar · grupos por arrastrar y soltar</span></li>
           <li><strong>Flujo de trabajo Git</strong><span class="sub">Diff · historial · sync · Ask Claude</span></li>
           <li><strong>Panel de navegador</strong><span class="sub">Electron · controlable por CLI · emulador de dispositivo</span></li>
+          <li><strong>Configuración de proyecto (muxbay.json)</strong><span class="sub">copyFiles de worktree · hooks postCreate · aprobación de comandos</span></li>
+          <li><strong>Servicio en segundo plano</strong><span class="sub">muxbay service install · restart · status (launchd y systemd)</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Integración con Claude Code</span>
-          <span class="category-count">11</span>
+          <span class="category-name">Multi-Agente y Sesiones</span>
+          <span class="category-count">16</span>
         </div>
         <ul class="category-list">
-          <li><strong>Estado en tiempo real</strong><span class="sub">In progress / needs input, transiciones instantáneas</span></li>
-          <li><strong>Modo sesiones en la barra lateral</strong><span class="sub">Alterna Workspace ↔ Sessions, vistas por estado</span></li>
-          <li><strong>Vista de sesión en vivo</strong><span class="sub">Mensajes · llamadas a herramientas · tareas · prompts de permiso</span></li>
-          <li><strong>Reanudar con un clic</strong><span class="sub">Retoma sesiones interrumpidas desde el navegador</span></li>
-          <li><strong>Restore automático</strong><span class="sub">Recupera sesiones previas al reiniciar el servidor</span></li>
-          <li><strong>Quick prompts</strong><span class="sub">Registra favoritos y lánzalos con un clic</span></li>
-          <li><strong>Adjuntos</strong><span class="sub">Suelta imágenes · adjunta archivos · funciona en móvil</span></li>
-          <li><strong>Historial de mensajes</strong><span class="sub">Reutiliza mensajes anteriores</span></li>
-          <li><strong>Analíticas de uso</strong><span class="sub">Tokens · coste · por proyecto · informes diarios</span></li>
-          <li><strong>Cuenta atrás del rate limit</strong><span class="sub">Resto de 5h / 7d · tiempo hasta el reset</span></li>
-          <li><strong>Avisos de uso del límite</strong><span class="sub">La barra cambia a amber / red al 50% / 80%</span></li>
+          <li><strong>Claude, Codex, Gemini, Pi y omp</strong><span class="sub">Paneles nativos · líneas de tiempo unificadas · cambio rápido ⌘⇧G</span></li>
+          <li><strong>Git worktrees aislados</strong><span class="sub">Rama por pestaña · copiar ruta · diálogo de cierre seguro</span></li>
+          <li><strong>Lanzador y prompts iniciales</strong><span class="sub">Cola en servidor entregada en cuanto cliState está libre</span></li>
+          <li><strong>Perfiles CLI configurables</strong><span class="sub">Preajustes en cli-profiles.json · lanzamiento en 1 clic</span></li>
+          <li><strong>Arrastrar entre workspaces</strong><span class="sub">Mueve pestañas en vivo con tmux rename-session</span></li>
+          <li><strong>Detección de tmux huérfanos</strong><span class="sub">Insignia ámbar en SESSIONS · Adjuntar, Cerrar o Limpiar todo</span></li>
+          <li><strong>Cola de prompts (Queued turns)</strong><span class="sub">Cola FIFO mientras el agente trabaja · envío inmediato o al quedar libre</span></li>
+          <li><strong>Relevo entre agentes (Handoff)</strong><span class="sub">Claude ↔ Codex ↔ Gemini ↔ Pi con contexto tmux y diff de Git</span></li>
+          <li><strong>Colores de estado animados</strong><span class="sub">Barra azul trabajando · brillo ámbar · violeta revisión · verde libre</span></li>
+          <li><strong>Desacoplar al cerrar y socket por defecto</strong><span class="sub">Mantén tmux vivo al cerrar pestañas · adjunta sesiones externas</span></li>
+          <li><strong>Analíticas de uso (/stats)</strong><span class="sub">Métricas deduplicadas Claude + Codex + Gemini · Est. API Value</span></li>
+          <li><strong>Medidores de cuota 5h / 7d</strong><span class="sub">Barras en tiempo real, marcador de proyección y cuenta atrás</span></li>
+          <li><strong>Quick prompts y adjuntos</strong><span class="sub">Arrastra imágenes o archivos al chat (escritorio y móvil)</span></li>
+          <li><strong>Reanudación en 1 clic</strong><span class="sub">Recuperación tras reinicios + sincronización /resume</span></li>
+          <li><strong>Portapapeles HTTP y menús</strong><span class="sub">Copia fiable en LAN/Tailscale · OSC 52 · modal Pegar y enviar</span></li>
+          <li><strong>Sesiones compartidas GPTWork</strong><span class="sub">Adjuntar a pestañas pt-gptwork-* con turno de escritura</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Móvil & accesibilidad</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>UI responsive</strong><span class="sub">Terminal · timeline en móviles y tablets</span></li>
@@ -647,18 +654,20 @@ isRoot: false
           <li><strong>Web Push</strong><span class="sub">Notificaciones aunque cierres la pestaña</span></li>
           <li><strong>Sync multi-dispositivo</strong><span class="sub">Cambios de workspace reflejados en tiempo real</span></li>
           <li><strong>Tailscale</strong><span class="sub">Acceso externo HTTPS seguro</span></li>
-          <li><strong>Auth por contraseña</strong><span class="sub">Hashing con scrypt</span></li>
+          <li><strong>Localhost por defecto y auth</strong><span class="sub">Enlace localhost seguro · hashing con scrypt</span></li>
           <li><strong>Idiomas</strong><span class="sub">한국어 · English · 日本語 · 中文 · 11 idiomas</span></li>
+          <li><strong>Dictado por voz</strong><span class="sub">Entrada progresiva SpeechRecognition en escritorio y móvil</span></li>
+          <li><strong>Barra móvil de teclas IA</strong><span class="sub">Esc · Ctrl+C · Shift+Tab · flechas prioritarias con desplazamiento suave</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Personalización</span>
-          <span class="category-count">9</span>
+          <span class="category-count">10</span>
         </div>
         <ul class="category-list">
-          <li><strong>Temas</strong><span class="sub">Light / Dark / System automático</span></li>
+          <li><strong>5 preajustes de tema UI</strong><span class="sub">Bay Océano · Cockpit Dúo · Obsidiana · Esmeralda · Cobre</span></li>
           <li><strong>Tamaño de fuente</strong><span class="sub">Normal · Large · X-Large</span></li>
           <li><strong>Custom CSS</strong><span class="sub">Override total vía variables CSS</span></li>
           <li><strong>Temas de terminal</strong><span class="sub">Sets de color independientes para light / dark</span></li>
@@ -667,6 +676,7 @@ isRoot: false
           <li><strong>Integración con editor</strong><span class="sub">Editor externo vía URL de code-server</span></li>
           <li><strong>Control de notificaciones</strong><span class="sub">Notificaciones del sistema on/off</span></li>
           <li><strong>Opciones de Claude</strong><span class="sub">Activa opciones del CLI como skip permissions</span></li>
+          <li><strong>Interruptor de color por estado</strong><span class="sub">Activa o desactiva el tinte animado en Ajustes → Apariencia</span></li>
         </ul>
       </div>
     </section>

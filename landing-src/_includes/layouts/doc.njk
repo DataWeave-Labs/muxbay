@@ -23,11 +23,12 @@
   <link rel="alternate" hreflang="{{ l.htmlLang }}" href="{{ site.baseUrl }}{{ page.url | localizeDocsUrl(l.code) | replace('/muxbay', '') }}" />
 {%- endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ site.baseUrl }}{{ page.url | localizeDocsUrl('en') | replace('/muxbay', '') }}" />
+  <link rel="icon" type="image/svg+xml" href="/muxbay/images/icon.svg" />
   <link rel="icon" href="/muxbay/images/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/muxbay/images/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/muxbay/images/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/muxbay/images/apple-touch-icon.png" />
-  <meta name="theme-color" content="#131313" />
+  <meta name="theme-color" content="#0a1019" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -83,7 +84,7 @@
 <body class="doc-body">
   <nav class="doc-nav">
     <a href="{{ landingUrl }}" class="doc-nav-brand">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
       <span class="doc-nav-divider">/</span>
       <span class="doc-nav-section">{{ t.docsBrand }}</span>

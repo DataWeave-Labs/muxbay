@@ -24,7 +24,7 @@ faqSchema:
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
@@ -73,7 +73,7 @@ faqSchema:
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">Claude · Codex · Gemini · Pi</span>
@@ -612,7 +612,7 @@ faqSchema:
       <div class="category">
         <div class="category-head">
           <span class="category-name">Terminal</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Split panes</strong><span class="sub">Horizontal · vertical splits, drag to resize</span></li>
@@ -622,13 +622,15 @@ faqSchema:
           <li><strong>Workspaces & groups</strong><span class="sub">Save & restore · drag-and-drop groups</span></li>
           <li><strong>Git workflow</strong><span class="sub">Diff · history · sync · Ask Claude</span></li>
           <li><strong>Web browser panel</strong><span class="sub">Built-in Electron · CLI-driven · device emulator</span></li>
+          <li><strong>Project config (muxbay.json)</strong><span class="sub">Worktree copyFiles · postCreate hooks · trusted command approval</span></li>
+          <li><strong>Background service</strong><span class="sub">muxbay service install · restart · status (launchd &amp; systemd)</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Multi-Agent &amp; Sessions</span>
-          <span class="category-count">12</span>
+          <span class="category-count">16</span>
         </div>
         <ul class="category-list">
           <li><strong>Claude, Codex, Gemini, Pi &amp; omp</strong><span class="sub">Native panels · unified timelines · ⌘⇧G Gemini quick switch</span></li>
@@ -643,13 +645,17 @@ faqSchema:
           <li><strong>Quick prompts &amp; attachments</strong><span class="sub">Drop images or files straight into chat (desktop &amp; mobile)</span></li>
           <li><strong>One-click &amp; auto resume</strong><span class="sub">Recover sessions after restarts + in-app /resume sync</span></li>
           <li><strong>Shared GPTWork sessions</strong><span class="sub">Attach to pt-gptwork-* Codex tabs with serialized write lease</span></li>
+          <li><strong>Prompt queue (queued turns)</strong><span class="sub">FIFO queue while agent is busy · Send now or auto-deliver on idle</span></li>
+          <li><strong>Agent handoff</strong><span class="sub">Claude ↔ Codex ↔ Gemini ↔ Pi · live tmux + Git diff context</span></li>
+          <li><strong>Animated tab &amp; sidebar status</strong><span class="sub">Sweeping busy bar · amber needs-input glow · purple review · green idle</span></li>
+          <li><strong>Detach-on-close &amp; orphan attach</strong><span class="sub">Keep tmux alive when closing tabs · attach default-socket sessions</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Mobile & accessibility</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Responsive UI</strong><span class="sub">Terminal · timeline on phones and tablets</span></li>
@@ -657,18 +663,20 @@ faqSchema:
           <li><strong>Web Push</strong><span class="sub">Notifications even after closing the tab</span></li>
           <li><strong>Multi-device sync</strong><span class="sub">Workspace changes reflected in real time</span></li>
           <li><strong>Tailscale</strong><span class="sub">HTTPS-safe external access</span></li>
-          <li><strong>Password auth</strong><span class="sub">scrypt hashing</span></li>
+          <li><strong>Localhost bind &amp; auth</strong><span class="sub">Localhost-only default · scrypt password hashing</span></li>
           <li><strong>i18n</strong><span class="sub">한국어 · English · 日本語 · 中文 · 11 languages total</span></li>
+          <li><strong>Voice dictation</strong><span class="sub">Progressive SpeechRecognition mic input on desktop &amp; mobile</span></li>
+          <li><strong>Mobile AI key bar</strong><span class="sub">Promoted Esc · Ctrl+C · Shift+Tab · arrows · overflow fade hints</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Customize</span>
-          <span class="category-count">9</span>
+          <span class="category-count">10</span>
         </div>
         <ul class="category-list">
-          <li><strong>Themes</strong><span class="sub">Light / Dark / System auto</span></li>
+          <li><strong>5 UI theme presets</strong><span class="sub">Bay Ocean · Cockpit Duo · Obsidian · Emerald · Copper (Light / Dark / System)</span></li>
           <li><strong>Font size</strong><span class="sub">Normal · Large · X-Large</span></li>
           <li><strong>Custom CSS</strong><span class="sub">Full override via CSS variables</span></li>
           <li><strong>Terminal themes</strong><span class="sub">Separate color sets for light / dark</span></li>
@@ -677,6 +685,7 @@ faqSchema:
           <li><strong>Editor integration</strong><span class="sub">External editor via code-server URL</span></li>
           <li><strong>Notification control</strong><span class="sub">System notifications on/off</span></li>
           <li><strong>Claude options</strong><span class="sub">Toggle CLI options like skip permissions</span></li>
+          <li><strong>Tab status colors toggle</strong><span class="sub">Enable or disable status tinting and animations in Settings → Appearance</span></li>
         </ul>
       </div>
     </section>

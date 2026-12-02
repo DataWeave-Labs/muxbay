@@ -2,10 +2,10 @@ module.exports = {
   baseUrl: 'https://dataweave-labs.github.io/muxbay',
   repoUrl: 'https://github.com/DataWeave-Labs/muxbay',
   appName: 'muxbay',
-  version: '0.5.1',
+  version: '0.7.0',
   buildDate: new Date().toISOString().slice(0, 10),
   assetVersion: {
-    css: '74',
+    css: '75',
     downloadJs: '2',
   },
   locales: [

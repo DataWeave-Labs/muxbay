@@ -13,7 +13,7 @@ isRoot: false
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
@@ -61,7 +61,7 @@ isRoot: false
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">for Claude Code</span>
@@ -603,7 +603,7 @@ isRoot: false
       <div class="category">
         <div class="category-head">
           <span class="category-name">Терминал</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Разделённые панели</strong><span class="sub">Горизонтальные · вертикальные сплиты, перетаскиваемые границы</span></li>
@@ -613,33 +613,40 @@ isRoot: false
           <li><strong>Воркспейсы и группы</strong><span class="sub">Сохранение / восстановление · drag-and-drop группы</span></li>
           <li><strong>Git-воркфлоу</strong><span class="sub">Diff · история · sync · Ask Claude</span></li>
           <li><strong>Панель веб-браузера</strong><span class="sub">Electron · управление через CLI · эмулятор устройств</span></li>
+          <li><strong>Конфиг проекта (muxbay.json)</strong><span class="sub">Worktree copyFiles · postCreate хуки · доверенные команды</span></li>
+          <li><strong>Фоновая служба CLI</strong><span class="sub">muxbay service install · restart · status (launchd и systemd)</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
-          <span class="category-name">Интеграция с Claude Code</span>
-          <span class="category-count">11</span>
+          <span class="category-name">Мульти-агент и сессии</span>
+          <span class="category-count">16</span>
         </div>
         <ul class="category-list">
-          <li><strong>Статус в реальном времени</strong><span class="sub">In progress / needs input, мгновенные переходы</span></li>
-          <li><strong>Sidebar session mode</strong><span class="sub">Переключение Workspace ↔ Sessions, виды по статусам</span></li>
-          <li><strong>Live-вид сессии</strong><span class="sub">Сообщения · вызовы инструментов · задачи · permission prompts</span></li>
-          <li><strong>Возобновление в один клик</strong><span class="sub">Продолжить прерванную сессию прямо из браузера</span></li>
-          <li><strong>Авто-восстановление</strong><span class="sub">Возвращает прежние сессии при перезапуске сервера</span></li>
-          <li><strong>Quick prompts</strong><span class="sub">Регистрируйте любимые и запускайте одним кликом</span></li>
-          <li><strong>Вложения</strong><span class="sub">Перетаскивайте изображения · прикрепляйте файлы · работает на мобильных</span></li>
-          <li><strong>История сообщений</strong><span class="sub">Переиспользуйте прежние сообщения</span></li>
-          <li><strong>Аналитика использования</strong><span class="sub">Токены · стоимость · по проектам · ежедневные отчёты</span></li>
-          <li><strong>Отсчёт rate limit</strong><span class="sub">Остаток 5ч / 7д · время до сброса</span></li>
-          <li><strong>Предупреждения о лимите</strong><span class="sub">Бар переходит в amber · red на 50% · 80%</span></li>
+          <li><strong>Claude, Codex, Gemini, Pi и omp</strong><span class="sub">Нативные панели · единый таймлайн · быстрое переключение ⌘⇧G</span></li>
+          <li><strong>Изолированные Git worktree</strong><span class="sub">Своя ветка на вкладку · копирование пути · безопасное закрытие</span></li>
+          <li><strong>Единый запуск и стартовый промпт</strong><span class="sub">Очередь на сервере доставляется при переходе cliState в idle</span></li>
+          <li><strong>Настраиваемые CLI-профили</strong><span class="sub">Пресеты в cli-profiles.json · запуск в один клик</span></li>
+          <li><strong>Перенос между воркспейсами</strong><span class="sub">Перетаскивание вкладок на лету через tmux rename-session</span></li>
+          <li><strong>Поиск потерянных tmux-сессий</strong><span class="sub">Значок в SESSIONS · Подключить, Завершить или Очистить все</span></li>
+          <li><strong>Очередь промптов (Queued turns)</strong><span class="sub">FIFO-очередь во время работы агента · отправка сейчас или при idle</span></li>
+          <li><strong>Передача контекста (Handoff)</strong><span class="sub">Claude ↔ Codex ↔ Gemini ↔ Pi с выводом tmux и Git diff</span></li>
+          <li><strong>Анимация статусов вкладок</strong><span class="sub">Синий в работе · янтарный ожидание · фиолетовый ревью · зелёный готов</span></li>
+          <li><strong>Отсоединение и default-сокет</strong><span class="sub">Сохранение tmux при закрытии · подключение сессий default-сокета</span></li>
+          <li><strong>Аналитика использования (/stats)</strong><span class="sub">Дедупликация Claude + Codex + Gemini · Est. API Value</span></li>
+          <li><strong>Шкалы квот 5ч / 7д</strong><span class="sub">Живые индикаторы лимитов, маркер прогноза и таймер сброса</span></li>
+          <li><strong>Быстрые промпты и вложения</strong><span class="sub">Перетаскивание изображений и файлов в чат (ПК и мобильные)</span></li>
+          <li><strong>Возобновление в один клик</strong><span class="sub">Восстановление после перезапуска + синхронизация /resume</span></li>
+          <li><strong>HTTP-буфер обмена и меню</strong><span class="sub">Надёжное копирование по LAN/Tailscale · OSC 52</span></li>
+          <li><strong>Общие сессии GPTWork</strong><span class="sub">Подключение к вкладкам pt-gptwork-* с сериализованной записью</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Мобильные & доступность</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Адаптивный UI</strong><span class="sub">Терминал · таймлайн на телефонах и планшетах</span></li>
@@ -647,18 +654,20 @@ isRoot: false
           <li><strong>Web Push</strong><span class="sub">Уведомления даже при закрытой вкладке</span></li>
           <li><strong>Синхронизация между устройствами</strong><span class="sub">Изменения воркспейса в реальном времени</span></li>
           <li><strong>Tailscale</strong><span class="sub">Безопасный внешний доступ по HTTPS</span></li>
-          <li><strong>Авторизация по паролю</strong><span class="sub">Хеширование scrypt</span></li>
+          <li><strong>Localhost-бинд и авторизация</strong><span class="sub">По умолчанию только localhost · хеширование scrypt</span></li>
           <li><strong>Локализация</strong><span class="sub">한국어 · English · 日本語 · 中文 · 11 языков</span></li>
+          <li><strong>Голосовой ввод</strong><span class="sub">Микрофон SpeechRecognition на компьютере и мобильных</span></li>
+          <li><strong>Мобильная панель AI-клавиш</strong><span class="sub">Esc · Ctrl+C · Shift+Tab · стрелки с плавной прокруткой</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Кастомизация</span>
-          <span class="category-count">9</span>
+          <span class="category-count">10</span>
         </div>
         <ul class="category-list">
-          <li><strong>Темы</strong><span class="sub">Light / Dark / System автоматически</span></li>
+          <li><strong>5 пресетов тем UI</strong><span class="sub">Bay Ocean · Cockpit Duo · Обсидиан · Изумруд · Медь</span></li>
           <li><strong>Размер шрифта</strong><span class="sub">Normal · Large · X-Large</span></li>
           <li><strong>Custom CSS</strong><span class="sub">Полный оверрайд через CSS-переменные</span></li>
           <li><strong>Темы терминала</strong><span class="sub">Отдельные цвета для light / dark</span></li>
@@ -667,6 +676,7 @@ isRoot: false
           <li><strong>Интеграция с редактором</strong><span class="sub">Внешний редактор через code-server URL</span></li>
           <li><strong>Управление уведомлениями</strong><span class="sub">Системные уведомления on/off</span></li>
           <li><strong>Опции Claude</strong><span class="sub">Переключение CLI-опций вроде skip permissions</span></li>
+          <li><strong>Цвета статусов вкладок</strong><span class="sub">Переключатель анимации статусов в Настройки → Внешний вид</span></li>
         </ul>
       </div>
     </section>

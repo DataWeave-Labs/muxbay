@@ -24,7 +24,7 @@ faqSchema:
 ---
   <nav class="nav" data-ph-capture-attribute-location="nav">
     <a href="#top" class="nav-brand is-hidden">
-      <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+      <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span class="wordmark"><strong>mux</strong>bay</span>
     </a>
     <div class="nav-links">
@@ -73,7 +73,7 @@ faqSchema:
       <div class="hero-grid">
         <div class="hero-text">
           <div class="hero-eyebrow">
-            <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <svg class="brand-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7.5" fill="#0a1220" stroke="#22d3ee" stroke-width="1.5"/><rect x="5" y="5.5" width="10.5" height="21" rx="2.5" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1"/><rect x="17.5" y="5.5" width="9.5" height="9.5" rx="2.5" fill="#22d3ee" fill-opacity="0.25" stroke="#22d3ee" stroke-opacity="0.85" stroke-width="1"/><rect x="17.5" y="17" width="9.5" height="9.5" rx="2.5" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-opacity="0.72" stroke-width="1"/><path d="M7.6 13.4L10.3 15.8L7.6 18.2" fill="none" stroke="#e0f7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><line x1="11.1" y1="18.2" x2="13.4" y2="18.2" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span class="eyebrow-mark"><strong>mux</strong>bay</span>
             <span class="eyebrow-sep">/</span>
             <span class="eyebrow-sub">Claude · Codex · Gemini · Pi</span>
@@ -612,7 +612,7 @@ faqSchema:
       <div class="category">
         <div class="category-head">
           <span class="category-name">Terminal</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>Split panes</strong><span class="sub">Divisions horizontales · verticales, redimensionnables en drag</span></li>
@@ -622,13 +622,15 @@ faqSchema:
           <li><strong>Workspaces et groupes</strong><span class="sub">Sauvegarder / restaurer · groupes en glisser-déposer</span></li>
           <li><strong>Flux Git</strong><span class="sub">Diff · historique · sync · Ask Claude</span></li>
           <li><strong>Panneau navigateur web</strong><span class="sub">Electron · pilotable en CLI · émulateur d'appareil</span></li>
+          <li><strong>Config projet (muxbay.json)</strong><span class="sub">copyFiles worktree · hooks postCreate · approbation de commandes</span></li>
+          <li><strong>Service en arrière-plan</strong><span class="sub">muxbay service install · restart · status (launchd &amp; systemd)</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Multi-Agents &amp; Sessions</span>
-          <span class="category-count">12</span>
+          <span class="category-count">16</span>
         </div>
         <ul class="category-list">
           <li><strong>Claude, Codex, Gemini, Pi &amp; omp</strong><span class="sub">Panneaux natifs · timelines unifiées · raccourci ⌘⇧G Gemini</span></li>
@@ -643,13 +645,17 @@ faqSchema:
           <li><strong>Quick prompts &amp; pièces jointes</strong><span class="sub">Glissez images ou fichiers directement dans le chat (desktop &amp; mobile)</span></li>
           <li><strong>Reprise en un clic &amp; auto-restore</strong><span class="sub">Récupération au redémarrage + suivi /resume dans le terminal</span></li>
           <li><strong>Sessions Codex partagées GPTWork</strong><span class="sub">Rattachement aux onglets pt-gptwork-* avec bail d'écriture</span></li>
+          <li><strong>File de prompts (Queued turns)</strong><span class="sub">File FIFO quand l'agent travaille · envoi immédiat ou auto à l'état libre</span></li>
+          <li><strong>Relais inter-agents (Handoff)</strong><span class="sub">Claude ↔ Codex ↔ Gemini ↔ Pi avec contexte tmux et diff Git</span></li>
+          <li><strong>Onglets &amp; sidebar animés par état</strong><span class="sub">Barre bleue busy · halo ambre attente · violet prêt · vert libre</span></li>
+          <li><strong>Détachement &amp; tmux orphelins</strong><span class="sub">Détacher sans tuer tmux · rattacher les sessions du socket par défaut</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Mobile & accessibilité</span>
-          <span class="category-count">7</span>
+          <span class="category-count">9</span>
         </div>
         <ul class="category-list">
           <li><strong>UI responsive</strong><span class="sub">Terminal · timeline sur téléphone et tablette</span></li>
@@ -657,18 +663,20 @@ faqSchema:
           <li><strong>Web Push</strong><span class="sub">Notifications même onglet fermé</span></li>
           <li><strong>Sync multi-appareils</strong><span class="sub">Changements de workspace reflétés en temps réel</span></li>
           <li><strong>Tailscale</strong><span class="sub">Accès externe sécurisé en HTTPS</span></li>
-          <li><strong>Auth par mot de passe</strong><span class="sub">Hash scrypt</span></li>
+          <li><strong>Bind localhost &amp; auth</strong><span class="sub">Localhost par défaut · hachage scrypt</span></li>
           <li><strong>Multilingue</strong><span class="sub">한국어 · English · 日本語 · 中文 · 11 langues</span></li>
+          <li><strong>Dictée vocale</strong><span class="sub">Bouton micro SpeechRecognition progressif sur desktop et mobile</span></li>
+          <li><strong>Barre de touches IA mobile</strong><span class="sub">Esc · Ctrl+C · Shift+Tab · flèches prioritaires avec défilement fluide</span></li>
         </ul>
       </div>
 
       <div class="category">
         <div class="category-head">
           <span class="category-name">Personnalisation</span>
-          <span class="category-count">9</span>
+          <span class="category-count">10</span>
         </div>
         <ul class="category-list">
-          <li><strong>Thèmes</strong><span class="sub">Light / Dark / System automatique</span></li>
+          <li><strong>5 presets de thèmes UI</strong><span class="sub">Bay Océan · Cockpit Duo · Obsidienne · Émeraude · Cuivre (Clair / Sombre)</span></li>
           <li><strong>Taille de police</strong><span class="sub">Normal · Large · X-Large</span></li>
           <li><strong>Custom CSS</strong><span class="sub">Override total via variables CSS</span></li>
           <li><strong>Thèmes terminal</strong><span class="sub">Jeux de couleurs séparés pour light / dark</span></li>
@@ -677,6 +685,7 @@ faqSchema:
           <li><strong>Intégration éditeur</strong><span class="sub">Éditeur externe via URL code-server</span></li>
           <li><strong>Contrôle des notifications</strong><span class="sub">Notifications système on/off</span></li>
           <li><strong>Options Claude</strong><span class="sub">Active des options CLI comme skip permissions</span></li>
+          <li><strong>Couleurs d'état des onglets</strong><span class="sub">Activation dédiée dans Paramètres → Apparence</span></li>
         </ul>
       </div>
     </section>
