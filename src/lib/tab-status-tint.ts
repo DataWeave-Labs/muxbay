@@ -7,10 +7,10 @@ export interface ITabStatusTint {
 }
 
 const TINTS: Partial<Record<TCliState, ITabStatusTint>> = {
-  busy: { background: 'bg-ui-blue/10', activeBackground: 'bg-ui-blue/20', border: 'border-b-ui-blue' },
-  'needs-input': { background: 'bg-ui-amber/15', activeBackground: 'bg-ui-amber/25', border: 'border-b-ui-amber' },
-  'ready-for-review': { background: 'bg-claude-active/10', activeBackground: 'bg-claude-active/20', border: 'border-b-claude-active' },
-  idle: { background: 'bg-ui-green/10', activeBackground: 'bg-ui-green/20', border: 'border-b-ui-green' },
+  busy: { background: 'bg-ui-blue/25', activeBackground: 'bg-ui-blue/40', border: 'border-b-ui-blue' },
+  'needs-input': { background: 'bg-ui-amber/30', activeBackground: 'bg-ui-amber/45', border: 'border-b-ui-amber' },
+  'ready-for-review': { background: 'bg-claude-active/25', activeBackground: 'bg-claude-active/40', border: 'border-b-claude-active' },
+  idle: { background: 'bg-ui-green/25', activeBackground: 'bg-ui-green/40', border: 'border-b-ui-green' },
 };
 
 export const getTabStatusTint = (cliState: TCliState | undefined): ITabStatusTint | null =>
