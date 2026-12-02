@@ -29,6 +29,27 @@ interface IPidFileData {
   sessionId: string;
   cwd: string;
   startedAt: number;
+  updatedAt?: number;
+  status?: string;
+  tmux?: string;
+}
+
+export interface IClaudeLiveStatus {
+  running: boolean;
+  status: 'busy' | 'idle' | null;
+  sessionId: string | null;
+  pid: number | null;
+  cwd: string | null;
+}
+
+export interface ILiveClaudePidSession {
+  pid: number;
+  sessionId: string;
+  cwd: string;
+  status: 'busy' | 'idle' | null;
+  tmux: string | null;
+  startedAt: number | null;
+  updatedAt: number | null;
 }
 
 const MAX_SANITIZED_LENGTH = 200;
@@ -202,6 +223,76 @@ export const detectActiveSession = async (panePid: number, preloadedChildPids?: 
   }
 
   return { status: 'not-running', sessionId: null, jsonlPath: null, pid: null, startedAt: null, cwd: null };
+};
+
+const normalizePidStatus = (status: unknown): 'busy' | 'idle' | null =>
+  status === 'busy' ? 'busy' : status === 'idle' ? 'idle' : null;
+
+export const listLiveClaudePidSessions = async (): Promise<ILiveClaudePidSession[]> => {
+  let files: string[];
+  try {
+    files = await fs.readdir(SESSIONS_DIR);
+  } catch {
+    return [];
+  }
+
+  const jsonFiles = files.filter((f) => f.endsWith('.json'));
+  const results: ILiveClaudePidSession[] = [];
+
+  for (const file of jsonFiles) {
+    const data = await readPidFile(path.join(SESSIONS_DIR, file));
+    if (!data) continue;
+    const args = await getProcessArgs(data.pid);
+    if (!args || !args.includes('claude')) continue;
+
+    results.push({
+      pid: data.pid,
+      sessionId: data.sessionId,
+      cwd: data.cwd,
+      status: normalizePidStatus(data.status),
+      tmux: typeof data.tmux === 'string' && data.tmux.trim() ? data.tmux.trim() : null,
+      startedAt: typeof data.startedAt === 'number' && Number.isFinite(data.startedAt) ? data.startedAt : null,
+      updatedAt: typeof data.updatedAt === 'number' && Number.isFinite(data.updatedAt) ? data.updatedAt : null,
+    });
+  }
+
+  return results;
+};
+
+export const detectClaudeLiveStatus = async (
+  panePid: number,
+  preloadedChildPids?: number[],
+): Promise<IClaudeLiveStatus> => {
+  const directChildPids = preloadedChildPids ?? await getChildPids(panePid);
+  if (directChildPids.length === 0) {
+    return { running: false, status: null, sessionId: null, pid: null, cwd: null };
+  }
+
+  const grandchildPids = (await Promise.all(directChildPids.map(getChildPids))).flat();
+  const childPidSet = new Set([...directChildPids, ...grandchildPids]);
+
+  try {
+    const pidFiles = await fs.readdir(SESSIONS_DIR);
+    for (const file of pidFiles) {
+      if (!file.endsWith('.json')) continue;
+      const data = await readPidFile(path.join(SESSIONS_DIR, file));
+      if (!data || !childPidSet.has(data.pid)) continue;
+      const args = await getProcessArgs(data.pid);
+      if (!args || !args.includes('claude')) continue;
+      return {
+        running: true,
+        status: normalizePidStatus(data.status),
+        sessionId: data.sessionId,
+        pid: data.pid,
+        cwd: data.cwd ?? null,
+      };
+    }
+  } catch {
+    // sessions dir missing or unreadable
+  }
+
+  const running = await isClaudeRunning(panePid, directChildPids);
+  return { running, status: null, sessionId: null, pid: null, cwd: null };
 };
 
 export const watchSessionsDir = (

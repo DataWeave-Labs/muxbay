@@ -3,7 +3,8 @@ import { getWorkspaces } from '@/lib/workspace-store';
 import { readLayoutFile, resolveLayoutFile, collectAllTabs, updateTabCliStatus, updateTabAgentSummary, updateTabAgentState, parseSessionName, setLayoutReconciler } from '@/lib/layout-store';
 import { getAllPanesInfo, getListeningPorts, SAFE_SHELLS, getPaneTitle, getSessionCwd, getSessionPanePid } from '@/lib/tmux';
 import { getChildPids } from '@/lib/process-utils';
-import { getProvider, getProviderByPanelType } from '@/lib/providers/registry';
+import { getProvider, getProviderByPanelType, getProviderByProcessName, listProviders } from '@/lib/providers/registry';
+import { detectClaudeLiveStatus } from '@/lib/providers/claude/session-detection';
 import { detectAnyActiveSession } from '@/lib/providers/session-scan';
 import type { IAgentProvider } from '@/lib/providers/types';
 import type { IAgentHookMetaPatch, TAgentWorkStateEvent } from '@/lib/providers/types';
@@ -45,6 +46,27 @@ const entryAgentFields = (
     ?? provider?.readSessionId(tab)
     ?? null,
 });
+
+const isClaudeCandidate = (
+  provider: IAgentProvider | null,
+  paneInfo: IPaneInfo | undefined,
+): boolean =>
+  Boolean(
+    paneInfo?.pid
+    && (provider?.id === 'claude' || (!provider && paneInfo.command && !SAFE_SHELLS.has(paneInfo.command))),
+  );
+
+export const resolveTabProvider = (
+  panelType: string | undefined,
+  existingProviderId?: string | null,
+  tab?: Pick<ITab, 'agentState' | 'claudeSessionId'>,
+  paneCommand?: string | null,
+): IAgentProvider | null =>
+  getProviderByPanelType(panelType)
+  ?? (existingProviderId ? getProvider(existingProviderId) : null)
+  ?? (tab?.agentState?.providerId ? getProvider(tab.agentState.providerId) : null)
+  ?? (tab?.claudeSessionId ? getProvider('claude') : null)
+  ?? (paneCommand && !SAFE_SHELLS.has(paneCommand) ? getProviderByProcessName(paneCommand) : null);
 
 // Notification hook의 notification_type 중 권한 요청류만 needs-input으로 전환.
 // idle_prompt(응답 후 60s idle 알람), computer_use_*, elicitation_*, auth_success 등은 상태 변경 없이 무시한다.
@@ -123,12 +145,25 @@ class StatusManager {
       const tabs = collectAllTabs(layout.root);
       for (const tab of tabs) {
         const paneInfo = panesInfo.get(tab.sessionName);
-        const provider = getProviderByPanelType(tab.panelType);
+        const panelProvider = getProviderByPanelType(tab.panelType);
+        const provider = resolveTabProvider(tab.panelType, null, tab, paneInfo?.command);
         const detected = await this.readTabMetadata(paneInfo, provider, tab);
         const persisted: TCliState = (tab.cliState as TCliState | undefined) ?? 'idle';
-        const cliState: TCliState = persisted === 'busy' ? 'unknown' : persisted;
+        let cliState: TCliState = persisted === 'busy' ? 'unknown' : persisted;
+        const fields = entryAgentFields(provider, tab, detected.jsonlPath);
+        let busySince: number | null = null;
 
-        const { terminalStatus, listeningPorts } = provider
+        if (isClaudeCandidate(provider, paneInfo) && (cliState === 'idle' || cliState === 'unknown')) {
+          const live = await detectClaudeLiveStatus(paneInfo!.pid);
+          if (live.running && live.status === 'busy') {
+            cliState = 'busy';
+            busySince = Date.now();
+            fields.agentProviderId = 'claude';
+            fields.agentSessionId = live.sessionId ?? fields.agentSessionId;
+          }
+        }
+
+        const { terminalStatus, listeningPorts } = panelProvider
           ? { terminalStatus: 'idle' as const, listeningPorts: [] as number[] }
           : await this.detectTerminalStatus(paneInfo);
         const currentProcess = paneInfo?.command;
@@ -148,18 +183,18 @@ class StatusManager {
           panelType: tab.panelType,
           terminalStatus,
           listeningPorts,
-          ...entryAgentFields(provider, tab, detected.jsonlPath),
+          ...fields,
           lastUserMessage: tab.lastUserMessage,
           lastAssistantMessage: detected.lastAssistantSnippet,
           currentAction: detected.currentAction,
           readyForReviewAt: cliState === 'ready-for-review' ? Date.now() : null,
-          busySince: null,
+          busySince,
           dismissedAt: tab.dismissedAt ?? null,
           jsonlPath: detected.jsonlPath,
           lastEvent: syntheticLastEvent,
           eventSeq: 0,
         });
-        if ((cliState === 'needs-input' || cliState === 'unknown') && detected.jsonlPath) {
+        if ((cliState === 'busy' || cliState === 'needs-input' || cliState === 'unknown') && detected.jsonlPath) {
           this.startJsonlWatch(tab.id, detected.jsonlPath);
         }
         if (cliState === 'unknown') {
@@ -173,18 +208,48 @@ class StatusManager {
     const entry = this.tabs.get(tabId);
     if (!entry || entry.cliState !== 'unknown') return;
 
-    const provider = getProviderByPanelType(entry.panelType);
     const paneInfo = (await getAllPanesInfo()).get(entry.tmuxSession);
     const childPids = paneInfo?.pid ? await getChildPids(paneInfo.pid) : [];
-    const agentRunning = paneInfo?.pid && provider
-      ? await provider.isAgentRunning(paneInfo.pid, childPids)
-      : false;
+    let provider = resolveTabProvider(entry.panelType, entry.agentProviderId, undefined, paneInfo?.command);
+    let agentRunning = false;
+
+    if (paneInfo?.pid) {
+      if (provider) {
+        agentRunning = await provider.isAgentRunning(paneInfo.pid, childPids);
+      } else if (childPids.length > 0) {
+        for (const candidate of listProviders()) {
+          if (await candidate.isAgentRunning(paneInfo.pid, childPids)) {
+            provider = candidate;
+            agentRunning = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (provider && !entry.agentProviderId) {
+      entry.agentProviderId = provider.id;
+    }
 
     if (!agentRunning) {
       this.applyCliState(tabId, entry, 'idle', { silent: true });
       this.persistToLayout(entry);
       this.broadcastUpdate(tabId, entry);
       return;
+    }
+
+    if (provider?.id === 'claude' && paneInfo?.pid) {
+      const live = await detectClaudeLiveStatus(paneInfo.pid, childPids);
+      if (live.sessionId && !entry.agentSessionId) {
+        entry.agentSessionId = live.sessionId;
+      }
+      if (live.running && live.status === 'busy') {
+        entry.busySince = entry.busySince ?? Date.now();
+        this.applyCliState(tabId, entry, 'busy', { silent: true });
+        this.persistToLayout(entry);
+        this.broadcastUpdate(tabId, entry);
+        return;
+      }
     }
 
     if (provider && entry.jsonlPath) {
@@ -194,6 +259,18 @@ class StatusManager {
         this.persistToLayout(entry);
         this.broadcastUpdate(tabId, entry);
         return;
+      }
+      if (!idle && !stale) {
+        entry.busySince = entry.busySince ?? Date.now();
+        this.applyCliState(tabId, entry, 'busy', { silent: true });
+        this.persistToLayout(entry);
+        this.broadcastUpdate(tabId, entry);
+        return;
+      }
+      if (idle) {
+        this.applyCliState(tabId, entry, 'idle', { silent: true });
+        this.persistToLayout(entry);
+        this.broadcastUpdate(tabId, entry);
       }
     }
   }
@@ -324,9 +401,10 @@ class StatusManager {
         knownTabIds.add(tab.id);
         const existing = this.tabs.get(tab.id);
         const paneInfo = panesInfo.get(tab.sessionName);
-        const provider = getProviderByPanelType(tab.panelType);
+        const panelProvider = getProviderByPanelType(tab.panelType);
+        const provider = resolveTabProvider(tab.panelType, existing?.agentProviderId, tab, paneInfo?.command);
 
-        const { terminalStatus, listeningPorts } = provider
+        const { terminalStatus, listeningPorts } = panelProvider
           ? { terminalStatus: 'idle' as const, listeningPorts: [] as number[] }
           : await this.detectTerminalStatus(paneInfo);
         const currentProcess = paneInfo?.command;
@@ -334,8 +412,22 @@ class StatusManager {
 
         if (!existing) {
           const persisted: TCliState = (tab.cliState as TCliState | undefined) ?? 'idle';
-          const initialState: TCliState = persisted === 'busy' ? 'unknown' : persisted;
+          let initialState: TCliState = persisted === 'busy' ? 'unknown' : persisted;
           const detected = await this.readTabMetadata(paneInfo, provider, tab);
+          const fields = entryAgentFields(provider, tab, detected.jsonlPath);
+          let busySince: number | null = null;
+          if (
+            isClaudeCandidate(provider, paneInfo)
+            && (initialState === 'idle' || initialState === 'unknown')
+          ) {
+            const live = await detectClaudeLiveStatus(paneInfo!.pid);
+            if (live.running && live.status === 'busy') {
+              initialState = 'busy';
+              busySince = Date.now();
+              fields.agentProviderId = 'claude';
+              fields.agentSessionId = live.sessionId ?? fields.agentSessionId;
+            }
+          }
           // lastEvent는 메모리 전용이라 재시작 시 유실. persisted needs-input을 복원할 때는
           // 클라이언트 ack가 seq=0과 매칭할 baseline이 필요하므로 합성한다.
           const syntheticLastEvent: ILastEvent | null = initialState === 'needs-input'
@@ -351,10 +443,12 @@ class StatusManager {
             panelType: tab.panelType,
             terminalStatus,
             listeningPorts,
-            ...entryAgentFields(provider, tab, detected.jsonlPath),
+            ...fields,
             lastUserMessage: tab.lastUserMessage,
             lastAssistantMessage: detected.lastAssistantSnippet,
             currentAction: detected.currentAction,
+            readyForReviewAt: initialState === 'ready-for-review' ? Date.now() : null,
+            busySince,
             jsonlPath: detected.jsonlPath,
             lastEvent: syntheticLastEvent,
             eventSeq: 0,
@@ -377,9 +471,11 @@ class StatusManager {
         existing.paneTitle = newPaneTitle;
         existing.workspaceId = ws.id;
         existing.panelType = tab.panelType;
-        existing.agentProviderId = provider?.id;
+        existing.agentProviderId = provider?.id ?? existing.agentProviderId;
         existing.agentSessionId = provider?.sessionIdFromJsonlPath(refreshed.jsonlPath)
-          ?? provider?.readSessionId(tab) ?? null;
+          ?? provider?.readSessionId(tab)
+          ?? existing.agentSessionId
+          ?? null;
         existing.jsonlPath = refreshed.jsonlPath ?? existing.jsonlPath;
         existing.lastUserMessage = tab.lastUserMessage;
 
@@ -423,14 +519,43 @@ class StatusManager {
         let agentRunningCache: boolean | null = null;
         const checkAgentRunning = async (): Promise<boolean> => {
           if (agentRunningCache !== null) return agentRunningCache;
-          if (!paneInfo?.pid || !provider) {
+          if (!paneInfo?.pid) {
             agentRunningCache = false;
             return false;
           }
           const childPids = await getChildPids(paneInfo.pid);
-          agentRunningCache = await provider.isAgentRunning(paneInfo.pid, childPids);
-          return agentRunningCache;
+          if (provider) {
+            agentRunningCache = await provider.isAgentRunning(paneInfo.pid, childPids);
+            return agentRunningCache;
+          }
+          for (const candidate of listProviders()) {
+            if (await candidate.isAgentRunning(paneInfo.pid, childPids)) {
+              existing.agentProviderId = candidate.id;
+              agentRunningCache = true;
+              return true;
+            }
+          }
+          agentRunningCache = false;
+          return false;
         };
+
+        if (
+          isClaudeCandidate(provider, paneInfo)
+          && (existing.cliState === 'idle' || existing.cliState === 'unknown')
+        ) {
+          const live = await detectClaudeLiveStatus(paneInfo!.pid);
+          if (live.running && live.status === 'busy') {
+            existing.agentProviderId = 'claude';
+            if (live.sessionId && !existing.agentSessionId) {
+              existing.agentSessionId = live.sessionId;
+            }
+            existing.busySince = existing.busySince ?? Date.now();
+            this.applyCliState(tab.id, existing, 'busy', { silent: true });
+            this.persistToLayout(existing);
+            this.broadcastUpdate(tab.id, existing);
+            continue;
+          }
+        }
 
         if (existing.cliState === 'busy' && existing.lastEvent
             && now - existing.lastEvent.at > BUSY_STUCK_MS) {
@@ -443,7 +568,7 @@ class StatusManager {
           }
         }
 
-        if (provider && AGENT_GUARDED_STATES.has(existing.cliState)) {
+        if (panelProvider && AGENT_GUARDED_STATES.has(existing.cliState)) {
           const stamp = existing.lastResumeOrStartedAt;
           const inGrace = stamp !== undefined && now - stamp < AGENT_LAUNCH_GRACE_MS;
           if (!inGrace) {
