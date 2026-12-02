@@ -43,7 +43,9 @@
     "resetConfirm": "Réinitialiser tout le CSS personnalisé ?",
     "applied": "CSS personnalisé appliqué.",
     "availableVariables": "Variables disponibles",
-    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}"
+    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
+    "tabStatusColors": "Colorer les onglets selon leur état",
+    "tabStatusColorsDescription": "Teinte les onglets d'agent selon leur état : bleu en cours, ambre en attente de réponse, violet quand une réponse est prête, vert quand l'agent est libre."
   },
   "terminal": {
     "theme": "Thème du terminal",

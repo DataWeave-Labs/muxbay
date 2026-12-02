@@ -43,7 +43,9 @@
     "resetConfirm": "Gesamtes benutzerdefiniertes CSS zurücksetzen?",
     "applied": "Benutzerdefiniertes CSS angewendet.",
     "availableVariables": "Verfügbare Variablen",
-    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}"
+    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
+    "tabStatusColors": "Tabs nach Status einfärben",
+    "tabStatusColorsDescription": "Färbt Agent-Tabs nach Status: blau bei Arbeit, bernstein bei wartender Eingabe, lila bei fertiger Antwort, grün im Leerlauf."
   },
   "terminal": {
     "theme": "Terminal-Theme",

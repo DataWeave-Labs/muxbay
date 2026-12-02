@@ -43,7 +43,9 @@
     "resetConfirm": "カスタムCSSをすべてリセットしますか？",
     "applied": "カスタムCSSが適用されました。",
     "availableVariables": "利用可能な変数",
-    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}"
+    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
+    "tabStatusColors": "状態でタブを色分け",
+    "tabStatusColorsDescription": "エージェントタブを状態で色分けします：作業中は青、入力待ちは琥珀、応答完了は紫、待機中は緑。"
   },
   "terminal": {
     "theme": "ターミナルテーマ",

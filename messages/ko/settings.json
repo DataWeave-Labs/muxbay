@@ -43,7 +43,9 @@
     "resetConfirm": "커스텀 CSS를 모두 초기화할까요?",
     "applied": "커스텀 CSS가 적용되었습니다.",
     "availableVariables": "사용 가능한 변수",
-    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}"
+    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
+    "tabStatusColors": "상태별 탭 색상",
+    "tabStatusColorsDescription": "에이전트 탭을 상태에 따라 색칠합니다: 작업 중 파랑, 입력 대기 주황, 응답 완료 보라, 유휴 초록."
   },
   "terminal": {
     "theme": "터미널 테마",

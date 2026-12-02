@@ -37,6 +37,7 @@ export interface IConfigData {
   lineHeightCustom?: number;
   terminalKeyBar?: 'auto' | 'always' | 'never';
   systemResourcesEnabled?: boolean;
+  tabStatusColorsEnabled?: boolean;
   networkAccess?: TNetworkAccess;
   updatedAt: string;
 }

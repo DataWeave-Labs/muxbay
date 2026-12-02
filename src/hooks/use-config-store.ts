@@ -37,6 +37,7 @@ export interface IConfigInitialData {
   lineHeightCustom?: number;
   terminalKeyBar?: TTerminalKeyBar;
   systemResourcesEnabled?: boolean;
+  tabStatusColorsEnabled?: boolean;
   networkAccess?: TNetworkAccess;
   hostEnvLocked?: boolean;
   bindHostIsLocal?: boolean;
@@ -62,6 +63,7 @@ interface IConfigState {
   lineHeightCustom: number;
   terminalKeyBar: TTerminalKeyBar;
   systemResourcesEnabled: boolean;
+  tabStatusColorsEnabled: boolean;
   networkAccess: TNetworkAccess;
   hostEnvLocked: boolean;
   bindHostIsLocal: boolean;
@@ -86,6 +88,7 @@ interface IConfigState {
   setLineHeightCustom: (value: number) => void;
   setTerminalKeyBar: (value: TTerminalKeyBar) => void;
   setSystemResourcesEnabled: (enabled: boolean) => void;
+  setTabStatusColorsEnabled: (enabled: boolean) => void;
   setNetworkAccess: (value: TNetworkAccess) => void;
 }
 
@@ -109,6 +112,7 @@ const initialConfig = {
   lineHeightCustom: DEFAULT_LINE_HEIGHT,
   terminalKeyBar: 'auto' as TTerminalKeyBar,
   systemResourcesEnabled: false,
+  tabStatusColorsEnabled: true,
   networkAccess: DEFAULT_NETWORK_ACCESS,
   hostEnvLocked: false,
   bindHostIsLocal: false,
@@ -144,6 +148,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   lineHeightCustom: initialConfig.lineHeightCustom,
   terminalKeyBar: initialConfig.terminalKeyBar,
   systemResourcesEnabled: initialConfig.systemResourcesEnabled,
+  tabStatusColorsEnabled: initialConfig.tabStatusColorsEnabled,
   networkAccess: initialConfig.networkAccess,
   hostEnvLocked: initialConfig.hostEnvLocked,
   bindHostIsLocal: initialConfig.bindHostIsLocal,
@@ -169,6 +174,7 @@ const useConfigStore = create<IConfigState>((set, get) => ({
       lineHeightCustom: data.lineHeightCustom ?? DEFAULT_LINE_HEIGHT,
       terminalKeyBar: data.terminalKeyBar ?? 'auto',
       systemResourcesEnabled: data.systemResourcesEnabled ?? false,
+      tabStatusColorsEnabled: data.tabStatusColorsEnabled ?? true,
       networkAccess: data.networkAccess ?? 'all',
       hostEnvLocked: data.hostEnvLocked ?? false,
       bindHostIsLocal: data.bindHostIsLocal ?? false,
@@ -307,6 +313,11 @@ const useConfigStore = create<IConfigState>((set, get) => ({
   setSystemResourcesEnabled: (enabled) => {
     set({ systemResourcesEnabled: enabled });
     saveConfig({ systemResourcesEnabled: enabled });
+  },
+
+  setTabStatusColorsEnabled: (enabled) => {
+    set({ tabStatusColorsEnabled: enabled });
+    saveConfig({ tabStatusColorsEnabled: enabled });
   },
 
   setNetworkAccess: (value) => {

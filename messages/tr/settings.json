@@ -43,7 +43,9 @@
     "resetConfirm": "Tüm özel CSS sıfırlansın mı?",
     "applied": "Özel CSS uygulandı.",
     "availableVariables": "Kullanılabilir Değişkenler",
-    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}"
+    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
+    "tabStatusColors": "Sekmeleri duruma göre renklendir",
+    "tabStatusColorsDescription": "Ajan sekmelerini duruma göre renklendirir: çalışırken mavi, yanıt beklerken kehribar, yanıt hazırken mor, boştayken yeşil."
   },
   "terminal": {
     "theme": "Terminal Teması",

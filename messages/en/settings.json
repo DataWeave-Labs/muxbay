@@ -43,7 +43,9 @@
     "resetConfirm": "Reset all custom CSS?",
     "applied": "Custom CSS applied.",
     "availableVariables": "Available Variables",
-    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}"
+    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
+    "tabStatusColors": "Color tabs by status",
+    "tabStatusColorsDescription": "Tint agent tabs by state: blue while working, amber when waiting for your input, purple when a response is ready, green when idle."
   },
   "terminal": {
     "theme": "Terminal Theme",

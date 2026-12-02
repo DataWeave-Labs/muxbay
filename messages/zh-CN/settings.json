@@ -43,7 +43,9 @@
     "resetConfirm": "重置所有自定义CSS？",
     "applied": "自定义CSS已应用。",
     "availableVariables": "可用变量",
-    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}"
+    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
+    "tabStatusColors": "按状态为标签着色",
+    "tabStatusColorsDescription": "按状态为智能体标签着色：工作中为蓝色，等待输入为琥珀色，回复就绪为紫色，空闲为绿色。"
   },
   "terminal": {
     "theme": "终端主题",

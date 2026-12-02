@@ -15,7 +15,7 @@ import { isValidEditorPreset } from '@/lib/editor-url';
 import { isValidToastPosition } from '@/lib/toast-position';
 
 const ALLOWED_FIELDS: (keyof Omit<IConfigData, 'updatedAt' | 'authSecret'>)[] = [
-  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'gitAskProvider', 'noteSummaryProvider', 'editorUrl', 'editorPreset', 'authPassword', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'networkAccess',
+  'appTheme', 'terminalTheme', 'customCSS', 'dangerouslySkipPermissions', 'claudeShowTerminal', 'gitAskProvider', 'noteSummaryProvider', 'editorUrl', 'editorPreset', 'authPassword', 'notificationsEnabled', 'toastOnCompleteEnabled', 'toastDuration', 'toastPositionDesktop', 'toastPositionMobile', 'locale', 'fontSize', 'lineHeight', 'lineHeightCustom', 'terminalKeyBar', 'systemResourcesEnabled', 'tabStatusColorsEnabled', 'networkAccess',
 ];
 
 const NETWORK_ACCESS_VALUES = ['localhost', 'tailscale', 'all'] as const;
@@ -61,6 +61,10 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
     if ('editorPreset' in updates && !isValidEditorPreset(updates.editorPreset)) {
       return res.status(400).json({ error: 'editorPreset is invalid.' });
+    }
+
+    if ('tabStatusColorsEnabled' in updates && typeof updates.tabStatusColorsEnabled !== 'boolean') {
+      return res.status(400).json({ error: 'tabStatusColorsEnabled must be a boolean.' });
     }
 
     if ('networkAccess' in updates && !isValidNetworkAccess(updates.networkAccess)) {

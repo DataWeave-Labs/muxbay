@@ -43,7 +43,9 @@
     "resetConfirm": "Redefinir todo o CSS personalizado?",
     "applied": "CSS personalizado aplicado.",
     "availableVariables": "Variaveis Disponiveis",
-    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}"
+    "placeholder": ":root {\n  --background: oklch(0.98 0 0);\n  --sidebar: oklch(0.95 0.01 220);\n}\n.dark {\n  --background: oklch(0.08 0 0);\n}",
+    "tabStatusColors": "Colorir abas por status",
+    "tabStatusColorsDescription": "Tinge as abas de agente conforme o estado: azul trabalhando, âmbar aguardando sua resposta, roxo com resposta pronta, verde ocioso."
   },
   "terminal": {
     "theme": "Tema do Terminal",

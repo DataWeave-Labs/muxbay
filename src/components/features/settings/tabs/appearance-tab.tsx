@@ -3,6 +3,8 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,6 +51,8 @@ const AppearanceTab = () => {
   const tc = useTranslations('common');
   const customCSS = useConfigStore((s) => s.customCSS);
   const setCustomCSS = useConfigStore((s) => s.setCustomCSS);
+  const tabStatusColorsEnabled = useConfigStore((s) => s.tabStatusColorsEnabled);
+  const setTabStatusColorsEnabled = useConfigStore((s) => s.setTabStatusColorsEnabled);
   const [localCSS, setLocalCSS] = useState(customCSS);
   const [showVars, setShowVars] = useState(false);
 
@@ -70,6 +74,20 @@ const AppearanceTab = () => {
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="space-y-0.5">
+          <Label htmlFor="tab-status-colors" className="text-sm font-medium">
+            {t('tabStatusColors')}
+          </Label>
+          <p className="text-sm text-muted-foreground">{t('tabStatusColorsDescription')}</p>
+        </div>
+        <Switch
+          id="tab-status-colors"
+          checked={tabStatusColorsEnabled}
+          onCheckedChange={setTabStatusColorsEnabled}
+        />
+      </div>
+
       <div>
         <p className="text-sm font-medium">{t('customCSS')}</p>
         <p className="text-sm text-muted-foreground">{t('customCSSDescription')}</p>
