@@ -370,7 +370,7 @@ body {
 
 .tab-status,
 .status-glyph {
-  --tab-status-vivid: oklch(from var(--tab-status) calc(l + 0.06) calc(c * 2.2) h);
+  --tab-status-vivid: var(--tab-status);
 }
 
 .tab-status {
