@@ -2,6 +2,8 @@ import { memo, useMemo } from 'react';
 import { GitCompareArrows, Globe } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import useTabStore, { selectTabDisplayStatus } from '@/hooks/use-tab-store';
+import useConfigStore from '@/hooks/use-config-store';
+import { getTabStatusTone, type TTabStatusTone } from '@/lib/tab-status-tint';
 import ProcessIcon from '@/components/icons/process-icon';
 import Spinner from '@/components/ui/spinner';
 import type { TTabDisplayStatus, TTerminalStatus } from '@/types/status';
@@ -12,7 +14,7 @@ interface IWorkspaceStatusIndicatorProps {
   tabs?: ITab[];
 }
 
-const DotByStatus = ({ status, panelType, terminalStatus, process }: { status: TTabDisplayStatus; panelType?: TPanelType; terminalStatus?: TTerminalStatus; process?: string | null }) => {
+const DotByStatus = ({ status, tone, panelType, terminalStatus, process }: { status: TTabDisplayStatus; tone: TTabStatusTone | null; panelType?: TPanelType; terminalStatus?: TTerminalStatus; process?: string | null }) => {
   let inner: React.ReactNode;
 
   if (panelType === 'claude-code' || panelType === 'codex-cli' || panelType === 'pi-cli' || panelType === 'omp-cli' || panelType === 'agy-cli') {
@@ -31,6 +33,12 @@ const DotByStatus = ({ status, panelType, terminalStatus, process }: { status: T
     inner = <Globe className="h-2.5 w-2.5 text-muted-foreground/50" aria-hidden="true" />;
   } else if (panelType === 'diff') {
     inner = <GitCompareArrows className="h-2.5 w-2.5 text-muted-foreground/50" aria-hidden="true" />;
+  } else if (tone) {
+    inner = (
+      <span className="status-glyph flex" data-status={tone}>
+        <ProcessIcon process={process} className="h-2.5 w-2.5" />
+      </span>
+    );
   } else {
     const colorClass =
       terminalStatus === 'server' ? 'text-ui-green'
@@ -51,11 +59,13 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
   const wsConnected = useTabStore((state) => state.statusWsConnected);
   const tabs = useTabStore((state) => state.tabs);
   const tabOrder = useTabStore((state) => state.tabOrders[workspaceId]);
+  const statusColorsEnabled = useConfigStore((state) => state.tabStatusColorsEnabled);
   const tabEntries = useMemo(() => {
     if (layoutTabs) {
       return layoutTabs.map((tab) => ({
         tabId: tab.id,
         status: selectTabDisplayStatus(tabs, tab.id),
+        tone: statusColorsEnabled ? getTabStatusTone(tabs[tab.id]?.cliState) : null,
         panelType: tab.panelType ?? tabs[tab.id]?.panelType,
         terminalStatus: tabs[tab.id]?.terminalStatus,
         currentProcess: tabs[tab.id]?.currentProcess,
@@ -75,18 +85,19 @@ const WorkspaceStatusIndicator = ({ workspaceId, tabs: layoutTabs }: IWorkspaceS
     return ordered.map((tabId) => ({
       tabId,
       status: selectTabDisplayStatus(tabs, tabId),
+      tone: statusColorsEnabled ? getTabStatusTone(tabs[tabId]?.cliState) : null,
       panelType: tabs[tabId]?.panelType,
       terminalStatus: tabs[tabId]?.terminalStatus,
       currentProcess: tabs[tabId]?.currentProcess,
     }));
-  }, [tabs, tabOrder, workspaceId, layoutTabs]);
+  }, [tabs, tabOrder, workspaceId, layoutTabs, statusColorsEnabled]);
 
   if (wsConnected && tabEntries.length === 0) return null;
 
   return (
     <span className="mt-1 flex h-3 items-center gap-0.5" aria-label={t('tabStatus')}>
-      {tabEntries.map(({ tabId, status, panelType, terminalStatus, currentProcess }) => (
-        <DotByStatus key={tabId} status={status} panelType={panelType} terminalStatus={terminalStatus} process={currentProcess} />
+      {tabEntries.map(({ tabId, status, tone, panelType, terminalStatus, currentProcess }) => (
+        <DotByStatus key={tabId} status={status} tone={tone} panelType={panelType} terminalStatus={terminalStatus} process={currentProcess} />
       ))}
     </span>
   );
