@@ -107,7 +107,7 @@ When the user selects an option on a permission prompt, Claude resumes work but 
 | `inactive` | `idle` | None |
 | `cancelled` | (component-specific) | — |
 
-When the `tabStatusColorsEnabled` setting is on (default), desktop agent tabs are also tinted from the raw `cliState` via `getTabStatusTint` (`lib/tab-status-tint.ts`): `busy` blue, `needs-input` amber, `ready-for-review` purple, `idle` green. `inactive`, `unknown` and `cancelled` stay untinted — `idle` is read from `cliState` directly because the display status merges it with `inactive`.
+When the `tabStatusColorsEnabled` setting is on (default), desktop tabs with a tracked agent state (including plain terminal tabs running Claude) are also tinted from the raw `cliState` via `getTabStatusTint` (`lib/tab-status-tint.ts`): `busy` blue, `needs-input` amber, `ready-for-review` purple, `idle` green. `inactive`, `unknown` and `cancelled` stay untinted — `idle` is read from `cliState` directly because the display status merges it with `inactive`.
 
 ### Session View (`TSessionView`)
 

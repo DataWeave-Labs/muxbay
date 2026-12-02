@@ -21,7 +21,6 @@ import {
 import { cn } from '@/lib/utils';
 import { copyToClipboard } from '@/lib/clipboard';
 import { HANDOFF_TARGETS, canHandoffPanelType, type THandoffPanelType } from '@/lib/agent-handoff';
-import { isAgentPanelType } from '@/lib/agent-check';
 import { getTabStatusTint } from '@/lib/tab-status-tint';
 import useConfigStore from '@/hooks/use-config-store';
 import useTabStore from '@/hooks/use-tab-store';
@@ -83,7 +82,7 @@ const PaneTabItem = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const statusColorsEnabled = useConfigStore((s) => s.tabStatusColorsEnabled);
   const cliState = useTabStore((s) => s.tabs[tab.id]?.cliState);
-  const tint = statusColorsEnabled && isAgentPanelType(tab.panelType) ? getTabStatusTint(cliState) : null;
+  const tint = statusColorsEnabled ? getTabStatusTint(cliState) : null;
 
   useEffect(() => {
     if (isEditing) {
