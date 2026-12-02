@@ -1,6 +1,8 @@
 import { useRef, useEffect, useMemo } from 'react';
 import { Globe, GitCompareArrows, History } from 'lucide-react';
 import useTabStore, { selectTabDisplayStatus } from '@/hooks/use-tab-store';
+import useConfigStore from '@/hooks/use-config-store';
+import { getTabStatusTone } from '@/lib/tab-status-tint';
 import { cn } from '@/lib/utils';
 import ProcessIcon from '@/components/icons/process-icon';
 import Spinner from '@/components/ui/spinner';
@@ -32,6 +34,7 @@ const MobileWorkspaceTabBar = ({
 }: IMobileWorkspaceTabBarProps) => {
   const activeRef = useRef<HTMLButtonElement>(null);
   const statusTabs = useTabStore((s) => s.tabs);
+  const statusColorsEnabled = useConfigStore((s) => s.tabStatusColorsEnabled);
   const items = useMemo(() => {
     const result: (ITabDot | 'divider')[] = [];
 
@@ -86,6 +89,7 @@ const MobileWorkspaceTabBar = ({
           const status = selectTabDisplayStatus(statusTabs, item.tabId);
           const termStatus = statusTabs[item.tabId]?.terminalStatus;
           const currentProcess = statusTabs[item.tabId]?.currentProcess;
+          const tone = statusColorsEnabled ? getTabStatusTone(statusTabs[item.tabId]?.cliState) : null;
           const iconColorClass = termStatus === 'server'
             ? 'text-ui-green'
             : termStatus === 'running'
@@ -105,8 +109,10 @@ const MobileWorkspaceTabBar = ({
               <span
                 className={cn(
                   'flex h-6 w-6 items-center justify-center rounded-full',
-                  isActive && 'bg-foreground/15',
+                  tone ? 'status-glyph' : isActive && 'bg-foreground/15',
                 )}
+                data-status={tone ?? undefined}
+                data-selected={tone && isActive ? '' : undefined}
               >
                 {isAgent && status === 'busy' ? (
                   <Spinner className="h-2 w-2 text-muted-foreground" />
@@ -125,7 +131,7 @@ const MobileWorkspaceTabBar = ({
                 ) : item.panelType === 'agent-sessions' ? (
                   <History className="h-2.5 w-2.5 text-muted-foreground/50" />
                 ) : (
-                  <ProcessIcon process={currentProcess} className={cn('h-3 w-3', iconColorClass)} />
+                  <ProcessIcon process={currentProcess} className={cn('h-3 w-3', !tone && iconColorClass)} />
                 )}
               </span>
             </button>

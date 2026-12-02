@@ -370,7 +370,7 @@ body {
 
 .tab-status,
 .status-glyph {
-  --tab-status-vivid: var(--tab-status);
+  --tab-status-vivid: oklch(from var(--tab-status) l calc(c * 1.6) h);
 }
 
 .tab-status {
@@ -385,6 +385,10 @@ body {
 .status-glyph {
   color: var(--tab-status-vivid);
   transition: color 400ms ease, opacity 400ms ease;
+}
+
+.status-glyph[data-selected] {
+  background-color: color-mix(in oklab, var(--tab-status-vivid) 22%, transparent);
 }
 
 .status-glyph[data-status="idle"] {
@@ -424,11 +428,11 @@ body {
   transition: opacity 400ms ease;
 }
 
-.tab-status[aria-selected="true"]::before {
+.tab-status:is([aria-selected="true"], [data-selected])::before {
   opacity: 1;
 }
 
-.tab-status[aria-selected="true"] {
+.tab-status:is([aria-selected="true"], [data-selected]) {
   border-bottom-color: transparent;
 }
 
@@ -444,7 +448,7 @@ body {
   transition: inset-inline 300ms ease, background-color 400ms ease, box-shadow 400ms ease, opacity 400ms ease;
 }
 
-.tab-status[aria-selected="true"]::after {
+.tab-status:is([aria-selected="true"], [data-selected])::after {
   inset-inline: 0;
 }
 
@@ -452,7 +456,7 @@ body {
   opacity: 0.25;
 }
 
-.tab-status[data-status="idle"]:not([aria-selected="true"])::after {
+.tab-status[data-status="idle"]:not([aria-selected="true"], [data-selected])::after {
   opacity: 0.6;
 }
 

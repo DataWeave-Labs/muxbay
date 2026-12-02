@@ -21,9 +21,7 @@ import {
 import { cn } from '@/lib/utils';
 import { copyToClipboard } from '@/lib/clipboard';
 import { HANDOFF_TARGETS, canHandoffPanelType, type THandoffPanelType } from '@/lib/agent-handoff';
-import { getTabStatusTone } from '@/lib/tab-status-tint';
-import useConfigStore from '@/hooks/use-config-store';
-import useTabStore from '@/hooks/use-tab-store';
+import useTabStatusTone from '@/hooks/use-tab-status-tone';
 import type { ITab } from '@/types/terminal';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 
@@ -80,9 +78,7 @@ const PaneTabItem = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const statusColorsEnabled = useConfigStore((s) => s.tabStatusColorsEnabled);
-  const cliState = useTabStore((s) => s.tabs[tab.id]?.cliState);
-  const statusTone = statusColorsEnabled ? getTabStatusTone(cliState) : null;
+  const statusTone = useTabStatusTone(tab.id);
 
   useEffect(() => {
     if (isEditing) {

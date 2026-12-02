@@ -8,6 +8,7 @@ import GeminiIcon from '@/components/icons/gemini-icon';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
 import CopyPaneDrawer from '@/components/features/workspace/copy-pane-drawer';
 import useTabStore from '@/hooks/use-tab-store';
+import useTabStatusTone from '@/hooks/use-tab-status-tone';
 import ProcessIcon from '@/components/icons/process-icon';
 import { cn } from '@/lib/utils';
 import useGitStatusStore, {
@@ -98,6 +99,7 @@ const MobileTabHeader = ({
 }: IMobileTabHeaderProps) => {
   const t = useTranslations('mobile');
   const tc = useTranslations('common');
+  const statusTone = useTabStatusTone(tabId);
   const tt = useTranslations('terminal');
   const [copyOpen, setCopyOpen] = useState(false);
   const [modeDrawerOpen, setModeDrawerOpen] = useState(false);
@@ -205,7 +207,11 @@ const MobileTabHeader = ({
   };
 
   return (
-    <div className="flex h-11 shrink-0 items-center border-b border-border/50 bg-background">
+    <div
+      className={cn('relative flex h-11 shrink-0 items-center border-b border-border/50 bg-background', statusTone && 'tab-status')}
+      data-status={statusTone ?? undefined}
+      data-selected={statusTone ? '' : undefined}
+    >
       <div className="flex min-w-0 flex-1 items-center gap-2 px-2">
         <div className="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1">
           <TabStatusIndicator tabId={tabId} panelType={panelType} />

@@ -30,6 +30,8 @@ import {
 import type { IWorkspace, IWorkspaceGroup, IPaneNode, ITab, TPanelType } from '@/types/terminal';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import useTabStore, { selectWorkspacePortsLabel } from '@/hooks/use-tab-store';
+import useConfigStore from '@/hooks/use-config-store';
+import { getTabStatusTone } from '@/lib/tab-status-tint';
 import { formatTabTitle } from '@/lib/tab-title';
 import ProcessIcon from '@/components/icons/process-icon';
 import TabStatusIndicator from '@/components/features/workspace/tab-status-indicator';
@@ -153,6 +155,7 @@ const MobileNavigationSheet = ({
   };
 
   const tabs = useTabStore((s) => s.tabs);
+  const statusColorsEnabled = useConfigStore((s) => s.tabStatusColorsEnabled);
 
   const getTabProcess = (tab: ITab) => tabs[tab.id]?.currentProcess;
 
@@ -194,6 +197,7 @@ const MobileNavigationSheet = ({
     const isTabActive = isCurrentWs && pane.id === activePaneId && tab.id === activeTabId;
     const panelType = tab.panelType ?? 'terminal';
     const agentSummary = getTabAgentSummary(tab, panelType);
+    const tone = statusColorsEnabled ? getTabStatusTone(tabs[tab.id]?.cliState) : null;
 
     return (
       <div key={tab.id} className="relative flex items-center">
@@ -221,7 +225,10 @@ const MobileNavigationSheet = ({
             tabId={tab.id}
             panelType={panelType}
           />
-          <span className="mt-0.5 flex w-4 shrink-0 items-center justify-center">
+          <span
+            className={cn('mt-0.5 flex w-4 shrink-0 items-center justify-center', tone && 'status-glyph')}
+            data-status={tone ?? undefined}
+          >
             {panelType === 'claude-code' ? (
               <ClaudeCodeIcon size={16} />
             ) : panelType === 'codex-cli' ? (
@@ -237,7 +244,7 @@ const MobileNavigationSheet = ({
             ) : (
               <ProcessIcon
                 process={getTabProcess(tab)}
-                className={cn('h-3.5 w-3.5', getTabNerdColor(tab))}
+                className={cn('h-3.5 w-3.5', !tone && getTabNerdColor(tab))}
               />
             )}
           </span>
