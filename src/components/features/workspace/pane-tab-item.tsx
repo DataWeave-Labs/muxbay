@@ -21,7 +21,7 @@ import {
 import { cn } from '@/lib/utils';
 import { copyToClipboard } from '@/lib/clipboard';
 import { HANDOFF_TARGETS, canHandoffPanelType, type THandoffPanelType } from '@/lib/agent-handoff';
-import { getTabStatusTint } from '@/lib/tab-status-tint';
+import { getTabStatusTone } from '@/lib/tab-status-tint';
 import useConfigStore from '@/hooks/use-config-store';
 import useTabStore from '@/hooks/use-tab-store';
 import type { ITab } from '@/types/terminal';
@@ -82,7 +82,7 @@ const PaneTabItem = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const statusColorsEnabled = useConfigStore((s) => s.tabStatusColorsEnabled);
   const cliState = useTabStore((s) => s.tabs[tab.id]?.cliState);
-  const tint = statusColorsEnabled ? getTabStatusTint(cliState) : null;
+  const statusTone = statusColorsEnabled ? getTabStatusTone(cliState) : null;
 
   useEffect(() => {
     if (isEditing) {
@@ -116,6 +116,7 @@ const PaneTabItem = ({
     <ContextMenu>
       <ContextMenuTrigger
         data-tab-id={tab.id}
+        data-status={statusTone ?? undefined}
         role="tab"
         aria-selected={isActive}
         tabIndex={isActive ? 0 : -1}
@@ -123,8 +124,9 @@ const PaneTabItem = ({
           'group relative flex min-w-[104px] max-w-[170px] cursor-pointer items-center gap-1 border-b-2 px-2 text-xs select-none',
           isActive && modeSwitcher && 'min-w-[136px] max-w-[210px] pr-1',
           isActive
-            ? cn('border-b-accent-color text-foreground', tint ? tint.activeBackground : 'bg-secondary')
-            : cn('text-muted-foreground hover:text-foreground', tint ? cn(tint.background, tint.border) : 'border-b-transparent hover:bg-accent'),
+            ? 'border-b-accent-color bg-secondary text-foreground'
+            : 'border-b-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+          statusTone && 'tab-status',
           isDragging && 'opacity-30',
         )}
         onClick={() => {

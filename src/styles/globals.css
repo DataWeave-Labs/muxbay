@@ -367,3 +367,92 @@ body {
   --font-heading: "PingFang TC", "Microsoft JhengHei", "Inter", "MesloLGLDZ", "Pretendard", system-ui, sans-serif;
 }
 
+
+.tab-status {
+  isolation: isolate;
+  --tab-status-vivid: oklch(from var(--tab-status) calc(l + 0.06) calc(c * 2.2) h);
+}
+
+.tab-status[data-status="busy"] { --tab-status: var(--ui-blue); }
+.tab-status[data-status="needs-input"] { --tab-status: var(--ui-amber); }
+.tab-status[data-status="ready-for-review"] { --tab-status: var(--claude-active); }
+.tab-status[data-status="idle"] { --tab-status: var(--ui-green); }
+
+.tab-status::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to top, color-mix(in oklab, var(--tab-status-vivid) 32%, transparent), transparent 95%);
+  opacity: 0.55;
+  transition: opacity 400ms ease;
+}
+
+.tab-status[aria-selected="true"]::before {
+  opacity: 1;
+}
+
+.tab-status::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 2px;
+  pointer-events: none;
+  border-radius: 2px 2px 0 0;
+  background: var(--tab-status-vivid);
+  transition: background-color 400ms ease, box-shadow 400ms ease, opacity 400ms ease;
+}
+
+.tab-status[data-status="idle"]::before {
+  opacity: 0.25;
+}
+
+.tab-status[data-status="idle"]::after {
+  inset-inline: 30%;
+  opacity: 0.6;
+}
+
+.tab-status[data-status="busy"]::after {
+  background:
+    linear-gradient(90deg, transparent, color-mix(in oklab, var(--tab-status-vivid), white 75%), transparent) no-repeat,
+    color-mix(in oklab, var(--tab-status-vivid) 55%, transparent);
+  background-size: 45% 100%, 100% 100%;
+  box-shadow: 0 0 8px color-mix(in oklab, var(--tab-status-vivid) 60%, transparent);
+  animation: tab-status-sweep 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.tab-status[data-status="needs-input"]::before {
+  animation: tab-status-breathe 2.4s ease-in-out infinite;
+}
+
+.tab-status[data-status="needs-input"]::after {
+  animation: tab-status-glow 2.4s ease-in-out infinite;
+}
+
+.tab-status[data-status="ready-for-review"]::after {
+  box-shadow: 0 -1px 10px color-mix(in oklab, var(--tab-status-vivid) 80%, transparent);
+}
+
+@keyframes tab-status-sweep {
+  from { background-position: -80% 0, 0 0; }
+  to { background-position: 180% 0, 0 0; }
+}
+
+@keyframes tab-status-breathe {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes tab-status-glow {
+  0%, 100% { box-shadow: 0 0 2px color-mix(in oklab, var(--tab-status-vivid) 40%, transparent); }
+  50% { box-shadow: 0 -1px 14px var(--tab-status-vivid); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-status::before,
+  .tab-status::after {
+    animation: none;
+  }
+}

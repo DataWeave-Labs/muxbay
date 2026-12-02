@@ -1,17 +1,8 @@
 import type { TCliState } from '@/types/timeline';
 
-export interface ITabStatusTint {
-  background: string;
-  activeBackground: string;
-  border: string;
-}
+export type TTabStatusTone = Extract<TCliState, 'busy' | 'needs-input' | 'ready-for-review' | 'idle'>;
 
-const TINTS: Partial<Record<TCliState, ITabStatusTint>> = {
-  busy: { background: 'bg-ui-blue/25', activeBackground: 'bg-ui-blue/40', border: 'border-b-ui-blue' },
-  'needs-input': { background: 'bg-ui-amber/30', activeBackground: 'bg-ui-amber/45', border: 'border-b-ui-amber' },
-  'ready-for-review': { background: 'bg-claude-active/25', activeBackground: 'bg-claude-active/40', border: 'border-b-claude-active' },
-  idle: { background: 'bg-ui-green/25', activeBackground: 'bg-ui-green/40', border: 'border-b-ui-green' },
-};
+const TONES: ReadonlySet<TCliState> = new Set<TTabStatusTone>(['busy', 'needs-input', 'ready-for-review', 'idle']);
 
-export const getTabStatusTint = (cliState: TCliState | undefined): ITabStatusTint | null =>
-  cliState ? TINTS[cliState] ?? null : null;
+export const getTabStatusTone = (cliState: TCliState | undefined): TTabStatusTone | null =>
+  cliState && TONES.has(cliState) ? (cliState as TTabStatusTone) : null;
