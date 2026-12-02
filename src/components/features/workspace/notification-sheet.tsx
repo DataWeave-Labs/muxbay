@@ -1,4 +1,5 @@
-import { useMemo, useCallback, useState } from 'react';
+import { useMemo, useCallback, useState, useSyncExternalStore } from 'react';
+import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslations } from 'next-intl';
@@ -498,9 +499,107 @@ const NotificationItem = ({
 const toSessionHistoryProvider = (providerId?: string): TSessionHistoryProvider =>
   providerId === 'codex' ? 'codex' : providerId === 'pi' ? 'pi' : providerId === 'agy' ? 'agy' : 'claude';
 
+type TSessionSection = 'busy' | 'needs-input' | 'review' | 'orphans' | 'done';
+
+const SESSION_SECTIONS_STORAGE_KEY = 'pmux-sessions-collapsed-sections';
+const VALID_SESSION_SECTIONS = new Set<TSessionSection>(['busy', 'needs-input', 'review', 'orphans', 'done']);
+const EMPTY_COLLAPSED_SECTIONS: ReadonlySet<TSessionSection> = new Set();
+const collapsedListeners = new Set<() => void>();
+let collapsedSnapshot: ReadonlySet<TSessionSection> | null = null;
+
+const readCollapsedSections = (): ReadonlySet<TSessionSection> => {
+  if (typeof window === 'undefined') return EMPTY_COLLAPSED_SECTIONS;
+  try {
+    const raw = window.localStorage.getItem(SESSION_SECTIONS_STORAGE_KEY);
+    if (!raw) return EMPTY_COLLAPSED_SECTIONS;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return EMPTY_COLLAPSED_SECTIONS;
+    const valid = parsed.filter(
+      (item): item is TSessionSection =>
+        typeof item === 'string' && VALID_SESSION_SECTIONS.has(item as TSessionSection),
+    );
+    return valid.length > 0 ? new Set(valid) : EMPTY_COLLAPSED_SECTIONS;
+  } catch {
+    return EMPTY_COLLAPSED_SECTIONS;
+  }
+};
+
+const getCollapsedSectionsSnapshot = (): ReadonlySet<TSessionSection> => {
+  if (collapsedSnapshot === null) {
+    collapsedSnapshot = readCollapsedSections();
+  }
+  return collapsedSnapshot;
+};
+
+const getCollapsedSectionsServerSnapshot = (): ReadonlySet<TSessionSection> =>
+  EMPTY_COLLAPSED_SECTIONS;
+
+const subscribeCollapsedSections = (listener: () => void): (() => void) => {
+  collapsedListeners.add(listener);
+  return () => {
+    collapsedListeners.delete(listener);
+  };
+};
+
+const toggleCollapsedSection = (section: TSessionSection) => {
+  const current = getCollapsedSectionsSnapshot();
+  const next = new Set(current);
+  if (next.has(section)) next.delete(section);
+  else next.add(section);
+  collapsedSnapshot = next;
+  try {
+    window.localStorage.setItem(SESSION_SECTIONS_STORAGE_KEY, JSON.stringify([...next]));
+  } catch {
+    // ignore storage errors
+  }
+  for (const listener of collapsedListeners) {
+    listener();
+  }
+};
+
+const SectionToggleHeader = ({
+  label,
+  collapsed,
+  onToggle,
+  icon,
+  className,
+  rightSlot,
+}: {
+  label: string;
+  collapsed: boolean;
+  onToggle: () => void;
+  icon?: ReactNode;
+  className?: string;
+  rightSlot?: ReactNode;
+}) => (
+  <div className={cn('flex items-center justify-between gap-2', !collapsed && 'mb-2')}>
+    <button
+      type="button"
+      aria-expanded={!collapsed}
+      onClick={onToggle}
+      className={cn(
+        'flex min-w-0 flex-1 items-center gap-1 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground',
+        className,
+      )}
+    >
+      <ChevronRight
+        className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-150', !collapsed && 'rotate-90')}
+      />
+      {icon}
+      <span className="truncate">{label}</span>
+    </button>
+    {rightSlot}
+  </div>
+);
+
 export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: () => void; className?: string }) => {
   const t = useTranslations('notification');
   const tc = useTranslations('common');
+  const collapsedSections = useSyncExternalStore(
+    subscribeCollapsedSections,
+    getCollapsedSectionsSnapshot,
+    getCollapsedSectionsServerSnapshot,
+  );
   const tabs = useTabStore((s) => s.tabs);
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
@@ -636,170 +735,187 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
         <>
           {busyItems.length > 0 && (
             <section>
-              <h3 className="mb-2 text-xs font-medium text-muted-foreground">
-                {t('busySection', { count: busyItems.length })}
-              </h3>
-              <div className="flex flex-col gap-2">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {busyItems.map((item) => (
-                    <motion.div key={item.tabId} {...ITEM_MOTION}>
-                      <NotificationItem item={item} showActions={false} isActiveTab={item.tabId === activeTabId} onNavigate={handleNavigate} />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
+              <SectionToggleHeader
+                label={t('busySection', { count: busyItems.length })}
+                collapsed={collapsedSections.has('busy')}
+                onToggle={() => toggleCollapsedSection('busy')}
+              />
+              {!collapsedSections.has('busy') && (
+                <div className="flex flex-col gap-2">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {busyItems.map((item) => (
+                      <motion.div key={item.tabId} {...ITEM_MOTION}>
+                        <NotificationItem item={item} showActions={false} isActiveTab={item.tabId === activeTabId} onNavigate={handleNavigate} />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              )}
             </section>
           )}
 
           {needsInputItems.length > 0 && (
             <section className={busyItems.length > 0 ? 'mt-4' : ''}>
-              <h3 className="mb-2 text-xs font-medium text-muted-foreground">
-                {t('needsInputSection', { count: needsInputItems.length })}
-              </h3>
-              <div className="flex flex-col gap-2">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {needsInputItems.map((item) => (
-                    <motion.div key={item.tabId} {...ITEM_MOTION}>
-                      <NotificationItem item={item} showActions={false} variant="needs-input" isActiveTab={item.tabId === activeTabId} onNavigate={handleNavigate} />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
+              <SectionToggleHeader
+                label={t('needsInputSection', { count: needsInputItems.length })}
+                collapsed={collapsedSections.has('needs-input')}
+                onToggle={() => toggleCollapsedSection('needs-input')}
+              />
+              {!collapsedSections.has('needs-input') && (
+                <div className="flex flex-col gap-2">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {needsInputItems.map((item) => (
+                      <motion.div key={item.tabId} {...ITEM_MOTION}>
+                        <NotificationItem item={item} showActions={false} variant="needs-input" isActiveTab={item.tabId === activeTabId} onNavigate={handleNavigate} />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              )}
             </section>
           )}
 
           {reviewItems.length > 0 && (
             <section className={busyItems.length > 0 || needsInputItems.length > 0 ? 'mt-4' : ''}>
-              <h3 className="mb-2 text-xs font-medium text-muted-foreground">
-                {t('reviewSection', { count: reviewItems.length })}
-              </h3>
-              <div className="flex flex-col gap-2">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {reviewItems.map((item) => {
-                    const entry = item.agentSessionId
-                      ? reviewHistoryMap.get(liveSessionKey(item.providerId, item.agentSessionId))
-                      : undefined;
-                    const isActive = item.tabId === activeTabId;
-                    if (!entry) {
+              <SectionToggleHeader
+                label={t('reviewSection', { count: reviewItems.length })}
+                collapsed={collapsedSections.has('review')}
+                onToggle={() => toggleCollapsedSection('review')}
+              />
+              {!collapsedSections.has('review') && (
+                <div className="flex flex-col gap-2">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {reviewItems.map((item) => {
+                      const entry = item.agentSessionId
+                        ? reviewHistoryMap.get(liveSessionKey(item.providerId, item.agentSessionId))
+                        : undefined;
+                      const isActive = item.tabId === activeTabId;
+                      if (!entry) {
+                        return (
+                          <motion.div key={item.tabId} {...ITEM_MOTION}>
+                            <NotificationItem item={item} showActions isActiveTab={isActive} onDismiss={handleDismiss} onNavigate={handleNavigate} />
+                          </motion.div>
+                        );
+                      }
                       return (
                         <motion.div key={item.tabId} {...ITEM_MOTION}>
-                          <NotificationItem item={item} showActions isActiveTab={isActive} onDismiss={handleDismiss} onNavigate={handleNavigate} />
+                          <SessionHistoryItem
+                            entry={entry}
+                            isActiveSession={isActive}
+                            icon={<span className="mt-px block h-2 w-2 rounded-full bg-claude-active" />}
+                            onClick={isActive ? undefined : () => handleNavigate(item.workspaceId, item.tabId)}
+                          />
+                          {!isActive && (
+                            <div className="mt-1 flex items-center pl-9">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-6 px-2 text-xs"
+                                onClick={() => handleDismiss(item.tabId)}
+                              >
+                                <Check className="mr-1 h-3 w-3" />
+                                {t('dismiss')}
+                              </Button>
+                            </div>
+                          )}
                         </motion.div>
                       );
-                    }
-                    return (
-                      <motion.div key={item.tabId} {...ITEM_MOTION}>
-                        <SessionHistoryItem
-                          entry={entry}
-                          isActiveSession={isActive}
-                          icon={<span className="mt-px block h-2 w-2 rounded-full bg-claude-active" />}
-                          onClick={isActive ? undefined : () => handleNavigate(item.workspaceId, item.tabId)}
-                        />
-                        {!isActive && (
-                          <div className="mt-1 flex items-center pl-9">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-6 px-2 text-xs"
-                              onClick={() => handleDismiss(item.tabId)}
-                            >
-                              <Check className="mr-1 h-3 w-3" />
-                              {t('dismiss')}
-                            </Button>
-                          </div>
-                        )}
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
-              </div>
+                    })}
+                  </AnimatePresence>
+                </div>
+              )}
             </section>
           )}
 
           {orphans.length > 0 && (
             <section className={busyItems.length > 0 || needsInputItems.length > 0 || reviewItems.length > 0 ? 'mt-4' : ''}>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <h3 className="flex items-center gap-1.5 text-xs font-medium text-ui-amber">
-                  <Unlink className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t('orphanSection', { count: orphans.length })}</span>
-                </h3>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
-                    aria-label={t('refreshOrphans')}
-                    onClick={() => void refreshOrphans()}
-                  >
-                    <RefreshCw className="h-3 w-3" />
-                  </button>
-                  {orphans.length >= 2 && (
-                    <Button
+              <SectionToggleHeader
+                label={t('orphanSection', { count: orphans.length })}
+                collapsed={collapsedSections.has('orphans')}
+                onToggle={() => toggleCollapsedSection('orphans')}
+                icon={<Unlink className="h-3.5 w-3.5 shrink-0" />}
+                className="text-ui-amber hover:text-ui-amber/80"
+                rightSlot={(
+                  <div className="flex items-center gap-1">
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="xs"
-                      className="h-5 px-1.5 text-[11px] text-ui-red hover:text-ui-red"
-                      onClick={() => setCleanOrphansOpen(true)}
+                      className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                      aria-label={t('refreshOrphans')}
+                      onClick={() => void refreshOrphans()}
                     >
-                      {t('cleanAllOrphans')}
-                    </Button>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                {orphans.map((orphan) => {
-                  const shortCwd = orphan.cwd.replace(/^\/Users\/[^/]+/, '~');
-                  const ts = orphan.lastActivityAt ?? orphan.createdAt;
-                  const isBusy = busyOrphanName === orphan.name;
-                  return (
-                    <div
-                      key={orphan.name}
-                      className="rounded-md border border-border/60 bg-background/60 px-2.5 py-2 text-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
-                          <Terminal className="h-3 w-3 shrink-0 text-ui-amber" />
-                          <span className="truncate">{orphan.command || 'shell'}</span>
-                        </span>
-                        {ts && (
-                          <span className="shrink-0 text-[11px] text-muted-foreground/60">
-                            {formatNotificationTime(ts)}
+                      <RefreshCw className="h-3 w-3" />
+                    </button>
+                    {orphans.length >= 2 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        className="h-5 px-1.5 text-[11px] text-ui-red hover:text-ui-red"
+                        onClick={() => setCleanOrphansOpen(true)}
+                      >
+                        {t('cleanAllOrphans')}
+                      </Button>
+                    )}
+                  </div>
+                )}
+              />
+              {!collapsedSections.has('orphans') && (
+                <div className="flex flex-col gap-1.5">
+                  {orphans.map((orphan) => {
+                    const shortCwd = orphan.cwd.replace(/^\/Users\/[^/]+/, '~');
+                    const ts = orphan.lastActivityAt ?? orphan.createdAt;
+                    const isBusy = busyOrphanName === orphan.name;
+                    return (
+                      <div
+                        key={orphan.name}
+                        className="rounded-md border border-border/60 bg-background/60 px-2.5 py-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
+                            <Terminal className="h-3 w-3 shrink-0 text-ui-amber" />
+                            <span className="truncate">{orphan.command || 'shell'}</span>
                           </span>
+                          {ts && (
+                            <span className="shrink-0 text-[11px] text-muted-foreground/60">
+                              {formatNotificationTime(ts)}
+                            </span>
+                          )}
+                        </div>
+                        {shortCwd && (
+                          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{shortCwd}</p>
                         )}
+                        <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/60">
+                          {orphan.name}
+                        </p>
+                        <div className="mt-2 flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-6 px-2 text-xs"
+                            disabled={isBusy || workspaces.length === 0}
+                            onClick={() => void handleAttachOrphan(orphan.name)}
+                          >
+                            <Link2 className="mr-1 h-3 w-3" />
+                            {t('attachOrphan')}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-xs text-ui-red hover:text-ui-red"
+                            disabled={isBusy}
+                            onClick={() => void handleKillOrphan(orphan.name)}
+                          >
+                            <Trash2 className="mr-1 h-3 w-3" />
+                            {t('killOrphan')}
+                          </Button>
+                        </div>
                       </div>
-                      {shortCwd && (
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{shortCwd}</p>
-                      )}
-                      <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/60">
-                        {orphan.name}
-                      </p>
-                      <div className="mt-2 flex items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="h-6 px-2 text-xs"
-                          disabled={isBusy || workspaces.length === 0}
-                          onClick={() => void handleAttachOrphan(orphan.name)}
-                        >
-                          <Link2 className="mr-1 h-3 w-3" />
-                          {t('attachOrphan')}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-6 px-2 text-xs text-ui-red hover:text-ui-red"
-                          disabled={isBusy}
-                          onClick={() => void handleKillOrphan(orphan.name)}
-                        >
-                          <Trash2 className="mr-1 h-3 w-3" />
-                          {t('killOrphan')}
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
               <AlertDialog open={cleanOrphansOpen} onOpenChange={setCleanOrphansOpen}>
                 <AlertDialogContent>
                   <AlertDialogHeader>
@@ -827,10 +943,12 @@ export const NotificationPanel = ({ onNavigated, className }: { onNavigated?: ()
 
           {dateGroups.length > 0 && (
             <section className={busyItems.length > 0 || needsInputItems.length > 0 || reviewItems.length > 0 || orphans.length > 0 ? 'mt-4' : ''}>
-              <h3 className="mb-2 text-xs font-medium text-muted-foreground">
-                {t('doneSection', { count: historyEntries.length >= 200 ? '200+' : historyEntries.length })}
-              </h3>
-              {dateGroups.map(({ group: dateGroup, sessions }) => (
+              <SectionToggleHeader
+                label={t('doneSection', { count: historyEntries.length >= 200 ? '200+' : historyEntries.length })}
+                collapsed={collapsedSections.has('done')}
+                onToggle={() => toggleCollapsedSection('done')}
+              />
+              {!collapsedSections.has('done') && dateGroups.map(({ group: dateGroup, sessions }) => (
                 <div key={dateGroup}>
                   <h4 className="mb-1.5 mt-3 first:mt-0 text-xs text-muted-foreground/60">
                     {t(`dateGroup_${dateGroup}`)}
