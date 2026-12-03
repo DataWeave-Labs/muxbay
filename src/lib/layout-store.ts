@@ -371,6 +371,7 @@ export const deletePane = async (
 export interface IAddTabExtraOptions {
   worktree?: ITabWorktree;
   profileId?: string;
+  webUrl?: string;
 }
 
 export const addTabToPane = async (
@@ -428,6 +429,7 @@ export const addTabToPane = async (
       ...(panelType ? { panelType: panelType as ITab['panelType'] } : {}),
       ...(extra?.worktree ? { worktree: extra.worktree } : {}),
       ...(extra?.profileId ? { profileId: extra.profileId } : {}),
+      ...(extra?.webUrl ? { webUrl: extra.webUrl } : {}),
       ...(shared ? { sharedSession: true, sharedNativeSessionId: shared.native_session_id } : {}),
       ...(shared?.native_session_id ? {
         agentState: {

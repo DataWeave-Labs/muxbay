@@ -7,6 +7,7 @@ import { resolveFirstPaneId } from '@/lib/cli-utils';
 import { getProviderByPanelType } from '@/lib/providers';
 import { checkAgentAvailabilityForPanelType, toAgentAvailabilityError } from '@/lib/agent-availability';
 import { createLogger } from '@/lib/logger';
+import { normalizeBrowserInput } from '@/lib/url-safety';
 import type { TPanelType } from '@/types/terminal';
 
 const log = createLogger('api:cli:tabs');
@@ -55,10 +56,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   if (req.method === 'POST') {
-    const { workspaceId, name, panelType } = req.body as {
+    const { workspaceId, name, panelType, webUrl } = req.body as {
       workspaceId?: string;
       name?: string;
       panelType?: string;
+      webUrl?: string;
     };
     if (!workspaceId) {
       return res.status(400).json({ error: 'workspaceId is required' });
@@ -78,13 +80,33 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       });
     }
     const resolvedType: TPanelType = panelType ? (panelType as TPanelType) : 'terminal';
+    let normalizedWebUrl: string | undefined;
+    if (webUrl !== undefined) {
+      if (typeof webUrl !== 'string') {
+        return res.status(400).json({ error: 'webUrl must be a string' });
+      }
+      const normalized = normalizeBrowserInput(webUrl);
+      if (!normalized) {
+        return res.status(400).json({ error: 'webUrl must be a valid http(s) URL, file:// URL, or local path' });
+      }
+      normalizedWebUrl = normalized;
+    }
     const availability = await checkAgentAvailabilityForPanelType(resolvedType);
     if (!availability.ok) {
       return res.status(availability.status).json(toAgentAvailabilityError(availability));
     }
 
     try {
-      const tab = await addTabToPane(workspaceId, paneId, name, ws.directories[0], resolvedType);
+      const tab = await addTabToPane(
+        workspaceId,
+        paneId,
+        name,
+        ws.directories[0],
+        resolvedType,
+        undefined,
+        undefined,
+        normalizedWebUrl ? { webUrl: normalizedWebUrl } : undefined,
+      );
       if (!tab) return res.status(500).json({ error: 'Failed to create tab' });
       return res.status(201).json({
         tabId: tab.id,
@@ -93,6 +115,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         sessionName: tab.sessionName,
         name: tab.name,
         panelType: tab.panelType,
+        webUrl: tab.webUrl ?? null,
         agentProviderId: null,
         agentSessionId: null,
       });

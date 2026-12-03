@@ -17,10 +17,10 @@ GET /api/cli/tabs?workspaceId=WS
   Response: { "tabs": [{ "tabId", "workspaceId", "name", "sessionName", "panelType", "agentProviderId", "agentSessionId" }] }
 
 POST /api/cli/tabs
-  Body: { "workspaceId": "WS", "name"?: "...", "panelType"?: "terminal" | "claude-code" | "codex-cli" | "pi-cli" | "agy-cli" | "agent-sessions" | "web-browser" | "diff" }
+  Body: { "workspaceId": "WS", "name"?: "...", "panelType"?: "terminal" | "claude-code" | "codex-cli" | "pi-cli" | "agy-cli" | "agent-sessions" | "web-browser" | "diff", "webUrl"?: "https://... | file:///... | /abs/path" }
   Invalid panelType returns HTTP 400 with validPanelTypes.
   Creates a tab in the first pane of the workspace.
-  Response: { "tabId", "workspaceId", "paneId", "sessionName", "name", "panelType", "agentProviderId", "agentSessionId" }
+  Response: { "tabId", "workspaceId", "paneId", "sessionName", "name", "panelType", "webUrl", "agentProviderId", "agentSessionId" }
 
 GET /api/cli/tabs/<tabId>?workspaceId=WS
   Tab info.

@@ -8,6 +8,7 @@ import { createGitWorktree, removeGitWorktree } from '@/lib/git-worktree';
 import { scheduleInitialPromptDelivery } from '@/lib/initial-prompt-delivery';
 import { sendKeys } from '@/lib/tmux';
 import { createLogger } from '@/lib/logger';
+import { isSafeBrowserUrl } from '@/lib/url-safety';
 import type { ITabWorktree } from '@/types/terminal';
 
 const log = createLogger('layout');
@@ -32,7 +33,13 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const paneId = req.query.paneId as string;
-  const { name, cwd, panelType, command, resumeSessionId, worktree, initialPrompt, profileId } = req.body ?? {};
+  const { name, cwd, panelType, command, resumeSessionId, worktree, initialPrompt, profileId, webUrl } = req.body ?? {};
+
+  if (webUrl !== undefined && webUrl !== '') {
+    if (!isSafeBrowserUrl(webUrl)) {
+      return res.status(400).json({ error: 'webUrl must be a valid http(s) or file URL' });
+    }
+  }
 
   const provider = resumeSessionId ? getProviderByPanelType(panelType ?? 'claude-code') : null;
   if (resumeSessionId) {
@@ -89,6 +96,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       {
         worktree: createdWorktree,
         profileId: typeof profileId === 'string' && profileId.trim() ? profileId.trim() : undefined,
+        webUrl: typeof webUrl === 'string' && webUrl ? webUrl : undefined,
       },
     );
     if (!tab) {

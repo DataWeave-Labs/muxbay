@@ -3,7 +3,7 @@ import { removeTabFromPane, restartTabSession, patchTab } from '@/lib/layout-sto
 import { getActiveWorkspaceId } from '@/lib/workspace-store';
 import { getStatusManager } from '@/lib/status-manager';
 import { createLogger } from '@/lib/logger';
-import { isSafeHttpUrl } from '@/lib/url-safety';
+import { isSafeBrowserUrl } from '@/lib/url-safety';
 import type { ITab } from '@/types/terminal';
 
 const log = createLogger('layout');
@@ -82,8 +82,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       if (cwd !== undefined) patch.cwd = cwd;
       if (lastCommand !== undefined) patch.lastCommand = lastCommand;
       if (webUrl !== undefined) {
-        if (webUrl !== '' && !isSafeHttpUrl(webUrl)) {
-          return res.status(400).json({ error: 'webUrl must be a valid http(s) URL' });
+        if (webUrl !== '' && !isSafeBrowserUrl(webUrl)) {
+          return res.status(400).json({ error: 'webUrl must be a valid http(s) or file URL' });
         }
         patch.webUrl = webUrl;
       }

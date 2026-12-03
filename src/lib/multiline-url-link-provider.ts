@@ -1,6 +1,6 @@
 import type { ILink, ILinkProvider, IBuffer, Terminal } from '@xterm/xterm';
 
-const URL_START_RE = /https?:\/\//g;
+const URL_START_RE = /(?:https?|file):\/\//g;
 const URL_CHAR_RE = /[\w\-.~:/?#@!$&*+,;=%]/;
 
 interface IBuiltLink {
@@ -52,7 +52,7 @@ const buildFromPosition = (
   const firstLine = buffer.getLine(startY);
   if (!firstLine) return null;
   const firstText = firstLine.translateToString(true);
-  if (!/^https?:\/\//.test(firstText.slice(startX))) return null;
+  if (!/^(?:https?|file):\/\//.test(firstText.slice(startX))) return null;
 
   let url = '';
   let y = startY;
@@ -92,7 +92,8 @@ const buildFromPosition = (
     endX -= trimmed;
   }
 
-  if (url.length < 'https://'.length) return null;
+  const minLength = url.startsWith('file://') ? 'file:///'.length : 'https://'.length;
+  if (url.length < minLength) return null;
 
   return { url, startY, startX, endY, endX };
 };
@@ -136,7 +137,7 @@ export const createMultilineUrlLinkProvider = (
     const seen = new Set<string>();
 
     const pushLink = (built: IBuiltLink) => {
-      if (built.endY === built.startY) return;
+      if (built.endY === built.startY && !built.url.startsWith('file://')) return;
       if (bufferY < built.startY || bufferY > built.endY) return;
       const key = `${built.startY}:${built.startX}:${built.endY}:${built.endX}`;
       if (seen.has(key)) return;

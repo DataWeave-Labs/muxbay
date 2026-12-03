@@ -5,15 +5,16 @@ import { useRouter } from 'next/router';
 import useBrowserTitle from '@/hooks/use-browser-title';
 import { getPageShellWithTitlebarLayout } from '@/components/layout/page-shell';
 import useWebviewStore from '@/hooks/use-webview-store';
-import { isSafeHttpUrl } from '@/lib/url-safety';
+import { extractLocalFileLabel, isSafeBrowserUrl, isSafeLocalFileUrl } from '@/lib/url-safety';
 
 const WebviewPage = () => {
   const router = useRouter();
   const rawUrl = typeof router.query.url === 'string' ? router.query.url : '';
-  const url = isSafeHttpUrl(rawUrl) ? rawUrl : '';
+  const url = isSafeBrowserUrl(rawUrl) ? rawUrl : '';
 
   const hostname = useMemo(() => {
     if (!url) return 'Webview';
+    if (isSafeLocalFileUrl(url)) return extractLocalFileLabel(url);
     try { return new URL(url).hostname; }
     catch { return 'Webview'; }
   }, [url]);

@@ -12,6 +12,8 @@ import { createMultilineUrlLinkProvider } from "@/lib/multiline-url-link-provide
 import { copyToClipboard, createDeferredClipboardWrite, type IDeferredClipboardWrite } from "@/lib/clipboard";
 import { isMac } from "@/lib/keyboard-shortcuts";
 import { DEFAULT_LINE_HEIGHT } from "@/lib/terminal-line-height";
+import { isSafeLocalFileUrl } from "@/lib/url-safety";
+import { useLayoutStore } from "@/hooks/use-layout";
 import isElectron from "@/hooks/use-is-electron";
 
 interface IUseTerminalOptions {
@@ -32,6 +34,10 @@ const DEFAULT_FONT_SIZE = 12;
 const ALLOWED_LINK_PROTOCOLS = ['http:', 'https:'];
 
 const openExternalUrl = (uri: string) => {
+  if (isSafeLocalFileUrl(uri)) {
+    void useLayoutStore.getState().openInWebBrowser(uri);
+    return;
+  }
   try {
     const { protocol } = new URL(uri);
     if (!ALLOWED_LINK_PROTOCOLS.includes(protocol)) return;
@@ -211,7 +217,7 @@ const useTerminal = ({ theme, fontSize = DEFAULT_FONT_SIZE, lineHeight = DEFAULT
         theme: callbacksRef.current.theme,
         linkHandler: {
           activate: (_event, text) => openExternalUrl(text),
-          allowNonHttpProtocols: false,
+          allowNonHttpProtocols: true,
         },
       });
 

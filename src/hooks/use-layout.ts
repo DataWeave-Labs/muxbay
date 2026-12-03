@@ -12,6 +12,7 @@ import useWorkspaceStore from '@/hooks/use-workspace-store';
 import useWorkspaceLayoutStore from '@/hooks/use-workspace-layout-store';
 import useTabMetadataStore from '@/hooks/use-tab-metadata-store';
 import { resolveTabNameForPanelTypeChange } from '@/lib/tab-name';
+import { extractLocalFileLabel, isSafeLocalFileUrl, normalizeBrowserInput } from '@/lib/url-safety';
 import {
   collectPanes,
   collectAllTabs,
@@ -95,6 +96,7 @@ export interface ICreateTabOptions {
   worktree?: ICreateTabWorktreeInput;
   initialPrompt?: string;
   profileId?: string;
+  webUrl?: string;
 }
 
 export interface IDeleteTabOptions {
@@ -140,6 +142,7 @@ interface ILayoutState {
   focusPrevTab: () => void;
   focusNextTab: () => void;
   focusTabByIndex: (index: number) => void;
+  openInWebBrowser: (rawUrl: string, opts?: { paneId?: string; name?: string }) => Promise<ITab | null>;
 }
 
 let _abortController: AbortController | null = null;
@@ -534,6 +537,7 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
           worktree: extra?.worktree,
           initialPrompt: extra?.initialPrompt,
           profileId: extra?.profileId,
+          webUrl: extra?.webUrl,
         }),
       });
       if (!res.ok) {
@@ -822,6 +826,32 @@ const useLayoutStore = create<ILayoutState>((set, get) => ({
     if (!tab || tab.id === pane.activeTabId) return;
     get().switchTabInPane(pane.id, tab.id);
   },
+
+  openInWebBrowser: async (rawUrl, opts) => {
+    const normalized = normalizeBrowserInput(rawUrl);
+    if (!normalized) return null;
+
+    const { layout } = get();
+    if (!layout) return null;
+
+    const targetPaneId = opts?.paneId ?? layout.activePaneId ?? getFirstPaneId(layout.root);
+    if (!targetPaneId) return null;
+
+    const targetPane = findPane(layout.root, targetPaneId);
+    const existing = targetPane?.tabs.find(
+      (tab) => tab.panelType === 'web-browser' && tab.webUrl === normalized,
+    );
+    if (existing) {
+      get().switchTabInPane(targetPaneId, existing.id);
+      return existing;
+    }
+
+    const name = opts?.name || (isSafeLocalFileUrl(normalized) ? extractLocalFileLabel(normalized) : undefined);
+    return get().createTabInPane(targetPaneId, 'web-browser', undefined, undefined, {
+      name,
+      webUrl: normalized,
+    });
+  },
 }));
 
 useLayoutStore.subscribe((state, prevState) => {
@@ -997,6 +1027,7 @@ const useLayout = ({ workspaceId, onFetchError }: { workspaceId: string | null; 
     focusPrevTab: s.focusPrevTab,
     focusNextTab: s.focusNextTab,
     focusTabByIndex: s.focusTabByIndex,
+    openInWebBrowser: s.openInWebBrowser,
   })));
 };
 

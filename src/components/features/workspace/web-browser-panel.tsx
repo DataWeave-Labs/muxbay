@@ -1,9 +1,42 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, ArrowRight, RotateCw, Globe, Smartphone, Monitor, RotateCcw, ChevronDown } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  RotateCw,
+  Home,
+  Globe,
+  FileText,
+  AlertTriangle,
+  Smartphone,
+  Monitor,
+  RotateCcw,
+  ChevronDown,
+  Star,
+  Bookmark,
+  History,
+  Copy,
+  Check,
+  ExternalLink,
+  Search,
+  Pencil,
+  Trash2,
+  X,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import isElectron from '@/hooks/use-is-electron';
-import { isSafeHttpUrl } from '@/lib/url-safety';
+import useBrowserDataStore from '@/hooks/use-browser-data';
+import { copyToClipboard } from '@/lib/clipboard';
+import {
+  extractLocalFileLabel,
+  isSafeBrowserUrl,
+  isSafeHttpUrl,
+  isSafeLocalFileUrl,
+  normalizeBrowserInput,
+  proxyUrlToDisplayFileUrl,
+} from '@/lib/url-safety';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 interface IElectronWebview extends HTMLElement {
@@ -31,6 +64,7 @@ interface IBrowserBridgeAPI {
   registerBrowserTab?: (tabId: string, webContentsId: number) => Promise<unknown>;
   unregisterBrowserTab?: (tabId: string) => Promise<unknown>;
   setBrowserDeviceEmulation?: (tabId: string, config: IDeviceEmulationConfig | null) => Promise<unknown>;
+  openExternal?: (url: string) => void;
 }
 
 const getBridgeAPI = (): IBrowserBridgeAPI | null => {
@@ -45,6 +79,19 @@ interface IDevicePreset {
   height: number;
   deviceScaleFactor: number;
   userAgent: string;
+}
+
+interface ILocalFileErrorState {
+  status: number;
+  code: string;
+  message: string;
+  target: string;
+}
+
+interface ISuggestionItem {
+  kind: 'bookmark' | 'history';
+  url: string;
+  title: string;
 }
 
 const IOS_UA =
@@ -74,24 +121,47 @@ const ZOOM_OPTIONS: TZoomValue[] = ['fit', 0.5, 0.75, 1, 1.25, 1.5];
 const formatZoomLabel = (z: TZoomValue, fitLabel: string): string =>
   z === 'fit' ? fitLabel : `${Math.round(z * 100)}%`;
 
+const deriveDisplayTitle = (url: string): string => {
+  if (!url) return '';
+  if (isSafeLocalFileUrl(url)) return extractLocalFileLabel(url);
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname || url;
+  } catch {
+    return url;
+  }
+};
+
+const formatDisplayAddress = (url: string): string => {
+  const httpTrimmed = url.replace(/^https?:\/\//i, '');
+  if (isSafeLocalFileUrl(url)) {
+    try {
+      const parsed = new URL(url);
+      return decodeURIComponent(parsed.pathname);
+    } catch {
+      return httpTrimmed;
+    }
+  }
+  return httpTrimmed;
+};
+
+const formatRelativeTime = (ts: number): string => {
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return `${diffSec}s`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m`;
+  const diffHour = Math.floor(diffMin / 60);
+  if (diffHour < 24) return `${diffHour}h`;
+  const diffDay = Math.floor(diffHour / 24);
+  if (diffDay < 30) return `${diffDay}d`;
+  return new Date(ts).toLocaleDateString();
+};
+
 interface IWebBrowserPanelProps {
   tabId?: string;
   initialUrl?: string | null;
   onUrlChange?: (url: string) => void;
 }
-
-const ensureProtocol = (input: string): string => {
-  const trimmed = input.trim();
-  if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return isSafeHttpUrl(trimmed) ? trimmed : '';
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return '';
-  if (/^localhost(:|\/|$)/.test(trimmed) || /^(\d{1,3}\.){3}\d{1,3}(:|\/|$)/.test(trimmed)) {
-    const candidate = `http://${trimmed}`;
-    return isSafeHttpUrl(candidate) ? candidate : '';
-  }
-  const candidate = `https://${trimmed}`;
-  return isSafeHttpUrl(candidate) ? candidate : '';
-};
 
 const checkSameOrigin = (iframe: HTMLIFrameElement): boolean => {
   try {
@@ -99,6 +169,17 @@ const checkSameOrigin = (iframe: HTMLIFrameElement): boolean => {
     return href !== undefined && href !== 'about:blank';
   } catch {
     return false;
+  }
+};
+
+const appendReloadParam = (proxyUrl: string, reloadSeq: number): string => {
+  if (reloadSeq <= 0) return proxyUrl;
+  try {
+    const parsed = new URL(proxyUrl, 'http://muxbay.local');
+    parsed.searchParams.set('_r', String(reloadSeq));
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return proxyUrl;
   }
 };
 
@@ -122,13 +203,27 @@ const saveLastViewedUrl = (configuredUrl: string, currentUrl: string) => {
   }
 };
 
+const UrlKindIcon = ({ url, className }: { url: string; className?: string }) =>
+  isSafeLocalFileUrl(url) ? (
+    <FileText className={cn('h-3.5 w-3.5 shrink-0 text-accent-color', className)} />
+  ) : (
+    <Globe className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground', className)} />
+  );
+
 const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelProps) => {
   const t = useTranslations('webBrowser');
-  const safeInitial = initialUrl && isSafeHttpUrl(initialUrl) ? initialUrl : '';
+  const safeInitial = initialUrl && isSafeBrowserUrl(initialUrl) ? initialUrl : '';
   const cachedUrl = safeInitial ? getLastViewedUrl(safeInitial) : null;
-  const resolvedUrl = cachedUrl && isSafeHttpUrl(cachedUrl) ? cachedUrl : safeInitial;
-  const [url, setUrl] = useState(resolvedUrl);
+  const resolvedUrl = cachedUrl && isSafeBrowserUrl(cachedUrl) ? cachedUrl : safeInitial;
+
+  const [displayUrl, setDisplayUrl] = useState(resolvedUrl);
+  const [frameSrc, setFrameSrc] = useState(() =>
+    resolvedUrl && !isSafeLocalFileUrl(resolvedUrl) ? resolvedUrl : '',
+  );
   const [addressValue, setAddressValue] = useState(resolvedUrl);
+  const [pageTitle, setPageTitle] = useState(() => deriveDisplayTitle(resolvedUrl));
+  const [isLoading, setIsLoading] = useState(() => Boolean(resolvedUrl));
+  const [localError, setLocalError] = useState<ILocalFileErrorState | null>(null);
   const [canNavigate, setCanNavigate] = useState(isElectron);
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
@@ -138,15 +233,248 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
   const [zoom, setZoom] = useState<TZoomValue>('fit');
   const [devicePopoverOpen, setDevicePopoverOpen] = useState(false);
   const [zoomPopoverOpen, setZoomPopoverOpen] = useState(false);
+  const [bookmarksPopoverOpen, setBookmarksPopoverOpen] = useState(false);
+  const [historyPopoverOpen, setHistoryPopoverOpen] = useState(false);
+  const [bookmarkSearch, setBookmarkSearch] = useState('');
+  const [historySearch, setHistorySearch] = useState('');
+  const [editingBookmarkId, setEditingBookmarkId] = useState<string | null>(null);
+  const [editingBookmarkTitle, setEditingBookmarkTitle] = useState('');
+  const [addressFocused, setAddressFocused] = useState(false);
+  const [highlightedSuggestion, setHighlightedSuggestion] = useState(-1);
+  const [copied, setCopied] = useState(false);
   const [stageSize, setStageSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+
+  const bookmarks = useBrowserDataStore((s) => s.bookmarks);
+  const history = useBrowserDataStore((s) => s.history);
+  const showBookmarksBar = useBrowserDataStore((s) => s.showBookmarksBar);
+  const setShowBookmarksBar = useBrowserDataStore((s) => s.setShowBookmarksBar);
+  const toggleBookmark = useBrowserDataStore((s) => s.toggleBookmark);
+  const renameBookmark = useBrowserDataStore((s) => s.renameBookmark);
+  const removeBookmark = useBrowserDataStore((s) => s.removeBookmark);
+  const removeHistoryItem = useBrowserDataStore((s) => s.removeHistoryItem);
+  const clearHistory = useBrowserDataStore((s) => s.clearHistory);
+
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const webviewRef = useRef<IElectronWebview | null>(null);
   const webviewContainerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const onUrlChangeRef = useRef(onUrlChange);
   useEffect(() => { onUrlChangeRef.current = onUrlChange; });
   const initialUrlRef = useRef(initialUrl);
   useEffect(() => { initialUrlRef.current = initialUrl; });
+  const displayUrlRef = useRef(displayUrl);
+  useEffect(() => { displayUrlRef.current = displayUrl; });
+
+  const resolveSeqRef = useRef(0);
+  const resolveAbortRef = useRef<AbortController | null>(null);
+  const reloadSeqRef = useRef(0);
+  const lastWebviewLoadedSrcRef = useRef('');
+  const lastRecordedUrlRef = useRef('');
+
+  const historyRef = useRef<string[]>(resolvedUrl ? [resolvedUrl] : []);
+  const historyIndexRef = useRef<number>(resolvedUrl ? 0 : -1);
+
+  useEffect(() => {
+    void useBrowserDataStore.getState().ensureLoaded();
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const recordVisitIfNeeded = useCallback((url: string, title?: string) => {
+    if (!url || !isSafeBrowserUrl(url)) return;
+    if (lastRecordedUrlRef.current === url) return;
+    lastRecordedUrlRef.current = url;
+    void useBrowserDataStore.getState().recordHistory(url, title || deriveDisplayTitle(url));
+  }, []);
+
+  const syncWebHistoryButtons = useCallback(() => {
+    if (isElectron) return;
+    setCanGoBack(historyIndexRef.current > 0);
+    setCanGoForward(
+      historyIndexRef.current >= 0 && historyIndexRef.current < historyRef.current.length - 1,
+    );
+  }, []);
+
+  const pushHistoryEntry = useCallback(
+    (url: string) => {
+      const current = historyRef.current[historyIndexRef.current];
+      if (current === url) {
+        syncWebHistoryButtons();
+        return;
+      }
+      const next = historyRef.current.slice(0, historyIndexRef.current + 1);
+      next.push(url);
+      historyRef.current = next;
+      historyIndexRef.current = next.length - 1;
+      syncWebHistoryButtons();
+    },
+    [syncWebHistoryButtons],
+  );
+
+  const replaceCurrentHistoryEntry = useCallback(
+    (url: string) => {
+      if (historyIndexRef.current >= 0 && historyIndexRef.current < historyRef.current.length) {
+        historyRef.current[historyIndexRef.current] = url;
+      } else {
+        historyRef.current = [url];
+        historyIndexRef.current = 0;
+      }
+      syncWebHistoryButtons();
+    },
+    [syncWebHistoryButtons],
+  );
+
+  const loadBrowserUrl = useCallback(
+    async (
+      targetDisplayUrl: string,
+      options: { pushHistory?: boolean; reloadBuster?: number; notifyUrlChange?: boolean } = {},
+    ) => {
+      const { pushHistory = true, reloadBuster = 0, notifyUrlChange = true } = options;
+
+      if (!targetDisplayUrl || !isSafeBrowserUrl(targetDisplayUrl)) return;
+
+      if (pushHistory && !isElectron) {
+        pushHistoryEntry(targetDisplayUrl);
+      }
+
+      if (!isSafeLocalFileUrl(targetDisplayUrl)) {
+        resolveAbortRef.current?.abort();
+        resolveSeqRef.current += 1;
+        setLocalError(null);
+        setIsLoading(true);
+        setDisplayUrl(targetDisplayUrl);
+        setAddressValue(targetDisplayUrl);
+        const fallbackTitle = deriveDisplayTitle(targetDisplayUrl);
+        setPageTitle(fallbackTitle);
+        setFrameSrc(targetDisplayUrl);
+        if (isElectron && webviewRef.current) {
+          lastWebviewLoadedSrcRef.current = targetDisplayUrl;
+          webviewRef.current.loadURL(targetDisplayUrl).catch(() => {});
+        }
+        if (reloadBuster === 0) {
+          recordVisitIfNeeded(targetDisplayUrl, fallbackTitle);
+        }
+        if (notifyUrlChange) {
+          onUrlChangeRef.current?.(targetDisplayUrl);
+        }
+        return;
+      }
+
+      const seq = ++resolveSeqRef.current;
+      resolveAbortRef.current?.abort();
+      const controller = new AbortController();
+      resolveAbortRef.current = controller;
+
+      setLocalError(null);
+      setIsLoading(true);
+      if (reloadBuster === 0 && displayUrlRef.current !== targetDisplayUrl) {
+        setFrameSrc('');
+      }
+      setDisplayUrl(targetDisplayUrl);
+      setAddressValue(targetDisplayUrl);
+      setPageTitle(deriveDisplayTitle(targetDisplayUrl));
+
+      try {
+        const res = await fetch('/api/local-file/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target: targetDisplayUrl }),
+          signal: controller.signal,
+        });
+        if (seq !== resolveSeqRef.current) return;
+
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as
+            | { error?: string; code?: string }
+            | null;
+          if (seq !== resolveSeqRef.current) return;
+          setIsLoading(false);
+          setFrameSrc('');
+          setLocalError({
+            status: res.status,
+            code: errBody?.code ?? 'load-failed',
+            message: errBody?.error ?? '',
+            target: targetDisplayUrl,
+          });
+          return;
+        }
+
+        const data = (await res.json()) as {
+          proxyUrl: string;
+          displayUrl: string;
+        };
+        if (seq !== resolveSeqRef.current) return;
+
+        const bustedProxyUrl = appendReloadParam(data.proxyUrl, reloadBuster);
+        const resolvedSrc =
+          isElectron && typeof window !== 'undefined'
+            ? `${window.location.origin}${bustedProxyUrl}`
+            : bustedProxyUrl;
+
+        const localTitle = deriveDisplayTitle(data.displayUrl);
+        setLocalError(null);
+        setDisplayUrl(data.displayUrl);
+        setAddressValue(data.displayUrl);
+        setPageTitle(localTitle);
+        if (!isElectron) {
+          replaceCurrentHistoryEntry(data.displayUrl);
+        }
+        setFrameSrc(resolvedSrc);
+
+        if (isElectron && webviewRef.current) {
+          lastWebviewLoadedSrcRef.current = resolvedSrc;
+          webviewRef.current.loadURL(resolvedSrc).catch(() => {});
+        }
+
+        if (reloadBuster === 0) {
+          recordVisitIfNeeded(data.displayUrl, localTitle);
+        }
+
+        if (notifyUrlChange || data.displayUrl !== targetDisplayUrl) {
+          onUrlChangeRef.current?.(data.displayUrl);
+        }
+      } catch (err) {
+        if (controller.signal.aborted || seq !== resolveSeqRef.current) return;
+        setIsLoading(false);
+        setFrameSrc('');
+        setLocalError({
+          status: 500,
+          code: 'load-failed',
+          message: err instanceof Error ? err.message : '',
+          target: targetDisplayUrl,
+        });
+      }
+    },
+    [pushHistoryEntry, replaceCurrentHistoryEntry, recordVisitIfNeeded],
+  );
+
+  // Resolve initial local file URL & record initial visit on mount
+  useEffect(() => {
+    if (resolvedUrl) {
+      if (isSafeLocalFileUrl(resolvedUrl)) {
+        void loadBrowserUrl(resolvedUrl, { pushHistory: false, notifyUrlChange: false });
+      } else {
+        recordVisitIfNeeded(resolvedUrl, deriveDisplayTitle(resolvedUrl));
+      }
+    }
+    return () => {
+      resolveAbortRef.current?.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync external initialUrl prop changes
+  const prevInitialPropRef = useRef(safeInitial);
+  useEffect(() => {
+    if (safeInitial === prevInitialPropRef.current) return;
+    prevInitialPropRef.current = safeInitial;
+    if (safeInitial && safeInitial !== displayUrlRef.current) {
+      void loadBrowserUrl(safeInitial, { pushHistory: true, notifyUrlChange: false });
+    }
+  }, [safeInitial, loadBrowserUrl]);
 
   const selectedDevice = useMemo(
     () => DEVICE_PRESETS.find((d) => d.id === deviceId) ?? DEVICE_PRESETS[0],
@@ -171,13 +499,13 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
   const effectiveScale = zoom === 'fit' ? fitScale : zoom;
 
   useEffect(() => {
-    if (initialUrl && addressValue) {
+    if (initialUrl && addressValue && isSafeBrowserUrl(addressValue)) {
       saveLastViewedUrl(initialUrl, addressValue);
     }
   }, [addressValue, initialUrl]);
 
   useEffect(() => {
-    if (!isElectron || !url || !webviewContainerRef.current) return;
+    if (!isElectron || !frameSrc || !webviewContainerRef.current) return;
 
     const container = webviewContainerRef.current;
     let wv = container.querySelector('webview') as IElectronWebview | null;
@@ -188,30 +516,55 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
       wv.style.width = '100%';
       wv.style.height = '100%';
       wv.style.border = 'none';
-      wv.setAttribute('src', url);
+      lastWebviewLoadedSrcRef.current = frameSrc;
+      wv.setAttribute('src', frameSrc);
       container.appendChild(wv);
-    } else if (wv.parentElement !== container) {
-      container.appendChild(wv);
+    } else {
+      if (wv.parentElement !== container) {
+        container.appendChild(wv);
+      }
+      if (lastWebviewLoadedSrcRef.current !== frameSrc) {
+        lastWebviewLoadedSrcRef.current = frameSrc;
+        wv.loadURL(frameSrc).catch(() => {});
+      }
     }
 
     webviewRef.current = wv;
 
     const handleNavigate = (e: Event) => {
       const detail = e as Event & { url: string };
-      setAddressValue(detail.url);
+      lastWebviewLoadedSrcRef.current = detail.url;
+      const mapped = proxyUrlToDisplayFileUrl(detail.url);
+      const cleanUrl = mapped ?? detail.url;
+      setDisplayUrl(cleanUrl);
+      setAddressValue(cleanUrl);
       setCanGoBack(wv!.canGoBack());
       setCanGoForward(wv!.canGoForward());
-      onUrlChangeRef.current?.(detail.url);
+      recordVisitIfNeeded(cleanUrl, deriveDisplayTitle(cleanUrl));
+      onUrlChangeRef.current?.(cleanUrl);
     };
 
     const handleNavigateInPage = (e: Event) => {
       const detail = e as Event & { url: string; isMainFrame: boolean };
       if (!detail.isMainFrame) return;
-      const currentUrl = wv!.getURL();
-      setAddressValue(currentUrl);
+      const currentRawUrl = wv!.getURL();
+      lastWebviewLoadedSrcRef.current = currentRawUrl;
+      const mapped = proxyUrlToDisplayFileUrl(currentRawUrl);
+      const cleanUrl = mapped ?? currentRawUrl;
+      setDisplayUrl(cleanUrl);
+      setAddressValue(cleanUrl);
       setCanGoBack(wv!.canGoBack());
       setCanGoForward(wv!.canGoForward());
-      onUrlChangeRef.current?.(currentUrl);
+      onUrlChangeRef.current?.(cleanUrl);
+    };
+
+    const handleStartLoading = () => setIsLoading(true);
+    const handleStopLoading = () => setIsLoading(false);
+    const handleTitleUpdated = (e: Event) => {
+      const detail = e as Event & { title?: string };
+      if (typeof detail.title === 'string' && detail.title.trim()) {
+        setPageTitle(detail.title.trim());
+      }
     };
 
     const handleDomReady = () => {
@@ -224,14 +577,22 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
 
     wv.addEventListener('did-navigate', handleNavigate);
     wv.addEventListener('did-navigate-in-page', handleNavigateInPage);
+    wv.addEventListener('did-start-loading', handleStartLoading);
+    wv.addEventListener('did-stop-loading', handleStopLoading);
+    wv.addEventListener('did-fail-load', handleStopLoading);
+    wv.addEventListener('page-title-updated', handleTitleUpdated);
     wv.addEventListener('dom-ready', handleDomReady);
 
     return () => {
       wv!.removeEventListener('did-navigate', handleNavigate);
       wv!.removeEventListener('did-navigate-in-page', handleNavigateInPage);
+      wv!.removeEventListener('did-start-loading', handleStartLoading);
+      wv!.removeEventListener('did-stop-loading', handleStopLoading);
+      wv!.removeEventListener('did-fail-load', handleStopLoading);
+      wv!.removeEventListener('page-title-updated', handleTitleUpdated);
       wv!.removeEventListener('dom-ready', handleDomReady);
     };
-  }, [url, tabId]);
+  }, [frameSrc, tabId, recordVisitIfNeeded]);
 
   useEffect(() => {
     if (!isElectron || !tabId) return;
@@ -295,14 +656,17 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
       wv.style.transform = '';
       wv.style.transformOrigin = '';
     }
-  }, [mobileMode, deviceSize, effectiveScale, url]);
+  }, [mobileMode, deviceSize, effectiveScale, frameSrc]);
 
   useEffect(() => {
-    if (isElectron || !iframeRef.current || !url) return;
-    iframeRef.current.src = url;
-  }, [url]);
+    if (isElectron || !iframeRef.current || !frameSrc) return;
+    if (iframeRef.current.getAttribute('src') !== frameSrc) {
+      iframeRef.current.src = frameSrc;
+    }
+  }, [frameSrc]);
 
   const handleIframeLoad = useCallback(() => {
+    setIsLoading(false);
     const iframe = iframeRef.current;
     if (!iframe) return;
 
@@ -312,29 +676,97 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
     if (sameOrigin) {
       try {
         const currentHref = iframe.contentWindow?.location.href;
+        const docTitle = iframe.contentDocument?.title?.trim();
+        if (docTitle) {
+          setPageTitle(docTitle);
+        }
         if (currentHref && currentHref !== 'about:blank') {
-          setAddressValue(currentHref);
-          onUrlChange?.(currentHref);
+          const mapped = proxyUrlToDisplayFileUrl(currentHref);
+          const cleanUrl = mapped ?? currentHref;
+          setDisplayUrl(cleanUrl);
+          setAddressValue(cleanUrl);
+          recordVisitIfNeeded(cleanUrl, docTitle || deriveDisplayTitle(cleanUrl));
+          onUrlChangeRef.current?.(cleanUrl);
         }
       } catch { /* cross-origin */ }
     }
-  }, [onUrlChange]);
+  }, [recordVisitIfNeeded]);
 
-  const navigate = useCallback((targetUrl: string) => {
-    const full = ensureProtocol(targetUrl);
-    if (!full) return;
+  const navigate = useCallback(
+    (targetUrl: string) => {
+      const full = normalizeBrowserInput(targetUrl);
+      if (!full) return;
+      setAddressFocused(false);
+      setHighlightedSuggestion(-1);
+      setBookmarksPopoverOpen(false);
+      setHistoryPopoverOpen(false);
+      void loadBrowserUrl(full, { pushHistory: true, notifyUrlChange: true });
+    },
+    [loadBrowserUrl],
+  );
 
-    if (isElectron && webviewRef.current) {
-      webviewRef.current.loadURL(full);
-    }
-    setUrl(full);
-    setAddressValue(full);
-    onUrlChange?.(full);
-  }, [onUrlChange]);
+  // Listen for out-of-directory local file links clicked inside sandboxed rendered Markdown
+  useEffect(() => {
+    if (isElectron) return;
+    const handleMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      const data = event.data as { type?: unknown; url?: unknown } | null;
+      if (!data || typeof data !== 'object' || data.type !== 'muxbay:open-local-file') return;
+      if (typeof data.url !== 'string' || !isSafeLocalFileUrl(data.url)) return;
+      navigate(data.url);
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [navigate]);
+
+  const suggestions = useMemo<ISuggestionItem[]>(() => {
+    const trimmed = addressValue.trim();
+    const query = trimmed === displayUrl ? '' : trimmed.toLowerCase();
+    const seen = new Set<string>();
+    const results: ISuggestionItem[] = [];
+
+    const pushIfMatches = (kind: 'bookmark' | 'history', url: string, title: string) => {
+      if (results.length >= 8 || seen.has(url)) return;
+      if (query === '' && url === displayUrl) return;
+      if (
+        query === '' ||
+        url.toLowerCase().includes(query) ||
+        title.toLowerCase().includes(query)
+      ) {
+        seen.add(url);
+        results.push({ kind, url, title });
+      }
+    };
+
+    for (const b of bookmarks) pushIfMatches('bookmark', b.url, b.title);
+    for (const h of history) pushIfMatches('history', h.url, h.title);
+    return results;
+  }, [addressValue, displayUrl, bookmarks, history]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown' && suggestions.length > 0) {
+      e.preventDefault();
+      setAddressFocused(true);
+      setHighlightedSuggestion((prev) => (prev + 1) % suggestions.length);
+      return;
+    }
+    if (e.key === 'ArrowUp' && suggestions.length > 0) {
+      e.preventDefault();
+      setAddressFocused(true);
+      setHighlightedSuggestion((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+      return;
+    }
+    if (e.key === 'Escape') {
+      setAddressFocused(false);
+      setHighlightedSuggestion(-1);
+      return;
+    }
     if (e.key === 'Enter') {
-      navigate(addressValue);
+      if (highlightedSuggestion >= 0 && suggestions[highlightedSuggestion]) {
+        navigate(suggestions[highlightedSuggestion]!.url);
+      } else {
+        navigate(addressValue);
+      }
     }
   };
 
@@ -361,6 +793,15 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
       webviewRef.current?.goBack();
       return;
     }
+    if (historyIndexRef.current > 0) {
+      historyIndexRef.current -= 1;
+      syncWebHistoryButtons();
+      const target = historyRef.current[historyIndexRef.current];
+      if (target) {
+        void loadBrowserUrl(target, { pushHistory: false, notifyUrlChange: true });
+      }
+      return;
+    }
     try {
       iframeRef.current?.contentWindow?.history.back();
     } catch { /* cross-origin */ }
@@ -371,12 +812,32 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
       webviewRef.current?.goForward();
       return;
     }
+    if (historyIndexRef.current >= 0 && historyIndexRef.current < historyRef.current.length - 1) {
+      historyIndexRef.current += 1;
+      syncWebHistoryButtons();
+      const target = historyRef.current[historyIndexRef.current];
+      if (target) {
+        void loadBrowserUrl(target, { pushHistory: false, notifyUrlChange: true });
+      }
+      return;
+    }
     try {
       iframeRef.current?.contentWindow?.history.forward();
     } catch { /* cross-origin */ }
   };
 
   const handleRefresh = () => {
+    if (!displayUrl) return;
+    setIsLoading(true);
+    if (isSafeLocalFileUrl(displayUrl)) {
+      reloadSeqRef.current += 1;
+      void loadBrowserUrl(displayUrl, {
+        pushHistory: false,
+        reloadBuster: reloadSeqRef.current,
+        notifyUrlChange: false,
+      });
+      return;
+    }
     if (isElectron) {
       webviewRef.current?.reload();
       return;
@@ -392,8 +853,75 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
     }
   };
 
-  const showNavButtons = isElectron || canNavigate;
+  const handleGoHome = () => {
+    resolveAbortRef.current?.abort();
+    resolveSeqRef.current += 1;
+    lastRecordedUrlRef.current = '';
+    setIsLoading(false);
+    setLocalError(null);
+    setDisplayUrl('');
+    setFrameSrc('');
+    setAddressValue('');
+    setPageTitle('');
+    onUrlChangeRef.current?.('');
+  };
+
+  const handleCopyUrl = async () => {
+    if (!displayUrl) return;
+    const ok = await copyToClipboard(displayUrl);
+    if (ok) {
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1500);
+    }
+  };
+
+  const handleOpenExternal = () => {
+    if (!isSafeHttpUrl(displayUrl)) return;
+    if (isElectron) {
+      getBridgeAPI()?.openExternal?.(displayUrl);
+    } else {
+      window.open(displayUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleSaveBookmarkRename = async (id: string) => {
+    const trimmed = editingBookmarkTitle.trim();
+    setEditingBookmarkId(null);
+    if (trimmed) {
+      await renameBookmark(id, trimmed);
+    }
+  };
+
+  const isLocal = isSafeLocalFileUrl(displayUrl);
+  const isBookmarked = Boolean(displayUrl && bookmarks.some((b) => b.url === displayUrl));
+  const backDisabled = isElectron ? !canGoBack : !canNavigate && !canGoBack;
+  const forwardDisabled = isElectron ? !canGoForward : !canNavigate && !canGoForward;
   const showEmulatorToolbar = isElectron && mobileMode;
+  const showAutocomplete = addressFocused && suggestions.length > 0;
+
+  const filteredBookmarks = useMemo(() => {
+    const q = bookmarkSearch.trim().toLowerCase();
+    if (!q) return bookmarks;
+    return bookmarks.filter(
+      (b) => b.title.toLowerCase().includes(q) || b.url.toLowerCase().includes(q),
+    );
+  }, [bookmarks, bookmarkSearch]);
+
+  const filteredHistory = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    if (!q) return history;
+    return history.filter(
+      (h) => h.title.toLowerCase().includes(q) || h.url.toLowerCase().includes(q),
+    );
+  }, [history, historySearch]);
+
+  const localErrorMessage = useMemo(() => {
+    if (!localError) return '';
+    if (localError.code === 'not-found') return t('localFileNotFound');
+    if (localError.code === 'access-denied') return t('localFileAccessDenied');
+    return localError.message || t('localFileLoadFailed');
+  }, [localError, t]);
 
   return (
     <div className="flex h-full flex-col bg-background">
@@ -405,39 +933,56 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
           className="flex flex-1 items-center gap-1"
           {...(isElectron ? { style: { WebkitAppRegion: 'no-drag' } as React.CSSProperties } : {})}
         >
-          {showNavButtons && (
-            <>
-              <button
-                className={cn(
-                  'flex h-7 w-7 items-center justify-center rounded hover:bg-accent',
-                  isElectron && !canGoBack ? 'text-muted-foreground/50' : 'text-muted-foreground hover:text-foreground',
-                )}
-                onClick={handleGoBack}
-                disabled={isElectron && !canGoBack}
-                aria-label={t('back')}
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-              </button>
-              <button
-                className={cn(
-                  'flex h-7 w-7 items-center justify-center rounded hover:bg-accent',
-                  isElectron && !canGoForward ? 'text-muted-foreground/50' : 'text-muted-foreground hover:text-foreground',
-                )}
-                onClick={handleGoForward}
-                disabled={isElectron && !canGoForward}
-                aria-label={t('forward')}
-              >
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-              <button
-                className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
-                onClick={handleRefresh}
-                aria-label={t('reload')}
-              >
-                <RotateCw className="h-3.5 w-3.5" />
-              </button>
-            </>
-          )}
+          <button
+            className={cn(
+              'flex h-7 w-7 items-center justify-center rounded hover:bg-accent',
+              backDisabled ? 'text-muted-foreground/40' : 'text-muted-foreground hover:text-foreground',
+            )}
+            onClick={handleGoBack}
+            disabled={backDisabled}
+            aria-label={t('back')}
+            title={t('back')}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+          </button>
+          <button
+            className={cn(
+              'flex h-7 w-7 items-center justify-center rounded hover:bg-accent',
+              forwardDisabled ? 'text-muted-foreground/40' : 'text-muted-foreground hover:text-foreground',
+            )}
+            onClick={handleGoForward}
+            disabled={forwardDisabled}
+            aria-label={t('forward')}
+            title={t('forward')}
+          >
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            className={cn(
+              'flex h-7 w-7 items-center justify-center rounded hover:bg-accent',
+              !displayUrl ? 'text-muted-foreground/40' : 'text-muted-foreground hover:text-foreground',
+            )}
+            onClick={handleRefresh}
+            disabled={!displayUrl}
+            aria-label={t('reload')}
+            title={t('reload')}
+          >
+            <RotateCw className={cn('h-3.5 w-3.5', isLoading && 'animate-spin')} />
+          </button>
+          <button
+            className={cn(
+              'flex h-7 w-7 items-center justify-center rounded hover:bg-accent',
+              !displayUrl && !localError
+                ? 'text-muted-foreground/40'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+            onClick={handleGoHome}
+            disabled={!displayUrl && !localError}
+            aria-label={t('home')}
+            title={t('home')}
+          >
+            <Home className="h-3.5 w-3.5" />
+          </button>
 
           {isElectron && (
             <button
@@ -453,22 +998,376 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
             </button>
           )}
 
-          <div className="ml-1 flex flex-1 items-center gap-2 rounded-md border border-border bg-secondary px-2.5 py-1">
-            <Globe className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <div className="relative ml-1 flex flex-1 items-center gap-1.5 rounded-md border border-border bg-secondary px-2.5 py-1 focus-within:border-ring">
+            <UrlKindIcon url={displayUrl} />
             <input
               className={cn(
                 'min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground/50',
-                canNavigate ? 'text-foreground' : 'text-muted-foreground',
+                canNavigate || isLocal || !displayUrl ? 'text-foreground' : 'text-muted-foreground',
               )}
               placeholder={t('urlPlaceholder')}
               value={addressValue}
-              onChange={(e) => setAddressValue(e.target.value)}
+              onFocus={() => setAddressFocused(true)}
+              onBlur={() => {
+                setAddressFocused(false);
+                setHighlightedSuggestion(-1);
+              }}
+              onChange={(e) => {
+                setAddressValue(e.target.value);
+                setAddressFocused(true);
+                setHighlightedSuggestion(-1);
+              }}
               onKeyDown={handleKeyDown}
               spellCheck={false}
             />
+
+            {displayUrl && isSafeBrowserUrl(displayUrl) && (
+              <>
+                <button
+                  type="button"
+                  className={cn(
+                    'flex h-5 w-5 items-center justify-center rounded transition-colors hover:bg-accent',
+                    isBookmarked
+                      ? 'text-amber-400'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                  onClick={() => void toggleBookmark(displayUrl, pageTitle || deriveDisplayTitle(displayUrl))}
+                  aria-label={isBookmarked ? t('removeBookmark') : t('addBookmark')}
+                  title={isBookmarked ? t('removeBookmark') : t('addBookmark')}
+                >
+                  <Star className={cn('h-3.5 w-3.5', isBookmarked && 'fill-current')} />
+                </button>
+                <button
+                  type="button"
+                  className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  onClick={() => void handleCopyUrl()}
+                  aria-label={copied ? t('copiedUrl') : t('copyUrl')}
+                  title={copied ? t('copiedUrl') : t('copyUrl')}
+                >
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
+                {isSafeHttpUrl(displayUrl) && (
+                  <button
+                    type="button"
+                    className="flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    onClick={handleOpenExternal}
+                    aria-label={t('openExternal')}
+                    title={t('openExternal')}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </>
+            )}
+
+            {showAutocomplete && (
+              <div className="absolute top-full right-0 left-0 z-50 mt-1 overflow-hidden rounded-lg border border-border bg-popover p-1 shadow-lg">
+                {suggestions.map((item, idx) => (
+                  <button
+                    key={`${item.kind}:${item.url}`}
+                    type="button"
+                    className={cn(
+                      'flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors',
+                      idx === highlightedSuggestion
+                        ? 'bg-accent text-accent-foreground'
+                        : 'hover:bg-accent/60',
+                    )}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => navigate(item.url)}
+                  >
+                    {item.kind === 'bookmark' ? (
+                      <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />
+                    ) : (
+                      <UrlKindIcon url={item.url} />
+                    )}
+                    <span className="truncate font-medium text-foreground">{item.title}</span>
+                    <span className="ml-auto max-w-[45%] truncate font-mono text-[11px] text-muted-foreground">
+                      {formatDisplayAddress(item.url)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
+          <Popover
+            open={bookmarksPopoverOpen}
+            onOpenChange={(open) => {
+              setBookmarksPopoverOpen(open);
+              if (!open) {
+                setEditingBookmarkId(null);
+                setBookmarkSearch('');
+              }
+            }}
+          >
+            <PopoverTrigger
+              className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+              aria-label={t('bookmarks')}
+              title={t('bookmarks')}
+            >
+              <Bookmark className={cn('h-3.5 w-3.5', bookmarks.length > 0 && 'text-accent-color')} />
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80 p-0">
+              <div className="flex items-center justify-between border-b border-border px-3 py-2">
+                <div className="flex items-center gap-1.5">
+                  <Bookmark className="h-3.5 w-3.5 text-accent-color" />
+                  <span className="text-xs font-medium text-foreground">{t('bookmarks')}</span>
+                  {bookmarks.length > 0 && (
+                    <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                      {bookmarks.length}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+                  onClick={() => setShowBookmarksBar(!showBookmarksBar)}
+                  title={showBookmarksBar ? t('hideBookmarksBar') : t('showBookmarksBar')}
+                >
+                  {showBookmarksBar ? (
+                    <EyeOff className="h-3 w-3" />
+                  ) : (
+                    <Eye className="h-3 w-3" />
+                  )}
+                  <span>{showBookmarksBar ? t('hideBookmarksBar') : t('showBookmarksBar')}</span>
+                </button>
+              </div>
+
+              {bookmarks.length > 5 && (
+                <div className="border-b border-border px-2.5 py-1.5">
+                  <div className="flex items-center gap-1.5 rounded border border-border bg-secondary px-2 py-1">
+                    <Search className="h-3 w-3 shrink-0 text-muted-foreground" />
+                    <input
+                      className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground/60"
+                      placeholder={t('historySearchPlaceholder')}
+                      value={bookmarkSearch}
+                      onChange={(e) => setBookmarkSearch(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="max-h-80 overflow-y-auto p-1">
+                {filteredBookmarks.length === 0 ? (
+                  <p className="px-3 py-6 text-center text-xs text-muted-foreground">
+                    {bookmarks.length === 0 ? t('bookmarksEmpty') : t('noResults')}
+                  </p>
+                ) : (
+                  filteredBookmarks.map((b) => (
+                    <div
+                      key={b.id}
+                      className="group flex items-center gap-1.5 rounded-md px-2 py-1.5 hover:bg-accent/60"
+                    >
+                      {editingBookmarkId === b.id ? (
+                        <form
+                          className="flex flex-1 items-center gap-1"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            void handleSaveBookmarkRename(b.id);
+                          }}
+                        >
+                          <input
+                            autoFocus
+                            className="min-w-0 flex-1 rounded border border-border bg-background px-1.5 py-0.5 text-xs outline-none focus:border-ring"
+                            value={editingBookmarkTitle}
+                            onChange={(e) => setEditingBookmarkTitle(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Escape') setEditingBookmarkId(null);
+                            }}
+                          />
+                          <button
+                            type="submit"
+                            className="flex h-6 w-6 items-center justify-center rounded text-emerald-400 hover:bg-accent"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                          </button>
+                        </form>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                            onClick={() => navigate(b.url)}
+                          >
+                            <UrlKindIcon url={b.url} />
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-xs font-medium text-foreground">
+                                {b.title}
+                              </div>
+                              <div className="truncate font-mono text-[10px] text-muted-foreground">
+                                {formatDisplayAddress(b.url)}
+                              </div>
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
+                            onClick={() => {
+                              setEditingBookmarkId(b.id);
+                              setEditingBookmarkTitle(b.title);
+                            }}
+                            aria-label={t('editBookmark')}
+                            title={t('editBookmark')}
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-destructive group-hover:opacity-100"
+                            onClick={() => void removeBookmark({ id: b.id })}
+                            aria-label={t('removeBookmark')}
+                            title={t('removeBookmark')}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <Popover
+            open={historyPopoverOpen}
+            onOpenChange={(open) => {
+              setHistoryPopoverOpen(open);
+              if (!open) setHistorySearch('');
+            }}
+          >
+            <PopoverTrigger
+              className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+              aria-label={t('history')}
+              title={t('history')}
+            >
+              <History className="h-3.5 w-3.5" />
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80 p-0">
+              <div className="flex items-center justify-between border-b border-border px-3 py-2">
+                <div className="flex items-center gap-1.5">
+                  <History className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="text-xs font-medium text-foreground">{t('history')}</span>
+                </div>
+                {history.length > 0 && (
+                  <button
+                    type="button"
+                    className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-destructive"
+                    onClick={() => void clearHistory()}
+                  >
+                    {t('clearHistory')}
+                  </button>
+                )}
+              </div>
+
+              {history.length > 0 && (
+                <div className="border-b border-border px-2.5 py-1.5">
+                  <div className="flex items-center gap-1.5 rounded border border-border bg-secondary px-2 py-1">
+                    <Search className="h-3 w-3 shrink-0 text-muted-foreground" />
+                    <input
+                      className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground/60"
+                      placeholder={t('historySearchPlaceholder')}
+                      value={historySearch}
+                      onChange={(e) => setHistorySearch(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="max-h-80 overflow-y-auto p-1">
+                {filteredHistory.length === 0 ? (
+                  <p className="px-3 py-6 text-center text-xs text-muted-foreground">
+                    {history.length === 0 ? t('historyEmpty') : t('noResults')}
+                  </p>
+                ) : (
+                  filteredHistory.map((h) => (
+                    <div
+                      key={h.url}
+                      className="group flex items-center gap-1.5 rounded-md px-2 py-1.5 hover:bg-accent/60"
+                    >
+                      <button
+                        type="button"
+                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                        onClick={() => navigate(h.url)}
+                      >
+                        <UrlKindIcon url={h.url} />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-medium text-foreground">
+                            {h.title}
+                          </div>
+                          <div className="truncate font-mono text-[10px] text-muted-foreground">
+                            {formatDisplayAddress(h.url)}
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+                          {formatRelativeTime(h.visitedAt)}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
+                        onClick={() => void removeHistoryItem(h.url)}
+                        aria-label={t('removeHistoryItem')}
+                        title={t('removeHistoryItem')}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
+
+        {isLoading && (
+          <div className="pointer-events-none absolute right-0 bottom-0 left-0 h-0.5 overflow-hidden bg-accent-color/20">
+            <div className="h-full w-full animate-pulse bg-accent-color/85" />
+          </div>
+        )}
       </div>
+
+      {showBookmarksBar && bookmarks.length > 0 && (
+        <div className="flex h-8 shrink-0 items-center gap-1 overflow-x-auto border-b border-border bg-muted/20 px-2">
+          {bookmarks.map((b) => {
+            const active = b.url === displayUrl;
+            return (
+              <div
+                key={b.id}
+                className={cn(
+                  'group flex max-w-[180px] shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors',
+                  active
+                    ? 'bg-accent text-foreground font-medium'
+                    : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                )}
+              >
+                <button
+                  type="button"
+                  className="flex min-w-0 items-center gap-1.5"
+                  onClick={() => navigate(b.url)}
+                  title={b.url}
+                >
+                  <UrlKindIcon url={b.url} className="h-3 w-3" />
+                  <span className="truncate">{b.title}</span>
+                </button>
+                <button
+                  type="button"
+                  className="hidden h-3.5 w-3.5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-destructive group-hover:inline-flex"
+                  onClick={() => void removeBookmark({ id: b.id })}
+                  aria-label={t('removeBookmark')}
+                  title={t('removeBookmark')}
+                >
+                  <X className="h-2.5 w-2.5" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {showEmulatorToolbar && (
         <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border bg-muted/30 px-3 text-xs">
@@ -538,7 +1437,27 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
         </div>
       )}
 
-      {url ? (
+      {localError ? (
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="flex max-w-md flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center shadow-sm">
+            <AlertTriangle className="h-8 w-8 text-destructive" />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">{t('localFileErrorTitle')}</p>
+              <p className="text-xs text-muted-foreground">{localErrorMessage}</p>
+              <p className="break-all font-mono text-[11px] text-muted-foreground/80">
+                {localError.target}
+              </p>
+            </div>
+            <button
+              className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent"
+              onClick={handleRefresh}
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+              <span>{t('retry')}</span>
+            </button>
+          </div>
+        </div>
+      ) : frameSrc ? (
         isElectron ? (
           <div
             ref={stageRef}
@@ -565,19 +1484,130 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
           </div>
         ) : (
           <iframe
+            key={isLocal ? 'local' : 'remote'}
             ref={iframeRef}
             className="min-h-0 flex-1 border-0"
-            sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-modals"
+            sandbox={
+              isLocal
+                ? 'allow-scripts allow-forms allow-popups allow-modals'
+                : 'allow-same-origin allow-scripts allow-popups allow-forms allow-modals'
+            }
             allow="clipboard-read; clipboard-write"
             title="Web Browser"
             onLoad={handleIframeLoad}
           />
         )
-      ) : (
+      ) : displayUrl ? (
         <div className="flex flex-1 items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-muted-foreground">
-            <Globe className="h-10 w-10 opacity-20" />
-            <span className="text-sm">{t('emptyMessage')}</span>
+            <FileText className="h-10 w-10 animate-pulse opacity-30" />
+            <span className="max-w-md truncate font-mono text-xs">{displayUrl}</span>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-1 justify-center overflow-y-auto p-6">
+          <div className="my-auto flex w-full max-w-2xl flex-col gap-6">
+            <div className="flex flex-col items-center gap-2 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-secondary/70">
+                <Globe className="h-6 w-6 text-accent-color" />
+              </div>
+              <p className="text-sm font-medium text-foreground">{t('emptyMessage')}</p>
+              <p className="font-mono text-[11px] text-muted-foreground">{t('quickHint')}</p>
+            </div>
+
+            {bookmarks.length > 0 && (
+              <section className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Star className="h-3.5 w-3.5 text-amber-400" />
+                  <span>{t('bookmarks')}</span>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {bookmarks.map((b) => (
+                    <div
+                      key={b.id}
+                      className="group relative flex items-center gap-2.5 rounded-lg border border-border bg-card p-2.5 transition-colors hover:border-ring hover:bg-accent/40"
+                    >
+                      <button
+                        type="button"
+                        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                        onClick={() => navigate(b.url)}
+                      >
+                        <UrlKindIcon url={b.url} className="h-4 w-4" />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-medium text-foreground">
+                            {b.title}
+                          </div>
+                          <div className="truncate font-mono text-[10px] text-muted-foreground">
+                            {formatDisplayAddress(b.url)}
+                          </div>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-destructive group-hover:opacity-100"
+                        onClick={() => void removeBookmark({ id: b.id })}
+                        aria-label={t('removeBookmark')}
+                        title={t('removeBookmark')}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {history.length > 0 && (
+              <section className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <History className="h-3.5 w-3.5" />
+                    <span>{t('recentHistory')}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-[11px] text-muted-foreground hover:text-destructive"
+                    onClick={() => void clearHistory()}
+                  >
+                    {t('clearHistory')}
+                  </button>
+                </div>
+                <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+                  {history.slice(0, 6).map((h) => (
+                    <div
+                      key={h.url}
+                      className="group flex items-center gap-2 px-3 py-2 transition-colors hover:bg-accent/40"
+                    >
+                      <button
+                        type="button"
+                        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                        onClick={() => navigate(h.url)}
+                      >
+                        <UrlKindIcon url={h.url} />
+                        <span className="truncate text-xs font-medium text-foreground">
+                          {h.title}
+                        </span>
+                        <span className="hidden truncate font-mono text-[10px] text-muted-foreground sm:inline">
+                          {formatDisplayAddress(h.url)}
+                        </span>
+                        <span className="ml-auto shrink-0 text-[10px] tabular-nums text-muted-foreground">
+                          {formatRelativeTime(h.visitedAt)}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100"
+                        onClick={() => void removeHistoryItem(h.url)}
+                        aria-label={t('removeHistoryItem')}
+                        title={t('removeHistoryItem')}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         </div>
       )}

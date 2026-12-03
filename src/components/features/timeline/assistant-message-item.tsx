@@ -1,9 +1,11 @@
-import { isValidElement, memo, useRef, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { isValidElement, memo, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import CopyButton from '@/components/ui/copy-button';
+import MarkdownLink from '@/components/features/timeline/markdown-link';
+import { markdownUrlTransform } from '@/lib/url-safety';
 import type { ITimelineAssistantMessage } from '@/types/timeline';
 
 const extractCodeLanguage = (children: ReactNode): string | null => {
@@ -43,9 +45,7 @@ const CodeBlockWithCopy = ({ children, ...props }: HTMLAttributes<HTMLPreElement
 const REMARK_PLUGINS = [remarkGfm];
 const REHYPE_PLUGINS = [rehypeHighlight];
 const MARKDOWN_COMPONENTS = {
-  a: (props: AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a {...props} target="_blank" rel="noopener noreferrer" />
-  ),
+  a: MarkdownLink,
   pre: CodeBlockWithCopy,
 };
 
@@ -63,6 +63,7 @@ const AssistantMessageItem = ({ entry }: IAssistantMessageItemProps) => {
         <ReactMarkdown
           remarkPlugins={REMARK_PLUGINS}
           rehypePlugins={REHYPE_PLUGINS}
+          urlTransform={markdownUrlTransform}
           components={MARKDOWN_COMPONENTS}
         >
           {markdown}
