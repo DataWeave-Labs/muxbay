@@ -159,6 +159,42 @@ const checkTranscriptExists = async (jsonlPath: string): Promise<boolean> => {
   }
 };
 
+export const isAgySubagentConversation = async (
+  parentSessionId: string,
+  candidateSessionId: string,
+  agyDir = resolveAgyDir(),
+): Promise<boolean> => {
+  if (!UUID_RE.test(parentSessionId) || !UUID_RE.test(candidateSessionId)) return false;
+  const subagentMetaPath = path.join(
+    agyDir,
+    'brain',
+    parentSessionId,
+    '.system_generated',
+    'subagents',
+    `${candidateSessionId}.json`,
+  );
+  try {
+    await fs.access(subagentMetaPath);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const resolvePrimaryAgySessionId = async (
+  panePid: number,
+  agyDir = resolveAgyDir(),
+): Promise<string | null> => {
+  const direct = await getChildPids(panePid);
+  let found = await findAgyProcess(direct);
+  if (!found && direct.length > 0) {
+    const grandchildren = (await Promise.all(direct.map(getChildPids))).flat();
+    found = await findAgyProcess(grandchildren);
+  }
+  if (!found) return null;
+  return (await findPresenceLockSessionId(found.pid, agyDir)) ?? extractConversationArgument(found.args);
+};
+
 export const isAgyRunning = async (
   panePid: number,
   preloadedChildPids?: number[],

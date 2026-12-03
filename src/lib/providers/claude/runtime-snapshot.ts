@@ -10,11 +10,13 @@ const STALE_MS_INTERRUPTED = 20_000;
 const STALE_MS_AWAITING_API = 90_000;
 const MAX_JSONL_CACHE = 256;
 const MAX_SNIPPET_LENGTH = 200;
+const QUESTION_TOOL_NAMES = new Set(['AskUserQuestion', 'ExitPlanMode']);
 
 interface IJsonlIdleCache {
   mtimeMs: number;
   idle: boolean;
   stale: boolean;
+  waitingForInput: boolean;
   needsStaleRecheck: boolean;
   staleMs: number;
   lastAssistantSnippet: string | null;
@@ -34,6 +36,7 @@ interface IScanResult {
   matched: boolean;
   idle: boolean;
   stale: boolean;
+  waitingForInput: boolean;
   needsStaleRecheck: boolean;
   staleMs: number;
   lastEntryTs: number | null;
@@ -47,6 +50,7 @@ const jsonlIdleCache = g.__ptClaudeRuntimeSnapshotCache;
 const emptySnapshot = (): IAgentRuntimeSnapshot => ({
   idle: false,
   stale: false,
+  waitingForInput: false,
   lastAssistantSnippet: null,
   currentAction: null,
   reset: false,
@@ -128,32 +132,37 @@ const scanLines = (lines: string[], elapsed: number): IScanResult => {
       const entryTs: number | null = entry.timestamp ? new Date(entry.timestamp).getTime() : null;
 
       if (entry.type === 'system' && (entry.subtype === 'stop_hook_summary' || entry.subtype === 'turn_duration')) {
-        return { matched: true, idle: true, stale: false, needsStaleRecheck: false, staleMs: 0, lastEntryTs: entryTs, interrupted: false };
+        return { matched: true, idle: true, stale: false, waitingForInput: false, needsStaleRecheck: false, staleMs: 0, lastEntryTs: entryTs, interrupted: false };
       }
 
       if (entry.type === 'assistant') {
         const stopReason = entry.message?.stop_reason;
         if (!stopReason) {
           const idle = elapsed > STALE_MS_INTERRUPTED;
-          return { matched: true, idle, stale: true, needsStaleRecheck: !idle, staleMs: STALE_MS_INTERRUPTED, lastEntryTs: entryTs, interrupted: false };
+          return { matched: true, idle, stale: true, waitingForInput: false, needsStaleRecheck: !idle, staleMs: STALE_MS_INTERRUPTED, lastEntryTs: entryTs, interrupted: false };
         }
-        return { matched: true, idle: stopReason !== 'tool_use', stale: false, needsStaleRecheck: false, staleMs: 0, lastEntryTs: entryTs, interrupted: false };
+        const content = Array.isArray(entry.message?.content) ? entry.message.content : [];
+        const waitingForInput = stopReason === 'tool_use' && content.some((block: unknown) => {
+          const b = block as { type?: string; name?: string };
+          return b?.type === 'tool_use' && typeof b.name === 'string' && QUESTION_TOOL_NAMES.has(b.name);
+        });
+        return { matched: true, idle: stopReason !== 'tool_use', stale: false, waitingForInput, needsStaleRecheck: false, staleMs: 0, lastEntryTs: entryTs, interrupted: false };
       }
 
       if (entry.type === 'user') {
         const content = entry.message?.content;
         if (Array.isArray(content) && content.length === 1 && typeof content[0]?.text === 'string' && content[0].text.startsWith(INTERRUPT_PREFIX)) {
-          return { matched: true, idle: true, stale: false, needsStaleRecheck: false, staleMs: 0, lastEntryTs: entryTs, interrupted: true };
+          return { matched: true, idle: true, stale: false, waitingForInput: false, needsStaleRecheck: false, staleMs: 0, lastEntryTs: entryTs, interrupted: true };
         }
         const idle = elapsed > STALE_MS_AWAITING_API;
-        return { matched: true, idle, stale: true, needsStaleRecheck: !idle, staleMs: STALE_MS_AWAITING_API, lastEntryTs: entryTs, interrupted: false };
+        return { matched: true, idle, stale: true, waitingForInput: false, needsStaleRecheck: !idle, staleMs: STALE_MS_AWAITING_API, lastEntryTs: entryTs, interrupted: false };
       }
     } catch {
       continue;
     }
   }
 
-  return { matched: false, idle: elapsed > STALE_MS_AWAITING_API, stale: true, needsStaleRecheck: elapsed <= STALE_MS_AWAITING_API, staleMs: STALE_MS_AWAITING_API, lastEntryTs: null, interrupted: false };
+  return { matched: false, idle: elapsed > STALE_MS_AWAITING_API, stale: true, waitingForInput: false, needsStaleRecheck: elapsed <= STALE_MS_AWAITING_API, staleMs: STALE_MS_AWAITING_API, lastEntryTs: null, interrupted: false };
 };
 
 export const readClaudeRuntimeSnapshot = async (
@@ -168,12 +177,12 @@ export const readClaudeRuntimeSnapshot = async (
     if (!options.force && cached && cached.mtimeMs === stat.mtimeMs) {
       jsonlIdleCache.delete(jsonlPath);
       jsonlIdleCache.set(jsonlPath, cached);
-      if (cached.idle) return { idle: true, stale: cached.stale, lastAssistantSnippet: cached.lastAssistantSnippet, currentAction: cached.currentAction, reset: cached.reset, lastEntryTs: cached.lastEntryTs, staleMs: cached.staleMs, interrupted: cached.interrupted };
+      if (cached.idle) return { idle: true, stale: cached.stale, waitingForInput: cached.waitingForInput, lastAssistantSnippet: cached.lastAssistantSnippet, currentAction: cached.currentAction, reset: cached.reset, lastEntryTs: cached.lastEntryTs, staleMs: cached.staleMs, interrupted: cached.interrupted };
       if (cached.needsStaleRecheck) {
         const idle = Date.now() - stat.mtimeMs > cached.staleMs;
-        return { idle, stale: true, lastAssistantSnippet: cached.lastAssistantSnippet, currentAction: cached.currentAction, reset: cached.reset, lastEntryTs: cached.lastEntryTs, staleMs: cached.staleMs, interrupted: cached.interrupted };
+        return { idle, stale: true, waitingForInput: cached.waitingForInput, lastAssistantSnippet: cached.lastAssistantSnippet, currentAction: cached.currentAction, reset: cached.reset, lastEntryTs: cached.lastEntryTs, staleMs: cached.staleMs, interrupted: cached.interrupted };
       }
-      return { idle: false, stale: false, lastAssistantSnippet: cached.lastAssistantSnippet, currentAction: cached.currentAction, reset: cached.reset, lastEntryTs: cached.lastEntryTs, staleMs: cached.staleMs, interrupted: cached.interrupted };
+      return { idle: false, stale: false, waitingForInput: cached.waitingForInput, lastAssistantSnippet: cached.lastAssistantSnippet, currentAction: cached.currentAction, reset: cached.reset, lastEntryTs: cached.lastEntryTs, staleMs: cached.staleMs, interrupted: cached.interrupted };
     }
 
     const handle = await fs.open(jsonlPath, 'r');
@@ -200,8 +209,8 @@ export const readClaudeRuntimeSnapshot = async (
       if (jsonlIdleCache.size >= MAX_JSONL_CACHE) {
         jsonlIdleCache.delete(jsonlIdleCache.keys().next().value!);
       }
-      jsonlIdleCache.set(jsonlPath, { mtimeMs: stat.mtimeMs, idle: scan.idle, stale: scan.stale, needsStaleRecheck: scan.needsStaleRecheck, staleMs: scan.staleMs, lastAssistantSnippet: extracted.lastAssistantSnippet, currentAction: extracted.currentAction, reset: extracted.reset, lastEntryTs: scan.lastEntryTs, interrupted: scan.interrupted });
-      return { idle: scan.idle, stale: scan.stale, lastAssistantSnippet: extracted.lastAssistantSnippet, currentAction: extracted.currentAction, reset: extracted.reset, lastEntryTs: scan.lastEntryTs, staleMs: scan.staleMs, interrupted: scan.interrupted };
+      jsonlIdleCache.set(jsonlPath, { mtimeMs: stat.mtimeMs, idle: scan.idle, stale: scan.stale, waitingForInput: scan.waitingForInput, needsStaleRecheck: scan.needsStaleRecheck, staleMs: scan.staleMs, lastAssistantSnippet: extracted.lastAssistantSnippet, currentAction: extracted.currentAction, reset: extracted.reset, lastEntryTs: scan.lastEntryTs, interrupted: scan.interrupted });
+      return { idle: scan.idle, stale: scan.stale, waitingForInput: scan.waitingForInput, lastAssistantSnippet: extracted.lastAssistantSnippet, currentAction: extracted.currentAction, reset: extracted.reset, lastEntryTs: scan.lastEntryTs, staleMs: scan.staleMs, interrupted: scan.interrupted };
     } finally {
       await handle.close();
     }

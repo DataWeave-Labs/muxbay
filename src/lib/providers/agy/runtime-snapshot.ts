@@ -6,6 +6,8 @@ import type { ICurrentAction } from '@/types/status';
 
 const MAX_SNIPPET_LENGTH = 200;
 const STALE_MS_AWAITING_API = 90_000;
+const BG_TASK_START_RE = /background task with task id:\s*([^\s\n"]+)/i;
+const BG_TASK_END_RE = /Task id "([^"]+)" (?:finished|canceled|cancelled|killed|failed)/gi;
 
 const NON_TOOL_RESULT_TYPES = new Set([
   'PLANNER_RESPONSE',
@@ -29,6 +31,7 @@ interface IAgyRecord {
 const emptySnapshot = (): IAgentRuntimeSnapshot => ({
   idle: false,
   stale: false,
+  waitingForInput: false,
   lastAssistantSnippet: null,
   currentAction: null,
   reset: false,
@@ -76,11 +79,23 @@ export const readAgyRuntimeSnapshot = async (
     let lastAssistantSnippet: string | null = null;
     let lastEntryTs: number | null = null;
     let interrupted = false;
+    const pendingBgTasks = new Set<string>();
 
     for (let index = 0; index < records.length; index += 1) {
       const record = records[index];
       const ts = timestampMs(record);
       if (ts !== null) lastEntryTs = ts;
+
+      if (record.type === 'GENERIC' && record.status === 'RUNNING' && typeof record.content === 'string') {
+        const match = record.content.match(BG_TASK_START_RE);
+        if (match) pendingBgTasks.add(match[1]);
+      }
+
+      if (record.type === 'SYSTEM_MESSAGE' && typeof record.content === 'string') {
+        for (const match of record.content.matchAll(BG_TASK_END_RE)) {
+          pendingBgTasks.delete(match[1]);
+        }
+      }
 
       if (record.type === 'USER_INPUT') {
         lastUserIndex = index;
@@ -95,7 +110,7 @@ export const readAgyRuntimeSnapshot = async (
               .map((c) => ({ name: c.name, args: c.args }))
           : [];
         lastPlannerDone = record.status === 'DONE';
-        interrupted = record.status === 'ERROR' || Boolean(record.error);
+        interrupted = record.status === 'ERROR' || record.status === 'CANCELED' || Boolean(record.error);
         if (typeof record.content === 'string' && record.content.trim()) {
           lastAssistantSnippet = compact(record.content);
         }
@@ -104,9 +119,13 @@ export const readAgyRuntimeSnapshot = async (
 
     let completedAfterPlanner = 0;
     let runningResultCount = 0;
+    let hasRunningAskQuestion = false;
     if (lastPlannerIndex >= 0) {
       for (let index = lastPlannerIndex + 1; index < records.length; index += 1) {
         const record = records[index];
+        if (record.type === 'ASK_QUESTION' && record.status === 'RUNNING') {
+          hasRunningAskQuestion = true;
+        }
         if (record.source === 'MODEL' && record.type && !NON_TOOL_RESULT_TYPES.has(record.type)) {
           if (record.status === 'RUNNING') {
             runningResultCount += 1;
@@ -132,21 +151,37 @@ export const readAgyRuntimeSnapshot = async (
           summary: summarizeToolCall(toolName, args),
         };
       }
+    } else if (pendingBgTasks.size > 0) {
+      currentAction = {
+        toolName: 'Bash',
+        summary: 'Running background task',
+      };
     }
+
+    const remainingCalls = hasPendingCalls
+      ? lastPlannerCalls.slice(Math.min(completedAfterPlanner, lastPlannerCalls.length - 1))
+      : [];
+    const waitingForInput = hasRunningAskQuestion || remainingCalls.some((call) => call.name === 'ask_question');
 
     const terminalIdle =
       lastPlannerIndex > lastUserIndex
       && lastPlannerCalls.length === 0
-      && lastPlannerDone;
+      && lastPlannerDone
+      && pendingBgTasks.size === 0
+      && !waitingForInput;
     const reset = lastUserIndex > lastPlannerIndex;
-    const waitingForAgent = (reset || (lastPlannerIndex > lastUserIndex && !terminalIdle)) && !currentAction;
+    const waitingForAgent = (reset || (lastPlannerIndex > lastUserIndex && !terminalIdle))
+      && !currentAction
+      && !waitingForInput
+      && pendingBgTasks.size === 0;
     const elapsed = Date.now() - stat.mtimeMs;
-    const stale = waitingForAgent && elapsed <= STALE_MS_AWAITING_API;
-    const idle = terminalIdle || (waitingForAgent && elapsed > STALE_MS_AWAITING_API);
+    const stale = !waitingForInput && waitingForAgent && elapsed <= STALE_MS_AWAITING_API;
+    const idle = !waitingForInput && (terminalIdle || (waitingForAgent && elapsed > STALE_MS_AWAITING_API));
 
     return {
       idle,
       stale,
+      waitingForInput,
       lastAssistantSnippet,
       currentAction,
       reset,

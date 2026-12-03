@@ -3,6 +3,23 @@ import useTabStore from '@/hooks/use-tab-store';
 import useConfigStore from '@/hooks/use-config-store';
 import { navigateToTab } from '@/hooks/use-layout';
 import isElectron from '@/hooks/use-is-electron';
+import type { TCliState } from '@/types/timeline';
+
+export type TNativeNotificationType = 'task-complete' | 'input-required';
+
+export const resolveNativeNotificationType = (
+  prevState: TCliState | undefined,
+  nextState: TCliState,
+): TNativeNotificationType | null => {
+  if (!prevState || prevState === nextState) return null;
+  if (nextState === 'ready-for-review') {
+    return prevState === 'busy' || prevState === 'needs-input' ? 'task-complete' : null;
+  }
+  if (nextState === 'needs-input') {
+    return prevState !== 'unknown' && prevState !== 'inactive' ? 'input-required' : null;
+  }
+  return null;
+};
 
 interface IElectronAPI {
   showNotification: (title: string, body: string) => Promise<boolean>;
@@ -39,16 +56,17 @@ const useNativeNotification = () => {
 
         if (notified || !enabled) continue;
         const prevTab = prev.tabs[tabId];
-        if (!prevTab || prevTab.cliState === tab.cliState) continue;
+        const notificationType = resolveNativeNotificationType(prevTab?.cliState, tab.cliState);
+        if (!notificationType) continue;
         const body = tab.lastUserMessage
           ? tab.lastUserMessage.slice(0, 100)
           : tab.tabName || tabId;
-        if (tab.cliState === 'ready-for-review') {
+        if (notificationType === 'task-complete') {
           api.showNotification('Task Complete', body);
           lastNotifiedTabId = tabId;
           lastNotifiedWorkspaceId = tab.workspaceId;
           notified = true;
-        } else if (tab.cliState === 'needs-input') {
+        } else if (notificationType === 'input-required') {
           api.showNotification('Input Required', body);
           lastNotifiedTabId = tabId;
           lastNotifiedWorkspaceId = tab.workspaceId;

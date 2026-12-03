@@ -14,6 +14,8 @@ EVENT="\${1:-}"
 PAYLOAD=$(cat)
 if [ "$EVENT" = "stop" ]; then
   printf '{"decision":"stop"}\\n'
+elif [ "$EVENT" = "pre-tool-use" ]; then
+  printf '{"decision":"allow"}\\n'
 else
   printf '{}\\n'
 fi
@@ -64,6 +66,18 @@ const buildPurplemuxHookSpec = (scriptPath: string) => ({
       type: 'command',
       command: `sh "${scriptPath}" pre-invocation`,
       timeout: 3,
+    },
+  ],
+  PreToolUse: [
+    {
+      matcher: 'ask_question',
+      hooks: [
+        {
+          type: 'command',
+          command: `sh "${scriptPath}" pre-tool-use`,
+          timeout: 3,
+        },
+      ],
     },
   ],
   PostToolUse: [

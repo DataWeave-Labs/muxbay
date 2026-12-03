@@ -19,6 +19,12 @@ export const CODEX_HOOK_SCRIPT_PATH = CODEX_HOOK_SCRIPT;
 
 const HOOK_SCRIPT_CONTENT = `#!/bin/sh
 EVENT="\${1:-poll}"
+if [ ! -t 0 ]; then
+  PAYLOAD=$(cat)
+else
+  PAYLOAD="{}"
+fi
+[ -n "$PAYLOAD" ] || PAYLOAD="{}"
 PORT_FILE="$HOME/.purplemux/port"
 TOKEN_FILE="$HOME/.purplemux/cli-token"
 [ -f "$PORT_FILE" ] || exit 0
@@ -26,19 +32,12 @@ TOKEN_FILE="$HOME/.purplemux/cli-token"
 PORT=$(cat "$PORT_FILE")
 TOKEN=$(cat "$TOKEN_FILE")
 SESSION=$(tmux display-message -p '#{session_name}' 2>/dev/null) || SESSION=""
-
-NOTIFICATION_TYPE=""
-if [ "$EVENT" = "notification" ]; then
-  NOTIFICATION_TYPE=$(sed -n 's/.*"notification_type"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p')
-fi
-
-PAYLOAD="{\\"event\\":\\"\${EVENT}\\",\\"session\\":\\"\${SESSION}\\""
-if [ -n "$NOTIFICATION_TYPE" ]; then
-  PAYLOAD="\${PAYLOAD},\\"notificationType\\":\\"\${NOTIFICATION_TYPE}\\""
-fi
-PAYLOAD="\${PAYLOAD}}"
-
-curl -s -X POST -o /dev/null -H 'Content-Type: application/json' -H "x-pmux-token: \${TOKEN}" -d "$PAYLOAD" "http://localhost:\${PORT}/api/status/hook" 2>/dev/null
+[ -n "$SESSION" ] || exit 0
+printf '%s' "$PAYLOAD" | curl -sS --max-time 2 -X POST -o /dev/null \\
+  -H 'Content-Type: application/json' \\
+  -H "x-pmux-token: \${TOKEN}" \\
+  --data-binary @- \\
+  "http://127.0.0.1:\${PORT}/api/status/hook?provider=claude&event=\${EVENT}&tmuxSession=\${SESSION}" 2>/dev/null || true
 exit 0
 `;
 
@@ -60,9 +59,9 @@ curl -sS -X POST -o /dev/null \\
 exit 0
 `;
 
-const hookEntry = (event: string, timeout = 3) => [
+const hookEntry = (event: string, matcher = '', timeout = 3) => [
   {
-    matcher: '',
+    matcher,
     hooks: [
       {
         type: 'command',
@@ -77,6 +76,10 @@ const buildHookSettings = () => ({
   hooks: {
     SessionStart: hookEntry('session-start'),
     UserPromptSubmit: hookEntry('prompt-submit'),
+    PreToolUse: hookEntry('pre-tool-use', 'AskUserQuestion|ExitPlanMode'),
+    PostToolUse: hookEntry('post-tool-use'),
+    PostToolUseFailure: hookEntry('post-tool-use'),
+    PermissionRequest: hookEntry('permission-request'),
     Notification: hookEntry('notification'),
     Stop: hookEntry('stop'),
     StopFailure: hookEntry('stop'),

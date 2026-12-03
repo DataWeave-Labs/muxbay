@@ -3,7 +3,7 @@ import { verifyCliToken } from '@/lib/cli-token';
 import { getStatusManager } from '@/lib/status-manager';
 import { createLogger } from '@/lib/logger';
 import { isRequestAllowed } from '@/lib/access-filter';
-import { translateClaudeHookEvent } from '@/lib/providers/claude/hook-handler';
+import { translateClaudeHookPayload } from '@/lib/providers/claude/hook-handler';
 import { processCodexHookPayload, shouldEmitCodexHookEvent } from '@/lib/providers/codex/hook-handler';
 import { codexHookEvents } from '@/lib/providers/codex/hook-events';
 import {
@@ -16,27 +16,59 @@ import { agyHookEvents } from '@/lib/providers/agy/hook-events';
 
 const log = createLogger('hooks');
 
-const handleClaudeHook = (req: NextApiRequest, res: NextApiResponse) => {
-  const { event, session, notificationType } = req.body ?? {};
-  if (typeof event === 'string' && event !== 'poll' && typeof session === 'string' && session) {
-    const type = typeof notificationType === 'string' && notificationType ? notificationType : undefined;
-    log.debug({ event, session, notificationType: type }, `received ${event}${type ? `(${type})` : ''}`);
-    const workEvent = translateClaudeHookEvent(event, type);
-    if (workEvent) {
-      getStatusManager().handleProviderEvent('claude', session, workEvent);
-    } else {
-      log.debug({ event, session, notificationType: type }, 'unknown claude hook event, ignoring');
-    }
-  } else {
-    log.debug({ body: req.body }, 'poll trigger');
+const handleClaudeHook = async (req: NextApiRequest, res: NextApiResponse) => {
+  const body = req.body ?? {};
+  const querySession = typeof req.query.tmuxSession === 'string' ? req.query.tmuxSession : '';
+  const bodySession = typeof body.session === 'string' ? body.session : '';
+  const session = querySession || bodySession;
+  const queryEvent = typeof req.query.event === 'string' ? req.query.event : '';
+  const bodyEvent = typeof body.event === 'string' ? body.event : '';
+  const rawEvent = queryEvent || bodyEvent;
+
+  if (rawEvent === 'poll' || !session) {
+    log.debug({ body }, 'poll trigger');
     getStatusManager().poll().catch((err) => {
       log.error({ err }, 'Poll trigger failed');
     });
+    return res.status(204).end();
+  }
+
+  const translation = translateClaudeHookPayload(body, queryEvent || undefined);
+  if (!translation.meta && !translation.event) {
+    log.debug({ rawEvent, session, hookEventName: body.hook_event_name }, 'claude hook ignored');
+    return res.status(204).end();
+  }
+
+  const statusManager = getStatusManager();
+  const accepted = await statusManager.shouldAcceptProviderHook(
+    'claude',
+    session,
+    translation.meta?.sessionId,
+    { isSessionStart: translation.event?.kind === 'session-start' },
+  );
+  if (!accepted) {
+    log.debug(
+      { session, rawEvent, sessionId: translation.meta?.sessionId },
+      'claude hook skipped (foreign/subagent session)',
+    );
+    return res.status(204).end();
+  }
+
+  const applied = translation.meta
+    ? statusManager.applyAgentHookMeta('claude', session, translation.meta)
+    : true;
+  if (!applied) {
+    log.debug({ session, rawEvent, reason: 'unknown-session' }, 'claude hook skipped');
+    return res.status(204).end();
+  }
+
+  if (translation.event) {
+    statusManager.handleProviderEvent('claude', session, translation.event);
   }
   return res.status(204).end();
 };
 
-const handleCodexHook = (req: NextApiRequest, res: NextApiResponse) => {
+const handleCodexHook = async (req: NextApiRequest, res: NextApiResponse) => {
   const tmuxSession = req.query.tmuxSession;
   if (typeof tmuxSession !== 'string' || !tmuxSession) {
     log.warn({ event: req.body?.hook_event_name }, 'codex hook missing tmuxSession');
@@ -49,6 +81,19 @@ const handleCodexHook = (req: NextApiRequest, res: NextApiResponse) => {
   );
   const statusManager = getStatusManager();
   const { result, translation } = processCodexHookPayload(payload);
+  const accepted = await statusManager.shouldAcceptProviderHook(
+    'codex',
+    tmuxSession,
+    translation.meta?.sessionId,
+    { isSessionStart: payload.hook_event_name === 'SessionStart' },
+  );
+  if (!accepted) {
+    log.debug(
+      { tmuxSession, event: payload.hook_event_name, sessionId: translation.meta?.sessionId },
+      'codex hook skipped (foreign/subagent session)',
+    );
+    return res.status(204).end();
+  }
   const applied = translation.meta
     ? statusManager.applyAgentHookMeta('codex', tmuxSession, translation.meta)
     : null;
@@ -104,7 +149,7 @@ const handlePiHook = async (req: NextApiRequest, res: NextApiResponse, providerI
   return res.status(204).end();
 };
 
-const handleAgyHook = (req: NextApiRequest, res: NextApiResponse) => {
+const handleAgyHook = async (req: NextApiRequest, res: NextApiResponse) => {
   const tmuxSession = req.query.tmuxSession;
   if (typeof tmuxSession !== 'string' || !tmuxSession) {
     log.warn({ event: req.query.event ?? req.body?.hookEventName }, 'agy hook missing tmuxSession');
@@ -113,6 +158,19 @@ const handleAgyHook = (req: NextApiRequest, res: NextApiResponse) => {
   log.debug({ event: req.query.event ?? req.body?.hookEventName, tmuxSession }, 'agy hook received');
   const translation = translateAgyHookEvent(req.body ?? {}, req.query.event);
   const statusManager = getStatusManager();
+  const accepted = await statusManager.shouldAcceptProviderHook(
+    'agy',
+    tmuxSession,
+    translation.meta?.sessionId,
+    { isSessionStart: translation.event?.kind === 'session-start' },
+  );
+  if (!accepted) {
+    log.debug(
+      { tmuxSession, event: req.query.event, sessionId: translation.meta?.sessionId },
+      'agy hook skipped (foreign/subagent session)',
+    );
+    return res.status(204).end();
+  }
   const applied = translation.meta
     ? statusManager.applyAgentHookMeta('agy', tmuxSession, translation.meta)
     : true;
@@ -138,11 +196,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const provider = typeof req.query.provider === 'string' ? req.query.provider : 'claude';
-  if (provider === 'codex') return handleCodexHook(req, res);
+  if (provider === 'codex') return await handleCodexHook(req, res);
   if (provider === 'pi') return await handlePiHook(req, res, 'pi');
   if (provider === 'omp') return await handlePiHook(req, res, 'omp');
-  if (provider === 'agy') return handleAgyHook(req, res);
-  return handleClaudeHook(req, res);
+  if (provider === 'agy') return await handleAgyHook(req, res);
+  return await handleClaudeHook(req, res);
 };
 
 export default handler;

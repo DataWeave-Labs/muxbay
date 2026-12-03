@@ -37,14 +37,22 @@ export interface ICodexHookPayload {
 export const isCodexSessionSource = (value: unknown): value is TCodexSessionSource =>
   value === 'startup' || value === 'resume' || value === 'clear';
 
+const QUESTION_TOOL_NAMES = new Set(['request_user_input', 'ask_user_question']);
+
 export const translateCodexHookEvent = (
   payload: ICodexHookPayload,
 ): TAgentWorkStateEvent | null => {
   switch (payload.hook_event_name) {
     case 'SessionStart':
       return { kind: 'session-start' };
+    case 'PreToolUse': {
+      const toolName = normalizeToolName(payload.tool_name);
+      if (toolName && QUESTION_TOOL_NAMES.has(toolName)) {
+        return { kind: 'notification', notificationType: 'question_prompt' };
+      }
+      return { kind: 'prompt-submit' };
+    }
     case 'UserPromptSubmit':
-    case 'PreToolUse':
     case 'PostToolUse':
       return { kind: 'prompt-submit' };
     case 'Stop':

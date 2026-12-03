@@ -13,6 +13,9 @@ export interface IAgyHookPayload {
   lastUserInput?: unknown;
   hookEventName?: unknown;
   terminationReason?: unknown;
+  fullyIdle?: unknown;
+  continuationActive?: unknown;
+  executionNum?: unknown;
   toolCall?: {
     name?: unknown;
     args?: unknown;
@@ -33,6 +36,7 @@ const normalizeEventName = (queryEvent?: unknown, hookEventName?: unknown): stri
   switch (stringValue(hookEventName)) {
     case 'SessionStart': return 'session-start';
     case 'PreInvocation': return 'pre-invocation';
+    case 'PreToolUse': return 'pre-tool-use';
     case 'PostToolUse': return 'post-tool-use';
     case 'Stop': return 'stop';
     default: return null;
@@ -91,6 +95,20 @@ export const translateAgyHookEvent = (
     };
   }
 
+  if (eventName === 'pre-tool-use') {
+    const rawName = stringValue(payload.toolCall?.name);
+    if (rawName === 'ask_question') {
+      return {
+        ...(hasMeta ? { meta } : {}),
+        event: { kind: 'notification', notificationType: 'question_prompt' },
+      };
+    }
+    return {
+      ...(hasMeta ? { meta } : {}),
+      event: { kind: 'activity' },
+    };
+  }
+
   if (eventName === 'post-tool-use') {
     const rawName = stringValue(payload.toolCall?.name);
     const summary = rawName
@@ -107,10 +125,21 @@ export const translateAgyHookEvent = (
 
   if (eventName === 'stop') {
     const reason = stringValue(payload.terminationReason);
-    const kind = reason === 'USER_CANCELED' ? 'interrupt' : 'stop';
+    if (reason === 'USER_CANCELED') {
+      return {
+        ...(hasMeta ? { meta } : {}),
+        event: { kind: 'interrupt' },
+      };
+    }
+    if (payload.fullyIdle === false) {
+      return {
+        ...(hasMeta ? { meta } : {}),
+        event: { kind: 'activity' },
+      };
+    }
     return {
       ...(hasMeta ? { meta } : {}),
-      event: { kind },
+      event: { kind: 'stop' },
     };
   }
 

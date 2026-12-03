@@ -33,7 +33,7 @@ const useToastNotification = () => {
       for (const [tabId, tab] of Object.entries(state.tabs)) {
         const prevTab = prev.tabs[tabId];
         if (!prevTab) continue;
-        if (prevTab.cliState === tab.cliState) continue;
+        if (prevTab.cliState !== 'busy' && prevTab.cliState !== 'needs-input') continue;
         if (tab.cliState !== 'ready-for-review') continue;
         if (focusedTabId === undefined) focusedTabId = getFocusedTabId();
         if (tabId === focusedTabId) continue;

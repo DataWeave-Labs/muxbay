@@ -41,6 +41,7 @@ export interface IAgentPreflight {
 export interface IAgentRuntimeSnapshot {
   idle: boolean;
   stale: boolean;
+  waitingForInput?: boolean;
   lastAssistantSnippet: string | null;
   currentAction: ICurrentAction | null;
   reset: boolean;
@@ -105,6 +106,7 @@ export type THookEventKind = typeof HOOK_EVENT_KINDS[number];
 export type TAgentWorkStateEvent =
   | { kind: 'session-start' }
   | { kind: 'prompt-submit' }
+  | { kind: 'activity' }
   | { kind: 'notification'; notificationType?: string }
   | { kind: 'stop' }
   | { kind: 'interrupt' }

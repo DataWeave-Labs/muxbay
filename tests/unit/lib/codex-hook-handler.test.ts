@@ -71,4 +71,20 @@ describe('processCodexHookPayload', () => {
       cwd: '/workspace/app',
     });
   });
+
+  it('maps PreToolUse(request_user_input) to question_prompt and normal tools to prompt-submit', () => {
+    const { translation: questionTx } = processCodexHookPayload({
+      hook_event_name: 'PreToolUse',
+      session_id: '12345678-aaaa-bbbb-cccc-1234567890ab',
+      tool_name: 'request_user_input',
+    });
+    expect(questionTx.event).toEqual({ kind: 'notification', notificationType: 'question_prompt' });
+
+    const { translation: bashTx } = processCodexHookPayload({
+      hook_event_name: 'PreToolUse',
+      session_id: '12345678-aaaa-bbbb-cccc-1234567890ab',
+      tool_name: 'exec_command',
+    });
+    expect(bashTx.event).toEqual({ kind: 'prompt-submit' });
+  });
 });

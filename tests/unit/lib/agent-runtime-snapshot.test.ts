@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
+import { readAgyRuntimeSnapshot } from '@/lib/providers/agy/runtime-snapshot';
 import { readClaudeRuntimeSnapshot } from '@/lib/providers/claude/runtime-snapshot';
 import { readCodexRuntimeSnapshot } from '@/lib/providers/codex/runtime-snapshot';
 import { readPiRuntimeSnapshot } from '@/lib/providers/pi/runtime-snapshot';
@@ -153,5 +154,79 @@ describe('agent runtime snapshots', () => {
       currentAction: null,
       interrupted: false,
     });
+  });
+
+  it('keeps agy busy while background task is open and marks idle once SYSTEM_MESSAGE closes it', async () => {
+    const taskId = '81ee9010-4065-4789-a571-07b29858ef54/task-488';
+    const openPath = await writeJsonl([
+      { type: 'USER_INPUT', content: 'run suite', created_at: '2026-12-03T18:50:00Z' },
+      { type: 'PLANNER_RESPONSE', status: 'DONE', content: 'Launching task.', tool_calls: [{ name: 'run_command', args: { CommandLine: 'pytest' } }], created_at: '2026-12-03T18:50:01Z' },
+      { type: 'GENERIC', source: 'MODEL', status: 'RUNNING', content: `Tool is running as a background task with task id: ${taskId}`, created_at: '2026-12-03T18:50:02Z' },
+      { type: 'PLANNER_RESPONSE', status: 'DONE', content: 'Task running in background.', created_at: '2026-12-03T18:50:03Z' },
+    ]);
+
+    const openSnap = await readAgyRuntimeSnapshot(openPath);
+    expect(openSnap.idle).toBe(false);
+    expect(openSnap.waitingForInput).toBe(false);
+
+    const closedPath = await writeJsonl([
+      { type: 'USER_INPUT', content: 'run suite', created_at: '2026-12-03T18:50:00Z' },
+      { type: 'GENERIC', source: 'MODEL', status: 'RUNNING', content: `Tool is running as a background task with task id: ${taskId}`, created_at: '2026-12-03T18:50:02Z' },
+      { type: 'SYSTEM_MESSAGE', source: 'SYSTEM', status: 'DONE', content: `Task id "${taskId}" finished with result: ok`, created_at: '2026-12-03T18:51:00Z' },
+      { type: 'PLANNER_RESPONSE', status: 'DONE', content: 'All done.', created_at: '2026-12-03T18:51:01Z' },
+    ]);
+
+    const closedSnap = await readAgyRuntimeSnapshot(closedPath);
+    expect(closedSnap.idle).toBe(true);
+    expect(closedSnap.waitingForInput).toBe(false);
+  });
+
+  it('flags waitingForInput on pending agy ask_question and interrupted on CANCELED', async () => {
+    const askPath = await writeJsonl([
+      { type: 'USER_INPUT', content: 'help', created_at: '2026-12-03T18:50:00Z' },
+      { type: 'PLANNER_RESPONSE', status: 'DONE', tool_calls: [{ name: 'ask_question', args: {} }], created_at: '2026-12-03T18:50:01Z' },
+      { type: 'ASK_QUESTION', source: 'MODEL', status: 'RUNNING', created_at: '2026-12-03T18:50:02Z' },
+    ]);
+    const askSnap = await readAgyRuntimeSnapshot(askPath);
+    expect(askSnap.waitingForInput).toBe(true);
+    expect(askSnap.idle).toBe(false);
+
+    const canceledPath = await writeJsonl([
+      { type: 'USER_INPUT', content: 'help', created_at: '2026-12-03T18:50:00Z' },
+      { type: 'PLANNER_RESPONSE', status: 'CANCELED', content: '', created_at: '2026-12-03T18:50:01Z' },
+    ]);
+    const canceledSnap = await readAgyRuntimeSnapshot(canceledPath);
+    expect(canceledSnap.interrupted).toBe(true);
+  });
+
+  it('flags waitingForInput on pending Claude AskUserQuestion and ExitPlanMode tool_use', async () => {
+    const jsonlPath = await writeJsonl([
+      {
+        timestamp: '2026-05-02T07:37:01.000Z',
+        type: 'assistant',
+        message: {
+          content: [{ type: 'tool_use', id: 'tu-1', name: 'AskUserQuestion', input: {} }],
+          stop_reason: 'tool_use',
+        },
+      },
+    ]);
+    const snap = await readClaudeRuntimeSnapshot(jsonlPath);
+    expect(snap.waitingForInput).toBe(true);
+    expect(snap.idle).toBe(false);
+    expect(snap.stale).toBe(false);
+
+    const planPath = await writeJsonl([
+      {
+        timestamp: '2026-05-02T07:37:02.000Z',
+        type: 'assistant',
+        message: {
+          content: [{ type: 'tool_use', id: 'tu-2', name: 'ExitPlanMode', input: {} }],
+          stop_reason: 'tool_use',
+        },
+      },
+    ]);
+    const planSnap = await readClaudeRuntimeSnapshot(planPath);
+    expect(planSnap.waitingForInput).toBe(true);
+    expect(planSnap.idle).toBe(false);
   });
 });

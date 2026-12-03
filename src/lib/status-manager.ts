@@ -5,6 +5,7 @@ import { getAllPanesInfo, getAllPanesInfoOnSocket, getListeningPorts, SAFE_SHELL
 import { getChildPids } from '@/lib/process-utils';
 import { getProvider, getProviderByPanelType, getProviderByProcessName, listProviders } from '@/lib/providers/registry';
 import { detectClaudeLiveStatus } from '@/lib/providers/claude/session-detection';
+import { isAgySubagentConversation, resolvePrimaryAgySessionId } from '@/lib/providers/agy/session-detection';
 import { detectAnyActiveSession } from '@/lib/providers/session-scan';
 import type { IAgentProvider } from '@/lib/providers/types';
 import type { IAgentHookMetaPatch, TAgentWorkStateEvent } from '@/lib/providers/types';
@@ -15,7 +16,7 @@ import { createRateLimitsWatcher } from '@/lib/rate-limits-watcher';
 import { createLogger } from '@/lib/logger';
 import { capturePaneAtWidth } from '@/lib/capture-at-width';
 import { isCodexTuiReadyContent } from '@/lib/codex-tui-ready-detector';
-import { CODEX_PROVIDER_ID } from '@/lib/providers/codex';
+import { CODEX_PROVIDER_ID, codexProvider } from '@/lib/providers/codex';
 import { findCodexSessionById } from '@/lib/providers/codex/session-detection';
 import { cacheCodexRateLimitsFromJsonl } from '@/lib/codex-rate-limits-cache';
 import { parsePermissionOptions } from '@/lib/permission-prompt';
@@ -68,9 +69,16 @@ export const resolveTabProvider = (
   ?? (tab?.claudeSessionId ? getProvider('claude') : null)
   ?? (paneCommand && !SAFE_SHELLS.has(paneCommand) ? getProviderByProcessName(paneCommand) : null);
 
-// Notification hook의 notification_type 중 권한 요청류만 needs-input으로 전환.
-// idle_prompt(응답 후 60s idle 알람), computer_use_*, elicitation_*, auth_success 등은 상태 변경 없이 무시한다.
-const INPUT_REQUESTING_NOTIFICATION_TYPES = new Set(['permission_prompt', 'worker_permission_prompt']);
+// Notification hook의 notification_type 중 권한/입력 요청류만 needs-input으로 전환.
+// idle_prompt(응답 후 60s idle 알람), computer_use_*, auth_success 등은 상태 변경 없이 무시한다.
+const INPUT_REQUESTING_NOTIFICATION_TYPES = new Set([
+  'permission_prompt',
+  'worker_permission_prompt',
+  'elicitation_dialog',
+  'question_prompt',
+]);
+
+export const STOP_SETTLE_MS = 2_500;
 
 const COMPACT_STALE_MS = 60_000;
 
@@ -92,7 +100,7 @@ const LAUNCH_READY_POLL_DELAYS_MS = [700, 1_500, 3_000, 5_000, 8_000] as const;
 
 const g = globalThis as unknown as { __ptStatusManager?: StatusManager };
 
-class StatusManager {
+export class StatusManager {
   private tabs = new Map<string, ITabStatusEntry>();
   private pollingTimer: ReturnType<typeof setInterval> | null = null;
   private currentInterval = 0;
@@ -102,10 +110,24 @@ class StatusManager {
   private lastRateLimits: IRateLimitsCache | null = null;
   private jsonlWatchers = new Map<string, { watcher: FSWatcher; jsonlPath: string; debounceTimer: ReturnType<typeof setTimeout> | null }>();
   private compactStaleTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private pendingStopTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private pendingTimers = new Set<ReturnType<typeof setTimeout>>();
   private pollInflight: Promise<void> | null = null;
   private pollPending = false;
   private scanInflight: Promise<void> | null = null;
+  private readonly stopSettleMs: number;
+
+  constructor(options?: { stopSettleMs?: number }) {
+    this.stopSettleMs = options?.stopSettleMs ?? STOP_SETTLE_MS;
+  }
+
+  private cancelPendingStop(tabId: string): void {
+    const timer = this.pendingStopTimers.get(tabId);
+    if (timer) {
+      clearTimeout(timer);
+      this.pendingStopTimers.delete(tabId);
+    }
+  }
 
   private scheduleTimer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
     const timer = setTimeout(() => {
@@ -141,7 +163,8 @@ class StatusManager {
     );
     const defaultPanesInfo = hasDefaultSocketTabs ? await getAllPanesInfoOnSocket('default') : null;
     for (const tabId of [...this.jsonlWatchers.keys()]) {
-      this.stopJsonlWatch(tabId);
+      this.cancelPendingStop(tabId);
+    this.stopJsonlWatch(tabId);
     }
     this.tabs.clear();
 
@@ -265,7 +288,13 @@ class StatusManager {
     }
 
     if (provider && entry.jsonlPath) {
-      const { idle, stale, lastAssistantSnippet } = await provider.readRuntimeSnapshot(entry.jsonlPath);
+      const { idle, stale, waitingForInput, lastAssistantSnippet } = await provider.readRuntimeSnapshot(entry.jsonlPath);
+      if (waitingForInput) {
+        this.applyCliState(tabId, entry, 'needs-input', { silent: true });
+        this.persistToLayout(entry);
+        this.broadcastUpdate(tabId, entry);
+        return;
+      }
       if (idle && !stale && lastAssistantSnippet) {
         this.applyCliState(tabId, entry, 'ready-for-review', { silent: true });
         this.persistToLayout(entry);
@@ -563,10 +592,11 @@ class StatusManager {
 
         if (
           isClaudeCandidate(provider, paneInfo)
-          && (existing.cliState === 'idle' || existing.cliState === 'unknown')
+          && (existing.cliState === 'idle' || existing.cliState === 'unknown' || existing.cliState === 'ready-for-review')
         ) {
           const live = await detectClaudeLiveStatus(paneInfo!.pid);
           if (live.running && live.status === 'busy') {
+            this.cancelPendingStop(tab.id);
             existing.agentProviderId = 'claude';
             if (live.sessionId && !existing.agentSessionId) {
               existing.agentSessionId = live.sessionId;
@@ -622,7 +652,8 @@ class StatusManager {
 
     for (const tabId of tabsBeforePoll) {
       if (!knownTabIds.has(tabId) && this.tabs.has(tabId)) {
-        this.stopJsonlWatch(tabId);
+        this.cancelPendingStop(tabId);
+    this.stopJsonlWatch(tabId);
         this.tabs.delete(tabId);
         this.broadcastRemove(tabId);
       }
@@ -701,7 +732,8 @@ class StatusManager {
     if (shouldWatch && !this.jsonlWatchers.has(tabId)) {
       this.startJsonlWatch(tabId, entry.jsonlPath!);
     } else if (!shouldWatch && !keepForFinalRead && this.jsonlWatchers.has(tabId)) {
-      this.stopJsonlWatch(tabId);
+      this.cancelPendingStop(tabId);
+    this.stopJsonlWatch(tabId);
     }
   }
 
@@ -755,6 +787,7 @@ class StatusManager {
     const entry = this.tabs.get(tabId);
     if (!entry || entry.cliState !== 'ready-for-review') return;
 
+    this.cancelPendingStop(tabId);
     const dismissedAt = Date.now();
     this.applyCliState(tabId, entry, 'idle', { silent: true });
     entry.dismissedAt = dismissedAt;
@@ -831,6 +864,152 @@ class StatusManager {
     return undefined;
   }
 
+  async shouldAcceptProviderHook(
+    providerId: string,
+    tmuxSession: string,
+    incomingSessionId: string | null | undefined,
+    options: { isSessionStart?: boolean; agyDir?: string } = {},
+  ): Promise<boolean> {
+    const tabId = this.findTabIdBySession(tmuxSession);
+    if (!tabId) return false;
+    const entry = this.tabs.get(tabId);
+    if (!entry) return false;
+    const expectedProvider = getProviderByPanelType(entry.panelType);
+    if (expectedProvider && expectedProvider.id !== providerId) {
+      return false;
+    }
+
+    if (!incomingSessionId || !entry.agentSessionId || incomingSessionId === entry.agentSessionId) {
+      return true;
+    }
+
+    if (providerId === 'agy') {
+      if (await isAgySubagentConversation(entry.agentSessionId, incomingSessionId, options.agyDir)) {
+        return false;
+      }
+      const panePid = await getSessionPanePid(tmuxSession);
+      if (panePid) {
+        const primaryId = await resolvePrimaryAgySessionId(panePid, options.agyDir);
+        if (primaryId) {
+          return primaryId === incomingSessionId;
+        }
+      }
+      return Boolean(options.isSessionStart);
+    }
+
+    if (providerId === 'claude') {
+      if (options.isSessionStart) return true;
+      const panePid = await getSessionPanePid(tmuxSession);
+      if (panePid) {
+        const live = await detectClaudeLiveStatus(panePid);
+        if (live.running && live.sessionId && live.sessionId !== incomingSessionId) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    if (providerId === 'codex') {
+      if (options.isSessionStart) return true;
+      const panePid = await getSessionPanePid(tmuxSession);
+      if (panePid) {
+        const active = await codexProvider.detectActiveSession(panePid);
+        if (active.status === 'running' && active.sessionId && active.sessionId !== incomingSessionId) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    return true;
+  }
+
+  private async commitPendingStop(tabId: string, expectedSeq: number): Promise<void> {
+    const entry = this.tabs.get(tabId);
+    if (!entry) return;
+    if ((entry.eventSeq ?? 0) !== expectedSeq) return;
+    if (entry.cliState !== 'busy' && entry.cliState !== 'needs-input' && entry.cliState !== 'unknown') return;
+
+    if (entry.agentProviderId === 'claude' || entry.panelType === 'claude-code') {
+      const panePid = await getSessionPanePid(entry.tmuxSession);
+      if ((entry.eventSeq ?? 0) !== expectedSeq || !this.tabs.has(tabId)) return;
+      if (panePid) {
+        const live = await detectClaudeLiveStatus(panePid);
+        if ((entry.eventSeq ?? 0) !== expectedSeq || !this.tabs.has(tabId)) return;
+        if (live.running && live.status === 'busy') {
+          hookLog.debug({ tabId }, 'stop aborted — claude live status is busy');
+          return;
+        }
+      }
+    }
+
+    const provider = resolveTabProvider(entry.panelType, entry.agentProviderId);
+    if (provider && entry.jsonlPath) {
+      const snap = await provider.readRuntimeSnapshot(entry.jsonlPath, { force: true });
+      if ((entry.eventSeq ?? 0) !== expectedSeq || !this.tabs.has(tabId)) return;
+      if (snap.waitingForInput) {
+        hookLog.debug({ tabId }, 'stop redirected — snapshot waitingForInput');
+        this.updateTabFromHook(entry.tmuxSession, 'notification', 'question_prompt');
+        return;
+      }
+      if (!snap.idle && !snap.stale && snap.currentAction?.toolName) {
+        hookLog.debug({ tabId, toolName: snap.currentAction.toolName }, 'stop aborted — active tool call in snapshot');
+        return;
+      }
+    }
+
+    if ((entry.eventSeq ?? 0) !== expectedSeq) return;
+    if (entry.cliState !== 'busy' && entry.cliState !== 'needs-input' && entry.cliState !== 'unknown') return;
+
+    const now = Date.now();
+    const seq = (entry.eventSeq ?? 0) + 1;
+    entry.eventSeq = seq;
+    entry.lastEvent = { name: 'stop', at: now, seq };
+    this.broadcast({ type: 'status:hook-event', tabId, event: entry.lastEvent });
+
+    const prevState = entry.cliState;
+    const newState = deriveAgentCliState(entry.lastEvent, prevState);
+
+    hookLog.debug(
+      { tabId, event: 'stop', seq, prevState, newState, transition: prevState !== newState },
+      `processed stop ${prevState}→${newState}`,
+    );
+
+    if (prevState !== newState) {
+      this.applyCliState(tabId, entry, newState);
+      this.persistToLayout(entry);
+      this.broadcastUpdate(tabId, entry);
+    }
+
+    if (entry.jsonlPath) {
+      const refreshSnippet = (force = false) => {
+        const activeProvider = resolveTabProvider(entry.panelType, entry.agentProviderId);
+        if (!activeProvider) return;
+        activeProvider.readRuntimeSnapshot(entry.jsonlPath!, { force }).then(({ currentAction, lastAssistantSnippet, reset }) => {
+          let updated = false;
+          if (reset) {
+            if (entry.currentAction !== null) { entry.currentAction = null; updated = true; }
+            if (entry.lastAssistantMessage !== null) { entry.lastAssistantMessage = null; updated = true; }
+          } else {
+            if (currentAction !== null && currentAction.summary !== entry.currentAction?.summary) {
+              entry.currentAction = currentAction;
+              updated = true;
+            }
+            if (lastAssistantSnippet !== null && entry.lastAssistantMessage !== lastAssistantSnippet) {
+              entry.lastAssistantMessage = lastAssistantSnippet;
+              updated = true;
+            }
+          }
+          if (updated) this.broadcastUpdate(tabId, entry);
+        }).catch(() => {});
+      };
+      refreshSnippet();
+      this.scheduleTimer(() => {
+        refreshSnippet(true);
+      }, 500);
+    }
+  }
+
   updateTabFromHook(tmuxSession: string, event: string, notificationType?: string): void {
     const tabId = this.findTabIdBySession(tmuxSession);
     if (!tabId) {
@@ -860,6 +1039,28 @@ class StatusManager {
       return;
     }
 
+    if (eventName === 'stop') {
+      if (entry.cliState === 'idle' || entry.cliState === 'inactive' || entry.cliState === 'ready-for-review' || entry.cliState === 'cancelled') {
+        hookLog.debug({ tabId, cliState: entry.cliState }, 'stop ignored — tab not actively working');
+        return;
+      }
+      this.cancelPendingStop(tabId);
+      const expectedSeq = entry.eventSeq ?? 0;
+      if (this.stopSettleMs <= 0) {
+        void this.commitPendingStop(tabId, expectedSeq);
+        return;
+      }
+      const timer = setTimeout(() => {
+        this.pendingStopTimers.delete(tabId);
+        void this.commitPendingStop(tabId, expectedSeq);
+      }, this.stopSettleMs);
+      this.pendingStopTimers.set(tabId, timer);
+      hookLog.debug({ tabId, expectedSeq, settleMs: this.stopSettleMs }, 'scheduled stop settle');
+      return;
+    }
+
+    this.cancelPendingStop(tabId);
+
     const now = Date.now();
     const seq = (entry.eventSeq ?? 0) + 1;
     entry.eventSeq = seq;
@@ -883,34 +1084,6 @@ class StatusManager {
 
     if ((newState === 'busy' || newState === 'needs-input') && !entry.jsonlPath) {
       this.resolveAndWatchJsonl(tabId, tmuxSession).catch(() => {});
-    }
-
-    if (eventName === 'stop' && entry.jsonlPath) {
-      const refreshSnippet = (force = false) => {
-        const provider = getProviderByPanelType(entry.panelType);
-        if (!provider) return;
-        provider.readRuntimeSnapshot(entry.jsonlPath!, { force }).then(({ currentAction, lastAssistantSnippet, reset }) => {
-          let updated = false;
-          if (reset) {
-            if (entry.currentAction !== null) { entry.currentAction = null; updated = true; }
-            if (entry.lastAssistantMessage !== null) { entry.lastAssistantMessage = null; updated = true; }
-          } else {
-            if (currentAction !== null && currentAction.summary !== entry.currentAction?.summary) {
-              entry.currentAction = currentAction;
-              updated = true;
-            }
-            if (lastAssistantSnippet !== null && entry.lastAssistantMessage !== lastAssistantSnippet) {
-              entry.lastAssistantMessage = lastAssistantSnippet;
-              updated = true;
-            }
-          }
-          if (updated) this.broadcastUpdate(tabId, entry);
-        }).catch(() => {});
-      };
-      refreshSnippet();
-      this.scheduleTimer(() => {
-        refreshSnippet(true);
-      }, 500);
     }
   }
 
@@ -1039,6 +1212,7 @@ class StatusManager {
         log.warn('Failed to save cancelled session history: %s', err);
       });
     }
+    this.cancelPendingStop(tabId);
     this.stopJsonlWatch(tabId);
     const compactTimer = this.compactStaleTimers.get(tabId);
     if (compactTimer) {
@@ -1095,10 +1269,27 @@ class StatusManager {
       case 'post-compact':
         this.updateTabFromHook(entry.tmuxSession, event.kind);
         break;
+      case 'activity':
+        this.cancelPendingStop(tabId);
+        if (entry.cliState === 'busy') {
+          entry.lastEvent = { name: 'prompt-submit', at: Date.now(), seq: entry.eventSeq ?? 0 };
+        } else if (
+          entry.cliState === 'needs-input'
+          || entry.cliState === 'ready-for-review'
+          || entry.cliState === 'idle'
+          || entry.cliState === 'unknown'
+        ) {
+          this.updateTabFromHook(entry.tmuxSession, 'prompt-submit');
+        }
+        break;
       case 'notification':
         this.updateTabFromHook(entry.tmuxSession, 'notification', event.notificationType);
         break;
       case 'summary-update':
+        this.cancelPendingStop(tabId);
+        if (entry.cliState === 'needs-input' || entry.cliState === 'ready-for-review') {
+          this.updateTabFromHook(entry.tmuxSession, 'prompt-submit');
+        }
         if (entry.agentSummary !== event.summary) {
           entry.agentSummary = event.summary;
           this.broadcastUpdate(tabId, entry);
@@ -1116,6 +1307,7 @@ class StatusManager {
   markAgentLaunch(tabId: string, options?: { resetAgentSession?: boolean }): void {
     const entry = this.tabs.get(tabId);
     if (!entry) return;
+    this.cancelPendingStop(tabId);
     entry.lastResumeOrStartedAt = Date.now();
     if (options?.resetAgentSession) {
       entry.agentSessionId = null;
@@ -1291,7 +1483,8 @@ class StatusManager {
         }, JSONL_WATCH_DEBOUNCE_MS);
       });
       watcher.on('error', () => {
-        this.stopJsonlWatch(tabId);
+        this.cancelPendingStop(tabId);
+    this.stopJsonlWatch(tabId);
       });
       this.jsonlWatchers.set(tabId, { watcher, jsonlPath, debounceTimer: null });
     } catch {
@@ -1311,18 +1504,20 @@ class StatusManager {
   private async onJsonlFileChange(tabId: string, jsonlPath: string): Promise<void> {
     const entry = this.tabs.get(tabId);
     if (!entry) {
-      this.stopJsonlWatch(tabId);
+      this.cancelPendingStop(tabId);
+    this.stopJsonlWatch(tabId);
       return;
     }
     const isActive = entry.cliState === 'busy' || entry.cliState === 'needs-input' || entry.cliState === 'unknown';
     if (!isActive && entry.cliState !== 'ready-for-review') {
-      this.stopJsonlWatch(tabId);
+      this.cancelPendingStop(tabId);
+    this.stopJsonlWatch(tabId);
       return;
     }
 
-    const provider = getProviderByPanelType(entry.panelType);
+    const provider = resolveTabProvider(entry.panelType, entry.agentProviderId);
     if (!provider) return;
-    const { currentAction, lastAssistantSnippet, reset, interrupted, lastEntryTs } = await provider.readRuntimeSnapshot(jsonlPath);
+    const { currentAction, lastAssistantSnippet, reset, interrupted, lastEntryTs, idle, stale, waitingForInput } = await provider.readRuntimeSnapshot(jsonlPath);
     if (entry.agentProviderId === CODEX_PROVIDER_ID || entry.panelType === 'codex-cli') {
       cacheCodexRateLimitsFromJsonl(jsonlPath).catch(() => {});
     }
@@ -1337,6 +1532,13 @@ class StatusManager {
       entry.lastInterruptTs = lastEntryTs;
       hookLog.debug({ tabId, lastEntryTs }, 'synthetic interrupt from JSONL');
       this.updateTabFromHook(entry.tmuxSession, 'interrupt');
+    } else if (waitingForInput && entry.cliState !== 'needs-input') {
+      this.cancelPendingStop(tabId);
+      hookLog.debug({ tabId }, 'synthetic question_prompt from JSONL');
+      this.updateTabFromHook(entry.tmuxSession, 'notification', 'question_prompt');
+    } else if (this.pendingStopTimers.has(tabId) && !idle && !stale && (reset || currentAction?.toolName)) {
+      hookLog.debug({ tabId }, 'cancelling pending stop from JSONL activity');
+      this.cancelPendingStop(tabId);
     }
 
     let changed = false;
@@ -1369,12 +1571,17 @@ class StatusManager {
       clearTimeout(timer);
     }
     this.pendingTimers.clear();
+    for (const timer of this.pendingStopTimers.values()) {
+      clearTimeout(timer);
+    }
+    this.pendingStopTimers.clear();
     for (const timer of this.compactStaleTimers.values()) {
       clearTimeout(timer);
     }
     this.compactStaleTimers.clear();
     for (const tabId of [...this.jsonlWatchers.keys()]) {
-      this.stopJsonlWatch(tabId);
+      this.cancelPendingStop(tabId);
+    this.stopJsonlWatch(tabId);
     }
     for (const ws of this.clients) {
       if (ws.readyState === WebSocket.OPEN) {
