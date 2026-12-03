@@ -2,6 +2,16 @@
 
 All notable changes in **`muxbay`** since the fork from [`9018/purplemux`](https://github.com/9018/purplemux) (`4053449a`).
 
+## v0.8.0 (2026-12-03)
+
+- **Agent Activity, Needs-Input & Notification Reliability**:
+  - **Gemini (`agy`)**: Ignored intermediate `Stop` hooks with `fullyIdle: false`, filtered out subagent/child hooks before mutating parent tab state (`isAgySubagentConversation`, `resolvePrimaryAgySessionId`), tracked open background tasks and `CANCELED` status in runtime snapshots, and added `PreToolUse` (`ask_question`) `needs-input` detection.
+  - **Claude Code (`claude`)**: Updated `status-hook.sh` to forward full stdin hook payloads, hooked `PreToolUse` (`AskUserQuestion|ExitPlanMode`), `PostToolUse`, `PostToolUseFailure`, and `PermissionRequest`, ignored subagent (`agent_id`) hooks, and detected `waitingForInput` in JSONL snapshots plus `elicitation_dialog` notifications.
+  - **Codex & Pi/OMP**: Mapped Codex `PreToolUse` (`request_user_input` / `ask_user_question`) to `question_prompt` (`needs-input`) with session-ownership checks, and recovered `needs-input → busy` on tool activity / `summary-update`.
+  - **`StatusManager` & Client Guards**: Added a `2.5s` stop settle window with live/JSONL re-verification before emitting `ready-for-review` / Push notifications, rejected `stop` from non-active states (`idle`, `inactive`, `ready-for-review`, `cancelled`), and restricted native/toast "Task Complete" notifications to transitions from `busy` or `needs-input`.
+- **Built-in Browser Local Files, Bookmarks & History**:
+  - Added local artifact file viewing and rendering via scoped token endpoints, bookmarks and browsing history persistence, and browser UX enhancements.
+
 ## v0.7.0 (2026-12-02)
 
 - **MuxBay Brand Identity ("Bay / Deep Ocean") & UI Theme Presets**:
