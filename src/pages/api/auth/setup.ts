@@ -3,6 +3,7 @@ import { needsSetup, updateConfig, generateSecret, hashPassword, MIN_PASSWORD_LE
 import { isInitMode } from '@/lib/auth-credentials';
 import { updateAccessFromConfig } from '@/lib/access-filter';
 import { verifyRequestSession } from '@/lib/auth';
+import { clearRuntimeInitMode, setRuntimeAuthCredentials } from '@/lib/auth-runtime';
 
 const g = globalThis as unknown as { __ptSetupLock?: Promise<void> };
 if (!g.__ptSetupLock) g.__ptSetupLock = Promise.resolve();
@@ -60,9 +61,12 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
           ...(resolvedNetworkAccess ? { networkAccess: resolvedNetworkAccess } : {}),
         },
         () => {
-          process.env.AUTH_PASSWORD = hashedPassword;
-          process.env.NEXTAUTH_SECRET = authSecret;
-          delete process.env.INIT_PASSWORD;
+          setRuntimeAuthCredentials({
+            password: hashedPassword,
+            secret: authSecret,
+            initMode: false,
+          });
+          clearRuntimeInitMode();
         },
       );
 

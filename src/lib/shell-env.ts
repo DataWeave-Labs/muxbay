@@ -68,3 +68,26 @@ export const buildShellLaunchCommand = (): string => {
   const tmuxVars = 'TMUX="$TMUX" TMUX_PANE="$TMUX_PANE"';
   return `env -i ${tmuxVars} ${envArgs} ${shQuote(defaultShell())} -l`;
 };
+
+const STRIPPED_SUBPROCESS_ENV_KEYS = [
+  'AUTH_PASSWORD',
+  'NEXTAUTH_SECRET',
+  'INIT_PASSWORD',
+  '__PMUX_PRISTINE_ENV',
+] as const;
+
+export const buildSanitizedSubprocessEnv = (
+  overrides?: Record<string, string | undefined>,
+): NodeJS.ProcessEnv => {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  for (const key of STRIPPED_SUBPROCESS_ENV_KEYS) {
+    delete env[key];
+  }
+  if (overrides) {
+    for (const [k, v] of Object.entries(overrides)) {
+      if (v === undefined) delete env[k];
+      else env[k] = v;
+    }
+  }
+  return env;
+};

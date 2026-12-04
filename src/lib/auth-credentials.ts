@@ -7,6 +7,7 @@ import {
   MIN_PASSWORD_LENGTH,
 } from '@/lib/config-store';
 import { createLogger } from '@/lib/logger';
+import { isRuntimeInitMode } from '@/lib/auth-runtime';
 
 const log = createLogger('auth-credentials');
 
@@ -16,7 +17,7 @@ interface IAuthCredentials {
   init: boolean;
 }
 
-export const isInitMode = (): boolean => Boolean(process.env.INIT_PASSWORD);
+export const isInitMode = (): boolean => isRuntimeInitMode();
 
 const consumeInitPasswordEnv = (): string | null => {
   const value = process.env.INIT_PASSWORD;

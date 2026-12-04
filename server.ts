@@ -21,6 +21,7 @@ import { scanSessions, applyConfig } from './src/lib/tmux';
 import { initWorkspaceStore, getWorkspaces, writeAllWorkspacePrompts } from './src/lib/workspace-store';
 import { autoResumeOnStartup } from './src/lib/auto-resume';
 import { initAuthCredentials } from './src/lib/auth-credentials';
+import { setRuntimeAuthCredentials } from './src/lib/auth-runtime';
 import { initConfigStore, getConfig } from './src/lib/config-store';
 import { listInterfaceIps, resolveBindPlan } from './src/lib/network-access';
 import { getCurrentSpec, initAccessFilter, isRequestAllowed, setBoundHost } from './src/lib/access-filter';
@@ -416,9 +417,15 @@ export const start = async (opts?: IStartOptions): Promise<IStartResult> => {
 
   const credentials = await initAuthCredentials();
   if (credentials) {
-    process.env.AUTH_PASSWORD = credentials.password;
-    process.env.NEXTAUTH_SECRET = credentials.secret;
+    setRuntimeAuthCredentials({
+      password: credentials.password,
+      secret: credentials.secret,
+      initMode: credentials.init,
+    });
   }
+  delete process.env.AUTH_PASSWORD;
+  delete process.env.NEXTAUTH_SECRET;
+  delete process.env.INIT_PASSWORD;
 
   await scanSessions();
   await applyConfig();

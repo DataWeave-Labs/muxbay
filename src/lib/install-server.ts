@@ -7,10 +7,17 @@ import { isInitMode } from '@/lib/auth-credentials';
 import { verifyRequestSession } from '@/lib/auth';
 import { buildShellEnv } from '@/lib/shell-env';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
+import { isAllowed, parseAccessSpec } from '@/lib/network-access';
 import { MSG_STDIN, MSG_RESIZE, encodeStdout, textDecoder } from '@/lib/terminal-protocol';
 import { createLogger } from '@/lib/logger';
 
 const log = createLogger('install');
+const LOCALHOST_SPEC = parseAccessSpec('localhost');
+
+const clampInt = (raw: string | null, fallback: number, min: number, max: number): number => {
+  const n = parseInt(raw || '', 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+};
 
 const RUNTIME_INSTALL_COMMANDS = new Set([
   'tmux-install', 'tmux-upgrade', 'git', 'claude', 'claude-path', 'claude-login',
@@ -86,9 +93,20 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
 
   const isOnboarding = await needsSetup();
   if (isOnboarding) {
-    if (isInitMode() && !(await verifyRequestSession(request.headers.cookie))) {
-      ws.close(1008, 'Unauthorized');
-      return;
+    if (isInitMode()) {
+      if (!(await verifyRequestSession(request.headers.cookie))) {
+        ws.close(1008, 'Unauthorized');
+        return;
+      }
+    } else {
+      if (!isAllowed(LOCALHOST_SPEC, request.socket.remoteAddress)) {
+        ws.close(1008, 'Onboarding install requires localhost or INIT_PASSWORD');
+        return;
+      }
+      if (!request.headers.origin) {
+        ws.close(1008, 'Origin required');
+        return;
+      }
     }
   } else {
     if (!RUNTIME_INSTALL_COMMANDS.has(command)) {
@@ -106,8 +124,8 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
   }
 
   const shell = os.userInfo().shell || PRISTINE_ENV.SHELL || (process.platform === 'darwin' ? '/bin/zsh' : '/bin/bash');
-  const cols = parseInt(url.searchParams.get('cols') || '', 10) || 80;
-  const rows = parseInt(url.searchParams.get('rows') || '', 10) || 24;
+  const cols = clampInt(url.searchParams.get('cols'), 80, 20, 500);
+  const rows = clampInt(url.searchParams.get('rows'), 24, 5, 200);
 
   let ptyProcess: pty.IPty;
   try {
@@ -176,9 +194,11 @@ export const handleInstallConnection = async (ws: WebSocket, request: IncomingMe
         case MSG_RESIZE:
           if (payload.length >= 4) {
             const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
-            const newCols = view.getUint16(0);
-            const newRows = view.getUint16(2);
-            if (newCols > 0 && newRows > 0) {
+            const rawCols = view.getUint16(0);
+            const rawRows = view.getUint16(2);
+            if (rawCols > 0 && rawRows > 0) {
+              const newCols = Math.min(500, Math.max(20, rawCols));
+              const newRows = Math.min(200, Math.max(5, rawRows));
               ptyProcess.resize(newCols, newRows);
             }
           }

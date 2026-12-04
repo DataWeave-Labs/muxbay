@@ -11,6 +11,7 @@ import {
 import type { IConfigData } from '@/lib/config-store';
 import type { TNetworkAccess } from '@/lib/network-access';
 import { isBoundToLocalhostOnly, updateAccessFromConfig } from '@/lib/access-filter';
+import { setRuntimeAuthCredentials } from '@/lib/auth-runtime';
 import { isValidEditorPreset } from '@/lib/editor-url';
 import { isValidToastPosition } from '@/lib/toast-position';
 import { isValidUiThemePreset } from '@/lib/ui-theme-presets';
@@ -130,8 +131,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       updates.authSecret = secret;
 
       await updateConfig(updates as Partial<Omit<IConfigData, 'updatedAt'>>, () => {
-        process.env.AUTH_PASSWORD = hashed;
-        process.env.NEXTAUTH_SECRET = secret;
+        setRuntimeAuthCredentials({ password: hashed, secret });
       });
     } else {
       delete updates.authPassword;

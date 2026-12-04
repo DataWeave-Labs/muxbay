@@ -29,6 +29,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     realPath: resolved.realPath,
     isDirectory: resolved.isDirectory,
     basename: resolved.basename,
+    markdownNonce: resolved.markdownNonce,
   });
 };
 

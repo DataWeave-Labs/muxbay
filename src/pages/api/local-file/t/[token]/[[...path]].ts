@@ -19,6 +19,20 @@ import { createLogger } from '@/lib/logger';
 const log = createLogger('local-file');
 
 const MAX_MARKDOWN_BYTES = 5 * 1024 * 1024;
+const LOCAL_FILE_SANDBOX_CSP = 'sandbox allow-scripts allow-forms allow-popups allow-modals';
+
+const isActiveSandboxMime = (mime: string): boolean => {
+  const base = mime.split(';')[0]?.trim().toLowerCase() ?? '';
+  return (
+    base === 'text/html' ||
+    base === 'application/xhtml+xml' ||
+    base === 'image/svg+xml' ||
+    base === 'application/xml' ||
+    base === 'text/xml' ||
+    base === 'text/javascript' ||
+    base === 'application/javascript'
+  );
+};
 
 export const config = {
   api: {
@@ -102,7 +116,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         allowedDir: verified.allowedDir,
         token,
         rawUrl: `${reqUrl.pathname}?raw=1`,
+        postMessageNonce: verified.nonce,
       });
+      res.setHeader('Content-Security-Policy', LOCAL_FILE_SANDBOX_CSP);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.status(200);
       if (req.method === 'HEAD') {
@@ -114,6 +130,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     }
 
     const mime = getLocalFileMime(fileReal);
+    if (isActiveSandboxMime(mime)) {
+      res.setHeader('Content-Security-Policy', LOCAL_FILE_SANDBOX_CSP);
+    }
     res.setHeader('Content-Type', mime);
     res.setHeader('Content-Length', String(fileInfo.size));
     if (mime === 'application/pdf') {
@@ -175,6 +194,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         token,
         entries,
       });
+      res.setHeader('Content-Security-Policy', LOCAL_FILE_SANDBOX_CSP);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.status(200);
       if (req.method === 'HEAD') {

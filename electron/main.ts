@@ -2,6 +2,7 @@ import { capturePristineEnv } from './pristine-env';
 import { applyResolvedShellEnv } from './shell-env';
 import { app, autoUpdater as nativeAutoUpdater, BrowserWindow, shell, Menu, ipcMain, session, screen, Notification, nativeTheme, dialog, type IpcMainInvokeEvent } from 'electron';
 import { autoUpdater, type UpdateInfo, type ProgressInfo } from 'electron-updater';
+import * as crypto from 'crypto';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -66,6 +67,12 @@ interface IAppConfig {
   editorUrl?: string;
 }
 
+interface IElectronState {
+  server?: IServerConfig;
+  recentRemoteUrls?: string[];
+  windowState?: IWindowState;
+}
+
 const isHttpUrl = (value: unknown): value is string => {
   if (typeof value !== 'string') return false;
   try {
@@ -98,6 +105,7 @@ const MAX_RECENT_REMOTE_URLS = 10;
 
 const CONFIG_DIR = path.join(os.homedir(), '.purplemux');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
+const ELECTRON_STATE_FILE = path.join(CONFIG_DIR, 'electron-state.json');
 const PORT_FILE = path.join(CONFIG_DIR, 'port');
 const LAUNCH_AGENT_LABEL = 'com.subicura.purplemux.server';
 const LAUNCH_AGENT_DIR = path.join(os.homedir(), 'Library', 'LaunchAgents');
@@ -112,29 +120,44 @@ const readAppConfig = (): IAppConfig => {
   }
 };
 
-const writeAppConfig = (config: IAppConfig) => {
+const readElectronState = (): IElectronState => {
   try {
-    fs.mkdirSync(CONFIG_DIR, { recursive: true });
-    const tmp = CONFIG_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(config, null, 2));
-    fs.renameSync(tmp, CONFIG_FILE);
+    return JSON.parse(fs.readFileSync(ELECTRON_STATE_FILE, 'utf-8'));
+  } catch {
+    const legacy = readAppConfig();
+    return {
+      ...(legacy.server ? { server: legacy.server } : {}),
+      ...(legacy.recentRemoteUrls ? { recentRemoteUrls: legacy.recentRemoteUrls } : {}),
+      ...(legacy.windowState ? { windowState: legacy.windowState } : {}),
+    };
+  }
+};
+
+const writeElectronState = (state: IElectronState) => {
+  const tmp = `${ELECTRON_STATE_FILE}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+  try {
+    fs.mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 });
+    fs.chmodSync(CONFIG_DIR, 0o700);
+    fs.writeFileSync(tmp, JSON.stringify(state, null, 2), { mode: 0o600, flag: 'wx' });
+    fs.renameSync(tmp, ELECTRON_STATE_FILE);
   } catch (err) {
-    console.error('[electron] Failed to save config.json:', err);
+    try { fs.unlinkSync(tmp); } catch { /* ignore */ }
+    console.error('[electron] Failed to save electron-state.json:', err);
   }
 };
 
 const readServerConfig = (): IServerConfig => {
-  const cfg = readAppConfig();
-  if (cfg.server?.mode === 'remote' && cfg.server?.remoteUrl) {
-    return { mode: 'remote', remoteUrl: cfg.server.remoteUrl };
+  const state = readElectronState();
+  if (state.server?.mode === 'remote' && state.server?.remoteUrl) {
+    return { mode: 'remote', remoteUrl: state.server.remoteUrl };
   }
   return { mode: 'local' };
 };
 
 const writeServerConfig = (server: IServerConfig) => {
-  const cfg = readAppConfig();
-  cfg.server = server;
-  writeAppConfig(cfg);
+  const state = readElectronState();
+  state.server = server;
+  writeElectronState(state);
 };
 
 interface IServerLaunchAgentStatus {
@@ -322,22 +345,22 @@ const setServerLaunchAgentEnabled = async (enabled: boolean): Promise<IServerLau
 };
 
 const readRecentRemoteUrls = (): string[] => {
-  const cfg = readAppConfig();
-  return Array.isArray(cfg.recentRemoteUrls) ? cfg.recentRemoteUrls.filter((u) => typeof u === 'string') : [];
+  const state = readElectronState();
+  return Array.isArray(state.recentRemoteUrls) ? state.recentRemoteUrls.filter((u) => typeof u === 'string') : [];
 };
 
 const addRecentRemoteUrl = (url: string) => {
-  const cfg = readAppConfig();
-  const existing = Array.isArray(cfg.recentRemoteUrls) ? cfg.recentRemoteUrls.filter((u) => typeof u === 'string') : [];
-  cfg.recentRemoteUrls = [url, ...existing.filter((u) => u !== url)].slice(0, MAX_RECENT_REMOTE_URLS);
-  writeAppConfig(cfg);
+  const state = readElectronState();
+  const existing = Array.isArray(state.recentRemoteUrls) ? state.recentRemoteUrls.filter((u) => typeof u === 'string') : [];
+  state.recentRemoteUrls = [url, ...existing.filter((u) => u !== url)].slice(0, MAX_RECENT_REMOTE_URLS);
+  writeElectronState(state);
 };
 
 const removeRecentRemoteUrl = (url: string) => {
-  const cfg = readAppConfig();
-  if (!Array.isArray(cfg.recentRemoteUrls)) return;
-  cfg.recentRemoteUrls = cfg.recentRemoteUrls.filter((u) => u !== url);
-  writeAppConfig(cfg);
+  const state = readElectronState();
+  if (!Array.isArray(state.recentRemoteUrls)) return;
+  state.recentRemoteUrls = state.recentRemoteUrls.filter((u) => u !== url);
+  writeElectronState(state);
 };
 
 // --- Window State ---
@@ -345,14 +368,14 @@ const removeRecentRemoteUrl = (url: string) => {
 const DEFAULT_WINDOW_STATE: IWindowState = { width: 1280, height: 800 };
 
 const readWindowState = (): IWindowState => {
-  const cfg = readAppConfig();
-  return cfg.windowState || DEFAULT_WINDOW_STATE;
+  const state = readElectronState();
+  return state.windowState || DEFAULT_WINDOW_STATE;
 };
 
-const writeWindowState = (state: IWindowState) => {
-  const cfg = readAppConfig();
-  cfg.windowState = state;
-  writeAppConfig(cfg);
+const writeWindowState = (windowState: IWindowState) => {
+  const state = readElectronState();
+  state.windowState = windowState;
+  writeElectronState(state);
 };
 
 const isVisibleOnAnyDisplay = (bounds: { x: number; y: number; width: number; height: number }): boolean => {
@@ -1000,6 +1023,11 @@ const createWindow = (url: string): BrowserWindow => {
     webPreferences.sandbox = true;
     webPreferences.webSecurity = true;
     webPreferences.allowRunningInsecureContent = false;
+    if (params.partition && params.partition !== 'persist:web-browser') {
+      event.preventDefault();
+      return;
+    }
+    webPreferences.partition = 'persist:web-browser';
     if (params.src && params.src !== 'about:blank' && !isHttpUrl(params.src)) {
       event.preventDefault();
     }
@@ -1012,12 +1040,28 @@ const createWindow = (url: string): BrowserWindow => {
     return { action: 'deny' };
   });
 
-  win.webContents.on('will-navigate', (event, navigationUrl) => {
+  const resolveExpectedMainOrigin = (): string => {
+    const currentRaw = win.webContents.getURL();
+    if (currentRaw && currentRaw !== 'about:blank' && !currentRaw.startsWith('data:')) {
+      return new URL(currentRaw).origin;
+    }
+    if (devUrl) return new URL(devUrl).origin;
+    if (serverConfig.mode === 'remote' && serverConfig.remoteUrl) {
+      return new URL(serverConfig.remoteUrl).origin;
+    }
+    if (localPort) return `http://localhost:${localPort}`;
+    return '';
+  };
+
+  const guardMainWindowNavigation = (event: Electron.Event, navigationUrl: string) => {
     try {
-      const currentRaw = win.webContents.getURL();
-      const currentOrigin = currentRaw ? new URL(currentRaw).origin : '';
-      const targetOrigin = new URL(navigationUrl).origin;
-      if (currentOrigin !== targetOrigin) {
+      const targetUrl = new URL(navigationUrl);
+      if (targetUrl.pathname.startsWith('/api/local-file/')) {
+        event.preventDefault();
+        return;
+      }
+      const expectedOrigin = resolveExpectedMainOrigin();
+      if (expectedOrigin !== targetUrl.origin) {
         event.preventDefault();
         if (isHttpUrl(navigationUrl)) {
           shell.openExternal(navigationUrl).catch(() => {});
@@ -1026,7 +1070,10 @@ const createWindow = (url: string): BrowserWindow => {
     } catch {
       event.preventDefault();
     }
-  });
+  };
+
+  win.webContents.on('will-navigate', guardMainWindowNavigation);
+  win.webContents.on('will-redirect', guardMainWindowNavigation);
 
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   const saveWindowState = () => {
@@ -1336,6 +1383,11 @@ if (!gotSingleInstanceLock) {
       return { action: 'deny' };
     });
     contents.on('will-navigate', (event, navigationUrl) => {
+      if (!isHttpUrl(navigationUrl)) {
+        event.preventDefault();
+      }
+    });
+    contents.on('will-redirect', (event, navigationUrl) => {
       if (!isHttpUrl(navigationUrl)) {
         event.preventDefault();
       }

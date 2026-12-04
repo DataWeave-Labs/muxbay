@@ -5,6 +5,7 @@ import { createReadStream } from 'fs';
 import readline from 'readline';
 import { execFile } from 'child_process';
 import { getShellPath } from '@/lib/preflight';
+import { buildSanitizedSubprocessEnv } from '@/lib/shell-env';
 import { getConfig, type TNoteSummaryProvider } from '@/lib/config-store';
 import { atomicWriteJson } from '@/lib/atomic-fs';
 import { extractAgyUserText } from '@/lib/session-parser-agy';
@@ -383,7 +384,7 @@ const callClaudeCli = async (input: string, systemPrompt: string): Promise<strin
     const child = execFile(
       'claude',
       ['-p'],
-      { timeout: 120_000, maxBuffer: 1024 * 1024, env: { ...process.env, PATH: resolvedPath } },
+      { timeout: 120_000, maxBuffer: 1024 * 1024, env: buildSanitizedSubprocessEnv({ PATH: resolvedPath }) },
       (error, stdout) => {
         if (error) {
           reject(new Error(`claude -p failed: ${error.message}`));
@@ -422,7 +423,7 @@ const callCodexCli = async (input: string, systemPrompt: string): Promise<string
         outputPath,
         prompt,
       ],
-      { timeout: 120_000, maxBuffer: 1024 * 1024, env: { ...process.env, PATH: resolvedPath } },
+      { timeout: 120_000, maxBuffer: 1024 * 1024, env: buildSanitizedSubprocessEnv({ PATH: resolvedPath }) },
       async (error, stdout, stderr) => {
         if (error) {
           await fs.unlink(outputPath).catch(() => {});
@@ -445,7 +446,7 @@ const callAgyCli = async (input: string, systemPrompt: string): Promise<string> 
     const child = execFile(
       'agy',
       ['-p', '--disable-slash-commands', prompt],
-      { timeout: 120_000, maxBuffer: 1024 * 1024, env: { ...process.env, PATH: resolvedPath } },
+      { timeout: 120_000, maxBuffer: 1024 * 1024, env: buildSanitizedSubprocessEnv({ PATH: resolvedPath }) },
       (error, stdout, stderr) => {
         if (error) {
           reject(new Error(`agy -p failed: ${error.message}${stderr ? `: ${stderr.trim()}` : ''}`));

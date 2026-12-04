@@ -1,20 +1,24 @@
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import { realpath, stat } from 'fs/promises';
 import os from 'os';
 import path from 'path';
+import { getRuntimeAuthSecret } from '@/lib/auth-runtime';
 import { isSafeLocalFileUrl } from '@/lib/url-safety';
 
 const TOKEN_DOMAIN = 'muxbay-local-file-v1';
 const DEFAULT_TTL_SECONDS = 4 * 60 * 60;
+const NONCE_RE = /^[a-f0-9]{16,64}$/i;
 
 interface ILocalFileTokenPayload {
   d: string;
   e: number;
+  n?: string;
 }
 
 export interface IVerifiedLocalFileToken {
   allowedDir: string;
   exp: number;
+  nonce?: string;
 }
 
 export type TResolveLocalPathResult =
@@ -25,6 +29,7 @@ export type TResolveLocalPathResult =
       realPath: string;
       isDirectory: boolean;
       basename: string;
+      markdownNonce: string;
     }
   | {
       ok: false;
@@ -34,7 +39,7 @@ export type TResolveLocalPathResult =
     };
 
 const deriveSigningKey = (): Buffer | null => {
-  const secret = process.env.NEXTAUTH_SECRET;
+  const secret = getRuntimeAuthSecret();
   if (!secret) return null;
   return createHmac('sha256', secret).update(TOKEN_DOMAIN).digest();
 };
@@ -42,6 +47,7 @@ const deriveSigningKey = (): Buffer | null => {
 export const signLocalFileToken = (
   allowedDir: string,
   ttlSeconds: number = DEFAULT_TTL_SECONDS,
+  nonce?: string,
 ): string => {
   const key = deriveSigningKey();
   if (!key) {
@@ -50,6 +56,7 @@ export const signLocalFileToken = (
   const payload: ILocalFileTokenPayload = {
     d: allowedDir,
     e: Math.floor(Date.now() / 1000) + ttlSeconds,
+    ...(nonce ? { n: nonce } : {}),
   };
   const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sigB64 = createHmac('sha256', key).update(payloadB64).digest('base64url');
@@ -87,7 +94,14 @@ export const verifyLocalFileToken = (token: string): IVerifiedLocalFileToken | n
     ) {
       return null;
     }
-    return { allowedDir: parsed.d, exp: parsed.e };
+    if (parsed.n !== undefined && (typeof parsed.n !== 'string' || !NONCE_RE.test(parsed.n))) {
+      return null;
+    }
+    return {
+      allowedDir: parsed.d,
+      exp: parsed.e,
+      ...(parsed.n ? { nonce: parsed.n } : {}),
+    };
   } catch {
     return null;
   }
@@ -186,10 +200,11 @@ export const resolveRequestedLocalPath = async (rawTarget: string): Promise<TRes
     return { ok: false, status: 400, code: 'unsupported-type', error: 'Target is neither a file nor a directory' };
   }
 
+  const markdownNonce = randomBytes(16).toString('hex');
   let token: string;
   try {
     const allowedDir = info.isDirectory() ? real : path.dirname(real);
-    token = signLocalFileToken(allowedDir);
+    token = signLocalFileToken(allowedDir, DEFAULT_TTL_SECONDS, markdownNonce);
   } catch {
     return { ok: false, status: 500, code: 'server-error', error: 'Server token signing is not configured' };
   }
@@ -206,6 +221,7 @@ export const resolveRequestedLocalPath = async (rawTarget: string): Promise<TRes
     realPath: real,
     isDirectory: info.isDirectory(),
     basename: path.basename(real) || '/',
+    markdownNonce,
   };
 };
 

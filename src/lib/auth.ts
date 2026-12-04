@@ -1,20 +1,32 @@
 import { SignJWT, jwtVerify } from 'jose';
+import { getRuntimeAuthSecret } from '@/lib/auth-runtime';
 
 export const SESSION_COOKIE = 'session-token';
 export const MAX_AGE = 7 * 86400;
 
-const getSecret = () => new TextEncoder().encode(process.env.NEXTAUTH_SECRET);
+const getSecret = (): Uint8Array | null => {
+  const secret = getRuntimeAuthSecret();
+  if (!secret) return null;
+  return new TextEncoder().encode(secret);
+};
 
-export const signSessionToken = async () =>
-  new SignJWT({ sub: 'user' })
+export const signSessionToken = async () => {
+  const secret = getSecret();
+  if (!secret) {
+    throw new Error('Auth secret is not configured');
+  }
+  return new SignJWT({ sub: 'user' })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE}s`)
-    .sign(getSecret());
+    .sign(secret);
+};
 
 export const verifySessionToken = async (token: string) => {
+  const secret = getSecret();
+  if (!secret) return null;
   try {
-    const { payload } = await jwtVerify(token, getSecret());
+    const { payload } = await jwtVerify(token, secret);
     return payload;
   } catch {
     return null;

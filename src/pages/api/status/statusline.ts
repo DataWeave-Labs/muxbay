@@ -8,6 +8,7 @@ import { writeProviderRateLimits } from '@/lib/rate-limits-cache';
 import { writeSessionStats, readSessionStats } from '@/lib/session-stats';
 import { broadcastSessionStats } from '@/lib/timeline-server';
 import { createLogger } from '@/lib/logger';
+import { buildSanitizedSubprocessEnv } from '@/lib/shell-env';
 import {
   isTrustedProjectCommand,
   registerPendingCommandApproval,
@@ -97,7 +98,10 @@ const STATUSLINE_TIMEOUT_MS = 5_000;
 
 const runUserCommand = (cmd: string, input: string, req: NextApiRequest): Promise<string> =>
   new Promise((resolve, reject) => {
-    const child = spawn('sh', ['-c', cmd], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn('sh', ['-c', cmd], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: buildSanitizedSubprocessEnv(),
+    });
     let stdout = '';
     let stderr = '';
     let settled = false;

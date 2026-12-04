@@ -87,9 +87,9 @@ export const writeConfig = async (data: IConfigData): Promise<void> => {
   if (g.__ptConfigContentCache === contentKey) return;
 
   data.updatedAt = new Date().toISOString();
-  const tmpFile = CONFIG_FILE + '.tmp';
+  const tmpFile = `${CONFIG_FILE}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   try {
-    await fs.writeFile(tmpFile, JSON.stringify(data, null, 2), { mode: 0o600 });
+    await fs.writeFile(tmpFile, JSON.stringify(data, null, 2), { mode: 0o600, flag: 'wx' });
     await fs.rename(tmpFile, CONFIG_FILE);
   } catch (err) {
     await fs.unlink(tmpFile).catch(() => {});
@@ -156,10 +156,12 @@ export const needsSetup = async (): Promise<boolean> => {
 };
 
 export const initConfigStore = async (): Promise<void> => {
-  await fs.mkdir(BASE_DIR, { recursive: true });
+  await fs.mkdir(BASE_DIR, { recursive: true, mode: 0o700 });
+  await fs.chmod(BASE_DIR, 0o700).catch(() => {});
 
   const existing = await readConfig();
   if (existing) {
+    await fs.chmod(CONFIG_FILE, 0o600).catch(() => {});
     log.debug('config.json loaded');
     return;
   }

@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { verifyPassword } from '@/lib/config-store';
 import { signSessionToken, buildCookieHeader, isSecureRequest } from '@/lib/auth';
+import { getRuntimeAuthPassword } from '@/lib/auth-runtime';
 
 const MAX_FAILURES = 16;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -68,7 +69,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(400).json({ error: 'Password must be a string.' });
   }
 
-  const storedHash = process.env.AUTH_PASSWORD;
+  const storedHash = getRuntimeAuthPassword();
 
   if (!password || !storedHash || !(await verifyPassword(password, storedHash))) {
     recordFailure(clientKey);

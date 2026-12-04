@@ -183,6 +183,18 @@ const appendReloadParam = (proxyUrl: string, reloadSeq: number): string => {
   }
 };
 
+const isLocalFileProxySrc = (src: string): boolean => {
+  if (!src) return false;
+  if (src.startsWith('/api/local-file/')) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    const parsed = new URL(src, window.location.origin);
+    return parsed.origin === window.location.origin && parsed.pathname.startsWith('/api/local-file/');
+  } catch {
+    return false;
+  }
+};
+
 const sessionUrlCache = new Map<string, string>();
 
 const getLastViewedUrl = (configuredUrl: string): string | null => {
@@ -272,6 +284,8 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
   const reloadSeqRef = useRef(0);
   const lastWebviewLoadedSrcRef = useRef('');
   const lastRecordedUrlRef = useRef('');
+  const isLocalRef = useRef(false);
+  const localMessageNonceRef = useRef('');
 
   const historyRef = useRef<string[]>(resolvedUrl ? [resolvedUrl] : []);
   const historyIndexRef = useRef<number>(resolvedUrl ? 0 : -1);
@@ -343,6 +357,7 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
       if (!isSafeLocalFileUrl(targetDisplayUrl)) {
         resolveAbortRef.current?.abort();
         resolveSeqRef.current += 1;
+        localMessageNonceRef.current = '';
         setLocalError(null);
         setIsLoading(true);
         setDisplayUrl(targetDisplayUrl);
@@ -391,6 +406,7 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
             | { error?: string; code?: string }
             | null;
           if (seq !== resolveSeqRef.current) return;
+          localMessageNonceRef.current = '';
           setIsLoading(false);
           setFrameSrc('');
           setLocalError({
@@ -405,9 +421,12 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
         const data = (await res.json()) as {
           proxyUrl: string;
           displayUrl: string;
+          markdownNonce?: string;
         };
         if (seq !== resolveSeqRef.current) return;
 
+        localMessageNonceRef.current =
+          typeof data.markdownNonce === 'string' ? data.markdownNonce : '';
         const bustedProxyUrl = appendReloadParam(data.proxyUrl, reloadBuster);
         const resolvedSrc =
           isElectron && typeof window !== 'undefined'
@@ -438,6 +457,7 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
         }
       } catch (err) {
         if (controller.signal.aborted || seq !== resolveSeqRef.current) return;
+        localMessageNonceRef.current = '';
         setIsLoading(false);
         setFrameSrc('');
         setLocalError({
@@ -710,8 +730,13 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
     if (isElectron) return;
     const handleMessage = (event: MessageEvent) => {
       if (event.source !== iframeRef.current?.contentWindow) return;
-      const data = event.data as { type?: unknown; url?: unknown } | null;
+      if (event.origin !== 'null') return;
+      if (!isLocalRef.current) return;
+      const expectedNonce = localMessageNonceRef.current;
+      if (!expectedNonce) return;
+      const data = event.data as { type?: unknown; url?: unknown; nonce?: unknown } | null;
       if (!data || typeof data !== 'object' || data.type !== 'muxbay:open-local-file') return;
+      if (typeof data.nonce !== 'string' || data.nonce !== expectedNonce) return;
       if (typeof data.url !== 'string' || !isSafeLocalFileUrl(data.url)) return;
       navigate(data.url);
     };
@@ -894,6 +919,10 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
   };
 
   const isLocal = isSafeLocalFileUrl(displayUrl);
+  const isLocalProxyFrame = isLocal || isLocalFileProxySrc(frameSrc);
+  useEffect(() => {
+    isLocalRef.current = isLocal;
+  }, [isLocal]);
   const isBookmarked = Boolean(displayUrl && bookmarks.some((b) => b.url === displayUrl));
   const backDisabled = isElectron ? !canGoBack : !canNavigate && !canGoBack;
   const forwardDisabled = isElectron ? !canGoForward : !canNavigate && !canGoForward;
@@ -1484,11 +1513,11 @@ const WebBrowserPanel = ({ initialUrl, onUrlChange, tabId }: IWebBrowserPanelPro
           </div>
         ) : (
           <iframe
-            key={isLocal ? 'local' : 'remote'}
+            key={isLocalProxyFrame ? 'local' : 'remote'}
             ref={iframeRef}
             className="min-h-0 flex-1 border-0"
             sandbox={
-              isLocal
+              isLocalProxyFrame
                 ? 'allow-scripts allow-forms allow-popups allow-modals'
                 : 'allow-same-origin allow-scripts allow-popups allow-forms allow-modals'
             }

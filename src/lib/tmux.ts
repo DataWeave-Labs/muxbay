@@ -4,7 +4,7 @@ import { promisify } from 'util';
 import path from 'path';
 import { nanoid } from 'nanoid';
 import { PRISTINE_ENV } from '@/lib/pristine-env';
-import { buildShellLaunchCommand } from '@/lib/shell-env';
+import { buildSanitizedSubprocessEnv, buildShellLaunchCommand } from '@/lib/shell-env';
 import { createLogger } from '@/lib/logger';
 import { isLinux } from '@/lib/platform';
 import { getProcessArgs } from '@/lib/process-utils';
@@ -58,6 +58,7 @@ export const createSession = async (
     {
       timeout: CMD_TIMEOUT,
       cwd: cwd || PRISTINE_ENV.HOME || '/',
+      env: buildSanitizedSubprocessEnv(),
     },
   );
   await applyConfig();

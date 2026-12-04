@@ -40,14 +40,18 @@ describe('local-file & local-file-render', () => {
   it('signs, verifies, and rejects tampered or expired local file tokens', async () => {
     const { signLocalFileToken, verifyLocalFileToken } = await import('@/lib/local-file');
 
-    const token = signLocalFileToken('/tmp/work');
+    const token = signLocalFileToken('/tmp/work', 3600, '0123456789abcdef0123456789abcdef');
     const verified = verifyLocalFileToken(token);
     expect(verified?.allowedDir).toBe('/tmp/work');
     expect(verified?.exp).toBeGreaterThan(Math.floor(Date.now() / 1000));
+    expect(verified?.nonce).toBe('0123456789abcdef0123456789abcdef');
 
     const tampered = `${token.slice(0, -3)}xxx`;
     expect(verifyLocalFileToken(tampered)).toBeNull();
     expect(verifyLocalFileToken('not-a-valid-token')).toBeNull();
+
+    const badNonce = signLocalFileToken('/tmp/work', 3600, 'not-hex!');
+    expect(verifyLocalFileToken(badNonce)).toBeNull();
 
     const expired = signLocalFileToken('/tmp/work', -10);
     expect(verifyLocalFileToken(expired)).toBeNull();
@@ -83,8 +87,11 @@ describe('local-file & local-file-render', () => {
       expect(htmlRes.isDirectory).toBe(false);
       expect(htmlRes.basename).toBe('report.html');
       expect(htmlRes.displayUrl).toContain('report.html');
+      expect(htmlRes.markdownNonce).toMatch(/^[a-f0-9]{32}$/);
       const token = htmlRes.proxyUrl.split('/')[4]!;
-      expect(verifyLocalFileToken(token)?.allowedDir).toBe(tmpReal);
+      const verified = verifyLocalFileToken(token);
+      expect(verified?.allowedDir).toBe(tmpReal);
+      expect(verified?.nonce).toBe(htmlRes.markdownNonce);
     }
 
     const mdRes = await resolveRequestedLocalPath(`file://${mdPath}#section`);
@@ -153,6 +160,7 @@ describe('local-file & local-file-render', () => {
       allowedDir,
       token: 'tok.sig',
       rawUrl: '/api/local-file/t/tok.sig/tmp/walkthrough.md?raw=1',
+      postMessageNonce: 'abcdef0123456789abcdef0123456789',
     });
 
     expect(html).toContain('<h1>Title</h1>');
@@ -163,6 +171,7 @@ describe('local-file & local-file-render', () => {
     expect(html).toContain('href="./next.md#top"');
     expect(html).toContain('data-muxbay-local="1"');
     expect(html).toContain('muxbay:open-local-file');
+    expect(html).toContain('abcdef0123456789abcdef0123456789');
   });
 
   it('escapes HTML special characters in directory listings', async () => {

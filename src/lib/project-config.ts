@@ -3,6 +3,7 @@ import path from 'node:path';
 import { execFile as execFileCb } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createLogger } from '@/lib/logger';
+import { buildSanitizedSubprocessEnv } from '@/lib/shell-env';
 import {
   isTrustedProjectCommand,
   registerPendingCommandApproval,
@@ -42,6 +43,7 @@ export const runProjectWorktreePostCreate = async (
       cwd: worktreeDir,
       timeout: POST_CREATE_TIMEOUT_MS,
       maxBuffer: 512 * 1024,
+      env: buildSanitizedSubprocessEnv(),
     });
     log.info(`Executed worktree.postCreate hook in ${worktreeDir}`);
     return { ran: true };

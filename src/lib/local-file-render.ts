@@ -267,6 +267,7 @@ export const renderMarkdownDocumentHtml = async (opts: {
   allowedDir: string;
   token: string;
   rawUrl: string;
+  postMessageNonce?: string;
 }): Promise<string> => {
   const [{ default: ReactMarkdown }, { default: remarkGfm }, { default: rehypeHighlight }] =
     await Promise.all([
@@ -359,16 +360,19 @@ export const renderMarkdownDocumentHtml = async (opts: {
 </header>
 <main>${bodyMarkup}</main>
 <script>
-document.addEventListener('click', function (e) {
-  var a = e.target && e.target.closest ? e.target.closest('a[data-muxbay-local="1"]') : null;
-  if (!a) return;
-  var url = a.getAttribute('href');
-  if (!url) return;
-  e.preventDefault();
-  if (window.parent && window.parent !== window) {
-    window.parent.postMessage({ type: 'muxbay:open-local-file', url: url }, '*');
-  }
-});
+(function () {
+  var nonce = ${JSON.stringify(opts.postMessageNonce ?? '')};
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[data-muxbay-local="1"]') : null;
+    if (!a) return;
+    var url = a.getAttribute('href');
+    if (!url) return;
+    e.preventDefault();
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'muxbay:open-local-file', url: url, nonce: nonce }, '*');
+    }
+  });
+})();
 </script>
 </body>
 </html>`;
