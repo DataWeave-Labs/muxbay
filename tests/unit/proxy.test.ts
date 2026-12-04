@@ -23,21 +23,30 @@ describe('proxy auth & matcher', () => {
     process.env.NEXTAUTH_SECRET = origSecret;
   });
 
-  it('allows requests with valid X-Pmux-Token and rejects invalid CLI tokens', async () => {
+  it('allows X-Pmux-Token only on allowlisted CLI/hook routes and rejects admin routes', async () => {
     const { proxy } = await import('@/proxy');
 
-    const okReq = new NextRequest('http://localhost:8022/api/workspaces', {
-      headers: { 'x-pmux-token': cliTokenMock.token },
-    });
-    const okRes = await proxy(okReq);
-    expect(okRes.status).toBe(200);
-    expect(okRes.headers.get('location')).toBeNull();
+    for (const allowedPath of ['/api/status/statusline', '/api/codex/launch-args', '/api/local-file/token']) {
+      const okReq = new NextRequest(`http://localhost:8022${allowedPath}`, {
+        headers: { 'x-pmux-token': cliTokenMock.token },
+      });
+      const okRes = await proxy(okReq);
+      expect(okRes.status).toBe(200);
+      expect(okRes.headers.get('location')).toBeNull();
+    }
 
-    const badReq = new NextRequest('http://localhost:8022/api/workspaces', {
+    const badReq = new NextRequest('http://localhost:8022/api/status/statusline', {
       headers: { 'x-pmux-token': 'wrong-token' },
     });
     const badRes = await proxy(badReq);
     expect(badRes.status).toBe(401);
+
+    for (const adminPath of ['/api/trusted-commands', '/api/config', '/api/push/subscribe', '/api/cli-profiles']) {
+      const adminRes = await proxy(new NextRequest(`http://localhost:8022${adminPath}`, {
+        headers: { 'x-pmux-token': cliTokenMock.token },
+      }));
+      expect(adminRes.status).toBe(401);
+    }
   });
 
   it('returns 401 for unauthenticated API routes and redirects pages to /login', async () => {

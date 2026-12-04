@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
@@ -31,10 +32,10 @@ const readSubs = async (): Promise<PushSubscription[]> => {
 };
 
 const writeSubs = async (subs: PushSubscription[]): Promise<void> => {
-  await fs.mkdir(BASE_DIR, { recursive: true });
-  const tmp = SUBS_FILE + '.tmp';
+  await fs.mkdir(BASE_DIR, { recursive: true, mode: 0o700 });
+  const tmp = `${SUBS_FILE}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   try {
-    await fs.writeFile(tmp, JSON.stringify(subs, null, 2), { mode: 0o600 });
+    await fs.writeFile(tmp, JSON.stringify(subs, null, 2), { mode: 0o600, flag: 'wx' });
     await fs.rename(tmp, SUBS_FILE);
   } catch (err) {
     await fs.unlink(tmp).catch(() => {});

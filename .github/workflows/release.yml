@@ -139,10 +139,11 @@ jobs:
             echo "has_body=false" >> "$GITHUB_OUTPUT"
           else
             echo "has_body=true" >> "$GITHUB_OUTPUT"
+            EOF_MARKER="CHANGELOG_EOF_$(openssl rand -hex 16)"
             {
-              echo "body<<CHANGELOG_EOF"
+              echo "body<<${EOF_MARKER}"
               printf '%s\n' "$BODY"
-              echo "CHANGELOG_EOF"
+              echo "${EOF_MARKER}"
             } >> "$GITHUB_OUTPUT"
           fi
 

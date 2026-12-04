@@ -8,9 +8,18 @@ import {
 } from '@/lib/auth';
 import { verifyTokenValue } from '@/lib/cli-token';
 
+const isCliTokenAllowedPath = (pathname: string): boolean =>
+  pathname.startsWith('/api/cli/') ||
+  pathname === '/api/status/statusline' ||
+  pathname === '/api/status/hook' ||
+  pathname === '/api/codex/launch-args' ||
+  pathname === '/api/browser-data' ||
+  pathname === '/api/local-file/token' ||
+  pathname.startsWith('/api/uploads/');
+
 export const proxy = async (request: NextRequest) => {
   const cliToken = request.headers.get('x-pmux-token');
-  if (cliToken && verifyTokenValue(cliToken)) {
+  if (cliToken && isCliTokenAllowedPath(request.nextUrl.pathname) && verifyTokenValue(cliToken)) {
     return NextResponse.next();
   }
 

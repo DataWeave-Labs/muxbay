@@ -39,6 +39,7 @@ interface INetworkEntry {
 
 interface IBridgeEntry {
   webContentsId: number;
+  hostWebContentsId: number;
   consoleRing: IConsoleEntry[];
   networkRing: INetworkEntry[];
   networkIndex: Map<string, INetworkEntry>;
@@ -58,7 +59,7 @@ export interface IDeviceEmulationConfig {
 }
 
 export interface IBrowserBridge {
-  register: (tabId: string, wcId: number) => void;
+  register: (tabId: string, wcId: number, hostWebContentsId?: number) => void;
   unregister: (tabId: string) => void;
   list: () => Array<{ tabId: string; webContentsId: number }>;
   getUrl: (tabId: string) => string | null;
@@ -95,11 +96,17 @@ const extractArgText = (args: Array<{ value?: unknown; description?: string; typ
     })
     .join(' ');
 
-const attachDebugger = (tabId: string, wc: WebContents, registry: Map<string, IBridgeEntry>) => {
+const attachDebugger = (
+  tabId: string,
+  wc: WebContents,
+  registry: Map<string, IBridgeEntry>,
+  hostWebContentsId: number,
+) => {
   if (!wc.debugger.isAttached()) wc.debugger.attach('1.3');
 
   const entry: IBridgeEntry = {
     webContentsId: wc.id,
+    hostWebContentsId,
     consoleRing: [],
     networkRing: [],
     networkIndex: new Map(),
@@ -212,14 +219,42 @@ export const initBrowserBridge = (): void => {
 
   const registry = new Map<string, IBridgeEntry>();
 
+  const isValidDeviceEmulationConfig = (config: unknown): config is IDeviceEmulationConfig => {
+    if (!config || typeof config !== 'object' || Array.isArray(config)) return false;
+    const c = config as Record<string, unknown>;
+    if (
+      typeof c.width !== 'number' ||
+      !Number.isFinite(c.width) ||
+      c.width <= 0 ||
+      c.width > 8192 ||
+      typeof c.height !== 'number' ||
+      !Number.isFinite(c.height) ||
+      c.height <= 0 ||
+      c.height > 8192 ||
+      typeof c.deviceScaleFactor !== 'number' ||
+      !Number.isFinite(c.deviceScaleFactor) ||
+      c.deviceScaleFactor <= 0 ||
+      c.deviceScaleFactor > 8 ||
+      typeof c.mobile !== 'boolean'
+    ) {
+      return false;
+    }
+    if (c.userAgent !== undefined && typeof c.userAgent !== 'string') return false;
+    if (c.orientation !== undefined && c.orientation !== 'portrait' && c.orientation !== 'landscape') return false;
+    return true;
+  };
+
   const bridge: IBrowserBridge = {
-    register: (tabId, wcId) => {
+    register: (tabId, wcId, hostWebContentsId = 0) => {
       const existing = registry.get(tabId);
-      if (existing && existing.webContentsId === wcId) return;
+      if (existing && existing.webContentsId === wcId) {
+        if (hostWebContentsId) existing.hostWebContentsId = hostWebContentsId;
+        return;
+      }
       if (existing) bridge.unregister(tabId);
       const wc = webContents.fromId(wcId);
       if (!wc || wc.isDestroyed()) throw new Error('webContents not found');
-      attachDebugger(tabId, wc, registry);
+      attachDebugger(tabId, wc, registry, hostWebContentsId);
     },
     unregister: (tabId) => {
       const entry = registry.get(tabId);
@@ -371,6 +406,9 @@ export const initBrowserBridge = (): void => {
 
   ipcMain.handle('browser:register', (e, tabId: string, wcId: number) => {
     try {
+      if (e.senderFrame !== e.sender.mainFrame) {
+        throw new Error('Forbidden webContents registration');
+      }
       if (typeof tabId !== 'string' || !tabId || !Number.isInteger(wcId) || wcId <= 0) {
         throw new Error('Invalid browser registration arguments');
       }
@@ -378,20 +416,37 @@ export const initBrowserBridge = (): void => {
       if (!wc || wc.isDestroyed() || wc.getType() !== 'webview' || wc.hostWebContents !== e.sender) {
         throw new Error('Forbidden webContents registration');
       }
-      bridge.register(tabId, wcId);
+      bridge.register(tabId, wcId, e.sender.id);
       return { ok: true };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) };
     }
   });
 
-  ipcMain.handle('browser:unregister', (_e, tabId: string) => {
+  ipcMain.handle('browser:unregister', (e, tabId: string) => {
+    if (e.senderFrame !== e.sender.mainFrame || typeof tabId !== 'string' || !tabId) {
+      return { ok: false, error: 'Forbidden' };
+    }
+    const existing = registry.get(tabId);
+    if (existing && existing.hostWebContentsId !== e.sender.id) {
+      return { ok: false, error: 'Forbidden' };
+    }
     bridge.unregister(tabId);
     return { ok: true };
   });
 
-  ipcMain.handle('browser:set-device-emulation', async (_e, tabId: string, config: IDeviceEmulationConfig | null) => {
+  ipcMain.handle('browser:set-device-emulation', async (e, tabId: string, config: IDeviceEmulationConfig | null) => {
     try {
+      if (e.senderFrame !== e.sender.mainFrame || typeof tabId !== 'string' || !tabId) {
+        return { ok: false, error: 'Forbidden' };
+      }
+      const existing = registry.get(tabId);
+      if (!existing || existing.hostWebContentsId !== e.sender.id) {
+        return { ok: false, error: 'Forbidden' };
+      }
+      if (config !== null && !isValidDeviceEmulationConfig(config)) {
+        return { ok: false, error: 'Invalid device emulation configuration' };
+      }
       await bridge.setDeviceEmulation(tabId, config);
       return { ok: true };
     } catch (err) {

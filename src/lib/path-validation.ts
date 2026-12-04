@@ -5,6 +5,7 @@ import fs from 'fs';
 const CLAUDE_PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
 const CODEX_SESSIONS_DIR = path.join(os.homedir(), '.codex', 'sessions');
 const DEFAULT_PI_SESSIONS_DIR = path.join(os.homedir(), '.pi', 'agent', 'sessions');
+const OMP_SESSIONS_DIR = path.join(os.homedir(), '.omp', 'agent', 'sessions');
 const AGY_BRAIN_DIR = path.join(os.homedir(), '.gemini', 'antigravity-cli', 'brain');
 
 const PI_SETTINGS_CACHE_TTL_MS = 30_000;
@@ -56,6 +57,9 @@ export const isCodexJsonlPath = (filePath: string): boolean => {
 export const isPiJsonlPath = (filePath: string): boolean =>
   isWithin(filePath, piSessionsDir());
 
+export const isOmpJsonlPath = (filePath: string): boolean =>
+  isWithin(filePath, OMP_SESSIONS_DIR);
+
 export const isAgyJsonlPath = (filePath: string): boolean =>
   isWithin(filePath, AGY_BRAIN_DIR);
 
@@ -65,6 +69,12 @@ export const isAllowedJsonlPath = (filePath: string): boolean => {
     isWithin(filePath, CLAUDE_PROJECTS_DIR) ||
     isWithin(filePath, CODEX_SESSIONS_DIR) ||
     isPiJsonlPath(filePath) ||
+    isOmpJsonlPath(filePath) ||
     isAgyJsonlPath(filePath)
   );
 };
+
+export const sanitizeAllowedJsonlPath = (filePath: string | null | undefined): string | null =>
+  typeof filePath === 'string' && filePath.trim() && isAllowedJsonlPath(filePath)
+    ? filePath
+    : null;

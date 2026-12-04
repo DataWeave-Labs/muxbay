@@ -3,6 +3,8 @@ import { verifyCliToken } from '@/lib/cli-token';
 import { getStatusManager } from '@/lib/status-manager';
 import { createLogger } from '@/lib/logger';
 import { isRequestAllowed } from '@/lib/access-filter';
+import { isAllowedJsonlPath, sanitizeAllowedJsonlPath } from '@/lib/path-validation';
+import type { IAgentHookTranslation } from '@/lib/providers/types';
 import { translateClaudeHookPayload } from '@/lib/providers/claude/hook-handler';
 import { processCodexHookPayload, shouldEmitCodexHookEvent } from '@/lib/providers/codex/hook-handler';
 import { codexHookEvents } from '@/lib/providers/codex/hook-events';
@@ -15,6 +17,20 @@ import { translateAgyHookEvent } from '@/lib/providers/agy/hook-handler';
 import { agyHookEvents } from '@/lib/providers/agy/hook-events';
 
 const log = createLogger('hooks');
+
+const sanitizeTranslationPaths = (
+  translation: IAgentHookTranslation,
+): IAgentHookTranslation => {
+  if (translation.meta && typeof translation.meta.jsonlPath === 'string') {
+    const safe = sanitizeAllowedJsonlPath(translation.meta.jsonlPath);
+    if (safe) translation.meta.jsonlPath = safe;
+    else delete translation.meta.jsonlPath;
+  }
+  if (translation.sessionInfo && typeof translation.sessionInfo.jsonlPath === 'string') {
+    translation.sessionInfo.jsonlPath = sanitizeAllowedJsonlPath(translation.sessionInfo.jsonlPath);
+  }
+  return translation;
+};
 
 const handleClaudeHook = async (req: NextApiRequest, res: NextApiResponse) => {
   const body = req.body ?? {};
@@ -33,7 +49,7 @@ const handleClaudeHook = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(204).end();
   }
 
-  const translation = translateClaudeHookPayload(body, queryEvent || undefined);
+  const translation = sanitizeTranslationPaths(translateClaudeHookPayload(body, queryEvent || undefined));
   if (!translation.meta && !translation.event) {
     log.debug({ rawEvent, session, hookEventName: body.hook_event_name }, 'claude hook ignored');
     return res.status(204).end();
@@ -80,7 +96,8 @@ const handleCodexHook = async (req: NextApiRequest, res: NextApiResponse) => {
     `codex ${payload.hook_event_name ?? 'unknown'}`,
   );
   const statusManager = getStatusManager();
-  const { result, translation } = processCodexHookPayload(payload);
+  const { result, translation: rawTranslation } = processCodexHookPayload(payload);
+  const translation = sanitizeTranslationPaths(rawTranslation);
   const accepted = await statusManager.shouldAcceptProviderHook(
     'codex',
     tmuxSession,
@@ -124,19 +141,45 @@ const handlePiHook = async (req: NextApiRequest, res: NextApiResponse, providerI
   // TUI in-app session switch (e.g. /resume) fires session_before_switch with
   // the target jsonl path before re-binding the session. Resolve the session
   // meta from that file so the tab immediately follows the new session.
+  const statusManager = getStatusManager();
   if (req.body?.event === 'session_before_switch') {
     const target = typeof req.body.targetSessionFile === 'string' ? req.body.targetSessionFile : null;
-    if (target) {
+    if (target && isAllowedJsonlPath(target)) {
       const meta = await processHookSessionSwitch(target);
       if (meta) {
+        const acceptedSwitch = await statusManager.shouldAcceptProviderHook(
+          providerId,
+          tmuxSession,
+          meta.sessionId,
+          { isSessionStart: true },
+        );
+        if (!acceptedSwitch) {
+          log.debug(
+            { tmuxSession, sessionId: meta.sessionId },
+            `${providerId} session switch skipped (foreign/subagent session)`,
+          );
+          return res.status(204).end();
+        }
         log.debug({ tmuxSession, sessionId: meta.sessionId, jsonlPath: meta.jsonlPath }, `${providerId} session switch applied`);
-        getStatusManager().applyAgentHookMeta(providerId, tmuxSession, meta);
+        statusManager.applyAgentHookMeta(providerId, tmuxSession, meta);
         return res.status(204).end();
       }
     }
   }
-  const translation = translatePiHookEvent(req.body ?? {});
-  const statusManager = getStatusManager();
+  const translation = sanitizeTranslationPaths(translatePiHookEvent(req.body ?? {}));
+  const accepted = await statusManager.shouldAcceptProviderHook(
+    providerId,
+    tmuxSession,
+    translation.meta?.sessionId,
+    { isSessionStart: translation.event?.kind === 'session-start' },
+  );
+  if (!accepted) {
+    log.debug(
+      { tmuxSession, event: req.body?.event, sessionId: translation.meta?.sessionId },
+      `${providerId} hook skipped (foreign/subagent session)`,
+    );
+    return res.status(204).end();
+  }
   const applied = translation.meta
     ? statusManager.applyAgentHookMeta(providerId, tmuxSession, translation.meta)
     : true;
@@ -156,7 +199,7 @@ const handleAgyHook = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(400).json({ error: 'missing tmuxSession' });
   }
   log.debug({ event: req.query.event ?? req.body?.hookEventName, tmuxSession }, 'agy hook received');
-  const translation = translateAgyHookEvent(req.body ?? {}, req.query.event);
+  const translation = sanitizeTranslationPaths(translateAgyHookEvent(req.body ?? {}, req.query.event));
   const statusManager = getStatusManager();
   const accepted = await statusManager.shouldAcceptProviderHook(
     'agy',

@@ -1,4 +1,5 @@
 import { summarizeToolCall } from '@/lib/session-parser';
+import { isAllowedJsonlPath } from '@/lib/path-validation';
 import type { IAgentHookTranslation } from '@/lib/providers/types';
 import type { TToolName } from '@/types/timeline';
 
@@ -108,8 +109,10 @@ export const translatePiHookEvent = (payload: IPiHookPayload): IAgentHookTransla
 
 /** Parse the session record from a jsonl file to obtain its sessionId. */
 export const readHookSessionMeta = async (jsonlPath: string): Promise<{ sessionId: string; jsonlPath: string } | null> => {
+  if (!isAllowedJsonlPath(jsonlPath)) return null;
   try {
-    const { createReadStream } = await import('node:fs');
+    const { createReadStream, lstatSync } = await import('node:fs');
+    if (!lstatSync(jsonlPath).isFile()) return null;
     const readline = await import('node:readline');
     const rl = readline.createInterface({ input: createReadStream(jsonlPath, { encoding: 'utf-8' }), crlfDelay: Infinity });
     let scanned = 0;

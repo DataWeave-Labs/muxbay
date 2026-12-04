@@ -5,7 +5,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { isSafeHttpUrl, sanitizeRelativeRedirectPath } from '@/lib/url-safety';
 import { isSafeWorkspaceId, assertSafeWorkspaceId } from '@/lib/layout-store';
 import { isSafeRelativeCopyPath, applyProjectWorktreeHooks } from '@/lib/project-config';
-import { isAllowedJsonlPath, isCodexJsonlPath } from '@/lib/path-validation';
+import {
+  isAllowedJsonlPath,
+  isCodexJsonlPath,
+  isOmpJsonlPath,
+  sanitizeAllowedJsonlPath,
+} from '@/lib/path-validation';
+import { readHookSessionMeta } from '@/lib/providers/pi/hook-handler';
 
 describe('security path & URL guards', () => {
   const tempDirs: string[] = [];
@@ -81,12 +87,21 @@ describe('security path & URL guards', () => {
     await expect(fs.stat(path.join(worktree, 'escape-link.txt'))).rejects.toThrow();
   });
 
-  it('rejects non-jsonl and traversal paths in path-validation', () => {
+  it('rejects non-jsonl and traversal paths in path-validation and readHookSessionMeta', async () => {
     const codexRoot = path.join(os.homedir(), '.codex', 'sessions');
+    const ompRoot = path.join(os.homedir(), '.omp', 'agent', 'sessions');
+    const ompSession = path.join(ompRoot, '2026', 'session.jsonl');
     expect(isCodexJsonlPath(path.join(codexRoot, '2026', '01', '01', 'rollout.jsonl'))).toBe(true);
     expect(isCodexJsonlPath(path.join(codexRoot, '..', '..', 'etc', 'passwd'))).toBe(false);
     expect(isCodexJsonlPath(path.join(codexRoot, 'rollout.txt'))).toBe(false);
+    expect(isOmpJsonlPath(ompSession)).toBe(true);
+    expect(isAllowedJsonlPath(ompSession)).toBe(true);
+    expect(sanitizeAllowedJsonlPath(ompSession)).toBe(ompSession);
+    expect(sanitizeAllowedJsonlPath('/etc/passwd')).toBeNull();
+    expect(sanitizeAllowedJsonlPath('/tmp/random.jsonl')).toBeNull();
     expect(isAllowedJsonlPath('/etc/passwd')).toBe(false);
     expect(isAllowedJsonlPath('/tmp/random.jsonl')).toBe(false);
+    await expect(readHookSessionMeta('/etc/passwd')).resolves.toBeNull();
+    await expect(readHookSessionMeta('/tmp/random.jsonl')).resolves.toBeNull();
   });
 });

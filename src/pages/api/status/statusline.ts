@@ -4,6 +4,7 @@ import path from 'path';
 import os from 'os';
 import { spawn } from 'child_process';
 import { verifyCliToken } from '@/lib/cli-token';
+import { isRequestAllowed } from '@/lib/access-filter';
 import { writeProviderRateLimits } from '@/lib/rate-limits-cache';
 import { writeSessionStats, readSessionStats } from '@/lib/session-stats';
 import { broadcastSessionStats } from '@/lib/timeline-server';
@@ -227,6 +228,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(405).json({ error: 'Method not allowed' });
   }
   if (!verifyCliToken(req)) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  if (!isRequestAllowed(req.socket.remoteAddress)) {
     return res.status(403).json({ error: 'Forbidden' });
   }
 

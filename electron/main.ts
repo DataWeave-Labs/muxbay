@@ -12,15 +12,30 @@ import { pickTaglines } from './splash-taglines';
 import { initBrowserBridge } from './browser-bridge';
 
 const isDev = process.env.NODE_ENV === 'development';
-const devUrl = process.env.ELECTRON_DEV_URL;
+const devUrl = !app.isPackaged ? process.env.ELECTRON_DEV_URL : undefined;
+
+const assertManagedMainFrame = (event: IpcMainInvokeEvent) => {
+  if (event.senderFrame !== event.sender.mainFrame) {
+    throw new Error('IPC calls are only allowed from the main frame.');
+  }
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || !windows.has(win)) {
+    throw new Error('IPC calls are only allowed from managed application windows.');
+  }
+};
 
 const assertLocalRenderer = (event: IpcMainInvokeEvent) => {
+  assertManagedMainFrame(event);
+  if (serverConfig.mode !== 'local') {
+    throw new Error('Startup settings can only be changed from the local purplemux app.');
+  }
   const url = event.sender.getURL();
   try {
     const parsed = new URL(url);
     const host = parsed.hostname.toLowerCase();
     const isLoopback = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
-    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && isLoopback) return;
+    const portMatches = localPort === null || parsed.port === String(localPort);
+    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && isLoopback && portMatches) return;
   } catch {
     // fall through
   }
@@ -101,12 +116,38 @@ const BASE_EXTERNAL_SCHEMES = new Set([
   'zed:',
 ]);
 
+const ALLOWED_CUSTOM_EDITOR_SCHEMES = new Set([
+  'http:',
+  'https:',
+  'vscode:',
+  'vscode-insiders:',
+  'cursor:',
+  'windsurf:',
+  'zed:',
+  'jetbrains:',
+  'idea:',
+  'webstorm:',
+  'pycharm:',
+  'phpstorm:',
+  'goland:',
+  'clion:',
+  'rider:',
+  'rubymine:',
+  'fleet:',
+  'subl:',
+  'sublime:',
+  'emacs:',
+  'nvim:',
+  'antigravity:',
+]);
+
 const MAX_RECENT_REMOTE_URLS = 10;
 
 const CONFIG_DIR = path.join(os.homedir(), '.purplemux');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 const ELECTRON_STATE_FILE = path.join(CONFIG_DIR, 'electron-state.json');
 const PORT_FILE = path.join(CONFIG_DIR, 'port');
+const CLI_TOKEN_FILE = path.join(CONFIG_DIR, 'cli-token');
 const LAUNCH_AGENT_LABEL = 'com.subicura.purplemux.server';
 const LAUNCH_AGENT_DIR = path.join(os.homedir(), 'Library', 'LaunchAgents');
 const LAUNCH_AGENT_FILE = path.join(LAUNCH_AGENT_DIR, `${LAUNCH_AGENT_LABEL}.plist`);
@@ -745,24 +786,58 @@ const DEFAULT_PORT = 8022;
 interface IServerHealth {
   app?: string;
   version?: string;
+  proof?: string;
+  proofValid?: boolean;
 }
+
+const readLocalCliToken = (): string | null => {
+  try {
+    const token = fs.readFileSync(CLI_TOKEN_FILE, 'utf-8').trim();
+    return token || null;
+  } catch {
+    return null;
+  }
+};
 
 const getServerHealth = (port: number): Promise<IServerHealth | null> =>
   new Promise((resolve) => {
-    const req = http.get(`http://127.0.0.1:${port}/api/health`, { timeout: 1500 }, (res) => {
-      let body = '';
-      res.on('data', (chunk: Buffer) => {
-        body += chunk.toString('utf-8');
-      });
-      res.on('end', () => {
-        try {
-          const data = JSON.parse(body) as IServerHealth;
-          resolve(data.app && ['muxbay', 'agentmux', 'purplemux'].includes(data.app) ? data : null);
-        } catch {
-          resolve(null);
-        }
-      });
-    });
+    const challenge = crypto.randomBytes(16).toString('hex');
+    const req = http.get(
+      `http://127.0.0.1:${port}/api/health`,
+      { timeout: 1500, headers: { 'x-pmux-health-challenge': challenge } },
+      (res) => {
+        let body = '';
+        res.on('data', (chunk: Buffer) => {
+          body += chunk.toString('utf-8');
+        });
+        res.on('end', () => {
+          try {
+            const data = JSON.parse(body) as IServerHealth;
+            if (!data.app || !['muxbay', 'agentmux', 'purplemux'].includes(data.app)) {
+              resolve(null);
+              return;
+            }
+            const cliToken = readLocalCliToken();
+            if (cliToken && typeof data.proof === 'string') {
+              const expectedHex = crypto
+                .createHmac('sha256', cliToken)
+                .update(`muxbay-health-v1:${challenge}`)
+                .digest('hex');
+              const actualBuf = Buffer.from(data.proof, 'utf-8');
+              const expectedBuf = Buffer.from(expectedHex, 'utf-8');
+              data.proofValid =
+                actualBuf.length === expectedBuf.length &&
+                crypto.timingSafeEqual(actualBuf, expectedBuf);
+            } else {
+              data.proofValid = false;
+            }
+            resolve(data);
+          } catch {
+            resolve(null);
+          }
+        });
+      },
+    );
     req.on('error', () => resolve(null));
     req.on('timeout', () => {
       req.destroy();
@@ -770,12 +845,20 @@ const getServerHealth = (port: number): Promise<IServerHealth | null> =>
     });
   });
 
+const isTrustedServerHealth = (health: IServerHealth | null): boolean => {
+  if (!health || health.version !== app.getVersion()) return false;
+  return !readLocalCliToken() || health.proofValid === true;
+};
+
 const getExistingLocalServerPort = async (): Promise<number | null> => {
   try {
     const raw = fs.readFileSync(PORT_FILE, 'utf-8').trim();
     const port = Number(raw);
     if (!Number.isInteger(port) || port <= 0) return null;
-    return (await getServerHealth(port)) ? port : null;
+    const health = await getServerHealth(port);
+    if (!health) return null;
+    if (readLocalCliToken() && health.proofValid !== true) return null;
+    return port;
   } catch {
     return null;
   }
@@ -800,7 +883,7 @@ const getManagedServerPort = async (): Promise<number | null> => {
   const port = await getExistingLocalServerPort();
   if (!port) return null;
   const health = await getServerHealth(port);
-  if (health?.version === app.getVersion()) return port;
+  if (isTrustedServerHealth(health)) return port;
 
   // 버전 불일치(주로 자동 업데이트 직후) → 에이전트를 재시작해 새 버전 서버로 교체
   try {
@@ -813,7 +896,8 @@ const getManagedServerPort = async (): Promise<number | null> => {
     await delay(1000);
     const restartedPort = await getExistingLocalServerPort();
     if (!restartedPort) continue;
-    if ((await getServerHealth(restartedPort))?.version === app.getVersion()) return restartedPort;
+    const restartedHealth = await getServerHealth(restartedPort);
+    if (isTrustedServerHealth(restartedHealth)) return restartedPort;
   }
   return null;
 };
@@ -1272,15 +1356,7 @@ const getAllowedExternalSchemes = (): Set<string> => {
     const match = editorUrl.trim().match(/^([a-z][a-z0-9+.-]*:)/i);
     if (match) {
       const scheme = match[1].toLowerCase();
-      if (
-        scheme !== 'javascript:' &&
-        scheme !== 'data:' &&
-        scheme !== 'vbscript:' &&
-        scheme !== 'blob:' &&
-        scheme !== 'file:' &&
-        scheme !== 'about:' &&
-        scheme !== 'view-source:'
-      ) {
+      if (ALLOWED_CUSTOM_EDITOR_SCHEMES.has(scheme)) {
         schemes.add(scheme);
       }
     }
@@ -1288,7 +1364,8 @@ const getAllowedExternalSchemes = (): Set<string> => {
   return schemes;
 };
 
-ipcMain.handle('open-external', (_event, url: string) => {
+ipcMain.handle('open-external', (event, url: string) => {
+  assertManagedMainFrame(event);
   if (typeof url !== 'string') return;
   const trimmed = url.trim();
   try {
@@ -1301,13 +1378,15 @@ ipcMain.handle('open-external', (_event, url: string) => {
   }
 });
 
-ipcMain.handle('set-native-theme', (_event, theme: string) => {
+ipcMain.handle('set-native-theme', (event, theme: string) => {
+  assertManagedMainFrame(event);
   if (theme === 'dark' || theme === 'light' || theme === 'system') {
     nativeTheme.themeSource = theme;
   }
 });
 
-ipcMain.handle('set-locale', (_event, locale: string) => {
+ipcMain.handle('set-locale', (event, locale: string) => {
+  assertManagedMainFrame(event);
   if (typeof locale === 'string' && locale !== currentLocale) {
     currentLocale = locale;
     updateMenu();
@@ -1317,6 +1396,8 @@ ipcMain.handle('set-locale', (_event, locale: string) => {
 // --- Native Notifications ---
 
 ipcMain.handle('show-notification', (event, title: string, body: string) => {
+  assertManagedMainFrame(event);
+  if (typeof title !== 'string' || typeof body !== 'string') return false;
   const anyFocused = BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isFocused());
   if (anyFocused) return false;
   const senderWin = BrowserWindow.fromWebContents(event.sender);
@@ -1331,13 +1412,16 @@ ipcMain.handle('show-notification', (event, title: string, body: string) => {
   return true;
 });
 
-ipcMain.handle('open-new-window', () => {
+ipcMain.handle('open-new-window', (event) => {
+  assertManagedMainFrame(event);
   openNewWindow();
 });
 
-ipcMain.handle('set-dock-badge', (_event, count: number) => {
+ipcMain.handle('set-dock-badge', (event, count: number) => {
+  assertManagedMainFrame(event);
   if (process.platform !== 'darwin') return;
-  app.dock?.setBadge(count > 0 ? String(count) : '');
+  if (typeof count !== 'number' || !Number.isFinite(count)) return;
+  app.dock?.setBadge(count > 0 ? String(Math.floor(count)) : '');
 });
 
 ipcMain.handle('server-launch-agent:get-status', (event) => {
@@ -1355,7 +1439,8 @@ ipcMain.handle('server-launch-agent:set-enabled', (event, enabled: boolean) => {
 
 // --- System Resources ---
 
-ipcMain.handle('get-system-resources', () => {
+ipcMain.handle('get-system-resources', (event) => {
+  assertManagedMainFrame(event);
   const metrics = app.getAppMetrics();
   let cpuTotal = 0;
   let memTotal = 0;

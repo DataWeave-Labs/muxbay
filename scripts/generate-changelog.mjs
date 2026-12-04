@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 
 const apiKey = process.env.ANTHROPIC_API_KEY;
 if (!apiKey) {
@@ -7,17 +7,27 @@ if (!apiKey) {
   process.exit(1);
 }
 
+const VALID_TAG_RE = /^v[0-9A-Za-z][0-9A-Za-z._-]{0,63}$/;
+
 const currentRef = (
   process.env.GITHUB_REF_NAME ||
-  execSync('git describe --tags --abbrev=0', { encoding: 'utf-8' }).trim()
-);
+  execFileSync('git', ['describe', '--tags', '--abbrev=0'], { encoding: 'utf-8' }).trim()
+).trim();
+
+if (!VALID_TAG_RE.test(currentRef) || currentRef.includes('..')) {
+  console.error(`Invalid release ref: ${currentRef}`);
+  process.exit(1);
+}
 
 const getRange = () => {
   try {
-    const prev = execSync(`git describe --tags --abbrev=0 ${currentRef}^`, {
+    const prev = execFileSync('git', ['describe', '--tags', '--abbrev=0', `${currentRef}^`], {
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'ignore'],
     }).trim();
+    if (!VALID_TAG_RE.test(prev) || prev.includes('..')) {
+      return currentRef;
+    }
     return `${prev}..${currentRef}`;
   } catch {
     return currentRef;
@@ -25,8 +35,9 @@ const getRange = () => {
 };
 
 const range = getRange();
-const log = execSync(
-  `git log --no-merges --pretty=format:%H%x1f%s%x1f%b%x1e ${range}`,
+const log = execFileSync(
+  'git',
+  ['log', '--no-merges', '--pretty=format:%H%x1f%s%x1f%b%x1e', range],
   { encoding: 'utf-8' },
 ).trim();
 

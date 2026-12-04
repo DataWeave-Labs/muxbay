@@ -28,6 +28,8 @@ import type { ISessionHistoryEntry } from '@/types/session-history';
 import { addSessionHistoryEntry, updateSessionHistoryDismissedAt } from '@/lib/session-history';
 import webpush from 'web-push';
 import { getSubscriptions, removeSubscription, isAnyDeviceVisible } from '@/lib/push-subscriptions';
+import { validatePushEndpointUrl } from '@/lib/push-url-validation';
+import { isAllowedJsonlPath } from '@/lib/path-validation';
 import { getVAPIDKeys } from '@/lib/vapid-keys';
 import { nanoid } from 'nanoid';
 import fs from 'fs/promises';
@@ -1138,8 +1140,14 @@ export class StatusManager {
       entry.agentSessionId = meta.sessionId;
       changed = true;
     }
-    if (meta.jsonlPath !== undefined && entry.jsonlPath !== meta.jsonlPath) {
-      entry.jsonlPath = meta.jsonlPath;
+    const safeJsonlPath =
+      meta.jsonlPath === undefined
+        ? undefined
+        : meta.jsonlPath === null || isAllowedJsonlPath(meta.jsonlPath)
+          ? meta.jsonlPath
+          : undefined;
+    if (safeJsonlPath !== undefined && entry.jsonlPath !== safeJsonlPath) {
+      entry.jsonlPath = safeJsonlPath;
       changed = true;
     }
     if (meta.clearMessages) {
@@ -1165,7 +1173,7 @@ export class StatusManager {
       if (provider) {
         updateTabAgentState(entry.tmuxSession, provider, {
           ...(meta.sessionId !== undefined ? { sessionId: meta.sessionId } : {}),
-          ...(meta.jsonlPath !== undefined ? { jsonlPath: meta.jsonlPath } : {}),
+          ...(safeJsonlPath !== undefined ? { jsonlPath: safeJsonlPath } : {}),
           ...(meta.agentSummary !== undefined || meta.clearMessages
             ? { summary: meta.clearMessages ? null : meta.agentSummary ?? null }
             : {}),
@@ -1468,6 +1476,7 @@ export class StatusManager {
   }
 
   private startJsonlWatch(tabId: string, jsonlPath: string): void {
+    if (!isAllowedJsonlPath(jsonlPath)) return;
     const existing = this.jsonlWatchers.get(tabId);
     if (existing?.jsonlPath === jsonlPath) return;
     if (existing) this.stopJsonlWatch(tabId);
@@ -1633,6 +1642,11 @@ export class StatusManager {
 
     if (isAnyDeviceVisible()) return;
     for (const sub of subs) {
+      const endpointCheck = await validatePushEndpointUrl(sub.endpoint);
+      if (!endpointCheck.ok) {
+        log.warn('Skipping blocked web push endpoint: %s', endpointCheck.error);
+        continue;
+      }
       try {
         await webpush.sendNotification(sub, payload);
       } catch (err: unknown) {
