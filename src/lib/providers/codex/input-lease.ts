@@ -42,7 +42,7 @@ export const createCodexInputLease = ({
     reason?: 'busy';
   }> => {
     const id = safeId(nativeSessionId);
-    await fs.mkdir(root, { recursive: true });
+    await fs.mkdir(root, { recursive: true, mode: 0o700 });
     const leasePath = pathFor(id);
     const now = Date.now();
     const record: IInputLeaseRecord = {
@@ -55,7 +55,7 @@ export const createCodexInputLease = ({
       expires_at_ms: now + Math.max(1, Number(ttlMs) || 5_000),
     };
     try {
-      const handle = await fs.open(leasePath, 'wx');
+      const handle = await fs.open(leasePath, 'wx', 0o600);
       try { await handle.writeFile(`${JSON.stringify(record)}\n`, 'utf8'); } finally { await handle.close(); }
       return { acquired: true, token: record.token, path: leasePath, record };
     } catch (error) {

@@ -1,4 +1,5 @@
 import pino from 'pino';
+import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
@@ -29,6 +30,12 @@ const lowestLevel = (): pino.Level => {
 const g = globalThis as unknown as { __ptRootLogger?: pino.Logger };
 
 if (!g.__ptRootLogger) {
+  try {
+    fs.mkdirSync(LOG_DIR, { recursive: true, mode: 0o700 });
+    fs.chmodSync(LOG_DIR, 0o700);
+  } catch {
+    // ignore permission errors on pre-existing/unowned dirs
+  }
   const rootLevel = lowestLevel();
   g.__ptRootLogger = pino({
     level: rootLevel,

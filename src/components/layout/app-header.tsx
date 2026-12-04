@@ -27,6 +27,11 @@ interface IAppHeaderProps {
 
 const handleLogout = async () => {
   await fetch('/api/auth/logout', { method: 'POST' });
+  try {
+    if (typeof caches !== 'undefined') await caches.delete('push-nav');
+  } catch {
+    // ignore cache cleanup failures
+  }
   window.location.href = '/login';
 };
 

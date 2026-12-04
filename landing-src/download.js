@@ -58,7 +58,13 @@
     prefetchRelease()
       .then(function (release) {
         var asset = pickAsset(release.assets || [], arch);
-        if (!asset || !asset.browser_download_url) throw new Error('no-asset');
+        if (
+          !asset ||
+          typeof asset.browser_download_url !== 'string' ||
+          !asset.browser_download_url.startsWith('https://github.com/DataWeave-Labs/muxbay/releases/download/')
+        ) {
+          throw new Error('no-asset');
+        }
         window.location.href = asset.browser_download_url;
       })
       .catch(function () {

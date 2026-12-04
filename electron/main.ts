@@ -138,6 +138,17 @@ const ALLOWED_CUSTOM_EDITOR_SCHEMES = new Set([
   'sublime:',
   'emacs:',
   'nvim:',
+  'mvim:',
+  'hx:',
+  'helix:',
+  'nova:',
+  'bbedit:',
+  'txmt:',
+  'trae:',
+  'kiro:',
+  'codium:',
+  'vscodium:',
+  'positron:',
   'antigravity:',
 ]);
 
@@ -1281,11 +1292,30 @@ const prepareLocalServerEnv = () => {
 
 // --- Bootstrap ---
 
+const ALLOWED_WEBVIEW_PERMISSIONS = new Set([
+  'fullscreen',
+  'clipboard-sanitized-write',
+]);
+
+let webviewPermissionsConfigured = false;
+const configureWebviewPermissions = () => {
+  if (webviewPermissionsConfigured) return;
+  webviewPermissionsConfigured = true;
+  const webBrowserSession = session.fromPartition('persist:web-browser');
+  webBrowserSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+    callback(ALLOWED_WEBVIEW_PERMISSIONS.has(permission));
+  });
+  webBrowserSession.setPermissionCheckHandler((_webContents, permission) =>
+    ALLOWED_WEBVIEW_PERMISSIONS.has(permission),
+  );
+};
+
 const runBootstrap = async () => {
   // Finder/Dock 런치 시 launchd env가 빈약해 child shell이 초기화에 실패함.
   // shell resolve는 100~500ms 걸리므로 splash 렌더와 오버랩시키고,
   // 로컬 서버 spawn 직전에만 완료를 대기한다.
   fixEnv();
+  configureWebviewPermissions();
   initBrowserBridge();
   const shellEnvReady = applyResolvedShellEnv().then(capturePristineEnv);
 

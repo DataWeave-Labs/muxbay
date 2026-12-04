@@ -39,6 +39,7 @@ import WorkspaceStatusIndicator from '@/components/features/workspace/workspace-
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
 import MobileWorkspaceGroupHeader from '@/components/features/mobile/mobile-workspace-group-header';
 import RenameGroupDialog from '@/components/features/workspace/rename-group-dialog';
+import { isSafeHttpUrl, sanitizeRelativeRedirectPath } from '@/lib/url-safety';
 
 const WorkspacePortsLabel = ({ workspaceId }: { workspaceId: string }) => {
   const label = useTabStore(
@@ -451,15 +452,16 @@ const MobileNavigationSheet = ({
           <SidebarRateLimits />
           <div className="flex items-center gap-0.5 px-3 pt-1 pb-4">
             {sidebarItems.map((item) => {
-              const isExternal = item.url.startsWith('http://') || item.url.startsWith('https://');
-              const navPath = isExternal ? `/webview?url=${encodeURIComponent(item.url)}` : item.url;
+              const isExternal = isSafeHttpUrl(item.url);
+              const safeInternalUrl = isExternal ? null : sanitizeRelativeRedirectPath(item.url, '');
+              const navPath = isExternal ? `/webview?url=${encodeURIComponent(item.url)}` : safeInternalUrl;
               return (
                 <button
                   key={item.id}
                   className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
                   onClick={() => {
                     onOpenChange(false);
-                    router.push(navPath);
+                    if (navPath) router.push(navPath);
                   }}
                   aria-label={item.name}
                   title={item.name}

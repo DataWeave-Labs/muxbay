@@ -76,6 +76,16 @@ const nextConfig: NextConfig = {
         { key: 'Referrer-Policy', value: 'same-origin' },
       ],
     },
+    {
+      source: '/((?!api/local-file/t/).*)',
+      locale: false,
+      headers: [
+        {
+          key: 'Content-Security-Policy',
+          value: "object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+        },
+      ],
+    },
   ],
 };
 

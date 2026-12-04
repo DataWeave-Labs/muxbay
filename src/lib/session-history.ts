@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { createLogger } from '@/lib/logger';
+import { atomicWriteJson } from '@/lib/atomic-fs';
 import type { ISessionHistoryEntry, ISessionHistoryData } from '@/types/session-history';
 
 const log = createLogger('session-history');
@@ -110,14 +111,7 @@ const writeSessionHistory = async (data: ISessionHistoryData): Promise<void> => 
   const contentKey = JSON.stringify(cleaned.entries);
   if (g.__purplemuxSessionHistoryContentCache === contentKey) return;
 
-  const tmpFile = SESSION_HISTORY_FILE + '.tmp';
-  try {
-    await fs.writeFile(tmpFile, JSON.stringify(cleaned, null, 2), { mode: 0o600 });
-    await fs.rename(tmpFile, SESSION_HISTORY_FILE);
-  } catch (err) {
-    await fs.unlink(tmpFile).catch(() => {});
-    throw err;
-  }
+  await atomicWriteJson(SESSION_HISTORY_FILE, cleaned, { mode: 0o600, pretty: true });
 
   g.__purplemuxSessionHistoryContentCache = contentKey;
 };

@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { needsSetup, updateConfig, generateSecret, hashPassword, MIN_PASSWORD_LENGTH } from '@/lib/config-store';
 import { isInitMode } from '@/lib/auth-credentials';
 import { updateAccessFromConfig } from '@/lib/access-filter';
-import { verifyRequestSession } from '@/lib/auth';
+import { verifyRequestSession, MAX_PASSWORD_LENGTH } from '@/lib/auth';
 import { clearRuntimeInitMode, setRuntimeAuthCredentials } from '@/lib/auth-runtime';
 
 const g = globalThis as unknown as { __ptSetupLock?: Promise<void> };
@@ -24,6 +24,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     }
     if (authPassword.length < MIN_PASSWORD_LENGTH) {
       return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` });
+    }
+    if (authPassword.length > MAX_PASSWORD_LENGTH) {
+      return res.status(400).json({ error: `Password must be at most ${MAX_PASSWORD_LENGTH} characters.` });
     }
 
     const VALID_NETWORK_ACCESS = ['localhost', 'tailscale', 'all'] as const;

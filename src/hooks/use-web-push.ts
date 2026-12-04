@@ -180,6 +180,7 @@ const useWebPush = () => {
     };
 
     const handleSwMessage = (event: MessageEvent) => {
+      if (event.origin && event.origin !== window.location.origin) return;
       const data = event.data;
       if (data?.type === 'notification-click' && data.workspaceId) {
         drainPushNavCache();

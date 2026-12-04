@@ -10,6 +10,10 @@ import { Button } from '@/components/ui/button';
 import useConfigStore from '@/hooks/use-config-store';
 import type { IDailyReportDay, IDailyReportCacheResponse } from '@/types/stats';
 import { WEEKDAY_LABELS, formatCostWithComma } from '@/components/features/stats/stats-utils';
+import MarkdownLink from '@/components/features/timeline/markdown-link';
+import { markdownUrlTransform } from '@/lib/url-safety';
+
+const markdownComponents = { a: MarkdownLink };
 
 interface IDayMeta {
   date: string;
@@ -198,7 +202,12 @@ const DailyReportSection = ({ days, cache, onCacheUpdate, batchActions, onBatchR
                 <>
                   <div className={isGenerating ? 'opacity-40' : undefined}>
                     <div className={markdownClass}>
-                    <ReactMarkdown>{report.brief}</ReactMarkdown>
+                    <ReactMarkdown
+                      urlTransform={markdownUrlTransform}
+                      components={markdownComponents}
+                    >
+                      {report.brief}
+                    </ReactMarkdown>
                   </div>
                   {report.detail && (
                     <>
@@ -218,7 +227,12 @@ const DailyReportSection = ({ days, cache, onCacheUpdate, batchActions, onBatchR
                       {isExpanded && (
                         <div className="border-t pt-2">
                           <div className={markdownClass}>
-                            <ReactMarkdown>{report.detail}</ReactMarkdown>
+                            <ReactMarkdown
+                              urlTransform={markdownUrlTransform}
+                              components={markdownComponents}
+                            >
+                              {report.detail}
+                            </ReactMarkdown>
                           </div>
                         </div>
                       )}

@@ -67,7 +67,7 @@ purplemux api-guide
 
 export const writeCodexPromptFile = async (ws: IWorkspace): Promise<void> => {
   const filePath = getCodexPromptPath(ws.id);
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.mkdir(path.dirname(filePath), { recursive: true, mode: 0o700 });
   const body = buildBody(ws);
   try {
     const existing = await fs.readFile(filePath, 'utf-8');
@@ -75,5 +75,5 @@ export const writeCodexPromptFile = async (ws: IWorkspace): Promise<void> => {
   } catch {
     // missing — write below
   }
-  await fs.writeFile(filePath, body, 'utf-8');
+  await fs.writeFile(filePath, body, { encoding: 'utf-8', mode: 0o600 });
 };

@@ -136,7 +136,10 @@ const proxyRequest = (req: IncomingMessage, res: ServerResponse, internalPort: n
       port: internalPort,
       path: req.url,
       method: req.method,
-      headers: req.headers,
+      headers: {
+        ...req.headers,
+        'x-pmux-client-ip': req.socket.remoteAddress ?? '',
+      },
     },
     (proxyRes) => {
       res.writeHead(proxyRes.statusCode!, proxyRes.headers);
@@ -333,6 +336,7 @@ const startDev = async (port: number, appDir: string, bindHost: string): Promise
       rejectRequest(res);
       return;
     }
+    req.headers['x-pmux-client-ip'] = req.socket.remoteAddress ?? '';
     handle(req, res);
   });
 

@@ -1,13 +1,17 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { z } from 'zod';
 import { readSidebarItems, writeSidebarItems } from '@/lib/sidebar-items-store';
+import { isSafeHttpUrl, sanitizeRelativeRedirectPath } from '@/lib/url-safety';
+
+const isValidSidebarUrl = (url: string): boolean =>
+  (url.startsWith('/') && sanitizeRelativeRedirectPath(url, '') === url) || isSafeHttpUrl(url);
 
 const SidebarItemsSchema = z.object({
   custom: z.array(z.object({
     id: z.string(),
     name: z.string(),
     icon: z.string(),
-    url: z.string(),
+    url: z.string().refine(isValidSidebarUrl, { message: 'Invalid URL' }),
     enabled: z.boolean(),
   })),
   disabledBuiltinIds: z.array(z.string()),

@@ -3,6 +3,7 @@ import { getRuntimeAuthSecret } from '@/lib/auth-runtime';
 
 export const SESSION_COOKIE = 'session-token';
 export const MAX_AGE = 7 * 86400;
+export const MAX_PASSWORD_LENGTH = 1024;
 
 const getSecret = (): Uint8Array | null => {
   const secret = getRuntimeAuthSecret();
@@ -45,8 +46,17 @@ export const buildCookieHeader = (token: string, secure: boolean) => {
   return parts.join('; ');
 };
 
-export const clearCookieHeader = () =>
-  `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
+export const clearCookieHeader = (secure = false) => {
+  const parts = [
+    `${SESSION_COOKIE}=`,
+    `HttpOnly`,
+    `SameSite=Lax`,
+    `Path=/`,
+    `Max-Age=0`,
+  ];
+  if (secure) parts.push('Secure');
+  return parts.join('; ');
+};
 
 export const isSecureRequest = (req: { headers: Record<string, string | string[] | undefined> }) => {
   const proto = req.headers['x-forwarded-proto'];

@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { verifyPassword } from '@/lib/config-store';
-import { signSessionToken, buildCookieHeader, isSecureRequest } from '@/lib/auth';
+import { signSessionToken, buildCookieHeader, isSecureRequest, MAX_PASSWORD_LENGTH } from '@/lib/auth';
 import { getRuntimeAuthPassword } from '@/lib/auth-runtime';
 
 const MAX_FAILURES = 16;
@@ -18,8 +18,20 @@ const g = globalThis as unknown as {
 if (!g.__ptLoginFailures) g.__ptLoginFailures = new Map();
 const failuresMap = g.__ptLoginFailures;
 
-const getClientKey = (req: NextApiRequest): string =>
-  req.socket?.remoteAddress || 'unknown';
+const isLoopbackAddr = (addr: string | undefined): boolean =>
+  addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+
+const getClientKey = (req: NextApiRequest): string => {
+  const remoteAddr = req.socket?.remoteAddress;
+  if (isLoopbackAddr(remoteAddr)) {
+    const forwarded = req.headers?.['x-pmux-client-ip'];
+    const clientIp = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+    if (typeof clientIp === 'string' && clientIp.trim()) {
+      return clientIp.trim();
+    }
+  }
+  return remoteAddr || 'unknown';
+};
 
 const pruneExpiredFailures = (now: number) => {
   for (const [k, v] of failuresMap.entries()) {
@@ -67,6 +79,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const { password } = req.body ?? {};
   if (typeof password !== 'string') {
     return res.status(400).json({ error: 'Password must be a string.' });
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return res.status(400).json({ error: `Password must be at most ${MAX_PASSWORD_LENGTH} characters.` });
   }
 
   const storedHash = getRuntimeAuthPassword();

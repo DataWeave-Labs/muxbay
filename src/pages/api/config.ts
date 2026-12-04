@@ -12,7 +12,8 @@ import type { IConfigData } from '@/lib/config-store';
 import type { TNetworkAccess } from '@/lib/network-access';
 import { isBoundToLocalhostOnly, updateAccessFromConfig } from '@/lib/access-filter';
 import { setRuntimeAuthCredentials } from '@/lib/auth-runtime';
-import { isValidEditorPreset } from '@/lib/editor-url';
+import { MAX_PASSWORD_LENGTH } from '@/lib/auth';
+import { isValidEditorPreset, isValidEditorUrlTemplate } from '@/lib/editor-url';
 import { isValidToastPosition } from '@/lib/toast-position';
 import { isValidUiThemePreset } from '@/lib/ui-theme-presets';
 
@@ -33,7 +34,7 @@ const isValidNoteSummaryProvider = (value: unknown): boolean =>
   typeof value === 'string' && (NOTE_SUMMARY_PROVIDER_VALUES as readonly string[]).includes(value);
 
 const isValidEditorUrl = (value: unknown): value is string =>
-  typeof value === 'string';
+  typeof value === 'string' && isValidEditorUrlTemplate(value);
 
 const isValidToastDuration = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 1000 && value <= 60_000;
@@ -58,7 +59,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     }
 
     if ('editorUrl' in updates && !isValidEditorUrl(updates.editorUrl)) {
-      return res.status(400).json({ error: 'editorUrl must be a string.' });
+      return res.status(400).json({ error: 'editorUrl must be a valid HTTP(S) or supported editor URL template.' });
     }
 
     if ('editorPreset' in updates && !isValidEditorPreset(updates.editorPreset)) {
@@ -110,6 +111,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       if (updates.authPassword.length > 0 && updates.authPassword.length < MIN_PASSWORD_LENGTH) {
         return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` });
       }
+      if (updates.authPassword.length > MAX_PASSWORD_LENGTH) {
+        return res.status(400).json({ error: `Password must be at most ${MAX_PASSWORD_LENGTH} characters.` });
+      }
     }
 
     if (typeof updates.authPassword === 'string' && updates.authPassword) {
@@ -118,6 +122,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
         if (!currentPassword) {
           return res.status(400).json({ error: 'Current password is required.' });
+        }
+        if (currentPassword.length > MAX_PASSWORD_LENGTH) {
+          return res.status(400).json({ error: `Password must be at most ${MAX_PASSWORD_LENGTH} characters.` });
         }
         const matches = await verifyPassword(currentPassword, existing.authPassword!);
         if (!matches) {

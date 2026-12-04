@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { stripRemotePrefix, type IWorktreeExistingPr } from '@/lib/git-worktree-utils';
+import { isSafeHttpUrl } from '@/lib/url-safety';
 import type { ITab } from '@/types/terminal';
 
 interface IWorktreePrSummaryResponse {
@@ -80,7 +81,8 @@ const WorktreePrDialog = ({ tab, onOpenChange }: IWorktreePrDialogProps) => {
   if (!tab || !worktree) return null;
 
   const baseShort = stripRemotePrefix(worktree.baseBranch || 'main');
-  const activePrUrl = createdUrl ?? summary?.existingPr?.url ?? null;
+  const rawPrUrl = createdUrl ?? summary?.existingPr?.url ?? null;
+  const activePrUrl = isSafeHttpUrl(rawPrUrl) ? rawPrUrl : null;
 
   const handleAction = async (createPr: boolean) => {
     if (submitting) return;

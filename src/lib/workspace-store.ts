@@ -4,6 +4,7 @@ import os from 'os';
 import { nanoid } from 'nanoid';
 import { listSessions, killSession } from '@/lib/tmux';
 import { createLogger } from '@/lib/logger';
+import { atomicWriteJson } from '@/lib/atomic-fs';
 import { broadcastSync } from '@/lib/sync-server';
 import {
   readLayoutFile,
@@ -138,14 +139,7 @@ const writeWorkspacesFile = async (data: IWorkspacesData): Promise<void> => {
   if (g.__purplemuxWorkspacesContentCache === contentKey) return;
 
   data.updatedAt = new Date().toISOString();
-  const tmpFile = WORKSPACES_FILE + '.tmp';
-  try {
-    await fs.writeFile(tmpFile, JSON.stringify(data, null, 2), { mode: 0o600 });
-    await fs.rename(tmpFile, WORKSPACES_FILE);
-  } catch (err) {
-    await fs.unlink(tmpFile).catch(() => {});
-    throw err;
-  }
+  await atomicWriteJson(WORKSPACES_FILE, data, { mode: 0o600, pretty: true });
 
   g.__purplemuxWorkspacesContentCache = contentKey;
   broadcastSync({ type: 'workspace' });
@@ -193,14 +187,7 @@ const migrateFromTabs = async (): Promise<IWorkspacesData | null> => {
       updatedAt: new Date().toISOString(),
     };
 
-    const tmpFile = LEGACY_LAYOUT_FILE + '.tmp';
-    try {
-      await fs.writeFile(tmpFile, JSON.stringify(legacyLayout, null, 2), { mode: 0o600 });
-      await fs.rename(tmpFile, LEGACY_LAYOUT_FILE);
-    } catch (err) {
-      await fs.unlink(tmpFile).catch(() => {});
-      throw err;
-    }
+    await atomicWriteJson(LEGACY_LAYOUT_FILE, legacyLayout, { mode: 0o600, pretty: true });
     log.info('tabs.json → layout.json migration complete');
 
     return await migrateFromPhase4();

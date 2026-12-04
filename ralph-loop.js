@@ -7,6 +7,13 @@ const { join } = require('node:path');
 
 const TASK_FILE = (v) => `.specs/${v}/task.md`;
 const RESULT_DIR = (v, f) => `.specs/${v}/features/${f}/result`;
+const SAFE_SPEC_SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
+const assertSafeSegment = (val, name) => {
+  if (!val || typeof val !== 'string' || !SAFE_SPEC_SEGMENT_RE.test(val) || val.includes('..')) {
+    throw new Error(`Invalid ${name}: ${val}`);
+  }
+  return val;
+};
 const PATCH_DONE = '보완이 완료되었습니다';
 const MAX_VERIFY = 3;
 
@@ -33,6 +40,12 @@ const MAX_VERIFY = 3;
     console.log(chalk.dim('  Example: node ralph-loop.js v1'));
     console.log(chalk.dim('           node ralph-loop.js v1 -n 3'));
     console.log('');
+    process.exit(1);
+  }
+  try {
+    assertSafeSegment(version, 'version');
+  } catch (err) {
+    console.log(chalk.red.bold(`  ${err.message}`));
     process.exit(1);
   }
 
@@ -84,7 +97,9 @@ const MAX_VERIFY = 3;
 
   // ── Result saver ────────────────────────────────────────
   const saveResult = (feature, step, output, meta = {}) => {
-    const dir = RESULT_DIR(version, feature);
+    const safeFeature = assertSafeSegment(feature, 'feature');
+    const safeStep = assertSafeSegment(step, 'step');
+    const dir = RESULT_DIR(version, safeFeature);
     mkdirSync(dir, { recursive: true });
 
     const now = new Date();
@@ -100,7 +115,7 @@ const MAX_VERIFY = 3;
       ``,
     ].join('\n');
 
-    const filePath = join(dir, `${step}.md`);
+    const filePath = join(dir, `${safeStep}.md`);
     writeFileSync(filePath, header + output, 'utf-8');
     console.log(`  ${ts()} ${chalk.dim(`결과 저장 → ${filePath}`)}`);
   };
@@ -117,8 +132,12 @@ const MAX_VERIFY = 3;
       const cols = row.split('|').map((c) => c.trim());
       const [, feature, , , buildCol, verifyCol] = cols;
 
-      if (!buildCol || buildCol.includes('⬜')) return { feature, step: 'build' };
-      if (!verifyCol || verifyCol.includes('⬜')) return { feature, step: 'verify' };
+      if (!buildCol || buildCol.includes('⬜')) {
+        return { feature: assertSafeSegment(feature, 'feature'), step: 'build' };
+      }
+      if (!verifyCol || verifyCol.includes('⬜')) {
+        return { feature: assertSafeSegment(feature, 'feature'), step: 'verify' };
+      }
     }
 
     return null;

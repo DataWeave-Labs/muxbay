@@ -52,4 +52,21 @@ describe('agent-handoff', () => {
     expect(prompt).toContain('M src/index.ts');
     expect(prompt).toContain('Error line\nFixed line');
   });
+
+  it('strips ANSI and OSC escape sequences from all handoff metadata fields', () => {
+    const prompt = buildHandoffPrompt({
+      sourceLabel: '\u001B]0;evil\u0007Claude\u001B[31m',
+      cwd: '/tmp/repo\u001B[2J',
+      branch: 'main\u001B]52;c;AAAA\u0007',
+      gitStatus: '\u001B[31mM file.ts\u001B[0m',
+      gitDiffStat: '\u001B[32m1 file changed\u001B[0m',
+    });
+
+    expect(prompt).not.toContain('\u001B');
+    expect(prompt).toContain('Handoff from Claude.');
+    expect(prompt).toContain('- Working directory: /tmp/repo');
+    expect(prompt).toContain('- Git branch: main');
+    expect(prompt).toContain('M file.ts');
+    expect(prompt).toContain('1 file changed');
+  });
 });

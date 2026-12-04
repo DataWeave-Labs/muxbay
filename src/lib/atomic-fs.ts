@@ -28,10 +28,13 @@ export const atomicWriteFile = async (
   content: string,
   opts?: { mode?: number },
 ): Promise<void> => {
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.mkdir(path.dirname(filePath), { recursive: true, mode: 0o700 });
   const tmpFile = `${filePath}.${process.pid}.${nanoid(6)}.tmp`;
   try {
-    await fs.writeFile(tmpFile, content, opts?.mode !== undefined ? { mode: opts.mode } : undefined);
+    await fs.writeFile(tmpFile, content, {
+      ...(opts?.mode !== undefined ? { mode: opts.mode } : {}),
+      flag: 'wx',
+    });
     await fs.rename(tmpFile, filePath);
   } catch (err) {
     await fs.unlink(tmpFile).catch(() => {});

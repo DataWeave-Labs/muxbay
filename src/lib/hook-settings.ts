@@ -55,7 +55,7 @@ curl -sS -X POST -o /dev/null \\
   -H "x-pmux-token: \${TOKEN}" \\
   -H "Content-Type: application/json" \\
   --data-binary @- \\
-  "http://localhost:\${PORT}/api/status/hook?provider=codex&tmuxSession=\${SESSION}" 2>/dev/null || true
+  "http://127.0.0.1:\${PORT}/api/status/hook?provider=codex&tmuxSession=\${SESSION}" 2>/dev/null || true
 exit 0
 `;
 
@@ -101,6 +101,7 @@ const writeManagedScript = async (target: string, body: string, mode: number): P
   } catch {
     await fs.writeFile(target, body, { mode });
   }
+  await fs.chmod(target, mode);
 };
 
 export interface IEnsureHookSettingsResult {
@@ -108,7 +109,7 @@ export interface IEnsureHookSettingsResult {
 }
 
 export const ensureHookSettings = async (port: number): Promise<IEnsureHookSettingsResult> => {
-  await fs.mkdir(BASE_DIR, { recursive: true });
+  await fs.mkdir(BASE_DIR, { recursive: true, mode: 0o700 });
 
   await fs.writeFile(PORT_FILE, String(port), { mode: 0o600 });
 

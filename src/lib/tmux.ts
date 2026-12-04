@@ -405,13 +405,17 @@ export const renameSession = async (oldName: string, newName: string): Promise<v
   log.debug(`tmux session renamed: ${oldName} -> ${newName}`);
 };
 
+export const sanitizeBracketedPaste = (s: string): string =>
+  s.replace(/\x1b\[20[01]~/g, '');
+
 export const sendPromptText = async (
   sessionName: string,
   text: string,
 ): Promise<void> => {
   await exitCopyMode(sessionName);
   const useBracketed = /[\r\n]/.test(text) || text.length > 200;
-  const payload = useBracketed ? `\x1b[200~${text}\x1b[201~` : text;
+  const safeText = useBracketed ? sanitizeBracketedPaste(text) : text;
+  const payload = useBracketed ? `\x1b[200~${safeText}\x1b[201~` : safeText;
   await execFile(
     'tmux',
     ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '-l', payload],
@@ -477,9 +481,10 @@ export const sendBracketedPaste = async (
   content: string,
 ): Promise<void> => {
   await exitCopyMode(sessionName);
+  const safeContent = sanitizeBracketedPaste(content);
   await execFile(
     'tmux',
-    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '-l', `\x1b[200~${content}\x1b[201~`],
+    ['-L', TMUX_SOCKET, 'send-keys', '-t', sessionName, '-l', `\x1b[200~${safeContent}\x1b[201~`],
     { timeout: CMD_TIMEOUT },
   );
   await execFile(

@@ -97,11 +97,29 @@ describe('muxbay service CLI helpers', () => {
 
     const escaped = buildSystemdUnit({
       nodePath: '/opt/my node/bin/node',
-      serverScript: '/srv/100%safe/server.js',
+      serverScript: '/srv/100%safe/$USER/server.js',
       workingDir: '/srv/muxbay',
       port: '8022',
     });
-    expect(escaped).toContain('ExecStart="/opt/my node/bin/node" /srv/100%%safe/server.js');
+    expect(escaped).toContain('ExecStart="/opt/my node/bin/node" /srv/100%%safe/$$USER/server.js');
+
+    expect(() =>
+      buildLaunchdPlist({
+        nodePath: '/usr/local/bin/node',
+        serverScript: '/opt/muxbay/dist/server.js',
+        workingDir: '/opt/muxbay',
+        port: '99999',
+      }),
+    ).toThrow(/Port out of range/);
+
+    expect(() =>
+      buildLaunchdPlist({
+        nodePath: '/usr/local/bin/node',
+        serverScript: '/opt/muxbay/dist/server.js',
+        workingDir: '/opt/muxbay\n</string>',
+        port: '8022',
+      }),
+    ).toThrow(/control characters/);
 
     expect(runServiceCli(['help'])).toBe(0);
     expect(() =>

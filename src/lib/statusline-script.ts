@@ -16,5 +16,5 @@ curl -sf --max-time 2 -X POST \\
   -H 'Content-Type: application/json' \\
   -H "x-pmux-token: \${TOKEN}" \\
   --data-binary @- \\
-  "http://localhost:\${PORT}/api/status/statusline" 2>/dev/null || exit 0
+  "http://127.0.0.1:\${PORT}/api/status/statusline" 2>/dev/null || exit 0
 `;

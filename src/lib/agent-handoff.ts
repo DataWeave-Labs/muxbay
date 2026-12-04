@@ -53,24 +53,29 @@ export const canHandoffPanelType = (panelType?: TPanelType): boolean =>
   panelType !== 'web-browser' && panelType !== 'diff' && panelType !== 'agent-sessions';
 
 export const buildHandoffPrompt = (input: IHandoffContextInput): string => {
-  const headerSource = input.sourceLabel?.trim() || 'previous session';
+  const cleanField = (val?: string | null): string =>
+    val ? stripAnsiCodes(val).trim() : '';
+
+  const headerSource = cleanField(input.sourceLabel) || 'previous session';
   const sections: string[] = [
     `Handoff from ${headerSource}. Continue working in this repository using the context below.`,
   ];
 
   const metaLines: string[] = [];
-  if (input.cwd?.trim()) metaLines.push(`- Working directory: ${input.cwd.trim()}`);
-  if (input.branch?.trim()) metaLines.push(`- Git branch: ${input.branch.trim()}`);
+  const cwd = cleanField(input.cwd);
+  const branch = cleanField(input.branch);
+  if (cwd) metaLines.push(`- Working directory: ${cwd}`);
+  if (branch) metaLines.push(`- Git branch: ${branch}`);
   if (metaLines.length > 0) {
     sections.push(metaLines.join('\n'));
   }
 
-  const gitStatus = input.gitStatus?.trim();
+  const gitStatus = cleanField(input.gitStatus);
   if (gitStatus) {
     sections.push(`Git status:\n\`\`\`\n${gitStatus}\n\`\`\``);
   }
 
-  const gitDiffStat = input.gitDiffStat?.trim();
+  const gitDiffStat = cleanField(input.gitDiffStat);
   if (gitDiffStat) {
     sections.push(`Git diff summary:\n\`\`\`\n${gitDiffStat}\n\`\`\``);
   }

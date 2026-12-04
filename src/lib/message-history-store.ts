@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { nanoid } from 'nanoid';
 import { resolveLayoutDir } from '@/lib/layout-store';
+import { atomicWriteJson } from '@/lib/atomic-fs';
 import { createLogger } from '@/lib/logger';
 import type { IHistoryEntry, IMessageHistoryFile } from '@/types/message-history';
 
@@ -49,16 +50,7 @@ const readFile = async (filePath: string): Promise<IHistoryEntry[]> => {
 };
 
 const writeFile = async (filePath: string, data: IMessageHistoryFile): Promise<void> => {
-  const dir = path.dirname(filePath);
-  await fs.mkdir(dir, { recursive: true });
-  const tmpFile = filePath + '.tmp';
-  try {
-    await fs.writeFile(tmpFile, JSON.stringify(data, null, 2), { mode: 0o600 });
-    await fs.rename(tmpFile, filePath);
-  } catch (err) {
-    await fs.unlink(tmpFile).catch(() => {});
-    throw err;
-  }
+  await atomicWriteJson(filePath, data, { mode: 0o600, pretty: true });
 };
 
 export const readMessageHistory = async (wsId: string): Promise<IHistoryEntry[]> => {

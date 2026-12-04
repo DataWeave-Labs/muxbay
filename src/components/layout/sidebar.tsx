@@ -50,12 +50,18 @@ import useOrphanTmuxSessions from '@/hooks/use-orphan-tmux-sessions';
 import IconRenderer from '@/components/features/settings/icon-renderer';
 import SidebarRateLimits from '@/components/layout/sidebar-rate-limits';
 import isElectron from '@/hooks/use-is-electron';
+import { isSafeHttpUrl, sanitizeRelativeRedirectPath } from '@/lib/url-safety';
 
 const MIN_WIDTH = 160;
 const MAX_WIDTH = 480;
 
 const handleLogout = async () => {
   await fetch('/api/auth/logout', { method: 'POST' });
+  try {
+    if (typeof caches !== 'undefined') await caches.delete('push-nav');
+  } catch {
+    // ignore cache cleanup failures
+  }
   window.location.href = '/login';
 };
 
@@ -682,10 +688,11 @@ const Sidebar = () => {
           <div className="flex items-center justify-between px-2 pb-2">
             <div className="flex items-center gap-0.5">
               {sidebarItems.map((item) => {
-                const isExternal = item.url.startsWith('http://') || item.url.startsWith('https://');
+                const isExternal = isSafeHttpUrl(item.url);
+                const safeInternalUrl = isExternal ? null : sanitizeRelativeRedirectPath(item.url, '');
                 const isActive = isExternal
                   ? activeWebviewId === item.id
-                  : isNavActive(item.url) && !activeWebviewId;
+                  : Boolean(safeInternalUrl) && isNavActive(safeInternalUrl!) && !activeWebviewId;
                 const shortcutMap: Record<string, { mac: string; other: string }> = {
                   'builtin-notes': { mac: '⌘⇧E', other: '^⇧E' },
                   'builtin-stats': { mac: '⌘⇧U', other: '^⇧U' },
@@ -701,9 +708,9 @@ const Sidebar = () => {
                       onClick={() => {
                         if (isExternal) {
                           useWebviewStore.getState().open(item.id, item.url, item.name);
-                        } else {
+                        } else if (safeInternalUrl) {
                           useWebviewStore.getState().hide();
-                          router.push(item.url);
+                          router.push(safeInternalUrl);
                         }
                       }}
                       aria-label={item.name}

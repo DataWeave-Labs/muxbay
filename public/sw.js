@@ -50,7 +50,7 @@ self.addEventListener('notificationclick', (event) => {
       self.clients.matchAll({ type: 'window', includeUncontrolled: true })
     ).then((windowClients) => {
       for (const client of windowClients) {
-        if (client.url.includes(self.location.origin)) {
+        if (client.url.startsWith(self.location.origin + '/') || client.url === self.location.origin) {
           client.postMessage({ type: 'notification-click', ...navData });
           return client.focus();
         }

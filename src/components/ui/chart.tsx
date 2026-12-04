@@ -79,34 +79,76 @@ function ChartContainer({
   )
 }
 
-const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
+const CSS_IDENT_RE = /^[a-zA-Z0-9_-]+$/
+const UNSAFE_CSS_VALUE_RE = /([<>;{}\r\n\0\\]|url\s*\(|@import|expression\s*\()/i
+const SAFE_CSS_COLOR_RE =
+  /^(?:#[0-9a-fA-F]{3,8}|[a-zA-Z]{1,32}|var\(--[a-zA-Z0-9_-]+(?:\s*,\s*[^;{}<>]+)?\)|(?:rgb|rgba|hsl|hsla|oklch|oklab|lch|lab|hwb|color|color-mix)\([^;{}<>]+\))$/i
+
+export const sanitizeCssId = (id: string): string =>
+  id.replace(/[^a-zA-Z0-9_-]/g, "")
+
+export const isSafeCssColor = (color: string): boolean => {
+  const trimmed = color.trim()
+  if (!trimmed || UNSAFE_CSS_VALUE_RE.test(trimmed)) return false
+  return SAFE_CSS_COLOR_RE.test(trimmed)
+}
+
+export const buildChartStyleCss = (
+  id: string,
+  config: ChartConfig
+): string | null => {
+  const safeId = sanitizeCssId(id)
+  if (!safeId) return null
+
   const colorConfig = Object.entries(config).filter(
-    ([, config]) => config.theme ?? config.color
+    ([key, itemConfig]) =>
+      CSS_IDENT_RE.test(key) && Boolean(itemConfig.theme ?? itemConfig.color)
   )
 
   if (!colorConfig.length) {
     return null
   }
 
+  let hasDeclarations = false
+  const blocks = Object.entries(THEMES)
+    .map(([theme, prefix]) => {
+      const declarations = colorConfig
+        .map(([key, itemConfig]) => {
+          const color =
+            itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
+            itemConfig.color
+          if (!color || !isSafeCssColor(color)) return null
+          hasDeclarations = true
+          return `  --color-${key}: ${color.trim()};`
+        })
+        .filter((line): line is string => line !== null)
+
+      if (!declarations.length) return null
+      return `
+${prefix} [data-chart=${safeId}] {
+${declarations.join("\n")}
+}
+`
+    })
+    .filter((block): block is string => block !== null)
+
+  if (!hasDeclarations || !blocks.length) {
+    return null
+  }
+
+  return blocks.join("\n")
+}
+
+const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
+  const css = buildChartStyleCss(id, config)
+  if (!css) {
+    return null
+  }
+
   return (
     <style
       dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-  .map(([key, itemConfig]) => {
-    const color =
-      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
-      itemConfig.color
-    return color ? `  --color-${key}: ${color};` : null
-  })
-  .join("\n")}
-}
-`
-          )
-          .join("\n"),
+        __html: css,
       }}
     />
   )

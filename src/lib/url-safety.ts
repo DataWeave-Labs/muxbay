@@ -193,8 +193,21 @@ export const markdownUrlTransform = (url: string): string => {
 export const sanitizeRelativeRedirectPath = (value: unknown, fallback = '/'): string => {
   const raw = Array.isArray(value) ? value[0] : value;
   if (typeof raw !== 'string') return fallback;
-  if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\') || raw.includes('\0')) {
+  if (
+    !raw.startsWith('/') ||
+    raw.startsWith('//') ||
+    raw.includes('\\') ||
+    /[\x00-\x20\x7f]/.test(raw)
+  ) {
     return fallback;
   }
-  return raw;
+  try {
+    const parsed = new URL(raw, 'http://muxbay.invalid');
+    if (parsed.origin !== 'http://muxbay.invalid' || !parsed.pathname.startsWith('/')) {
+      return fallback;
+    }
+    return raw;
+  } catch {
+    return fallback;
+  }
 };

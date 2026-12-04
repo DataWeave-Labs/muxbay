@@ -87,6 +87,17 @@ describe('proxy auth & matcher', () => {
     expect(refreshRes.status).toBe(200);
     expect(refreshRes.headers.get('set-cookie')).toContain(`${SESSION_COOKIE}=`);
     expect(refreshRes.headers.get('set-cookie')).toContain('Secure');
+
+    const forwardedHttpsReq = new NextRequest('http://127.0.0.1:8022/', {
+      headers: {
+        cookie: `${SESSION_COOKIE}=${soonExpiring}`,
+        'x-forwarded-proto': 'https',
+      },
+    });
+    const forwardedHttpsRes = await proxy(forwardedHttpsReq);
+    expect(forwardedHttpsRes.status).toBe(200);
+    expect(forwardedHttpsRes.headers.get('set-cookie')).toContain(`${SESSION_COOKIE}=`);
+    expect(forwardedHttpsRes.headers.get('set-cookie')).toContain('Secure');
   });
 
   it('protects /api/*.png while allowing public routes and non-api static assets in matcher', async () => {

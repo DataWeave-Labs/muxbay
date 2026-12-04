@@ -112,7 +112,14 @@ describe('url-safety', () => {
 
     it('keeps sanitizeRelativeRedirectPath strict', () => {
       expect(sanitizeRelativeRedirectPath('/stats')).toBe('/stats');
+      expect(sanitizeRelativeRedirectPath('/stats?tab=sessions#top')).toBe('/stats?tab=sessions#top');
       expect(sanitizeRelativeRedirectPath('//evil.com')).toBe('/');
+      expect(sanitizeRelativeRedirectPath('/\t/evil.com')).toBe('/');
+      expect(sanitizeRelativeRedirectPath('/\n/evil.com')).toBe('/');
+      expect(sanitizeRelativeRedirectPath('/\r/evil.com')).toBe('/');
+      expect(sanitizeRelativeRedirectPath('/ /evil.com')).toBe('/');
+      expect(sanitizeRelativeRedirectPath('/\x00/evil.com')).toBe('/');
+      expect(sanitizeRelativeRedirectPath('/\\evil.com')).toBe('/');
     });
   });
 });

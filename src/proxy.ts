@@ -37,7 +37,9 @@ export const proxy = async (request: NextRequest) => {
   const exp = typeof payload.exp === 'number' ? payload.exp : 0;
   const remaining = exp - Math.floor(Date.now() / 1000);
   if (remaining > 0 && remaining < MAX_AGE / 2) {
-    const secure = request.nextUrl.protocol === 'https:';
+    const secure =
+      request.nextUrl.protocol === 'https:' ||
+      request.headers.get('x-forwarded-proto') === 'https';
     const fresh = await signSessionToken();
     response.headers.set('Set-Cookie', buildCookieHeader(fresh, secure));
   }

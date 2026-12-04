@@ -60,7 +60,6 @@ export const shortenCwd = (cwd: string): string => {
   const rel = cwd.startsWith(home) ? cwd.slice(home.length + 1) : cwd;
   return rel
     .replace(/^Workspace\/github\.com\//g, '')
-    .replace(/^Workspace\/gitlab\.kolonfnc\.com\//g, 'gitlab/')
     .replace(/^Documents\//g, 'docs/')
     .replace(/^Downloads/g, 'Downloads');
 };
@@ -404,10 +403,8 @@ const callClaudeCli = async (input: string, systemPrompt: string): Promise<strin
 const callCodexCli = async (input: string, systemPrompt: string): Promise<string> => {
   const resolvedPath = await getShellPath();
   const prompt = `${systemPrompt}\n\n${input}`;
-  const outputPath = path.join(
-    os.tmpdir(),
-    `purplemux-daily-report-${Date.now()}-${Math.random().toString(36).slice(2)}.txt`,
-  );
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'purplemux-report-'));
+  const outputPath = path.join(tmpDir, 'output.txt');
   return new Promise((resolve, reject) => {
     const child = execFile(
       'codex',
@@ -425,14 +422,16 @@ const callCodexCli = async (input: string, systemPrompt: string): Promise<string
       ],
       { timeout: 120_000, maxBuffer: 1024 * 1024, env: buildSanitizedSubprocessEnv({ PATH: resolvedPath }) },
       async (error, stdout, stderr) => {
-        if (error) {
-          await fs.unlink(outputPath).catch(() => {});
-          reject(new Error(`codex exec failed: ${error.message}${stderr ? `: ${stderr.trim()}` : ''}`));
-          return;
+        try {
+          if (error) {
+            reject(new Error(`codex exec failed: ${error.message}${stderr ? `: ${stderr.trim()}` : ''}`));
+            return;
+          }
+          const output = await fs.readFile(outputPath, 'utf-8').catch(() => stdout);
+          resolve(output.trim());
+        } finally {
+          await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
         }
-        const output = await fs.readFile(outputPath, 'utf-8').catch(() => stdout);
-        await fs.unlink(outputPath).catch(() => {});
-        resolve(output.trim());
       },
     );
     child.stdin?.end();
